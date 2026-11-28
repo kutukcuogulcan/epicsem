@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { loadReportData } from "@/lib/geo-report-data";
+import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,6 +13,7 @@ import {
   listClients,
   listCmsConnections,
   listContentDrafts,
+  getGeoOpportunities,
   listGeoBrands,
   listGeoRunsForOverview,
   listMonitorSchedules,
@@ -74,6 +77,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
   const audit = domain ? await getLatestAuditForHost(user.id, domain).catch(() => null) : null;
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
+  // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
+  const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;
+  const weekly = report ? await getGeoOpportunities<GeoSummary>(user.id, report.domain, summaryKey(report.createdAt)).catch(() => null) : null;
   const ownVis = lastReal?.summaries.find((s) => norm(s.domain) === domain)?.visibility ?? null;
 
   const settingsFilled = ["description", "audience", "products"].filter((k) => String((settings as Record<string, unknown>)[k] ?? "").trim()).length >= 2;
@@ -312,6 +318,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     GEO testi çalıştır
                   </Link>
                 </div>
+              </div>
+            )}
+            {monitor && report?.diff && (
+              <div className="mt-3 border-t border-border pt-3 text-sm">
+                <div>
+                  {fmtDate(report.prevAt)} testine göre görünürlük %{Math.round(report.diff.visibilityBefore * 100)} → <b>%{Math.round(report.diff.visibilityAfter * 100)}</b>
+                  <span className="text-sub"> · {report.diff.gained.length} kazanılan, {report.diff.lost.length} kaybedilen cevap</span>
+                </div>
+                {weekly && <p className="mt-1 text-sub">{weekly.urgentAction ?? weekly.headline}</p>}
+                <Link href="/geo/rapor" className="mt-1 inline-block font-medium text-accent hover:underline">
+                  Ne değişti, ne yapmalı →
+                </Link>
               </div>
             )}
           </Card>

@@ -3,12 +3,12 @@ import { requireUser } from "@/lib/auth";
 import { getGeoOpportunities, saveGeoOpportunities, upsertActionItems } from "@/lib/db";
 import { actionKey } from "@/lib/action-items";
 import { loadReportData } from "@/lib/geo-report-data";
-import { parseSummary, summaryFacts, summaryPrompt, type GeoSummary } from "@/lib/geo-summary";
-import { QuotaError, runSmallAiJson } from "@/lib/ai-small";
+import { writeSummary, type GeoSummary } from "@/lib/geo-summary-write";
+import { QuotaError } from "@/lib/ai-small";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `summary:${at}`;
+import { summaryKey as keyOf } from "@/lib/geo-summary-write";
 
 /** GET — son test için kayıtlı özet (yoksa null). POST — üret ve kaydet (1 AI sorgusu, test başına bir kez). */
 export async function GET() {
@@ -31,11 +31,8 @@ export async function POST() {
   const cached = await getGeoOpportunities<GeoSummary>(user.id, d.domain, keyOf(d.createdAt));
   if (cached) return NextResponse.json({ summary: cached });
   try {
-    const summary = parseSummary(await runSmallAiJson(user.id, summaryPrompt(summaryFacts(d.brand, d.report, d.diff, d.excerpts))));
+    const summary = await writeSummary(user.id, d);
     if (!summary) return NextResponse.json({ error: "Özet üretilemedi, tekrar dene." }, { status: 502 });
-    await saveGeoOpportunities(user.id, d.domain, keyOf(d.createdAt), summary);
-    // Öncelikli işler takip listesine girer (yapılıyor / yapıldı işaretlenebilsin).
-    await upsertActionItems(user.id, d.domain, summary.actions.map((x) => ({ title: x.action, why: x.why, impact: x.impact, effort: x.effort, key: actionKey(x.action) }))).catch((e) => console.error("[geo-summary] işler kaydedilemedi", e));
     return NextResponse.json({ summary });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Özet üretilemedi" }, { status: e instanceof QuotaError ? 402 : 500 });

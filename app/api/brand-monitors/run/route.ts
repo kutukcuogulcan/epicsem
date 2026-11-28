@@ -6,6 +6,8 @@ import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
 import { executeGeoRun } from "@/lib/geo-run";
+import { loadReportData } from "@/lib/geo-report-data";
+import { writeSummary } from "@/lib/geo-summary-write";
 import { parsePromptLine } from "@/lib/prompt-line";
 import type { EngineId } from "@/types";
 
@@ -49,6 +51,9 @@ export async function POST(req: NextRequest) {
       try {
         results.push({ ok: true, ...(await rerun(s.userId, s.brandDomain, s.prompts)) });
         await markMonitorRun(s.userId, s.brandDomain, null);
+        // Rapor açıldığında "ne değişti, ne yapmalı" hazır olsun: haftalık test başına 1 AI sorgusu. Hata testi bozmaz.
+        const d = await loadReportData(s.userId, s.brandDomain).catch(() => null);
+        if (d && !d.demo) await writeSummary(s.userId, d).catch((e) => console.error(`[brand-monitors/run] özet ${s.brandDomain}:`, e instanceof Error ? e.message : e));
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Çalıştırılamadı";
         console.error(`[brand-monitors/run] ${s.brandDomain}:`, msg);

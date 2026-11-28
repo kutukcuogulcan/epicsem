@@ -17,8 +17,8 @@ export interface ReportData {
 }
 
 /** Aktif projenin son GEO testi: kodla rapor + önceki testle fark (rakipler/alt markalar proje ayarından). */
-export async function loadReportData(userId: number): Promise<ReportData | null> {
-  const p = await getActiveProject(userId);
+export async function loadReportData(userId: number, domain?: string): Promise<ReportData | null> {
+  const p = await getActiveProject(userId, domain);
   const geo = p ? ((await getLatestGeoRunFull(userId, p.domain)) ?? (await getLatestGeoRunFull(userId, `www.${p.domain}`))) : await getLatestGeoRunFull(userId);
   if (!geo) return null;
   const own = { name: geo.brand.name, domain: geo.brand.domain, aliases: p?.aliases ?? [] };
