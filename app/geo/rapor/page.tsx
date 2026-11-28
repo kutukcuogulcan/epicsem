@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actionLabel, type GeoReport } from "@/lib/geo-report";
 import type { RunDiff } from "@/lib/geo-diff";
-import { EngineDot } from "@/components/tool/MonitorBits";
+import { ENGINE_META, EngineDot } from "@/components/tool/MonitorBits";
 import { Opportunities } from "@/components/tool/AnalystTab";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { writeGapHref } from "@/lib/geo-loss";
@@ -309,7 +309,7 @@ function Changes({ diff, prevAt }: { diff: RunDiff; prevAt: string }) {
                       <span className="mt-0.5"><EngineDot engine={x.engine} size={16} /></span>
                       <span>
                         <span className="text-ink">{x.prompt}</span>
-                        <span className="block text-xs text-sub">{STATUS[x.from].label} → {STATUS[x.to].label}{x.extra ? ` · ${x.extra}` : ""}</span>
+                        <span className="block text-xs text-sub">{ENGINE_META[x.engine]?.name ?? x.engine}: {STATUS[x.from].label} → {STATUS[x.to].label}{x.extra ? ` · ${x.extra}` : ""}</span>
                       </span>
                     </li>
                   ))}

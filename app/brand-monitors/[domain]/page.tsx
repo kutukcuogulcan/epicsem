@@ -5,7 +5,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader, UnderlineTabs, ErrorBlock, PageSkeleton } from "@/components/ui";
-import PromptResults from "@/components/tool/PromptResults";
+import PromptResults, { leaderOf } from "@/components/tool/PromptResults";
 import { ENGINE_META, EngineDot, ScoreRing, SentimentBar, netSentiment, sentimentLabel } from "@/components/tool/MonitorBits";
 
 interface Resp {
@@ -269,7 +269,7 @@ export default function MonitorDetailPage({ params }: { params: Promise<{ domain
         ]}
       />
 
-      {tab === "prompts" && <PromptResults prompts={d.prompts} brandName={d.brand.name} runAt={d.lastRunAt} />}
+      {tab === "prompts" && <PromptResults prompts={d.prompts.map((p) => ({ ...p, leader: leaderOf(p.responses) }))} brandName={d.brand.name} runAt={d.lastRunAt} />}
 
       {tab === "visibility" && (
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">

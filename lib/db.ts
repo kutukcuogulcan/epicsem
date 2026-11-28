@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { parsePromptLine } from "./prompt-line";
 import type {
   BulkImportResult,
   CmsConnection,
@@ -827,6 +828,11 @@ export async function saveGeoRun(userId: number, params: {
 }
 
 /** En son (ayrıntıları saklanmış) GEO testi — rakip kartları ve fırsatlar sekmesi için. */
+/** Eski kayıtlarda konu sorunun içinde kalmış ("Konu: soru", konu "Genel"): okurken konuyu çıkar, metne dokunma (trend aynı soruyla sürsün). */
+function withTopics(runs: GeoRunResult[]): GeoRunResult[] {
+  return runs.map((r) => (r.topic && r.topic !== "Genel" ? r : { ...r, topic: parsePromptLine(r.promptText).topic }));
+}
+
 export async function getLatestGeoRunFull(userId: number, brandDomain?: string): Promise<{
   createdAt: string;
   brand: { name: string; domain: string };
@@ -855,7 +861,7 @@ export async function getLatestGeoRunFull(userId: number, brandDomain?: string):
     summaries,
     sourceDistribution: JSON.parse(row.source_distribution_json || "[]"),
     topicBreakdown: JSON.parse(row.topic_breakdown_json || "[]"),
-    runs: JSON.parse(row.runs_json || "[]"),
+    runs: withTopics(JSON.parse(row.runs_json || "[]")),
   };
 }
 
@@ -3276,7 +3282,7 @@ export async function getGeoRunForCompare(userId: number, brandDomain: string, b
       ORDER BY (created_at <= $3::timestamptz - interval '6 days') DESC, created_at DESC LIMIT 1`,
     [userId, brandDomain, beforeIso]
   );
-  return row ? { createdAt: toIso(row.created_at), runs: JSON.parse(row.runs_json || "[]") } : null;
+  return row ? { createdAt: toIso(row.created_at), runs: withTopics(JSON.parse(row.runs_json || "[]")) } : null;
 }
 
 // ---------------- GEO iş takibi (öncelikli işler: yapılıyor / yapıldı) ----------------

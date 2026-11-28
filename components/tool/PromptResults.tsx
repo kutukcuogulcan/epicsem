@@ -8,6 +8,7 @@
  *    geçen markalar, her motorun cevabı (puan halkası + duygu çubuğu, tıklayınca tam metin ve kaynaklar)
  *  - RunProgress: test çalışırken prompt × motor ilerleme görünümü
  */
+import { parsePromptLine } from "@/lib/prompt-line";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Drawer } from "@/components/ui";
@@ -52,6 +53,19 @@ export interface RawRun {
   citations: { url: string; domain: string; isOwnDomain: boolean }[];
   searchQueries?: string[];
 }
+/** Cevaplarda en sık ilk sırada anılan marka (her cevapta metinde ilk geçen takip edilen marka). */
+export function leaderOf(responses: { text: string; mentions: string[] }[]): string | null {
+  const firsts = new Map<string, number>();
+  for (const r of responses) {
+    const low = r.text.toLocaleLowerCase("tr");
+    const first = r.mentions
+      .map((n) => ({ n, at: low.indexOf(n.toLocaleLowerCase("tr")) }))
+      .filter((x) => x.at >= 0)
+      .sort((a, b) => a.at - b.at)[0];
+    if (first) firsts.set(first.n, (firsts.get(first.n) ?? 0) + 1);
+  }
+  return [...firsts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function groupRuns(runs: RawRun[], brandNames: string[]): PromptGroup[] {
   const names = [...new Set(brandNames.map((n) => n.trim()).filter(Boolean))];
@@ -71,20 +85,11 @@ export function groupRuns(runs: RawRun[], brandNames: string[]): PromptGroup[] {
       citations: (r.citations ?? []).slice(0, 8),
       searchQueries: r.searchQueries,
     }));
-    const firsts = new Map<string, number>();
-    for (const r of responses) {
-      const low = r.text.toLocaleLowerCase("tr");
-      const first = r.mentions
-        .map((n) => ({ n, at: low.indexOf(n.toLocaleLowerCase("tr")) }))
-        .filter((x) => x.at >= 0)
-        .sort((a, b) => a.at - b.at)[0];
-      if (first) firsts.set(first.n, (firsts.get(first.n) ?? 0) + 1);
-    }
-    const leader = [...firsts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    const leader = leaderOf(responses);
     return {
       leader,
       text,
-      topic: rs[0].topic ?? "Genel",
+      topic: rs[0].topic && rs[0].topic !== "Genel" ? rs[0].topic : parsePromptLine(text).topic, // eski kayıtlarda konu sorunun içinde
       branded: !!rs[0].branded,
       visibility: rs.filter((r) => r.mentioned).length / rs.length,
       sentiment: avg(rs.map((r) => r.sentiment).filter((s): s is number => s != null)),
