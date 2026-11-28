@@ -6,6 +6,7 @@ import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
 import { executeGeoRun } from "@/lib/geo-run";
+import { parsePromptLine } from "@/lib/prompt-line";
 import type { EngineId } from "@/types";
 
 export const maxDuration = 300;
@@ -16,12 +17,14 @@ async function rerun(userId: number, domain: string, fixed?: { text: string; top
   if (!last || !last.runs.length) throw new Error("Bu marka için tekrar çalıştırılacak bir test yok — önce GEO testini bir kez çalıştır.");
   const seen = new Set<string>();
   // Otomatik izlemede sabit soru seti (schedule.prompts); yoksa son testin bütün soruları.
-  let prompts: { text: string; topic: string }[] = fixed?.length ? fixed : [];
+  // Eski kayıtlarda konu sorunun içinde kalmış olabilir ("Konu: soru", konu "Genel"): konuyu çıkar, metne dokunma (trend aynı soruyla sürsün).
+  const withTopic = (text: string, topic?: string) => ({ text, topic: topic && topic !== "Genel" ? topic : parsePromptLine(text).topic });
+  let prompts: { text: string; topic: string }[] = fixed?.length ? fixed.map((p) => withTopic(p.text, p.topic)) : [];
   if (!prompts.length)
     for (const r of last.runs) {
       if (seen.has(r.promptText)) continue;
       seen.add(r.promptText);
-      prompts.push({ text: r.promptText, topic: r.topic || "Genel" });
+      prompts.push(withTopic(r.promptText, r.topic));
     }
   const engines = [...new Set(last.runs.map((r) => r.engine))] as EngineId[];
   // Projenin güncel rakipleri ve alt markaları (son testten sonra eklenmiş olabilir) kullanılır.

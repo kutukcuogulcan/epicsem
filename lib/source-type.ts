@@ -6,6 +6,7 @@ export function isRetailSource(domain: string, urls: string[]): boolean {
   const d = domain.replace(/^www\./i, "").toLowerCase();
   if (RETAIL_DOMAINS.some((r) => d === r || d.endsWith("." + r))) return true;
   if (/(shop|store|magaza|mağaza|sepet|market(?!ing))/.test(d.split(".")[0])) return true; // "marketing" ajansları değil
-  const sig = urls.filter((u) => /(fiyat|en-ucuz|sepet|\/urun|\/ürün|\/product|-p-\d|\/p\/\d|add-to-cart)/i.test(u)).length;
+  // "fiyat" sinyal değil: ekspertiz/kasko fiyat sayfaları ve fiyat rehberi blogları mağaza değil.
+  const sig = urls.filter((u) => /(sepet|\/urun\/|\/ürün\/|\/product\/|-p-\d|\/p\/\d|add-to-cart)/i.test(u)).length;
   return urls.length > 0 && sig * 2 >= urls.length;
 }

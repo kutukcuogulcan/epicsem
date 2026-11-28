@@ -39,6 +39,7 @@ import ImpactTab from "@/components/tool/ImpactTab";
 import FactsTab from "@/components/tool/FactsTab";
 import AnalystTab from "@/components/tool/AnalystTab";
 import EntityPresence from "@/components/tool/EntityPresence";
+import { parsePromptLine } from "@/lib/prompt-line";
 import PromptResults, { RunProgress, groupRuns } from "@/components/tool/PromptResults";
 
 interface GeoHistoryRun {
@@ -132,16 +133,6 @@ interface PromptInput {
   topic: string;
 }
 
-// "Fiyat: X ürünü ne kadar tutar?" → { topic: "Fiyat", text: "X ürünü ne kadar tutar?" }.
-// The prefix must be short (≤3 words) so a normal prompt that happens to contain a colon
-// (a URL, a ratio, a quote) isn't misread as a topic tag — falls back to "Genel" otherwise.
-function parsePromptLine(line: string): PromptInput {
-  const m = line.match(/^([^:]{1,24}):\s*(.+)$/);
-  if (m && m[1].trim().split(/\s+/).length <= 3) {
-    return { topic: m[1].trim(), text: m[2].trim() };
-  }
-  return { topic: "Genel", text: line };
-}
 
 
 const RESULTS_TABS = ["overview", "analyst", "actions", "impact", "facts", "visibility", "sentiment", "prompts", "sources", "urls", "rivals", "opportunities", "library", "entity", "perception", "readiness", "fanout", "botlog"] as const;
