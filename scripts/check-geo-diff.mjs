@@ -30,3 +30,19 @@ assert.deepEqual(d.byEngine, []);
 }
 
 console.log("check-geo-diff: ok");
+
+import { notableDrop } from "../lib/geo-diff.ts";
+{
+  const mk = (st) => ["p1", "p2", "p3", "p4", "p5"].flatMap((p, i) => ["openai", "anthropic"].map((e) => c(p, e, st(p, e, i))));
+  const before = mk(() => "won");
+  // Claude'da 3 cevap kayboldu: %100 → %70, 3 düşüş → uyarı, en çok düşen motor Claude.
+  const drop = notableDrop(diffRuns(before, mk((p, e, i) => (e === "anthropic" && i < 3 ? "lost" : "won"))));
+  assert.deepEqual(drop, { points: 30, dropped: 3, engine: "anthropic" });
+  // Tek cevaplık oynama uyarı değil.
+  assert.equal(notableDrop(diffRuns(before, mk((p, e, i) => (e === "openai" && i === 0 ? "lost" : "won")))), null);
+  // İlk sıradan "anıldı"ya inmek düşüş değil (görünürlük aynı).
+  assert.equal(notableDrop(diffRuns(before, mk(() => "mentioned"))), null);
+  // Artış uyarı değil.
+  assert.equal(notableDrop(diffRuns(mk(() => "lost"), before)), null);
+}
+console.log("check-geo-diff (notableDrop): ok");

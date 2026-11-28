@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notableDrop } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { redirect } from "next/navigation";
@@ -23,7 +24,7 @@ import OverviewPanel from "@/components/OverviewPanel";
 import UsageMeter from "@/components/UsageMeter";
 import DashboardActivityChart from "@/components/DashboardActivityChart";
 import { Card, CardHeader, StatCard } from "@/components/ui";
-import { ScoreRing } from "@/components/tool/MonitorBits";
+import { ENGINE_META, ScoreRing } from "@/components/tool/MonitorBits";
 import { publishLabel } from "@/lib/publish-state";
 import SearchLayersCard from "@/components/SearchLayersCard";
 import { pillarScores } from "@/lib/audit-insights";
@@ -79,6 +80,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
   // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
   const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;
+  // İzlenen bütün markalarda belirgin görünürlük düşüşü (son test bir öncekine göre); proje sayısı kadar sorgu.
+  const drops = (
+    await Promise.all(
+      schedules.filter((x) => x.active).map(async (x) => {
+        const r = await loadReportData(user.id, x.brandDomain).catch(() => null);
+        const drop = r?.diff && !r.demo ? notableDrop(r.diff) : null;
+        return drop && r ? { domain: r.domain, brand: r.brand, at: r.createdAt, ...drop } : null;
+      })
+    )
+  ).filter((x) => x !== null);
   const weekly = report ? await getGeoOpportunities<GeoSummary>(user.id, report.domain, summaryKey(report.createdAt)).catch(() => null) : null;
   const ownVis = lastReal?.summaries.find((s) => norm(s.domain) === domain)?.visibility ?? null;
 
@@ -183,6 +194,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <span className="font-medium text-danger-ink">Detaylar →</span>
         </Link>
       )}
+
+      {drops.map((x) => (
+        <Link key={x.domain} href={norm(x.domain) === domain ? "/geo/rapor" : `/brand-monitors/${encodeURIComponent(x.domain)}`} className="flex items-center justify-between gap-4 rounded-2xl border border-danger/30 bg-danger/5 px-5 py-3 text-sm hover:bg-danger/10">
+          <span>
+            <span className="font-medium text-danger-ink">
+              {x.brand}: AI görünürlüğü {x.points} puan düştü
+            </span>
+            <span className="text-sub">
+              {" "}
+              — {fmtDate(x.at)} testinde {x.dropped} cevapta artık anılmıyor{x.engine ? `, en çok ${ENGINE_META[x.engine]?.name ?? x.engine} tarafında` : ""}
+            </span>
+          </span>
+          <span className="whitespace-nowrap font-medium text-danger-ink">Neden düştü →</span>
+        </Link>
+      ))}
 
       {/* Metrikler */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

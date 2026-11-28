@@ -80,3 +80,15 @@ export function diffRuns(prev: Cell[], cur: Cell[]): RunDiff {
     byTopic: breakdown((c) => c.topic || "Genel"),
   };
 }
+
+/**
+ * Uyarıya değer düşüş: görünürlük en az 10 puan düştü VE en az 2 cevap "anılıyordu → anılmıyor" oldu.
+ * Tek cevaplık oynama (AI cevapları testten teste değişir) uyarı sayılmaz. En çok düşen motor da döner.
+ */
+export function notableDrop(d: RunDiff): { points: number; dropped: number; engine: string | null } | null {
+  const dropped = d.lost.filter((l) => seen(l.from) && !seen(l.to)).length;
+  const points = Math.round((d.visibilityBefore - d.visibilityAfter) * 100);
+  if (points < 10 || dropped < 2) return null;
+  const worst = [...d.byEngine].filter((x) => x.after < x.before).sort((a, b) => a.after - a.before - (b.after - b.before))[0];
+  return { points, dropped, engine: worst?.key ?? null };
+}
