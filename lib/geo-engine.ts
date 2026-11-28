@@ -170,7 +170,8 @@ const UGC_DOMAINS = ["reddit.com", "youtube.com", "quora.com", "medium.com", "x.
 const REFERENCE_HINTS = ["wikipedia.org", "britannica.com", "sozluk.gov.tr"];
 // Public-sector / official-institution domains — Kart §8's "Kamu/Kurum", kept separate from the
 // encyclopedic "Referans" bucket per the spec's 8-category split.
-const GOVERNMENT_HINTS = [".gov", ".gov.tr", ".edu", ".edu.tr", ".mil", ".mil.tr", ".bel.tr", "tubitak.gov.tr"];
+// .org.tr kamu kurumları da var (TSE, BDDK, TOBB): .gov.tr değiller ama resmi kaynak.
+const GOVERNMENT_HINTS = [".gov", ".gov.tr", ".edu", ".edu.tr", ".mil", ".mil.tr", ".bel.tr", ".k12.tr", ".pol.tr", ".tsk.tr", "tse.org.tr", "bddk.org.tr", "tobb.org.tr"];
 // A deliberately small, known-incomplete list of recognizable news/media outlets (TR + EN) —
 // "Editoryal" per Kart §8. Anything not on this list falls through to "Kurumsal"/"Diğer" below;
 // this is a heuristic seed list, not a verified classification — a manual-override UI (also
@@ -199,6 +200,7 @@ export function classifyDomain(domain: string, brandDomain: string, competitorDo
   if (REFERENCE_HINTS.some((r) => clean.endsWith(r))) return "Reference";
   if (UGC_DOMAINS.some((u) => clean.endsWith(u))) return "UGC";
   if (EDITORIAL_HINTS.some((e) => clean.endsWith(e))) return "Editorial";
+  if (/(haber|gazete|news)/.test(clean.split(".")[0])) return "Editorial"; // listede olmayan haber siteleri (otobanhaber.com.tr)
   if (!clean || clean.length < 3) return "Other";
   return "Corporate";
 }

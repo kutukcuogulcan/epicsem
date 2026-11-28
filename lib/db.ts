@@ -143,12 +143,12 @@ async function migrateGeoSummariesV2(): Promise<void> {
   await exec(`INSERT INTO _meta (k, v) VALUES ('geo_summaries_v2', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, [String(n)]);
 }
 
-/** Bir kerelik: eski testleri güncel rakipler, alt markalar ve kaynak tipleriyle (E-ticaret, alt alan adları) yeniden kur. v2: kaynak tipleri; v3: fiyat sayfaları artık E-ticaret değil. */
+/** Bir kerelik: eski testleri güncel rakipler, alt markalar ve kaynak tipleriyle (E-ticaret, alt alan adları) yeniden kur. v2: kaynak tipleri; v3: fiyat sayfaları artık E-ticaret değil; v4: .org.tr kamu kurumları, haber siteleri. */
 async function migrateGeoRebuildV2(): Promise<void> {
-  if (await one(`SELECT v FROM _meta WHERE k = 'geo_rebuild_v3'`)) return;
+  if (await one(`SELECT v FROM _meta WHERE k = 'geo_rebuild_v4'`)) return;
   const clients = await many<any>(`SELECT * FROM clients WHERE competitors_json IS NOT NULL AND competitors_json <> '[]'`);
   for (const r of clients) await rebuildGeoRuns(r.user_id, rowToClient(r)).catch(() => undefined);
-  await exec(`INSERT INTO _meta (k, v) VALUES ('geo_rebuild_v3', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, [String(clients.length)]);
+  await exec(`INSERT INTO _meta (k, v) VALUES ('geo_rebuild_v4', $1) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, [String(clients.length)]);
 }
 
 async function initSchema(): Promise<void> {
