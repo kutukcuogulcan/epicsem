@@ -13,3 +13,12 @@ assert.ok(isRetailSource("petmarket.com.tr", []));
 assert.ok(!isRetailSource("experix.com.tr", ["https://experix.com.tr/oto-ekspertiz-fiyatlari/", "https://experix.com.tr/fiyatlar/"]), "hizmet fiyat sayfası mağaza değil");
 assert.ok(!isRetailSource("allianz.com.tr", ["https://www.allianz.com.tr/tr_TR/urunler/arac-sigortalari/kasko-sigortasi.html"]), "sigorta ürünleri mağaza değil");
 console.log("check-source-type: ok");
+
+import { classifyDomain } from "../lib/source-type.ts";
+assert.equal(classifyDomain("files.tse.org.tr", "arabam.com", []), "Government", ".org.tr kamu kurumu");
+assert.equal(classifyDomain("www.bddk.org.tr", "x.com", []), "Government");
+assert.equal(classifyDomain("otobanhaber.com.tr", "x.com", []), "Editorial", "adında haber geçen site");
+assert.equal(classifyDomain("experix.com.tr", "x.com", []), "Corporate");
+assert.equal(classifyDomain("vetcenter.purina.com.tr", "purina.com.tr", []), "You", "alt alan adı sahibine ait");
+assert.equal(classifyDomain("www.sahibinden.com", "arabam.com", ["sahibinden.com"]), "Competitor");
+console.log("check-source-type (classifyDomain): ok");
