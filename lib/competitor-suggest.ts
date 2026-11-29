@@ -55,9 +55,11 @@ export function suggestCompetitors(runs: GeoRunResult[], ownDomain: string, trac
     if (/\.(org|edu)(\.[a-z]{2})?$/.test(domain) || classifyDomain(domain, own, []) !== "Corporate" || isRetailSource(domain, e.urls)) continue;
     const name = nameOf(domain);
     if (ownLabels.has(name.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]/gu, ""))) continue;
-    const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]?")}([^\\p{L}]|$)`, "u");
-    const mentioned = runs.filter((r) => re.test(r.responseText ?? "")).length;
-    // Ad büyük harfle (marka olarak) geçmeli: "ekspertiz.app" sıradan "ekspertiz" kelimesiyle sayılmasın. Hiç geçmeyen site bilgi kaynağıdır.
+    // Ad cümle ortasında büyük harfle (marka olarak) geçmeli: cümle/madde/başlık başındaki "Ekspertiz raporu…" sayılmaz,
+    // yoksa "ekspertiz.app" sıradan "ekspertiz" kelimesiyle rakip sanılır. Hiç geçmeyen site bilgi kaynağıdır.
+    const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]?")}(?=[^\\p{L}]|$)`, "gu");
+    const midSentence = (t: string) => [...t.matchAll(re)].some((m) => !/(^|[.!?:\n#*>|-]|\d\.)\s*$/.test(t.slice(0, m.index! + m[1].length)));
+    const mentioned = runs.filter((r) => midSentence(r.responseText ?? "")).length;
     if (name.length < 3 || mentioned === 0) continue;
     out.push({ name, domain, cited: e.answers.size, mentioned });
   }
