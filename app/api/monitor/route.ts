@@ -3,13 +3,17 @@ import { z } from "zod";
 import { addMonitoredPage, getLatestMonitorCheck, listMonitoredPages, removeMonitoredPage } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
+import { getActiveProject } from "@/lib/project-context";
+import { onSite } from "@/lib/on-site";
 
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
 
+  const domain = (await getActiveProject(user.id))?.domain;
   const pages = await Promise.all(
-    (await listMonitoredPages(user.id)).map(async (page) => ({
+    // Yalnızca aktif projenin sayfaları (başka projenin sayfası karışmasın).
+    (await listMonitoredPages(user.id)).filter((page) => onSite(page.url, domain)).map(async (page) => ({
       ...page,
       latestCheck: await getLatestMonitorCheck(page.id),
     }))

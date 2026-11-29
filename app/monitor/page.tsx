@@ -1,5 +1,6 @@
 "use client";
 
+import { AI_BOTS, answerBots } from "@/lib/ai-bots";
 import type { PageChange, PageSnap } from "@/lib/page-diff";
 import { useEffect, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -184,11 +185,12 @@ export default function MonitorPage() {
 
   const list = pages ?? [];
   const checked = list.filter((p) => p.latestCheck);
-  const blocked = checked.filter((p) => p.latestCheck!.blockedBots.length > 0);
+  // "AI'ya kapalı" yalnızca cevap/kaynak botları engelliyse; eğitim botu (Bytespider, GPTBot…) engeli cevapları etkilemez.
+  const blocked = checked.filter((p) => answerBots(p.latestCheck!.blockedBots).length > 0);
   const avg = (k: "score" | "aiCrawlScore") => (checked.length ? Math.round(checked.reduce((a, p) => a + p.latestCheck![k], 0) / checked.length) : null);
   const openAlerts = (alerts ?? []).filter((a) => !a.acknowledged);
   const lastCheck = checked.map((p) => p.latestCheck!.createdAt).sort().pop();
-  const shown = list.filter((p) => (f === "blocked" ? blocked.includes(p) : f === "ok" ? p.latestCheck && !p.latestCheck.blockedBots.length : f === "new" ? !p.latestCheck : true));
+  const shown = list.filter((p) => (f === "blocked" ? blocked.includes(p) : f === "ok" ? p.latestCheck && !answerBots(p.latestCheck.blockedBots).length : f === "new" ? !p.latestCheck : true));
   const selPage = list.find((p) => p.id === sel) ?? null;
   const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "");
 
@@ -202,8 +204,8 @@ export default function MonitorPage() {
     actions.push({
       kind: "Kritik",
       color: "text-danger-ink",
-      title: `${blocked.length} sayfada AI botu engelli`,
-      body: `${host(blocked[0].url)}: ${blocked[0].latestCheck!.blockedBots.slice(0, 3).join(", ")}. Bu sayfa ChatGPT/Claude cevaplarında kaynak olamaz; robots.txt ya da CDN kuralını kontrol et.`,
+      title: `${blocked.length} sayfada AI cevap botu engelli`,
+      body: `${host(blocked[0].url)}: ${answerBots(blocked[0].latestCheck!.blockedBots).slice(0, 3).map((b) => `${b} (${AI_BOTS.find((x) => x.userAgent === b)?.engine ?? "bilinmeyen"})`).join(", ")}. Bu motorlar sayfayı okuyamaz, cevaplarında kaynak gösteremez; robots.txt ya da CDN kuralını kontrol et.`,
       cta: <button type="button" onClick={() => openPage(blocked[0].id)} className={BTN2}>Detayı aç</button>,
     });
   const unchecked = list.filter((p) => !p.latestCheck);
@@ -291,7 +293,7 @@ export default function MonitorPage() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
             {([
               ["İzlenen sayfa", String(list.length), "", `${checked.length} kontrol edildi`, ""],
-              ["AI'ya kapalı", String(blocked.length), `/${checked.length || list.length}`, "en az bir bot engelli", blocked.length ? "text-danger-ink" : "text-seo-ink"],
+              ["AI'ya kapalı", String(blocked.length), `/${checked.length || list.length}`, "en az bir cevap botu engelli", blocked.length ? "text-danger-ink" : "text-seo-ink"],
               ["Ort. AXO", avg("aiCrawlScore") !== null ? String(avg("aiCrawlScore")) : "—", "/100", "AI erişim puanı", ""],
               ["Ort. SEO", avg("score") !== null ? String(avg("score")) : "—", "/100", "teknik puan", ""],
               ["Açık uyarı", String(openAlerts.length), "", "onaylanmamış", openAlerts.length ? "text-danger-ink" : ""],
@@ -357,8 +359,10 @@ export default function MonitorPage() {
                       <td className="py-2.5 pr-3">
                         {!c ? (
                           <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-sub">Kontrol edilmedi</span>
+                        ) : answerBots(c.blockedBots).length ? (
+                          <span className="rounded-md bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger-ink">{answerBots(c.blockedBots).length} cevap botu engelli</span>
                         ) : c.blockedBots.length ? (
-                          <span className="rounded-md bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger-ink">{c.blockedBots.length} bot engelli</span>
+                          <span className="rounded-md bg-seo/10 px-2 py-0.5 text-xs font-medium text-seo-ink" title={`Yalnızca eğitim botu engelli: ${c.blockedBots.join(", ")}`}>AI&apos;ya açık · eğitim botu kapalı</span>
                         ) : (
                           <span className="rounded-md bg-seo/10 px-2 py-0.5 text-xs font-medium text-seo-ink">AI&apos;ya açık</span>
                         )}
@@ -410,11 +414,15 @@ export default function MonitorPage() {
                   <div>
                     <div className="mb-1.5 text-xs font-medium text-sub">Engellenen botlar</div>
                     <div className="flex flex-wrap gap-1.5">
-                      {selPage.latestCheck.blockedBots.map((b) => (
-                        <span key={b} className="rounded-md bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger-ink">
-                          {b}
-                        </span>
-                      ))}
+                      {selPage.latestCheck.blockedBots.map((b) => {
+                        const def = AI_BOTS.find((x) => x.userAgent === b);
+                        const training = def?.role === "training";
+                        return (
+                          <span key={b} title={def?.purpose} className={`rounded-md px-2 py-0.5 text-xs font-medium ${training ? "bg-muted text-sub" : "bg-danger/10 text-danger-ink"}`}>
+                            {b}{def ? ` · ${def.engine}${training ? ", yalnızca eğitim" : ""}` : ""}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 )}

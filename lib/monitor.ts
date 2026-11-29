@@ -1,5 +1,6 @@
 import { runSeoAudit } from "./seo-audit";
 import { diffSnaps, snapOf } from "@/lib/page-diff";
+import { answerBots } from "@/lib/ai-bots";
 import { safeFetch } from "@/lib/safe-fetch";
 import {
   createAlert,
@@ -49,8 +50,8 @@ export async function checkMonitoredPage(page: MonitoredPage): Promise<CheckResu
   // Önceki kontrolde anlık görüntü yoksa (eski kayıt) yalnızca bot engelleri karşılaştırılabilir.
   const changes = previous?.snapshot
     ? diffSnaps(previous.snapshot, snapshot)
-    : previous && newlyBlocked.length
-      ? [{ text: `robots.txt şu AI botlarını yeni engelledi: ${newlyBlocked.join(", ")}. Bu motorlar sayfayı artık okuyamaz.`, verdict: "kötü" as const, critical: true }]
+    : previous && answerBots(newlyBlocked).length
+      ? [{ text: `robots.txt şu AI botlarını yeni engelledi: ${answerBots(newlyBlocked).join(", ")}. Bu motorlar sayfayı artık okuyamaz.`, verdict: "kötü" as const, critical: true }]
       : [];
   await saveMonitorCheck(page.id, audit.score, audit.aiCrawlScore, blockedBots, snapshot, changes);
 

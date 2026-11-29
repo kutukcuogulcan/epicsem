@@ -1,3 +1,4 @@
+import { answerBots } from "./ai-bots.ts";
 import type { SeoAuditResult } from "../types";
 
 /**
@@ -69,7 +70,10 @@ export function diffSnaps(prev: PageSnap, cur: PageSnap): PageChange[] {
   if (added.length) add(`Yapılandırılmış veri eklendi: ${added.join(", ")}.`, "iyi");
   const nb = cur.blockedBots.filter((b) => !prev.blockedBots.includes(b));
   const ub = prev.blockedBots.filter((b) => !cur.blockedBots.includes(b));
-  if (nb.length) add(`robots.txt şu AI botlarını yeni engelledi: ${nb.join(", ")}. Bu motorlar sayfayı artık okuyamaz.`, "kötü", true);
+  const nbAnswer = answerBots(nb);
+  if (nbAnswer.length) add(`robots.txt şu AI botlarını yeni engelledi: ${nbAnswer.join(", ")}. Bu motorlar sayfayı artık okuyamaz, cevaplarda kaynak gösteremez.`, "kötü", true);
+  const nbTraining = nb.filter((b) => !nbAnswer.includes(b));
+  if (nbTraining.length) add(`Yalnızca model eğitimi botu engellendi: ${nbTraining.join(", ")}. AI cevaplarında kaynak olmayı etkilemez.`, "bilgi");
   if (ub.length) add(`Şu AI botlarının engeli kalktı: ${ub.join(", ")}.`, "iyi");
   if (cur.score - prev.score >= 10) add(`Denetim puanı yükseldi: ${prev.score} → ${cur.score}.`, "iyi");
   if (prev.score - cur.score >= 10) add(`Denetim puanı düştü: ${prev.score} → ${cur.score}.`, "kötü");

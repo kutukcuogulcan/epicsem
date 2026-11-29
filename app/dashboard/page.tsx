@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { onSite } from "@/lib/on-site";
 import { notableDrop } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
@@ -15,6 +16,7 @@ import {
   listCmsConnections,
   listContentDrafts,
   getGeoOpportunities,
+  listAlerts,
   listGeoBrands,
   listGeoRunsForOverview,
   listMonitorSchedules,
@@ -77,6 +79,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const overviewRuns = selectedBrand ? await listGeoRunsForOverview(user.id, selectedBrand.brandDomain, 90) : [];
   // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
   const audit = domain ? await getLatestAuditForHost(user.id, domain).catch(() => null) : null;
+  // Sayfa İzleme uyarıları yalnızca bu projenin sayfalarından (tıklayınca açılan liste de öyle).
+  const projAlerts = (await listAlerts(user.id).catch(() => [])).filter((x) => onSite(x.url, domain)).length;
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
   // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
   const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;
@@ -185,10 +189,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
-      {summary.activeAlerts > 0 && (
+      {projAlerts > 0 && (
         <Link href="/monitor" className="flex items-center justify-between gap-4 rounded-2xl border border-danger/30 bg-danger/5 px-5 py-3 text-sm hover:bg-danger/10">
           <span>
-            <span className="font-medium text-danger-ink">{summary.activeAlerts} bekleyen uyarı</span>
+            <span className="font-medium text-danger-ink">{projAlerts} bekleyen uyarı</span>
             <span className="text-sub"> — izlenen sayfalarda kritik değişiklik var (noindex, başlık, içerik ya da AI bot engeli)</span>
           </span>
           <span className="font-medium text-danger-ink">Detaylar →</span>

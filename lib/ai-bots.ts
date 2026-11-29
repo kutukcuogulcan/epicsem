@@ -45,3 +45,9 @@ export const AI_BOTS: AiBotDef[] = [
   { userAgent: "MistralAI-User", engine: "Mistral", role: "fetch", purpose: "Le Chat on-demand fetch" },
 ];
 
+
+/** Engelli botlardan AI cevaplarını etkileyenler (kaynak/canlı okuma botları). Yalnızca eğitim botu (GPTBot, Bytespider, CCBot…)
+ * engellemek bilinçli bir tercih olabilir ve ChatGPT/Claude cevaplarında kaynak olmayı engellemez. Listede olmayan bot temkinle sayılır. */
+export function answerBots(blocked: string[]): string[] {
+  return blocked.filter((b) => AI_BOTS.find((x) => x.userAgent.toLowerCase() === b.toLowerCase())?.role !== "training");
+}
