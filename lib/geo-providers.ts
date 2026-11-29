@@ -245,10 +245,11 @@ class GoogleProvider implements LlmProvider {
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
     // Model Google tarafında kapatıldıysa (404) güncel modele geçer (lib/gemini.ts).
-    const { data, model } = await geminiGenerate(
+    const call = (search: boolean) =>
+      geminiGenerate(
       {
         contents: [{ parts: [{ text: prompt }] }],
-        ...(options?.search ? { systemInstruction: { parts: [{ text: SEARCH_HINT }] }, tools: [{ google_search: {} }] } : {}),
+        ...(search ? { systemInstruction: { parts: [{ text: SEARCH_HINT }] }, tools: [{ google_search: {} }] } : {}),
         generationConfig: {
           ...(options?.temperature != null ? { temperature: options.temperature } : {}),
           ...(options?.json ? { responseMimeType: "application/json" } : {}),
@@ -257,6 +258,14 @@ class GoogleProvider implements LlmProvider {
       },
       { preferred: options?.model ?? this.defaultModel }
     );
+    // Google araması (grounding) ücretsiz katmanda kotasız olabiliyor (429): aramasız cevap yine alınır, kaynak listesi boş kalır.
+    const { data, model } = await call(!!options?.search).catch((e) => {
+      if (options?.search && /\b429\b/.test(String(e?.message))) {
+        console.warn("[gemini] arama kotası yok (429), aramasız deneniyor");
+        return call(false);
+      }
+      throw e;
+    });
     const text = data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
     if (!options?.search) return { text, model, truncated: data.candidates?.[0]?.finishReason === "MAX_TOKENS" };
     // Google araması kaynakları yönlendirme bağlantısı olarak gelir; gerçek adrese çözülür.

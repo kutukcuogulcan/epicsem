@@ -5,7 +5,8 @@
  * Kapalı çıkan model süreç boyunca bir daha denenmez.
  */
 
-const FALLBACKS = ["gemini-2.5-flash", "gemini-3.8-flash"];
+// "-latest" takma adları Google'ın o anki güncel modeline gider (yeni anahtarlarda eski model adları kapanabiliyor).
+const FALLBACKS = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest"];
 const unavailable = new Set<string>();
 
 export function geminiModelCandidates(preferred?: string): string[] {
@@ -27,6 +28,11 @@ export async function geminiGenerate(body: unknown, opts: { preferred?: string; 
     if (res.status === 404) {
       unavailable.add(model);
       lastErr = `Google AI API error: 404 ${(await res.text()).slice(0, 200)}`;
+      continue;
+    }
+    // 429: bu modelin (ücretsiz katmanda) kotası yok/bitti; sıradaki model denenir. Kalıcı işaretlenmez, kota yenilenir.
+    if (res.status === 429) {
+      lastErr = `Google AI API error: 429 ${(await res.text()).slice(0, 300)}`;
       continue;
     }
     if (!res.ok) throw new Error(`Google AI API error: ${res.status} ${(await res.text()).slice(0, 300)}`);
