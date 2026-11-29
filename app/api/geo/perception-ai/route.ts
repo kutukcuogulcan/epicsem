@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { parsePerception, perceptionPrompt, pickAnswers, type PerceptionAi } from "@/lib/perception-ai";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception2:${at}`; // 2: alt markalar kendi markaya bağlanıyor
+const keyOf = (at: string) => `perception3:${at}`; // 3: konu başına bütün markalar
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);

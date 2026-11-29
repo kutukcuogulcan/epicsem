@@ -52,6 +52,7 @@ Markam: ${own}${ownAliases.length ? ` (alt markaları / ürün adları da markam
 1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
 2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
 
+KARŞILAŞTIRMA: Her konuda, o konuda cevaplarda anılan HER markayı (markam ve rakipler) ayrı satır yaz; tek markalık konu seçme, birden çok markanın anıldığı konuları seç.
 KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
 Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","quote":"","answer":0}]}
 
