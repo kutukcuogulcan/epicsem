@@ -31,8 +31,10 @@ export const nameOf = (domain: string) => {
   return label.split(/[-_]/).filter(Boolean).map((w) => w[0].toLocaleUpperCase("tr") + w.slice(1)).join(" ");
 };
 
-export function suggestCompetitors(runs: GeoRunResult[], ownDomain: string, tracked: string[], limit = 6): CompetitorSuggestion[] {
+export function suggestCompetitors(runs: GeoRunResult[], ownDomain: string, tracked: string[], limit = 6, ownNames: string[] = []): CompetitorSuggestion[] {
   const own = clean(ownDomain);
+  // Markanın başka ülke sitesi (marka.com ↔ marka.com.tr) ve alt markaları rakip değildir.
+  const ownLabels = new Set([nameOf(own), ...ownNames].map((n) => n.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]/gu, "")));
   const skip = [own, ...tracked.map(clean)].filter(Boolean);
   const isSkipped = (d: string) => skip.some((s) => d === s || d.endsWith(`.${s}`) || s.endsWith(`.${d}`));
   const by = new Map<string, { urls: string[]; answers: Set<number> }>();
@@ -49,11 +51,13 @@ export function suggestCompetitors(runs: GeoRunResult[], ownDomain: string, trac
   const out: CompetitorSuggestion[] = [];
   for (const [domain, e] of by) {
     if (e.answers.size < 2) continue;
-    if (classifyDomain(domain, own, []) !== "Corporate" || isRetailSource(domain, e.urls)) continue;
+    // .org / .edu: dernek, kurum, standart kuruluşu → bilgi kaynağı, rakip değil.
+    if (/\.(org|edu)(\.[a-z]{2})?$/.test(domain) || classifyDomain(domain, own, []) !== "Corporate" || isRetailSource(domain, e.urls)) continue;
     const name = nameOf(domain);
-    const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]?")}([^\\p{L}]|$)`, "iu");
+    if (ownLabels.has(name.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]/gu, ""))) continue;
+    const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]?")}([^\\p{L}]|$)`, "u");
     const mentioned = runs.filter((r) => re.test(r.responseText ?? "")).length;
-    // Adı metinde hiç geçmeyen site rakip değil, bilgi kaynağıdır (ör. bir blog).
+    // Ad büyük harfle (marka olarak) geçmeli: "ekspertiz.app" sıradan "ekspertiz" kelimesiyle sayılmasın. Hiç geçmeyen site bilgi kaynağıdır.
     if (name.length < 3 || mentioned === 0) continue;
     out.push({ name, domain, cited: e.answers.size, mentioned });
   }

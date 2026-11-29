@@ -14,4 +14,11 @@ assert.deepEqual(s.map((x) => x.domain), ["royal-canin.com.tr", "petbilgi.com"],
 assert.deepEqual(s[0], { name: "Royal Canin", domain: "royal-canin.com.tr", cited: 2, mentioned: 2 });
 assert.equal(nameOf("shop.marka.com"), "Marka");
 assert.equal(nameOf("garantibbva.com.tr"), "Garantibbva");
+{
+  const r2 = [
+    run("Ben markası ve WSAVA önerir; ekspertiz raporu alın.", ["https://ben.com.tr/x", "https://wsava.org/a", "https://ekspertiz.app/a"]),
+    run("Ben iyi; wsava kılavuzu; ekspertiz şart.", ["https://ben.com.tr/y", "https://wsava.org/b", "https://ekspertiz.app/b"]),
+  ];
+  assert.deepEqual(suggestCompetitors(r2, "ben.com", [], 6, ["Ben"]), [], "markanın kendi başka sitesi, .org kurum ve sıradan kelime olan ad önerilmez");
+}
 console.log("check-competitor-suggest: ok");

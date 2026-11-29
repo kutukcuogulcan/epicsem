@@ -12,5 +12,5 @@ export async function GET() {
   if (!p) return NextResponse.json({ suggestions: [] });
   const geo = (await getLatestGeoRunFull(user.id, p.domain)) ?? (await getLatestGeoRunFull(user.id, `www.${p.domain}`));
   if (!geo) return NextResponse.json({ suggestions: [] });
-  return NextResponse.json({ suggestions: suggestCompetitors(geo.runs, p.domain, p.competitors.map((c) => c.domain)), full: p.competitors.length >= 8 });
+  return NextResponse.json({ suggestions: suggestCompetitors(geo.runs, p.domain, p.competitors.map((c) => c.domain), 6, [p.name, geo.brand.name, ...p.aliases]), full: p.competitors.length >= 8 });
 }
