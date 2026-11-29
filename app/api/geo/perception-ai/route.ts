@@ -7,14 +7,14 @@ import { rateLimit } from "@/lib/rate-limit";
 import { parsePerception, perceptionPrompt, pickAnswers, type PerceptionAi } from "@/lib/perception-ai";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception:${at}`;
+const keyOf = (at: string) => `perception2:${at}`; // 2: alt markalar kendi markaya bağlanıyor
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);
   const geo = p ? ((await getLatestGeoRunFull(userId, p.domain)) ?? (await getLatestGeoRunFull(userId, `www.${p.domain}`))) : await getLatestGeoRunFull(userId);
   if (!geo) return null;
   const rivals = (p?.competitors.length ? p.competitors : geo.competitors).map((c) => c.name).slice(0, 6);
-  return { geo, own: geo.brand.name, rivals };
+  return { geo, own: geo.brand.name, rivals, aliases: p?.aliases ?? [] };
 }
 
 /** GET — son test için kayıtlı AI algı analizi (yoksa null). POST — üret ve kaydet (1 AI sorgusu, test başına bir kez). */
@@ -37,11 +37,11 @@ export async function POST() {
   const brands = [l.own, ...l.rivals];
   const answers = pickAnswers(
     l.geo.runs.map((r) => ({ engine: r.engine, prompt: r.promptText, text: r.responseText ?? "", sources: [...new Set((r.citations ?? []).map((c) => c.domain))] })),
-    brands
+    [...brands, ...l.aliases]
   );
   if (!answers.length) return NextResponse.json({ error: "Bu testte takip edilen markaların geçtiği cevap yok." }, { status: 400 });
   try {
-    const perception = parsePerception(await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers)), answers, brands);
+    const perception = parsePerception(await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers, l.aliases)), answers, brands, l.aliases);
     await saveGeoOpportunities(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt), perception);
     return NextResponse.json({ perception });
   } catch (e) {

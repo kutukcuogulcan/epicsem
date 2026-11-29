@@ -44,10 +44,10 @@ export function pickAnswers(answers: PerceptionAnswer[], brands: string[], max =
     .map((a) => ({ ...a, text: a.text.slice(0, chars) }));
 }
 
-export function perceptionPrompt(own: string, rivals: string[], answers: PerceptionAnswer[]): string {
+export function perceptionPrompt(own: string, rivals: string[], answers: PerceptionAnswer[], ownAliases: string[] = []): string {
   const list = answers.map((a, i) => `[${i}] (${a.engine}) Soru: ${a.prompt}\n${a.text}`).join("\n\n");
   return `Aşağıda AI asistanlarının gerçek cevapları var. Görevin: bu cevaplara göre markaların nasıl anlatıldığını çıkarmak.
-Markam: ${own}. Rakipler: ${rivals.join(", ") || "yok"}.
+Markam: ${own}${ownAliases.length ? ` (alt markaları / ürün adları da markamdır: ${ownAliases.join(", ")}; bunlar için brand alanına "${own}" yaz)` : ""}. Rakipler: ${rivals.join(", ") || "yok"}.
 
 1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
 2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
@@ -63,9 +63,18 @@ const STANCES: Stance[] = ["olumlu", "nötr", "olumsuz"];
 const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 
 /** AI çıktısını doğrular: bilinmeyen marka, geçersiz durum, cevapta bulunmayan alıntı → atılır. */
-export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brands: string[]): PerceptionAi {
+/** brands[0] kendi marka; ownAliases (alt markalar, ör. "Pro Plan") ona bağlanır. "X Pro Plan" gibi ad + ürün adı da markaya düşer. */
+export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brands: string[], ownAliases: string[] = []): PerceptionAi {
   const r = (raw ?? {}) as { attributes?: unknown; objections?: unknown };
-  const known = new Map(brands.map((b) => [norm(b), b]));
+  const known = new Map([...brands.map((b) => [norm(b), b] as const), ...ownAliases.map((a) => [norm(a), brands[0]] as const)].filter(([k]) => k.length >= 2));
+  const resolve = (name: string) => {
+    const n = norm(name);
+    if (!n) return undefined;
+    if (known.has(n)) return known.get(n);
+    // En uzun eşleşen ad kazanır (ör. "Hill's Science Plan" → Hill's); kelime sınırıyla, "Akbank" "Bank"a düşmesin.
+    const hit = [...known.keys()].filter((k) => new RegExp(`(^|[^\\p{L}])${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`, "u").test(n)).sort((a, b) => b.length - a.length)[0];
+    return hit ? known.get(hit) : undefined;
+  };
   const at = (i: unknown) => (typeof i === "number" && Number.isInteger(i) && answers[i] ? answers[i] : null);
   const grounded = (quote: string, a: PerceptionAnswer | null) => !!a && quote.length >= 8 && norm(a.text).includes(norm(quote));
 
@@ -76,7 +85,7 @@ export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brand
     const rows: AttributeRow["brands"] = [];
     for (const b of Array.isArray((x as { brands?: unknown })?.brands) ? ((x as { brands: unknown[] }).brands) : []) {
       const o = b as { brand?: unknown; stance?: unknown; quote?: unknown; answer?: unknown };
-      const brand = known.get(norm(str(o.brand, 80)));
+      const brand = resolve(str(o.brand, 80));
       const stance = STANCES.find((s) => s === str(o.stance, 10).toLocaleLowerCase("tr"));
       const quote = str(o.quote, 200);
       const a = at(o.answer);
