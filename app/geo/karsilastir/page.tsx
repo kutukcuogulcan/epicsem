@@ -1,5 +1,6 @@
 "use client";
 
+import { PageOptimize } from "@/components/tool/PageOptimize";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -141,6 +142,8 @@ function Compare() {
               )}
             </Card>
           )}
+
+          {res.own && <PageOptimize key={`${res.rival.url}|${res.own.url}`} rival={res.rival.url} own={res.own.url} />}
 
           <div className="grid gap-5 md:grid-cols-2">
             {[res.rival, res.own].map((o, i) =>
