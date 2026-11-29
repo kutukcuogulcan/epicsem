@@ -143,7 +143,7 @@ export function CampaignsOverview({ campaigns, refreshKey = 0 }: { campaigns: Ca
   const d = useTool<CampaignData>("campaigns", refreshKey);
   if (!d) return <Skeleton />;
   const active = campaigns.filter((c) => c.status === "active").length;
-  if (!campaigns.length && !d.drafts) return <GhostChart title="Henüz autoblog yok" body="Bir autoblog kur — Rakip Boşluğu, bir RSS beslemesi ya da anahtar kelime listen düzenli olarak taslak makaleye dönüşür ve üretim burada grafikte izlenir." />;
+  if (!campaigns.length && !d.drafts) return <GhostChart title="Henüz autoblog yok" body="Bir autoblog kur — bir RSS beslemesi ya da anahtar kelime listen düzenli olarak taslak makaleye dönüşür ve üretim burada grafikte izlenir." />;
   const next = (c: CampaignLite) => {
     if (c.status !== "active") return "duraklatıldı";
     if (!c.lastRunAt) return "ilk çalıştırma bekleniyor";

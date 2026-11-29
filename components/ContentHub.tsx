@@ -46,15 +46,11 @@ const TYPE_BADGE_CLASS: Record<InputType, string> = {
   alternatives: "bg-seo/10 text-seo-ink",
 };
 
-// Quick-action cards. `direct: true` means clicking adds the input immediately
-// (server picks a real, grounded Gap Analysis finding — no form needed); otherwise
-// clicking reveals a single URL field, since that URL *is* the grounding source.
-const CARDS: { type: InputType | "youtube" | "free-tool"; title: string; hint: string; direct?: boolean; disabled?: boolean }[] = [
-  { type: "seo-gap", title: "SEO Makale Ekle", hint: "Son Rakip Boşluğu bulgusundan", direct: true },
+// Quick-action cards: clicking reveals a single URL field, since that URL *is* the grounding source.
+const CARDS: { type: InputType | "youtube" | "free-tool"; title: string; hint: string; disabled?: boolean }[] = [
   { type: "news", title: "Haber Temelli Yazı", hint: "Gerçek bir haber URL'si" },
   { type: "comparison", title: "Rakip Karşılaştırması", hint: "Rakip sayfa URL'si" },
   { type: "alternatives", title: "Rakip Alternatifleri", hint: "Rakip sayfa URL'si" },
-  { type: "listicle", title: "Liste Yazısı", hint: "Son Rakip Boşluğu bulgusundan", direct: true },
   { type: "youtube", title: "YouTube → Blog Yazısı", hint: "Yakında", disabled: true },
   { type: "free-tool", title: "Ücretsiz Araç Şablonu", hint: "Yakında", disabled: true },
 ];
@@ -170,29 +166,6 @@ export default function ContentHub() {
   const generationsCount = drafts?.length ?? 0;
   const publicationsCount = useMemo(() => drafts?.filter((d) => d.status === "published-to-wp").length ?? 0, [drafts]);
 
-  async function addDirect(type: "seo-gap" | "listicle") {
-    setAddingType(type);
-    setError(null);
-    try {
-      const res = await fetch("/api/content-inputs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand, type }),
-      });
-      if (res.status === 401) {
-        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
-        return;
-      }
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Eklenemedi");
-      setInputs((prev) => [data.input, ...(prev ?? [])]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Bir şeyler ters gitti");
-    } finally {
-      setAddingType(null);
-    }
-  }
-
   async function addUrlInput(type: "news" | "comparison" | "alternatives") {
     if (!urlValue.trim()) {
       setError("Bir URL girin.");
@@ -222,12 +195,8 @@ export default function ContentHub() {
     }
   }
 
-  function onCardClick(type: InputType | "youtube" | "free-tool", direct?: boolean, disabled?: boolean) {
+  function onCardClick(type: InputType | "youtube" | "free-tool", disabled?: boolean) {
     if (disabled) return;
-    if (direct) {
-      addDirect(type as "seo-gap" | "listicle");
-      return;
-    }
     setError(null);
     setUrlValue("");
     setOpenFormType(openFormType === type ? null : (type as InputType));
@@ -277,8 +246,8 @@ export default function ContentHub() {
         <div>
           <h2 className="font-bold">İçerik kaynakları</h2>
           <p className="text-xs text-ink/60 mt-0.5">
-            Her giriş gerçek bir kaynağa dayanır — ya en son Rakip Boşluğu bulgunuza, ya da sizin verdiğiniz gerçek
-            bir URL&apos;ye. Hiçbir başlık veya sayı uydurulmaz.
+            Her giriş sizin verdiğiniz gerçek bir URL&apos;ye dayanır; hiçbir başlık veya sayı uydurulmaz. GEO&apos;da kaybettiğin
+            sorulardan yazı için GEO raporundaki &quot;Yazısını yaz&quot; bağlantısını kullan.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -302,7 +271,7 @@ export default function ContentHub() {
               key={c.type}
               type="button"
               disabled={!hasBrand || c.disabled || addingType === c.type}
-              onClick={() => onCardClick(c.type, c.direct, c.disabled)}
+              onClick={() => onCardClick(c.type, c.disabled)}
               className={`text-left rounded-lg border p-2.5 transition-colors ${
                 openFormType === c.type ? "border-accent bg-accent/5" : "border-border hover:bg-muted"
               } disabled:opacity-40 disabled:cursor-not-allowed`}

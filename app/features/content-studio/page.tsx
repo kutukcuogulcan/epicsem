@@ -19,7 +19,7 @@ const COMPARISON = {
   withItems: {
     title: "Epicsem Content Studio ile",
     items: [
-      "Rakip Boşluğu'nun bulduğu boşluk direkt brief'e dönüşür",
+      "GEO'da kaybedilen soru direkt yazı konusuna dönüşür",
       "Dayanaksız bilgi [NEEDS: ...] olarak işaretlenir, uydurulmaz",
       "Taslak otomatik WordPress veya Shopify'a gönderilir",
       "Yayınlama her zaman taslak — canlıya alma kararı sizde",
@@ -30,13 +30,13 @@ const COMPARISON = {
 export const metadata = {
   title: "Content Studio — Kaybedilen Promptlardan Yayına Hazır İçerik | Epicsem",
   description:
-    "Rakip Boşluğu'nun bulduğu içerik boşluklarını, gerçek verilere dayanan WordPress taslaklarına dönüştürün — hiçbir istatistik uydurulmaz.",
+    "GEO testinde kaybedilen soruları, gerçek verilere dayanan WordPress taslaklarına dönüştürün — hiçbir istatistik uydurulmaz.",
 };
 
 const SCENARIO_STEPS = [
   {
-    title: "Rakip Boşluğu bir boşluk bulur",
-    body: "\"En iyi mobilya markaları hangileri?\" promptunda hiçbir sayfa anılmıyor bulgusu content brief'e dönüşür.",
+    title: "GEO testi kaybedilen bir soru bulur",
+    body: "\"En iyi mobilya markaları hangileri?\" sorusunda AI markanı anmıyor; bu soru yazı konusuna dönüşür.",
   },
   {
     title: "\"Generate article\" tıklanır",
@@ -59,7 +59,7 @@ const SCENARIO_STEPS = [
 const FAQ_ITEMS = [
   {
     q: "İçerik uyduruluyor mu, nereden geliyor?",
-    a: "Hayır. Her taslak sadece Rakip Boşluğu'ndaki gerçek bir content brief'e dayanır. Modelin dayanak bulamadığı bir bilgi varsa, onu uydurmak yerine açıkça [NEEDS: ...] şeklinde işaretleyip sana bırakır.",
+    a: "Hayır. Her taslak gerçek bir konuya (GEO'da kaybedilen soru, anahtar kelime ya da verdiğin kaynak URL) ve web'deki doğrulanmış kaynaklara dayanır. Modelin dayanak bulamadığı bir bilgi varsa, onu uydurmak yerine açıkça [NEEDS: ...] şeklinde işaretleyip sana bırakır.",
   },
   {
     q: "Yayınladığımda direkt canlıya mı çıkıyor?",
@@ -76,7 +76,7 @@ const FAQ_ITEMS = [
 ];
 
 const FEATURES = [
-  { title: "Rakip Boşluğu'ndan otomatik brief", body: "Kaybedilen promptlar, doğrudan bir content brief'e ve oradan taslağa dönüşür." },
+  { title: "Kaybedilen sorudan yazı", body: "Kaybedilen promptlar, doğrudan bir content brief'e ve oradan taslağa dönüşür." },
   { title: "Uydurma yok, [NEEDS: ...] var", body: "Model dayanak bulamadığı bir bilgiyi uydurmaz, açıkça işaretleyip insana bırakır." },
   { title: "WordPress taslağı, asla canlı değil", body: "Yayınlama her zaman bir draft oluşturur — yayına alma kararı her zaman sizde." },
   { title: "Çoklu müşteri WordPress bağlantısı", body: "Her müşteri için ayrı bir WordPress bağlantısı kaydedip taslağı doğru siteye gönderin." },
