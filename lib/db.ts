@@ -89,6 +89,7 @@ function ensureSchema(): Promise<void> {
       .then(() => migrateGeoSummariesV2().catch((e) => console.error("[db] geo özet göçü başarısız:", e)))
       .then(() => sealExistingSecrets().catch((e) => console.error("[db] sır şifreleme göçü başarısız:", e)))
       .then(() => migrateGeoRebuildV2().catch((e) => console.error("[db] geo yeniden hesaplama göçü başarısız:", e)))
+      .then(() => revokeOwnerPasswordSessions().catch((e) => console.error("[db] sahip oturumları silinemedi:", e)))
       .catch((e) => {
         schemaReady = null; // bir sonraki istek yeniden denesin; geçici bir bağlantı hatası siteyi restart'a kadar düşürmesin
         throw e;
@@ -145,6 +146,13 @@ async function migrateGeoSummariesV2(): Promise<void> {
 }
 
 /** Bir kerelik: eski testleri güncel rakipler, alt markalar ve kaynak tipleriyle (E-ticaret, alt alan adları) yeniden kur. v2: kaynak tipleri; v3: fiyat sayfaları artık E-ticaret değil; v4: .org.tr kamu kurumları, haber siteleri. */
+/** Bir kerelik: sahip hesabının şifresi kodda açıktı; o şifreyle açılmış olabilecek bütün oturumlar silinir (sahip, linki yeniden açar). */
+async function revokeOwnerPasswordSessions(): Promise<void> {
+  if (await one(`SELECT v FROM _meta WHERE k = 'owner_sessions_revoked_v1'`)) return;
+  await exec(`DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email = 'demo@epicsem.local')`, []);
+  await exec(`INSERT INTO _meta (k, v) VALUES ('owner_sessions_revoked_v1', '1') ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, []);
+}
+
 async function migrateGeoRebuildV2(): Promise<void> {
   if (await one(`SELECT v FROM _meta WHERE k = 'geo_rebuild_v4'`)) return;
   const clients = await many<any>(`SELECT * FROM clients WHERE competitors_json IS NOT NULL AND competitors_json <> '[]'`);

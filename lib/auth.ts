@@ -30,7 +30,7 @@ const SESSION_DAYS = 30;
  * come back — no code or redeploy changes needed, just unset it on Render.
  */
 export const DEMO_EMAIL = "demo@epicsem.local";
-const DEMO_PASSWORD = "epicsem-demo-2026"; // also usable to log in manually via /login while open access is on
+// Hesap ilk kez oluşturulurken rastgele şifre: şifreyle giriş kapalı, giriş yalnızca sahiplenme linkiyle.
 
 export function isOpenAccessEnabled(): boolean {
   return process.env.DEMO_OPEN_ACCESS === "true";
@@ -45,7 +45,7 @@ async function getOrCreateDemoUser(): Promise<AuthUser> {
     demoUserPromise = (async () => {
       const existing = await findUserByEmail(DEMO_EMAIL);
       if (existing) return { id: existing.id, email: existing.email, name: existing.name };
-      const user = await dbCreateUser(DEMO_EMAIL, hashPassword(DEMO_PASSWORD), "Demo");
+      const user = await dbCreateUser(DEMO_EMAIL, hashPassword(randomBytes(24).toString("hex")), "Demo");
       return { id: user.id, email: user.email, name: user.name };
     })().catch((err) => {
       demoUserPromise = null; // let the next call retry instead of caching a failure forever
@@ -89,8 +89,8 @@ export async function signup(email: string, password: string, name?: string): Pr
 
 export async function login(email: string, password: string): Promise<AuthUser> {
   const normalized = email.trim().toLowerCase();
-  // Demo şifresi kodda açık; açık erişim kapalıyken demo hesabına girilemesin.
-  if (normalized === DEMO_EMAIL && !isOpenAccessEnabled()) throw new Error("E-posta veya şifre hatalı");
+  // Sahip (demo) hesabının şifresi kodda açık: bu hesaba şifreyle hiç girilemez, yalnızca gizli sahiplenme linkiyle (/api/auth/claim).
+  if (normalized === DEMO_EMAIL) throw new Error("E-posta veya şifre hatalı");
   const user = await findUserByEmail(normalized);
   if (!user || !verifyPassword(password, user.passwordHash)) {
     throw new Error("E-posta veya şifre hatalı");
