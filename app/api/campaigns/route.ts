@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getActiveProject } from "@/lib/project-context";
+import { onSite } from "@/lib/on-site";
 import { z } from "zod";
 import { campaignDraftStats, createCampaign, deleteCampaign, getCmsConnectionSecret, getFeed, listCampaigns, listCmsConnections, listFeeds, listUsedContentUrls, setCampaignStatus, updateCampaign } from "@/lib/db";
 import { keywordKey } from "@/lib/campaign";
@@ -9,7 +11,11 @@ export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const [campaigns, stats, used, feeds, connections] = await Promise.all([
-    listCampaigns(user.id),
+    // Yalnızca aktif projenin autoblog'ları (başka projeninki karışmasın).
+    listCampaigns(user.id).then(async (cs) => {
+      const domain = (await getActiveProject(user.id))?.domain;
+      return cs.filter((c) => onSite(c.brandDomain, domain));
+    }),
     campaignDraftStats(user.id),
     listUsedContentUrls(user.id),
     listFeeds(user.id),
