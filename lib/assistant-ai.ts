@@ -9,7 +9,6 @@ import { answer, type AssistantReply, type Block } from "@/lib/seo-assistant";
 const PAGES: Record<string, string> = {
   "/geo": "GEO görünürlük",
   "/geo/rapor": "GEO raporu",
-  "/brand-monitors": "Marka monitörleri",
   "/audit": "Site denetimi",
   "/import": "Site gezgini",
   "/keywords": "Anahtar kelime planlayıcı",

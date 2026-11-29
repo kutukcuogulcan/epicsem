@@ -46,7 +46,7 @@ export default function FactsTab({ runs, brand }: { runs: GeoRunResult[]; brand:
         <EmptyBlock
           title="Önce Bilgi Bankası'nı doldur"
           description="AI'ın söylediklerini neyle karşılaştıracağımızı bilmemiz gerek: fiyatlar, paketler, özellikler, kuruluş yılı, adres gibi markanla ilgili doğru bilgileri Bilgi Bankası'na yaz."
-          action={<Link href="/knowledge" className={BTN1}>Bilgi Bankası&apos;na git</Link>}
+          action={<Link href="/project#bilgi" className={BTN1}>Bilgi bankasına git</Link>}
         />
       </Card>
     );

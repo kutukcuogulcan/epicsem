@@ -1,5 +1,6 @@
 "use client";
 
+import { MonitorScheduleBar } from "@/components/tool/MonitorScheduleBar";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UnderlineTabs, Drawer, ErrorBlock, PageHeader, Card, EmptyBlock, BTN1, BTN2 } from "@/components/ui";
@@ -503,6 +504,10 @@ export default function GeoPage() {
           </div>
         }
       />
+
+      {runs?.length && brand.domain && !demoMode ? (
+        <MonitorScheduleBar domain={brand.domain.toLowerCase()} promptTotal={new Set(runs.map((r) => r.promptText)).size} engineCount={new Set(runs.map((r) => r.engine)).size} lastRunAt={restoredAt} />
+      ) : null}
 
       <Drawer isOpen={testOpen} onClose={() => setTestOpen(false)} eyebrow="GEO" title="Yeni test" subtitle="Sitenin adresini yaz — marka, rakipler ve promptlar otomatik çıkarılır, test hemen başlar." size="lg">
         {wizardOpen ? (

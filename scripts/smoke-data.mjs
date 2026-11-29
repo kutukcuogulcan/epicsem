@@ -79,7 +79,6 @@ async function check(page, path, keys = [], extra, { okEmpty = false } = {}) {
   await check("Sayfa İzleme", "/api/monitor", ["pages"]);
   await check("Entegrasyonlar", "/api/integrations", []);
   await check("Müşteriler", "/api/clients", ["clients"]);
-  await check("Marka Monitörleri", "/api/brand-monitors", ["monitors"]);
   await check("SEO Asistanı", "/api/assistant", ["sites"]);
   await check("Kullanım", "/api/usage", []);
   if (d) {
@@ -88,7 +87,7 @@ async function check(page, path, keys = [], extra, { okEmpty = false } = {}) {
     await check("Backlinkler", `/api/backlinks?site=${e}`, ["sources"], (b) => (b.site && b.site !== d ? `yanlış site: ${b.site}` : null));
     await check("İşletme Kayıtları", `/api/citations?site=${e}`, []);
     await check("URL İndeksleme", `/api/indexnow?site=${e}`, ["ready"]);
-    await check("Monitör detayı", `/api/brand-monitors/${e}`, ["prompts", "engines"], (b) => (b.brand?.domain !== d ? `yanlış marka: ${b.brand?.domain}` : null), { okEmpty: true });
+    await check("Otomatik izleme", `/api/brand-monitors/schedule?domain=${e}`, ["schedule"]);
     await check("İç linkler (Editör)", `/api/editor/links?domain=${e}`, ["pages"]);
   }
 

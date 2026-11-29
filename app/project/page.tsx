@@ -389,11 +389,6 @@ export default function ProjectSettingsPage() {
             <CardHeader
               title="Bilgi bankası"
               subtitle="Fiyatlar, politikalar, SSS, kurucu hikâyesi — AI sadece burada yazanı gerçek kabul eder."
-              action={
-                <Link href="/knowledge" className="text-sm font-medium text-accent hover:underline">
-                  Tam ekran →
-                </Link>
-              }
             />
             <div className="mt-4">
               <textarea rows={8} value={s.knowledge ?? ""} onChange={(e) => set("knowledge", e.target.value)} className={`${input} font-mono text-[13px]`} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { WritingTabs } from "@/components/tool/WritingTabs";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -182,6 +183,7 @@ export default function EditorHome({
 
   return (
     <div className="space-y-6">
+      <WritingTabs active="list" />
       <PageHeader
         title={empty ? "İlk yazını oluştur" : "Yazıların AI'da alıntılanmaya hazır mı?"}
         description={

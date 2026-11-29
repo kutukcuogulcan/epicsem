@@ -8,6 +8,15 @@ import { pickTrackedPrompts } from "@/lib/tracked-prompts";
 /** Otomatik izlemenin varsayılan sabit soru sayısı (5 / 10 / 20 seçilebilir): soru × bağlı motor kadar sorgu / çalışma. */
 const TRACKED_PROMPTS = 5;
 
+/** GET ?domain= — markanın otomatik izleme ayarı (yoksa null). */
+export async function GET(req: NextRequest) {
+  const user = await requireUser();
+  if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
+  const domain = String(req.nextUrl.searchParams.get("domain") ?? "").toLowerCase().trim();
+  const schedule = (await listMonitorSchedules(user.id)).find((s) => s.brandDomain === domain) ?? null;
+  return NextResponse.json({ schedule });
+}
+
 /** PUT { domain, active?, intervalDays? } — monitörün otomatik çalışmasını aç/kapat, sıklığını ayarla. */
 export async function PUT(req: NextRequest) {
   const user = await requireUser();

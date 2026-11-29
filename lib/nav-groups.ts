@@ -17,7 +17,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Analiz",
     items: [
-      { href: "/brand-monitors", label: "Marka Monitörleri", icon: "brandmon", badge: "YENİ" },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo" },
       { href: "/rankings", label: "Sıralama Takibi", icon: "rankings" },
       { href: "/import", label: "Site Gezgini", icon: "import" },
@@ -27,10 +26,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "İçerik",
     items: [
-      { href: "/editor", label: "Tüm Yazılar", icon: "editor" },
+      { href: "/editor", label: "Yazılar ve Takvim", icon: "editor" },
       { href: "/campaigns", label: "Autoblog", icon: "campaigns" },
-      { href: "/calendar", label: "Takvim ve Onay", icon: "calendar" },
-      { href: "/knowledge", label: "Bilgi Bankası", icon: "knowledge" },
       { href: "/content", label: "Yayın Hedefleri", icon: "content" },
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords" },
       { href: "/feeds", label: "Beslemeler", icon: "feeds" },

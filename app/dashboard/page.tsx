@@ -102,7 +102,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { done: !!proj, title: "Proje oluştur", body: "Siteni ve rakiplerini ekle.", href: "/project", cta: "Proje ekle" },
     { done: settingsFilled, title: "Markanı tanıt", body: "Ton, hedef kitle ve ürünler — AI bunlarla yazar.", href: "/project", cta: "Ayarları doldur" },
     { done: !!monitor, title: "İlk GEO testini çalıştır", body: "ChatGPT, Gemini ve Perplexity'de görünüyor musun?", href: "/geo", cta: "Testi başlat", next: { href: "/geo/rapor", cta: "Raporu aç" } },
-    { done: !!schedule?.active, title: "Monitörü otomatiğe al", body: "Görünürlüğü her hafta kendiliğinden ölç. Her test soru × motor kadar AI sorgusu harcar.", href: monitor ? `/brand-monitors/${encodeURIComponent(monitor.brandDomain)}` : "/brand-monitors", cta: "İzlemeyi aç" },
+    { done: !!schedule?.active, title: "Monitörü otomatiğe al", body: "Görünürlüğü her hafta kendiliğinden ölç. Her test soru × motor kadar AI sorgusu harcar.", href: "/geo", cta: "İzlemeyi aç" },
     { done: projDrafts.length > 0, title: "İlk yazını yaz", body: "Anahtar kelimeden konuya, plandan yazıya.", href: "/editor", cta: "Yazı yaz" },
     { done: projCampaigns.length > 0, title: "Autoblog kur", body: "Yazılar düzenli olarak kendiliğinden üretilsin.", href: "/campaigns", cta: "Autoblog kur" },
     { done: cms.length > 0, title: "Siteni bağla", body: "WordPress ya da Shopify'a tek tıkla yayınla.", href: "/content", cta: "Bağla" },
@@ -200,7 +200,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       {drops.map((x) => (
-        <Link key={x.domain} href={norm(x.domain) === domain ? "/geo/rapor" : `/brand-monitors/${encodeURIComponent(x.domain)}`} className="flex items-center justify-between gap-4 rounded-2xl border border-danger/30 bg-danger/5 px-5 py-3 text-sm hover:bg-danger/10">
+        <Link key={x.domain} href={norm(x.domain) === domain ? "/geo/rapor" : "/geo"} className="flex items-center justify-between gap-4 rounded-2xl border border-danger/30 bg-danger/5 px-5 py-3 text-sm hover:bg-danger/10">
           <span>
             <span className="font-medium text-danger-ink">
               {x.brand}: AI görünürlüğü {x.points} puan düştü
@@ -323,7 +323,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               title="Marka monitörü"
               action={
                 monitor && (
-                  <Link href={`/brand-monitors/${encodeURIComponent(monitor.brandDomain)}`} className="text-sm font-medium text-accent hover:underline">
+                  <Link href="/geo" className="text-sm font-medium text-accent hover:underline">
                     Aç →
                   </Link>
                 )

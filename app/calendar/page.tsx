@@ -1,5 +1,6 @@
 "use client";
 
+import { WritingTabs } from "@/components/tool/WritingTabs";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Drawer, ErrorBlock, PageHeader, UnderlineTabs, BTN1, BTN2, CARD, INPUT } from "@/components/ui";
@@ -394,6 +395,7 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
+      <WritingTabs active="calendar" />
       <PageHeader
         title="Bu ay ne yayınlanıyor?"
         description={
