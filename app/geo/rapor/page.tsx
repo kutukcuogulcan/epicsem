@@ -51,7 +51,7 @@ export default function GeoReportPage() {
         description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından. En üstte AI analistinin yorumu, altında cevaplardan kodla sayılan veriler.${d.demo ? " Demo verisi içerir." : ""}`}
         actions={
           <div className="flex flex-wrap gap-2 print:hidden">
-            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT} h-8 w-52`} />
+            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />
             <Link href="/geo" className={BTN2}>GEO'ya dön</Link>
             <Link href="/geo/aylik" className={BTN2}>Aylık rapor</Link>
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
