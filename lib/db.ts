@@ -215,6 +215,7 @@ async function initSchema(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS idx_geo_runs_user_domain ON geo_runs(user_id, brand_domain);
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS runs_json TEXT;
+    ALTER TABLE monitored_pages ADD COLUMN IF NOT EXISTS project_domain TEXT;
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS competitors_json TEXT;
 
     CREATE TABLE IF NOT EXISTS gap_runs (
@@ -1204,6 +1205,8 @@ export interface MonitoredPage {
   url: string;
   label: string | null;
   slackWebhook: string | null;
+  /** Hangi projenin izleme listesinde (başka sitenin sayfası da olabilir: AI'ın kaynak gösterdiği rakip sayfası). */
+  projectDomain: string | null;
   createdAt: string;
 }
 
@@ -1214,17 +1217,18 @@ function rowToMonitoredPage(row: any): MonitoredPage {
     url: row.url,
     label: row.label,
     slackWebhook: row.slack_webhook,
+    projectDomain: row.project_domain ?? null,
     createdAt: toIso(row.created_at),
   };
 }
 
-export async function addMonitoredPage(userId: number, url: string, label?: string, slackWebhook?: string): Promise<MonitoredPage> {
+export async function addMonitoredPage(userId: number, url: string, label?: string, slackWebhook?: string, projectDomain?: string | null): Promise<MonitoredPage> {
   await ensureSchema();
   const row = await one<any>(
-    `INSERT INTO monitored_pages (user_id, url, label, slack_webhook) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (user_id, url) DO UPDATE SET label = excluded.label, slack_webhook = excluded.slack_webhook
+    `INSERT INTO monitored_pages (user_id, url, label, slack_webhook, project_domain) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (user_id, url) DO UPDATE SET label = excluded.label, slack_webhook = excluded.slack_webhook, project_domain = COALESCE(excluded.project_domain, monitored_pages.project_domain)
      RETURNING *`,
-    [userId, url, label ?? null, slackWebhook ?? null]
+    [userId, url, label ?? null, slackWebhook ?? null, projectDomain ?? null]
   );
   return rowToMonitoredPage(row);
 }
@@ -1332,13 +1336,13 @@ export async function createAlert(pageId: number, message: string): Promise<void
   await exec(`INSERT INTO alerts (monitored_page_id, message) VALUES ($1, $2)`, [pageId, message]);
 }
 
-export async function listAlerts(userId: number, includeAcknowledged = false): Promise<(Alert & { url: string })[]> {
+export async function listAlerts(userId: number, includeAcknowledged = false): Promise<(Alert & { url: string; projectDomain: string | null })[]> {
   await ensureSchema();
   const sql = includeAcknowledged
-    ? `SELECT alerts.*, monitored_pages.url as page_url FROM alerts
+    ? `SELECT alerts.*, monitored_pages.url as page_url, monitored_pages.project_domain FROM alerts
        JOIN monitored_pages ON monitored_pages.id = alerts.monitored_page_id
        WHERE monitored_pages.user_id = $1 ORDER BY alerts.id DESC`
-    : `SELECT alerts.*, monitored_pages.url as page_url FROM alerts
+    : `SELECT alerts.*, monitored_pages.url as page_url, monitored_pages.project_domain FROM alerts
        JOIN monitored_pages ON monitored_pages.id = alerts.monitored_page_id
        WHERE monitored_pages.user_id = $1 AND acknowledged = 0 ORDER BY alerts.id DESC`;
   const rows = await many<any>(sql, [userId]);
@@ -1349,6 +1353,7 @@ export async function listAlerts(userId: number, includeAcknowledged = false): P
     acknowledged: !!row.acknowledged,
     createdAt: toIso(row.created_at),
     url: row.page_url,
+    projectDomain: row.project_domain ?? null,
   }));
 }
 

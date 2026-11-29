@@ -1,5 +1,6 @@
 "use client";
 
+import { WatchUrlButton } from "@/components/tool/WatchUrlButton";
 import { CompetitorSuggestions } from "@/components/tool/CompetitorSuggestions";
 import { PromptTags } from "@/components/tool/PromptTags";
 import { MonitorScheduleBar } from "@/components/tool/MonitorScheduleBar";
@@ -1065,9 +1066,7 @@ export default function GeoPage() {
         <div className="card">
           <h2 className="font-medium">URL metrikleri</h2>
           <p className="text-sm text-ink/60 mb-4">
-            Domain değil, tekil URL bazında atıf dağılımı — hangi sayfa (sadece hangi site) gerçekten kaynak
-            gösteriliyor. &ldquo;Retrievals&rdquo; (kaynak olduğu sohbet sayısı, atıf almadan) aynı nedenle henüz
-            yok — bkz. Domain sekmesindeki not.
+            AI cevaplarının tek tek hangi sayfaları kaynak gösterdiği. Rakip sayfaları dahil, bir sayfa değişince (başlık, içerik uzunluğu, şema) haber almak için &ldquo;Değişiklikleri izle&rdquo;; değişiklikler Sayfa İzleme&apos;de görünür.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -1078,6 +1077,7 @@ export default function GeoPage() {
                   <th className="py-2 pr-4">Toplam atıf</th>
                   <th className="py-2 pr-4">Atıf payı</th>
                   <th className="py-2 pr-4">Atıf oranı</th>
+                  <th className="py-2 pr-4"><span className="sr-only">İzle</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -1092,6 +1092,7 @@ export default function GeoPage() {
                     <td className="py-2 pr-4">{u.totalCitations}</td>
                     <td className="py-2 pr-4 text-ink/60">%{Math.round(u.citationShare * 100)}</td>
                     <td className="py-2 pr-4 text-ink/60">{fmtRate(u.citationRate)}</td>
+                    <td className="py-2 pr-4"><WatchUrlButton url={u.url} /></td>
                   </tr>
                 ))}
               </tbody>

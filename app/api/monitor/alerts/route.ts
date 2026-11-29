@@ -4,13 +4,13 @@ import { acknowledgeAlert, listAlerts } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { getActiveProject } from "@/lib/project-context";
-import { onSite } from "@/lib/on-site";
+import { inProject } from "@/lib/on-site";
 
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const domain = (await getActiveProject(user.id))?.domain;
-  return NextResponse.json({ alerts: (await listAlerts(user.id)).filter((a) => onSite(a.url, domain)) });
+  return NextResponse.json({ alerts: (await listAlerts(user.id)).filter((a) => inProject(a, domain)) });
 }
 
 const bodySchema = z.object({ id: z.number() });

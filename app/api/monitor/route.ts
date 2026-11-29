@@ -4,7 +4,7 @@ import { addMonitoredPage, getLatestMonitorCheck, listMonitoredPages, removeMoni
 import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { getActiveProject } from "@/lib/project-context";
-import { onSite } from "@/lib/on-site";
+import { inProject } from "@/lib/on-site";
 
 export async function GET() {
   const user = await requireUser();
@@ -13,7 +13,7 @@ export async function GET() {
   const domain = (await getActiveProject(user.id))?.domain;
   const pages = await Promise.all(
     // Yalnızca aktif projenin sayfaları (başka projenin sayfası karışmasın).
-    (await listMonitoredPages(user.id)).filter((page) => onSite(page.url, domain)).map(async (page) => ({
+    (await listMonitoredPages(user.id)).filter((page) => inProject(page, domain)).map(async (page) => ({
       ...page,
       latestCheck: await getLatestMonitorCheck(page.id),
     }))
@@ -37,7 +37,8 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
   }
-  const page = await addMonitoredPage(user.id, parsed.url, parsed.label, parsed.slackWebhook || undefined);
+  // Eklenen sayfa aktif projenin listesine girer (başka sitenin sayfası olsa da).
+  const page = await addMonitoredPage(user.id, parsed.url, parsed.label, parsed.slackWebhook || undefined, (await getActiveProject(user.id))?.domain ?? null);
   return NextResponse.json({ page });
 }
 

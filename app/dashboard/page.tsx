@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { onSite } from "@/lib/on-site";
+import { inProject } from "@/lib/on-site";
 import { notableDrop } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
@@ -80,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
   const audit = domain ? await getLatestAuditForHost(user.id, domain).catch(() => null) : null;
   // Sayfa İzleme uyarıları yalnızca bu projenin sayfalarından (tıklayınca açılan liste de öyle).
-  const projAlerts = (await listAlerts(user.id).catch(() => [])).filter((x) => onSite(x.url, domain)).length;
+  const projAlerts = (await listAlerts(user.id).catch(() => [])).filter((x) => inProject(x, domain)).length;
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
   // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
   const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;

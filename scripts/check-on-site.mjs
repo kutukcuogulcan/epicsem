@@ -8,3 +8,10 @@ assert.ok(!onSite("https://notpurina.com.tr/", "purina.com.tr"), "benzer ad baş
 assert.ok(onSite("purina.com.tr/kedi", "https://purina.com.tr/"), "şemasız adres");
 assert.ok(onSite("https://x.com", null), "proje yoksa hepsi");
 console.log("check-on-site: ok");
+{
+  const { inProject } = await import("../lib/on-site.ts");
+  assert.ok(inProject({ url: "https://rakip.com/sayfa", projectDomain: "www.ben.com" }, "ben.com"), "projeye eklenen rakip sayfası listede");
+  assert.ok(!inProject({ url: "https://rakip.com/sayfa", projectDomain: "baska.com" }, "ben.com"), "başka projeninki değil");
+  assert.ok(inProject({ url: "https://ben.com/a", projectDomain: null }, "ben.com"), "eski kayıt: siteye göre");
+  console.log("check-on-site (inProject): ok");
+}
