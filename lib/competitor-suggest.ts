@@ -59,7 +59,9 @@ export function suggestCompetitors(runs: GeoRunResult[], ownDomain: string, trac
     // yoksa "ekspertiz.app" sıradan "ekspertiz" kelimesiyle rakip sanılır. Hiç geçmeyen site bilgi kaynağıdır.
     const re = new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]?")}(?=[^\\p{L}]|$)`, "gu");
     const midSentence = (t: string) => [...t.matchAll(re)].some((m) => !/(^|[.!?:\n#*>|-]|\d\.)\s*$/.test(t.slice(0, m.index! + m[1].length)));
-    const mentioned = runs.filter((r) => midSentence(r.responseText ?? "")).length;
+    if (!runs.some((r) => midSentence(r.responseText ?? ""))) continue;
+    const once = new RegExp(re.source, "u");
+    const mentioned = runs.filter((r) => once.test(r.responseText ?? "")).length;
     if (name.length < 3 || mentioned === 0) continue;
     out.push({ name, domain, cited: e.answers.size, mentioned });
   }
