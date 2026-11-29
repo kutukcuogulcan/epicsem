@@ -75,10 +75,12 @@ export function guestPoolLimits(): PlanLimits {
 
 export function limitsForPlan(plan: string): PlanLimits {
   if (plan === "guest") return GUEST_LIMITS;
+  if (plan === "owner") return { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
   return PLAN_LIMITS[plan as PlanId] ?? PLAN_LIMITS[DEFAULT_PLAN];
 }
 
 export function planLabel(plan: string): string {
   if (plan === "guest") return "Deneme";
+  if (plan === "owner") return "Sahip";
   return PLAN_META[plan as PlanId]?.label ?? PLAN_META.free.label;
 }

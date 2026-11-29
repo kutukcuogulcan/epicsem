@@ -80,7 +80,7 @@ export default function UsagePage() {
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm font-medium text-ink">{r.label}</span>
                   <span className="text-sm tabular-nums text-ink">
-                    {m.used.toLocaleString("tr-TR")} / {m.limit.toLocaleString("tr-TR")}
+                    {m.used.toLocaleString("tr-TR")} / {m.limit >= 1e9 ? "sınırsız" : m.limit.toLocaleString("tr-TR")}
                   </span>
                 </div>
                 <div className="mt-1.5 h-2 rounded-full bg-muted">

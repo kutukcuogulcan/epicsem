@@ -53,7 +53,7 @@ export default function AppTopBar() {
         <div className="text-right leading-tight">
           <div className="text-xs text-ink/60">AI motor sorgusu</div>
           <div className="text-xs font-medium text-ink/80">
-            {used.toLocaleString("tr-TR")} / {limit.toLocaleString("tr-TR")}
+            {used.toLocaleString("tr-TR")} / {limit >= 1e9 ? "sınırsız" : limit.toLocaleString("tr-TR")}
           </div>
         </div>
         <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">

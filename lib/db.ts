@@ -1815,7 +1815,9 @@ export function currentUsagePeriod(): string {
 
 export async function getUserPlan(userId: number): Promise<string> {
   await ensureSchema();
-  const row = await one<any>(`SELECT plan FROM users WHERE id = $1`, [userId]);
+  const row = await one<any>(`SELECT plan, email FROM users WHERE id = $1`, [userId]);
+  // Sahip hesabı (claim linkiyle girilen) kotaya takılmaz; harcamayı API sağlayıcılarındaki kredi sınırlar.
+  if (row?.email === "demo@epicsem.local") return "owner";
   return row?.plan ?? "free";
 }
 
