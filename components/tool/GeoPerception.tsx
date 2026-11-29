@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { GeoRunResult } from "@/types";
 import { buildPerception, type PerceptionTerm } from "@/lib/brand-perception";
+import { PerceptionAiCard } from "@/components/tool/PerceptionAiCard";
 
 /** GEO → "Marka algısı": AI cevapları markanı hangi ifadelerle anlatıyor, rakiplerini hangi ifadelerle? AI yok. */
 
@@ -46,6 +47,7 @@ export default function GeoPerceptionTab({ runs, own, competitors }: { runs: Geo
 
   return (
     <div className="space-y-4">
+      <PerceptionAiCard own={own.name} />
       {(negatives.length > 0 || rivalStrengths.length > 0) && (
         <div>
           <h3 className="mb-2 text-sm font-semibold">Ne yapmalı?</h3>

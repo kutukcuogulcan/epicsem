@@ -1,0 +1,99 @@
+/**
+ * Marka algısı, AI ile (Peec "Brand Perception" gibi): son testin cevaplarından
+ *  - özellik bazlı karşılaştırma: her konu (fiyat, kalite…) için her markanın olumlu / nötr / olumsuz anlatılışı,
+ *  - çekinceler: AI'ın markayla ilgili itirazları ve dayandığı kaynaklar.
+ * Saf kısım: AI'a gidecek metin ve dönen JSON'un doğrulanması. Her bulgu cevaptan birebir alıntı taşır; alıntı o
+ * cevapta yoksa (uydurma) bulgu atılır.
+ */
+
+export type Stance = "olumlu" | "nötr" | "olumsuz";
+
+export interface PerceptionAnswer {
+  engine: string;
+  prompt: string;
+  text: string;
+  sources: string[];
+}
+
+export interface AttributeRow {
+  name: string;
+  brands: { brand: string; stance: Stance; quote: string; engine: string; prompt: string }[];
+}
+
+export interface Objection {
+  text: string;
+  quote: string;
+  engine: string;
+  prompt: string;
+  sources: string[];
+}
+
+export interface PerceptionAi {
+  attributes: AttributeRow[];
+  objections: Objection[];
+}
+
+const norm = (s: string) => s.toLocaleLowerCase("tr").replace(/[*_#>`"“”'’]/g, "").replace(/\s+/g, " ").trim();
+
+/** AI'a gidecek cevaplar: yalnızca takip edilen bir markanın geçtiği cevaplar, kısaltılmış. */
+export function pickAnswers(answers: PerceptionAnswer[], brands: string[], max = 30, chars = 1500): PerceptionAnswer[] {
+  const names = brands.map(norm).filter(Boolean);
+  return answers
+    .filter((a) => names.some((n) => norm(a.text).includes(n)))
+    .slice(0, max)
+    .map((a) => ({ ...a, text: a.text.slice(0, chars) }));
+}
+
+export function perceptionPrompt(own: string, rivals: string[], answers: PerceptionAnswer[]): string {
+  const list = answers.map((a, i) => `[${i}] (${a.engine}) Soru: ${a.prompt}\n${a.text}`).join("\n\n");
+  return `Aşağıda AI asistanlarının gerçek cevapları var. Görevin: bu cevaplara göre markaların nasıl anlatıldığını çıkarmak.
+Markam: ${own}. Rakipler: ${rivals.join(", ") || "yok"}.
+
+1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 6 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 160 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
+2) "objections": AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
+
+KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
+Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","quote":"","answer":0}]}
+
+CEVAPLAR:
+${list}`;
+}
+
+const STANCES: Stance[] = ["olumlu", "nötr", "olumsuz"];
+const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/** AI çıktısını doğrular: bilinmeyen marka, geçersiz durum, cevapta bulunmayan alıntı → atılır. */
+export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brands: string[]): PerceptionAi {
+  const r = (raw ?? {}) as { attributes?: unknown; objections?: unknown };
+  const known = new Map(brands.map((b) => [norm(b), b]));
+  const at = (i: unknown) => (typeof i === "number" && Number.isInteger(i) && answers[i] ? answers[i] : null);
+  const grounded = (quote: string, a: PerceptionAnswer | null) => !!a && quote.length >= 8 && norm(a.text).includes(norm(quote));
+
+  const attributes: AttributeRow[] = [];
+  for (const x of Array.isArray(r.attributes) ? r.attributes.slice(0, 6) : []) {
+    const name = str((x as { name?: unknown })?.name, 40);
+    if (!name) continue;
+    const rows: AttributeRow["brands"] = [];
+    for (const b of Array.isArray((x as { brands?: unknown })?.brands) ? ((x as { brands: unknown[] }).brands) : []) {
+      const o = b as { brand?: unknown; stance?: unknown; quote?: unknown; answer?: unknown };
+      const brand = known.get(norm(str(o.brand, 80)));
+      const stance = STANCES.find((s) => s === str(o.stance, 10).toLocaleLowerCase("tr"));
+      const quote = str(o.quote, 200);
+      const a = at(o.answer);
+      if (!brand || !stance || !grounded(quote, a) || rows.some((y) => y.brand === brand)) continue;
+      rows.push({ brand, stance, quote, engine: a!.engine, prompt: a!.prompt });
+    }
+    if (rows.length) attributes.push({ name, brands: rows });
+  }
+
+  const objections: Objection[] = [];
+  for (const x of Array.isArray(r.objections) ? r.objections.slice(0, 8) : []) {
+    const o = x as { text?: unknown; quote?: unknown; answer?: unknown };
+    const text = str(o.text, 120);
+    const quote = str(o.quote, 200);
+    const a = at(o.answer);
+    if (!text || !grounded(quote, a)) continue;
+    objections.push({ text, quote, engine: a!.engine, prompt: a!.prompt, sources: a!.sources.slice(0, 5) });
+  }
+  return { attributes, objections };
+}

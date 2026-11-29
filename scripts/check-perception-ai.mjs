@@ -1,0 +1,39 @@
+// AI marka algısı: alıntı doğrulaması ve süzme. Çalıştır: node --experimental-strip-types scripts/check-perception-ai.mjs
+import assert from "node:assert/strict";
+import { parsePerception, pickAnswers } from "../lib/perception-ai.ts";
+
+const answers = [
+  { engine: "openai", prompt: "en iyi banka?", text: "Akbank **uygun faizli** kredi sunar. Ancak X Bank'ın masrafları yüksek bulunuyor.", sources: ["sikayetvar.com"] },
+  { engine: "anthropic", prompt: "dijital banka?", text: "X Bank mobil uygulaması hızlı ve kolay.", sources: [] },
+  { engine: "google", prompt: "hava nasıl?", text: "Bugün güneşli.", sources: [] },
+];
+assert.equal(pickAnswers(answers, ["X Bank", "Akbank"]).length, 2, "markasız cevap AI'a gitmez");
+
+const p = parsePerception(
+  {
+    attributes: [
+      { name: "Fiyat", brands: [
+        { brand: "x bank", stance: "Olumsuz", quote: "X Bank'ın masrafları yüksek", answer: 0 },
+        { brand: "Akbank", stance: "olumlu", quote: "Akbank uygun faizli kredi sunar", answer: 0 },
+        { brand: "Uydurma Bank", stance: "olumlu", quote: "Akbank uygun faizli", answer: 0 },
+      ] },
+      { name: "Uygulama", brands: [
+        { brand: "X Bank", stance: "olumlu", quote: "en iyi uygulama X Bank'ta", answer: 1 },
+        { brand: "X Bank", stance: "harika", quote: "mobil uygulaması hızlı", answer: 1 },
+      ] },
+    ],
+    objections: [
+      { text: "Masraflar yüksek", quote: "masrafları yüksek bulunuyor", answer: 0 },
+      { text: "Uydurma", quote: "X Bank batıyor", answer: 0 },
+      { text: "Numara yok", quote: "masrafları yüksek", answer: 9 },
+    ],
+  },
+  answers,
+  ["X Bank", "Akbank"],
+);
+assert.deepEqual(p.attributes.map((a) => a.name), ["Fiyat"], "alıntısı tutmayan ya da geçersiz durumlu satır atılır; boş konu kalmaz");
+assert.deepEqual(p.attributes[0].brands.map((b) => [b.brand, b.stance]), [["X Bank", "olumsuz"], ["Akbank", "olumlu"]], "marka adı kayıttaki haliyle; bilinmeyen marka atılır; markdown yıldızı alıntıyı bozmaz");
+assert.deepEqual(p.objections.map((o) => o.text), ["Masraflar yüksek"], "uydurma alıntı ve geçersiz cevap numarası atılır");
+assert.deepEqual(p.objections[0].sources, ["sikayetvar.com"]);
+assert.deepEqual(parsePerception(null, answers, ["X Bank"]), { attributes: [], objections: [] });
+console.log("check-perception-ai: ok");
