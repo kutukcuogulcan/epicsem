@@ -36,7 +36,7 @@ export interface PerceptionAi {
 const norm = (s: string) => s.toLocaleLowerCase("tr").replace(/[*_#>`"“”'’]/g, "").replace(/\s+/g, " ").trim();
 
 /** AI'a gidecek cevaplar: yalnızca takip edilen bir markanın geçtiği cevaplar, kısaltılmış. */
-export function pickAnswers(answers: PerceptionAnswer[], brands: string[], max = 30, chars = 1500): PerceptionAnswer[] {
+export function pickAnswers(answers: PerceptionAnswer[], brands: string[], max = 20, chars = 1000): PerceptionAnswer[] {
   const names = brands.map(norm).filter(Boolean);
   return answers
     .filter((a) => names.some((n) => norm(a.text).includes(n)))
@@ -49,8 +49,8 @@ export function perceptionPrompt(own: string, rivals: string[], answers: Percept
   return `Aşağıda AI asistanlarının gerçek cevapları var. Görevin: bu cevaplara göre markaların nasıl anlatıldığını çıkarmak.
 Markam: ${own}. Rakipler: ${rivals.join(", ") || "yok"}.
 
-1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 6 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 160 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
-2) "objections": AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
+1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
+2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
 
 KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
 Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","quote":"","answer":0}]}

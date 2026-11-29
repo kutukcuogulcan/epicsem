@@ -66,7 +66,13 @@ export async function runForJsonObject(call: (extra: string) => Promise<{ text: 
     return { parsed: extractJsonObject(first.text), model: first.model };
   } catch {
     const second = await call(RETRY_NOTE);
-    return { parsed: extractJsonObject(second.text), model: second.model };
+    try {
+      return { parsed: extractJsonObject(second.text), model: second.model };
+    } catch (e) {
+      // Neden okunamadı görülsün (boş cevap, ret, yarıda kesilme…).
+      console.error(`[llm-json] ${second.model}: okunamadı, ${second.text.length} karakter: ${JSON.stringify(second.text.slice(0, 200))} … ${JSON.stringify(second.text.slice(-120))}`);
+      throw e;
+    }
   }
 }
 
