@@ -11,7 +11,7 @@ const url = (t: string) => `${window.location.origin}/paylas/${t}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
 
 /** Raporu girişsiz, süreli ve iptal edilebilir bir linkle paylaş (salt okunur). */
-export function ShareButton() {
+export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   const [open, setOpen] = useState(false);
   const [links, setLinks] = useState<Link[] | null>(null);
   const [days, setDays] = useState(30);
@@ -22,7 +22,7 @@ export function ShareButton() {
   async function toggle() {
     setOpen(!open);
     if (!open && !links) {
-      const r = await fetch("/api/share").catch(() => null);
+      const r = await fetch(`/api/share?kind=${kind}`).catch(() => null);
       setLinks(r?.ok ? (await r.json()).links : []);
     }
   }
@@ -30,7 +30,7 @@ export function ShareButton() {
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days }) });
+      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Link oluşturulamadı");
       setLinks((l) => [j.link, ...(l ?? [])]);
@@ -57,7 +57,7 @@ export function ShareButton() {
       </button>
       {open && (
         <div className="absolute right-0 z-20 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-panel p-4 text-left shadow-lg">
-          <div className="text-sm font-semibold">Raporu linkle paylaş</div>
+          <div className="text-sm font-semibold">{kind === "aylik" ? "Aylık raporu" : "Raporu"} linkle paylaş</div>
           <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur, her açılışta güncel). Süresi dolunca ya da iptal edince çalışmaz.</p>
           <div className="mt-3 flex items-center gap-2">
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Geçerlilik süresi" className="h-8 rounded-[10px] border border-border bg-panel px-2 text-sm outline-none">

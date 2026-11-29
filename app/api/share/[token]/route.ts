@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeoOpportunities, getShareLink } from "@/lib/db";
 import { loadReportData } from "@/lib/geo-report-data";
+import { loadMonthlyData } from "@/lib/monthly-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -10,6 +11,11 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   const { token } = await ctx.params;
   const link = await getShareLink(token);
   if (!link) return NextResponse.json({ error: "Bu link geçersiz, süresi dolmuş ya da iptal edilmiş." }, { status: 404 });
+  if (link.kind === "aylik") {
+    const days = [30, 60, 90].includes(Number(req.nextUrl.searchParams.get("days"))) ? Number(req.nextUrl.searchParams.get("days")) : 30;
+    const m = await loadMonthlyData(link.userId, days, link.domain);
+    return NextResponse.json({ ...(m ?? { report: null }), kind: "aylik", sharedUntil: link.expiresAt });
+  }
   const d = await loadReportData(link.userId, link.domain);
   if (!d) return NextResponse.json({ report: null, sharedUntil: link.expiresAt });
   const summary = await getGeoOpportunities<GeoSummary>(link.userId, d.domain, summaryKey(d.createdAt)).catch(() => null);

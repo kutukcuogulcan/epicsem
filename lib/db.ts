@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { isShareLinkValid } from "./share-link";
 import { parsePromptLine } from "./prompt-line";
 import type {
   BulkImportResult,
@@ -3398,23 +3399,23 @@ export interface ShareLink {
 }
 const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at) });
 
-export async function createShareLink(userId: number, domain: string, days: number): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor"): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
-  const row = await one<any>(`INSERT INTO share_links (token, user_id, domain, expires_at) VALUES ($1, $2, $3, now() + ($4 || ' days')::interval) RETURNING *`, [token, userId, domain, String(days)]);
+  const row = await one<any>(`INSERT INTO share_links (token, user_id, domain, kind, expires_at) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval) RETURNING *`, [token, userId, domain, kind, String(days)]);
   return rowToShare(row);
 }
 
-/** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. */
+/** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. Geçerlilik kuralı lib/share-link.ts'te (testli). */
 export async function getShareLink(token: string): Promise<(ShareLink & { userId: number }) | null> {
   await ensureSchema();
-  const row = await one<any>(`SELECT * FROM share_links WHERE token = $1 AND revoked_at IS NULL AND expires_at > now()`, [token]);
-  return row ? { ...rowToShare(row), userId: row.user_id } : null;
+  const row = await one<any>(`SELECT * FROM share_links WHERE token = $1`, [token]);
+  return row && isShareLinkValid({ revokedAt: row.revoked_at ? toIso(row.revoked_at) : null, expiresAt: toIso(row.expires_at) }) ? { ...rowToShare(row), userId: row.user_id } : null;
 }
 
-export async function listShareLinks(userId: number, domain: string): Promise<ShareLink[]> {
+export async function listShareLinks(userId: number, domain: string, kind: string): Promise<ShareLink[]> {
   await ensureSchema();
-  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain])).map(rowToShare);
+  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map(rowToShare);
 }
 
 export async function revokeShareLink(userId: number, token: string): Promise<void> {
