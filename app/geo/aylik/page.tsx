@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { GeoReport } from "@/lib/geo-report";
+import type { MonthlyReport } from "@/lib/monthly-report";
+import type { GeoSummary } from "@/lib/geo-summary";
+import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
+import { useAgencyName } from "@/lib/use-agency-name";
+
+const pct = (x: number) => `%${Math.round(x * 100)}`;
+const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+const STATUS: Record<string, string> = { doing: "Yapılıyor", open: "Sırada" };
+
+interface Data {
+  brand?: string;
+  domain?: string;
+  days?: number;
+  monthly?: MonthlyReport;
+  latest?: { report: GeoReport; createdAt: string; demo: boolean };
+  summary?: GeoSummary | null;
+}
+
+/** Aylık müşteri raporu: puan, sonuçlar, bu dönemde ne yapıldı, sırada ne var — tarayıcıdan PDF olarak kaydedilir. */
+export default function MonthlyReportPage() {
+  const [days, setDays] = useState(30);
+  const [d, setD] = useState<Data | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [agency, setAgency] = useAgencyName();
+
+  const load = () => {
+    setErr(null);
+    fetch(`/api/geo/monthly?days=${days}`)
+      .then(async (r) => {
+        if (r.status === 401) return void (window.location.href = "/login?next=/geo/aylik");
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error ?? "Rapor alınamadı");
+        setD(j);
+      })
+      .catch((e) => setErr(e.message));
+  };
+  useEffect(load, [days]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (err) return <ErrorBlock message={err} onRetry={load} />;
+  if (!d) return <PageSkeleton />;
+  const m = d.monthly;
+  const r = d.latest?.report;
+  if (!m || !r)
+    return <EmptyBlock title="Henüz GEO testi yok" description="Aylık rapor, dönem içindeki AI görünürlük testlerinden hazırlanır." action={<Link href="/geo" className={BTN1}>GEO testi yap</Link>} />;
+  const change = m.start && m.end ? Math.round((m.end.visibility - m.start.visibility) * 100) : null;
+  const max = Math.max(...m.tests.map((t) => t.visibility), 0.01);
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <PageHeader
+        title={`${d.brand}: aylık AI görünürlük raporu`}
+        description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${d.latest?.demo ? " Demo verisi içerir." : ""}`}
+        actions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT} h-8 w-52`} />
+            <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Dönem" className={`${INPUT} h-8 w-32`}>
+              <option value={30}>Son 30 gün</option>
+              <option value={60}>Son 60 gün</option>
+              <option value={90}>Son 90 gün</option>
+            </select>
+            <Link href="/geo/rapor" className={BTN2}>Son test raporu</Link>
+            <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
+          </div>
+        }
+      />
+
+      <p className="hidden text-sm text-sub print:block">
+        {agency.trim() ? `Hazırlayan: ${agency.trim()} · ` : ""}
+        {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
+      </p>
+
+      <Card>
+        <CardHeader title="1. Puan" subtitle="Markanın AI cevaplarında anılma oranı (görünürlük)." />
+        <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Stat label="Dönem başı" value={m.start ? pct(m.start.visibility) : "—"} hint={m.start ? day(m.start.at) : "önceki test yok"} />
+          <Stat label="Şimdi" value={m.end ? pct(m.end.visibility) : "—"} hint={m.end ? day(m.end.at) : "bu dönemde test yok"} />
+          <Stat label="Değişim" value={change == null ? "—" : `${change > 0 ? "+" : ""}${change} puan`} />
+          <Stat label="İlk sırada" value={pct(r.winRate)} hint="son testte, cevapların" />
+        </div>
+        {m.tests.length > 1 && (
+          <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
+            {m.tests.map((t) => (
+              <div key={t.at} className="flex flex-1 flex-col items-center gap-1">
+                <span className="text-xs tabular-nums text-sub">{pct(t.visibility)}</span>
+                <div className="w-full max-w-10 rounded-t bg-accent" style={{ height: `${Math.max(4, (t.visibility / max) * 56)}px` }} />
+                <span className="text-xs text-sub">{day(t.at)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {r.confidence && r.confidence.level !== "yeterli" && <p className="mt-3 text-sm text-sub">{r.confidence.text}</p>}
+      </Card>
+
+      <Card>
+        <CardHeader title="2. Sonuçlar" subtitle="Son testte nerede kazanılıyor, nerede kaybediliyor." />
+        {d.summary?.headline && <p className="mt-3 text-sm text-ink">{d.summary.headline}</p>}
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <List title={`Kazanılan sorular (${r.wonQuestions.length})`} items={r.wonQuestions} cls="text-seo-ink" />
+          <List title={`Kaybedilen sorular (${r.lost.length})`} items={r.lost.map((q) => q.question)} cls="text-danger-ink" />
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="3. Bu dönemde ne yapıldı" subtitle="İş listesinde “yapıldı” işaretlenenler ve yayımlanan yazılar." />
+        {!m.done.length && !m.published.length ? (
+          <p className="mt-3 text-sm text-sub">Bu dönemde “yapıldı” işaretlenen iş ya da yayımlanan yazı yok. İşleri GEO sayfasındaki öncelikli işler listesinden işaretleyebilirsin.</p>
+        ) : (
+          <ul className="mt-3 space-y-2 text-sm">
+            {m.done.map((x) => (
+              <li key={x.title + x.at} className="flex justify-between gap-4">
+                <span className="text-ink">{x.title}</span>
+                <span className="shrink-0 text-xs text-sub">{day(x.at)}{x.visibilityThen != null ? ` · o gün ${pct(x.visibilityThen)}` : ""}</span>
+              </li>
+            ))}
+            {m.published.map((x) => (
+              <li key={x.title + x.at} className="flex justify-between gap-4">
+                <span className="text-ink">
+                  Yazı yayımlandı: {x.url ? <a href={x.url} className="text-accent hover:underline">{x.title}</a> : x.title}
+                </span>
+                <span className="shrink-0 text-xs text-sub">{day(x.at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card>
+        <CardHeader title="4. Sırada ne var" subtitle="Açık işler: önce üzerinde çalışılanlar, sonra etkisi yüksek olanlar." />
+        {!m.next.length ? (
+          <p className="mt-3 text-sm text-sub">Açık iş yok. Son test raporunda AI analistine öncelikli işleri çıkartabilirsin.</p>
+        ) : (
+          <ol className="mt-3 space-y-3">
+            {m.next.map((x, i) => (
+              <li key={x.title} className="flex gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{i + 1}</span>
+                <div>
+                  <p className="text-sm font-medium text-ink">{x.title}</p>
+                  <p className="text-sm text-sub">{[STATUS[x.status], `etki: ${x.impact}`, x.why].filter(Boolean).join(" · ")}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div>
+      <p className="text-xs text-sub">{label}</p>
+      <p className="text-2xl font-semibold tabular-nums text-ink">{value}</p>
+      {hint && <p className="text-xs text-sub">{hint}</p>}
+    </div>
+  );
+}
+
+function List({ title, items, cls }: { title: string; items: string[]; cls: string }) {
+  return (
+    <div>
+      <p className={`text-xs font-medium ${cls}`}>{title}</p>
+      <ul className="mt-1.5 space-y-1.5 text-sm text-ink">
+        {items.slice(0, 6).map((q) => <li key={q}>{q}</li>)}
+        {!items.length && <li className="text-sub">Yok</li>}
+        {items.length > 6 && <li className="text-sub">+{items.length - 6} soru daha</li>}
+      </ul>
+    </div>
+  );
+}

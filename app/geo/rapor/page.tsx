@@ -53,6 +53,7 @@ export default function GeoReportPage() {
           <div className="flex flex-wrap gap-2 print:hidden">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT} h-8 w-52`} />
             <Link href="/geo" className={BTN2}>GEO'ya dön</Link>
+            <Link href="/geo/aylik" className={BTN2}>Aylık rapor</Link>
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
           </div>
         }
