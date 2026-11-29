@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { getClient } from "@/lib/db";
+import { getClient, updateClient } from "@/lib/db";
+import { getActiveProject } from "@/lib/project-context";
 import { rateLimit } from "@/lib/rate-limit";
 import { autofillCompetitors } from "@/lib/competitor-autofill";
 
@@ -20,4 +21,21 @@ export async function POST(req: NextRequest) {
   await autofillCompetitors(user.id, c.id, c.domain.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""));
   const after = await getClient(user.id, c.id);
   return NextResponse.json({ competitors: after?.competitors ?? [], aliases: after?.aliases ?? [] });
+}
+
+const patchSchema = z.object({ add: z.object({ name: z.string().trim().min(1).max(80), domain: z.string().trim().min(3).max(120) }) });
+
+/** PATCH { add: {name, domain} } — aktif projeye rakip ekler (en fazla 8); eski testler yeni rakiple yeniden hesaplanır. */
+export async function PATCH(req: NextRequest) {
+  const user = await requireUser();
+  if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
+  const b = patchSchema.safeParse(await req.json().catch(() => null));
+  if (!b.success) return NextResponse.json({ error: "Geçersiz rakip" }, { status: 400 });
+  const p = await getActiveProject(user.id);
+  if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
+  const domain = b.data.add.domain.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  if (p.competitors.some((c) => c.domain.toLowerCase().replace(/^www\./, "") === domain)) return NextResponse.json({ competitors: p.competitors });
+  if (p.competitors.length >= 8) return NextResponse.json({ error: "En fazla 8 rakip takip edilebilir; Proje Ayarları'ndan birini çıkar." }, { status: 400 });
+  const after = await updateClient(user.id, p.id, { competitors: [...p.competitors, { name: b.data.add.name, domain }] });
+  return NextResponse.json({ competitors: after?.competitors ?? [] });
 }

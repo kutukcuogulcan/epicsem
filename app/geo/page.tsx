@@ -1,5 +1,6 @@
 "use client";
 
+import { CompetitorSuggestions } from "@/components/tool/CompetitorSuggestions";
 import { PromptTags } from "@/components/tool/PromptTags";
 import { MonitorScheduleBar } from "@/components/tool/MonitorScheduleBar";
 import Link from "next/link";
@@ -768,6 +769,7 @@ export default function GeoPage() {
       {restoredAt && summaries && !["overview", "library", "entity", "impact", "readiness", "botlog"].includes(resultsTab) && (
         <p className="-mt-2 text-xs text-ink/60">Son test: {new Date(restoredAt).toLocaleString("tr-TR")} — yeni test çalıştırınca güncellenir.</p>
       )}
+      {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <CompetitorSuggestions onAdded={() => window.location.reload()} />}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <ProductVisibility testAt={`${restoredAt}-${overviewKey}`} />}
       {resultsTab === "rivals" && runs && <BattlecardsTab runs={runs} own={ownRef} competitors={competitorRefs} retail={retailDomains} />}
       {resultsTab === "impact" && <ImpactTab />}
