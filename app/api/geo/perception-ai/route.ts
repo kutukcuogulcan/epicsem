@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { parsePerception, perceptionPrompt, pickAnswers, type PerceptionAi } from "@/lib/perception-ai";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception3:${at}`; // 3: konu başına bütün markalar
+const keyOf = (at: string) => `perception4:${at}`; // 4: alıntı doğrulaması esnedi
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);
@@ -41,7 +41,10 @@ export async function POST() {
   );
   if (!answers.length) return NextResponse.json({ error: "Bu testte takip edilen markaların geçtiği cevap yok." }, { status: 400 });
   try {
-    const perception = parsePerception(await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers, l.aliases)), answers, brands, l.aliases);
+    const raw = await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers, l.aliases));
+    const perception = parsePerception(raw, answers, brands, l.aliases);
+    const count = (x: unknown) => (Array.isArray(x) ? x.length : 0);
+    console.log(`[perception-ai] AI: ${count(raw.attributes)} konu / ${(Array.isArray(raw.attributes) ? raw.attributes : []).reduce((n: number, a: { brands?: unknown }) => n + count(a?.brands), 0)} hücre / ${count(raw.objections)} çekince → doğrulanan: ${perception.attributes.length} konu / ${perception.attributes.reduce((n, a) => n + a.brands.length, 0)} hücre / ${perception.objections.length} çekince`);
     await saveGeoOpportunities(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt), perception);
     return NextResponse.json({ perception });
   } catch (e) {

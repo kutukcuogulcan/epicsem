@@ -77,7 +77,14 @@ export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brand
     return hit ? known.get(hit) : undefined;
   };
   const at = (i: unknown) => (typeof i === "number" && Number.isInteger(i) && answers[i] ? answers[i] : null);
-  const grounded = (quote: string, a: PerceptionAnswer | null) => !!a && quote.length >= 8 && norm(a.text).includes(norm(quote));
+  // Alıntı cevapta geçmeli: birebir ya da kelimelerinin en az %80'i (AI küçük değişiklikler yapıyor); uydurma alıntı yine düşer.
+  const grounded = (quote: string, a: PerceptionAnswer | null) => {
+    if (!a || quote.length < 8) return false;
+    const t = norm(a.text);
+    if (t.includes(norm(quote))) return true;
+    const words = norm(quote).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+    return words.length >= 3 && words.filter((w) => t.includes(w)).length / words.length >= 0.8;
+  };
 
   const attributes: AttributeRow[] = [];
   for (const x of Array.isArray(r.attributes) ? r.attributes.slice(0, 6) : []) {

@@ -44,4 +44,12 @@ assert.deepEqual(parsePerception(null, answers, ["X Bank"]), { attributes: [], o
   ] }] }, a, ["Purina", "Hill's"], ["Pro Plan"]);
   assert.deepEqual(q.attributes[0].brands.map((b) => b.brand), ["Purina", "Hill's"], "alt marka kendi markaya, 'marka + ürün adı' markaya düşer");
 }
+{
+  const a = [{ engine: "openai", prompt: "q", text: "Reflex mamaları uygun fiyatlı ve geniş bir ürün yelpazesi sunuyor.", sources: [] }];
+  const q = parsePerception({ attributes: [{ name: "Fiyat", brands: [
+    { brand: "Reflex", stance: "olumlu", quote: "Reflex mamaları uygun fiyatlı, geniş ürün yelpazesi sunuyor", answer: 0 },
+    { brand: "Purina", stance: "olumsuz", quote: "Purina mamaları çok pahalı ve kalitesiz", answer: 0 },
+  ] }] }, a, ["Purina", "Reflex"]);
+  assert.deepEqual(q.attributes[0].brands.map((b) => b.brand), ["Reflex"], "küçük değişiklikli alıntı kalır, cevapta olmayan iddia düşer");
+}
 console.log("check-perception-ai: ok");
