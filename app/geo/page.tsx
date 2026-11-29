@@ -226,7 +226,7 @@ export default function GeoPage() {
     }
     fetch(`/api/geo/latest${project ? `?domain=${encodeURIComponent(project.domain)}` : ""}`)
       .then((r) => (r.ok ? r.json() : { run: null }))
-      .then(({ run }) => {
+      .then(({ run, urlStats: savedUrlStats }) => {
         if (!run || !run.runs?.length || summariesRef.current) return;
         if (project && run.brand?.domain !== project.domain) return;
         if (!project) {
@@ -234,6 +234,7 @@ export default function GeoPage() {
           if (run.competitors?.length) setCompetitors(run.competitors);
         } else if (!project.competitors.length && run.competitors?.length) setCompetitors(run.competitors);
         setRuns(run.runs);
+        if (Array.isArray(savedUrlStats)) setUrlStats(savedUrlStats);
         setSourceDistribution(run.sourceDistribution);
         setTopicBreakdown(run.topicBreakdown);
         setDemoMode(run.demoMode);
