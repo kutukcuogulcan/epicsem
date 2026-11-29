@@ -6,6 +6,7 @@ import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
 import { executeGeoRun } from "@/lib/geo-run";
+import { configuredEngines } from "@/lib/geo-providers";
 import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
 import { parsePromptLine } from "@/lib/prompt-line";
@@ -28,7 +29,8 @@ async function rerun(userId: number, domain: string, fixed?: { text: string; top
       seen.add(r.promptText);
       prompts.push(withTopic(r.promptText, r.topic));
     }
-  const engines = [...new Set(last.runs.map((r) => r.engine))] as EngineId[];
+  // Son testin motorları + sonradan anahtarı eklenen motorlar (yoksa yeni bağlanan motor otomatik testlere hiç girmez).
+  const engines = [...new Set([...last.runs.map((r) => r.engine as EngineId), ...configuredEngines(["openai", "anthropic", "google", "perplexity"])])];
   // Projenin güncel rakipleri ve alt markaları (son testten sonra eklenmiş olabilir) kullanılır.
   const proj = await getActiveProject(userId, domain).catch(() => null);
   const brand = { ...last.brand, aliases: proj?.aliases ?? [] };
