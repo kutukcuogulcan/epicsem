@@ -30,9 +30,9 @@ export async function geminiGenerate(body: unknown, opts: { preferred?: string; 
       lastErr = `Google AI API error: 404 ${(await res.text()).slice(0, 200)}`;
       continue;
     }
-    // 429: bu modelin (ücretsiz katmanda) kotası yok/bitti; sıradaki model denenir. Kalıcı işaretlenmez, kota yenilenir.
-    if (res.status === 429) {
-      lastErr = `Google AI API error: 429 ${(await res.text()).slice(0, 300)}`;
+    // 429: bu modelin (ücretsiz katmanda) kotası yok/bitti; 500/503: model o an yoğun. Sıradaki model denenir, kalıcı işaretlenmez.
+    if (res.status === 429 || res.status === 500 || res.status === 503) {
+      lastErr = `Google AI API error: ${res.status} ${(await res.text()).slice(0, 300)}`;
       continue;
     }
     if (!res.ok) throw new Error(`Google AI API error: ${res.status} ${(await res.text()).slice(0, 300)}`);

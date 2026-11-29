@@ -260,8 +260,8 @@ class GoogleProvider implements LlmProvider {
     );
     // Google araması (grounding) ücretsiz katmanda kotasız olabiliyor (429): aramasız cevap yine alınır, kaynak listesi boş kalır.
     const { data, model } = await call(!!options?.search).catch((e) => {
-      if (options?.search && /\b429\b/.test(String(e?.message))) {
-        console.warn("[gemini] arama kotası yok (429), aramasız deneniyor");
+      if (options?.search && /\b(429|500|503)\b/.test(String(e?.message))) {
+        console.warn("[gemini] aramalı çağrı olmadı (kota/yoğunluk), aramasız deneniyor");
         return call(false);
       }
       throw e;
