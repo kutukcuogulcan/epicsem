@@ -236,6 +236,8 @@ class AnthropicProvider implements LlmProvider {
   }
 }
 
+let geminiSearchOffUntil = 0;
+
 /** Google Gemini — also underlies Google AI Overviews / AI Mode behavior patterns. */
 class GoogleProvider implements LlmProvider {
   engine: EngineId = "google";
@@ -259,9 +261,12 @@ class GoogleProvider implements LlmProvider {
       { preferred: options?.model ?? this.defaultModel }
     );
     // Google araması (grounding) ücretsiz katmanda kotasız olabiliyor (429): aramasız cevap yine alınır, kaynak listesi boş kalır.
-    const { data, model } = await call(!!options?.search).catch((e) => {
-      if (options?.search && /\b(429|500|503)\b/.test(String(e?.message))) {
+    // Arama kotası yoksa 1 saat boyunca aramayı hiç denemeden aramasız sorulur (her soruda bekletmesin).
+    const trySearch = !!options?.search && Date.now() > geminiSearchOffUntil;
+    const { data, model } = await call(trySearch).catch((e) => {
+      if (trySearch && /\b(429|500|503)\b/.test(String(e?.message))) {
         console.warn("[gemini] aramalı çağrı olmadı (kota/yoğunluk), aramasız deneniyor");
+        geminiSearchOffUntil = Date.now() + 60 * 60 * 1000;
         return call(false);
       }
       throw e;

@@ -8,9 +8,11 @@
 // "-latest" takma adları Google'ın o anki güncel modeline gider (yeni anahtarlarda eski model adları kapanabiliyor).
 const FALLBACKS = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest"];
 const unavailable = new Set<string>();
+// Son çalışan model önce denenir: ücretsiz katmanda kotasız/yoğun modelleri her soruda baştan denemek dakikalar sürüyor.
+let lastGood: string | null = null;
 
 export function geminiModelCandidates(preferred?: string): string[] {
-  const list = [process.env.GEMINI_MODEL, preferred, ...FALLBACKS].filter((m): m is string => Boolean(m));
+  const list = [lastGood, process.env.GEMINI_MODEL, preferred, ...FALLBACKS].filter((m): m is string => Boolean(m));
   return [...new Set(list)].filter((m) => !unavailable.has(m));
 }
 
@@ -46,6 +48,7 @@ export async function geminiGenerate(body: unknown, opts: { preferred?: string; 
       continue;
     }
     if (!res.ok) throw new Error(`Google AI API error: ${res.status} ${(await res.text()).slice(0, 300)}`);
+    lastGood = model;
     return { data: await res.json(), model };
   }
   throw new Error(lastErr);
