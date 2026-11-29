@@ -71,10 +71,10 @@ const PATTERNS: Record<string, { questions: string[]; commercial: string[]; comp
 
 // \b yalnızca İngilizce harfleri tanır ("fiyatları"nın sonundaki "ı"da kelime sınırı bulamaz); Türkçe için harf-duyarlı sınır.
 const W = (alts: string, extra = "") => new RegExp(`${extra}(?<![\\p{L}\\p{N}])(?:${alts})(?![\\p{L}\\p{N}])`, "iu");
-const Q_RE = new RegExp(`^(?:nasıl|nedir|neden|niçin|ne|ne zaman|hangi|kaç|nerede|ne kadar|kim|how|what|why|when|which|where|who|can|is|are|does|do)(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:nedir|nasıl|neden|mı|mi|mu|mü|mıdır|midir|ne kadar|hangisi)(?![\\p{L}\\p{N}])|\\?$`, "iu");
-const COM_RE = W("fiyat|fiyatı|fiyatları|en iyi|ucuz|uygun|ücretsiz|bedava|satın al|satın|indir|indirim|kampanya|paket|paketleri|abonelik|demo|deneme|yorum|yorumları|öneri|önerisi|tavsiye|price|pricing|best|cheap|free|buy|deal|discount|review|sale|kiralık|kiralama|sipariş|online");
-const CMP_RE = W("vs|veya|yoksa|farkı|fark|alternatif|alternatifleri|karşılaştırma|mı .* mı|or|versus|alternative|compared");
-const LOC_RE = W("yakınımda|near me|istanbul|ankara|izmir|bursa|antalya|adana|konya|kadıköy|beşiktaş|şişli|bakırköy|merkez");
+export const Q_RE = new RegExp(`^(?:nasıl|nedir|neden|niçin|ne|ne zaman|hangi|kaç|nerede|ne kadar|kim|how|what|why|when|which|where|who|can|is|are|does|do)(?![\\p{L}\\p{N}])|(?<![\\p{L}\\p{N}])(?:nedir|nasıl|neden|mı|mi|mu|mü|mıdır|midir|ne kadar|hangisi)(?![\\p{L}\\p{N}])|\\?$`, "iu");
+export const COM_RE = W("fiyat|fiyatı|fiyatları|en iyi|ucuz|uygun|ücretsiz|bedava|satın al|satın|indir|indirim|kampanya|paket|paketleri|abonelik|demo|deneme|yorum|yorumları|öneri|önerisi|tavsiye|price|pricing|best|cheap|free|buy|deal|discount|review|sale|kiralık|kiralama|sipariş|online");
+export const CMP_RE = W("vs|veya|yoksa|farkı|fark|alternatif|alternatifleri|karşılaştırma|mı .* mı|or|versus|alternative|compared");
+export const LOC_RE = W("yakınımda|near me|istanbul|ankara|izmir|bursa|antalya|adana|konya|kadıköy|beşiktaş|şişli|bakırköy|merkez");
 
 const STOP = new Set("ve ile için en bir bu şu da de mi mı ne the and for with of to in a".split(" "));
 

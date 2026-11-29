@@ -783,6 +783,16 @@ async function sourceTypesFor(userId: number, brandDomain: string): Promise<Reco
 }
 
 /** Bir kaynağın tipini elle değiştir (type null → koddan gelen tipe dön) ve projenin eski testlerini yeniden hesapla. */
+/** Bir sorunun kullanıcı etiketlerini ayarla (boş liste: etiketleri kaldır). */
+export async function setPromptTags(userId: number, clientId: number, prompt: string, tags: string[]): Promise<Record<string, string[]>> {
+  const s = await getClientSettings(userId, clientId);
+  const map = { ...(s.promptTags ?? {}) };
+  if (tags.length) map[prompt] = tags;
+  else delete map[prompt];
+  await saveClientSettings(userId, clientId, { ...s, promptTags: map });
+  return map;
+}
+
 export async function setSourceType(userId: number, clientId: number, domain: string, type: SourceDomainType | null): Promise<void> {
   const c = await getClient(userId, clientId);
   if (!c) return;
@@ -3098,6 +3108,8 @@ export interface ProjectSettings {
   sector?: string;
   /** Elle düzeltilmiş kaynak tipleri: alan adı (www'suz) → tip (ör. petlebi.com → Retail). */
   sourceTypes?: Record<string, SourceDomainType>;
+  /** Kullanıcının soru etiketleri: soru metni → etiketler (otomatik niyet etiketlerine eklenir). */
+  promptTags?: Record<string, string[]>;
 }
 
 async function ensureClientSettings() {

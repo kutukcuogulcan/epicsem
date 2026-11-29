@@ -1,5 +1,6 @@
 "use client";
 
+import { PromptTags } from "@/components/tool/PromptTags";
 import { MonitorScheduleBar } from "@/components/tool/MonitorScheduleBar";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1131,6 +1132,7 @@ export default function GeoPage() {
         </div>
       )}
 
+      {resultsTab === "prompts" && runs && runs.length > 0 && <PromptTags runs={runs} own={ownRef} rivals={competitorRefs} />}
       {resultsTab === "prompts" && runs && runs.length > 0 && !demoMode && <PromptSuggestions testAt={`${restoredAt}-${overviewKey}`} />}
       {resultsTab === "prompts" && runs && (
         <PromptResults
