@@ -1,0 +1,19 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getGeoOpportunities, getShareLink } from "@/lib/db";
+import { loadReportData } from "@/lib/geo-report-data";
+import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
+
+/** GET /api/share/:token — girişsiz, salt okunur rapor (link geçerliyse). AI çağrısı yapmaz; kayıtlı özet varsa ekler. */
+export async function GET(req: NextRequest, ctx: { params: Promise<{ token: string }> }) {
+  if (!rateLimit(`share-view:${getClientIp(req)}`, 120, 60 * 60 * 1000).allowed) return NextResponse.json({ error: "Çok fazla istek." }, { status: 429 });
+  const { token } = await ctx.params;
+  const link = await getShareLink(token);
+  if (!link) return NextResponse.json({ error: "Bu link geçersiz, süresi dolmuş ya da iptal edilmiş." }, { status: 404 });
+  const d = await loadReportData(link.userId, link.domain);
+  if (!d) return NextResponse.json({ report: null, sharedUntil: link.expiresAt });
+  const summary = await getGeoOpportunities<GeoSummary>(link.userId, d.domain, summaryKey(d.createdAt)).catch(() => null);
+  // Cevap alıntıları (excerpts) paylaşılmaz: yalnızca raporun kendisi.
+  const { excerpts: _e, ...rest } = d;
+  return NextResponse.json({ ...rest, summary, sharedUntil: link.expiresAt });
+}

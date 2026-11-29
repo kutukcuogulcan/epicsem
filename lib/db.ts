@@ -230,6 +230,16 @@ async function initSchema(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS idx_gap_runs_user_domain ON gap_runs(user_id, brand_domain);
 
+    CREATE TABLE IF NOT EXISTS share_links (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      domain TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'rapor',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      expires_at TIMESTAMPTZ NOT NULL,
+      revoked_at TIMESTAMPTZ
+    );
+
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
@@ -3366,4 +3376,40 @@ export async function setActionStatus(userId: number, id: number, status: Action
     [id, userId, status, visibilityNow]
   );
   return row ? rowToAction(row) : null;
+}
+
+
+// ---------------- Paylaşılan rapor linkleri (girişsiz, süreli, iptal edilebilir) ----------------
+
+export interface ShareLink {
+  token: string;
+  domain: string;
+  kind: string;
+  createdAt: string;
+  expiresAt: string;
+}
+const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at) });
+
+export async function createShareLink(userId: number, domain: string, days: number): Promise<ShareLink> {
+  await ensureSchema();
+  const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
+  const row = await one<any>(`INSERT INTO share_links (token, user_id, domain, expires_at) VALUES ($1, $2, $3, now() + ($4 || ' days')::interval) RETURNING *`, [token, userId, domain, String(days)]);
+  return rowToShare(row);
+}
+
+/** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. */
+export async function getShareLink(token: string): Promise<(ShareLink & { userId: number }) | null> {
+  await ensureSchema();
+  const row = await one<any>(`SELECT * FROM share_links WHERE token = $1 AND revoked_at IS NULL AND expires_at > now()`, [token]);
+  return row ? { ...rowToShare(row), userId: row.user_id } : null;
+}
+
+export async function listShareLinks(userId: number, domain: string): Promise<ShareLink[]> {
+  await ensureSchema();
+  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain])).map(rowToShare);
+}
+
+export async function revokeShareLink(userId: number, token: string): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE share_links SET revoked_at = now() WHERE token = $1 AND user_id = $2`, [token, userId]);
 }

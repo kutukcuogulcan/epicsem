@@ -188,3 +188,8 @@ html, body { overflow-x: clip; }
   tr, li { break-inside: avoid; }
   thead { display: table-header-group; }
 }
+
+/* Paylaşılan salt okunur rapor: düzenleme/aksiyon linkleri (PDF'te de gizlenenler) gösterilmez. */
+.shared-view .print\:hidden {
+  display: none !important;
+}
