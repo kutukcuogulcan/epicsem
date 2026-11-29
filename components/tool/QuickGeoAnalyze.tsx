@@ -221,7 +221,7 @@ export default function QuickGeoAnalyze({
                     Entegrasyonlar →
                   </a>
                 </>
-              ) : (
+              ) : /limit|kota/i.test(error) ? null : (
                 " — adresi kontrol edip tekrar dene."
               )}
             </p>
