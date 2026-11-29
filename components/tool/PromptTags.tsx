@@ -72,7 +72,7 @@ export function PromptTags({ runs, own, rivals }: { runs: GeoRunResult[]; own: R
       </div>
       {editing && (
         <div className="mt-4 space-y-2 border-t border-border pt-3">
-          <p className="text-xs text-sub">Kendi etiketlerini virgülle ayırarak yaz (ör. Öncelikli, Kampanya); kutudan çıkınca kaydedilir. Gri olanlar otomatik.</p>
+          <p className="text-xs text-sub">Kendi etiketlerini virgülle ayırarak yaz (ör. Öncelikli, Kampanya); kutudan çıkınca kaydedilir. Gri olanlar otomatik. &quot;Öncelikli&quot; etiketli bir soruda tek motorda bile kaybedersen ya da rakip öne geçerse Genel Bakış&apos;ta uyarı çıkar.</p>
           {err && <p className="text-xs text-danger-ink">{err}</p>}
           {prompts.map(([p, branded]) => (
             <div key={p} className="grid gap-1 sm:grid-cols-[1fr_16rem] sm:items-center sm:gap-3">

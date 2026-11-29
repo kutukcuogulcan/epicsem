@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { inProject } from "@/lib/on-site";
-import { notableDrop } from "@/lib/geo-diff";
+import { notableDrop, promptAlerts, PRIORITY_TAG } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { redirect } from "next/navigation";
@@ -84,6 +84,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
   // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
   const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;
+  // Soru uyarıları: son test bir öncekine göre; "Öncelikli" etiketli sorularda küçük kayıp da sayılır.
+  const priority = new Set(Object.entries((settings as { promptTags?: Record<string, string[]> }).promptTags ?? {}).filter(([, t]) => t.includes(PRIORITY_TAG)).map(([q]) => q));
+  const qAlerts = report?.diff && !report.demo ? promptAlerts(report.diff, priority) : [];
   // İzlenen bütün markalarda belirgin görünürlük düşüşü (son test bir öncekine göre); proje sayısı kadar sorgu.
   const drops = (
     await Promise.all(
@@ -213,6 +216,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <span className="whitespace-nowrap font-medium text-danger-ink">Neden düştü →</span>
         </Link>
       ))}
+
+      {qAlerts.length > 0 && (
+        <Card>
+          <CardHeader
+            title={`${qAlerts.length} soruda kayıp var`}
+            subtitle={`${fmtDate(report?.prevAt ?? null)} testine göre. "${PRIORITY_TAG}" etiketli sorularda tek motordaki kayıp da gösterilir (etiketler: GEO → Promptlar).`}
+            action={<Link href="/geo/rapor" className="text-sm font-medium text-accent hover:underline">Ne yapmalı →</Link>}
+          />
+          <ul className="mt-3 space-y-2 text-sm">
+            {qAlerts.slice(0, 5).map((a) => (
+              <li key={a.prompt}>
+                <span className="text-ink">{a.priority && <span className="mr-1.5 rounded bg-accent/10 px-1.5 py-0.5 text-xs font-medium text-accent">{PRIORITY_TAG}</span>}{a.prompt}</span>
+                <span className="block text-xs text-sub">
+                  {a.kind === "kayboldu" ? "Artık anılmıyorsun" : "İlk sıradaydın, rakip öne geçti"}: {a.engines.map((e) => ENGINE_META[e]?.name ?? e).join(", ")}
+                  {a.rivals.length ? ` · şimdi: ${a.rivals.slice(0, 3).join(", ")}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* Metrikler */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

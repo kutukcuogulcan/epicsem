@@ -92,3 +92,33 @@ export function notableDrop(d: RunDiff): { points: number; dropped: number; engi
   const worst = [...d.byEngine].filter((x) => x.after < x.before).sort((a, b) => a.after - a.before - (b.after - b.before))[0];
   return { points, dropped, engine: worst?.key ?? null };
 }
+
+export interface PromptAlert {
+  prompt: string;
+  kind: "kayboldu" | "rakip öne geçti";
+  engines: string[];
+  rivals: string[];
+  priority: boolean;
+}
+
+/** Etiket adı: bu etiketi taşıyan sorularda en küçük kayıp da uyarı olur (Maya "prompt watchers" gibi). */
+export const PRIORITY_TAG = "Öncelikli";
+
+/**
+ * Soru bazlı uyarılar: herhangi bir soruda en az 2 motorda "anılıyordu → anılmıyor" (tek motor oynaması sayılmaz);
+ * öncelikli sorularda tek motordaki kayıp ya da ilk sıradan rakibin öne geçmesi de uyarı.
+ */
+export function promptAlerts(d: RunDiff, priority: Set<string> = new Set()): PromptAlert[] {
+  const by = new Map<string, RunDiff["lost"]>();
+  for (const l of d.lost) by.set(l.prompt, [...(by.get(l.prompt) ?? []), l]);
+  const out: PromptAlert[] = [];
+  for (const [prompt, ls] of by) {
+    const pri = priority.has(prompt);
+    const gone = ls.filter((l) => seen(l.from) && !seen(l.to));
+    const overtaken = ls.filter((l) => l.from === "won" && seen(l.to) && l.rivals.length > 0);
+    const rivals = [...new Set(ls.flatMap((l) => l.rivals))];
+    if (gone.length >= 2 || (pri && gone.length)) out.push({ prompt, kind: "kayboldu", engines: gone.map((l) => l.engine), rivals, priority: pri });
+    else if (pri && overtaken.length) out.push({ prompt, kind: "rakip öne geçti", engines: overtaken.map((l) => l.engine), rivals, priority: pri });
+  }
+  return out.sort((a, b) => Number(b.priority) - Number(a.priority) || b.engines.length - a.engines.length);
+}

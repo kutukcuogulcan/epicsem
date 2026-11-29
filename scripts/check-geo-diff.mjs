@@ -46,3 +46,15 @@ import { notableDrop } from "../lib/geo-diff.ts";
   assert.equal(notableDrop(diffRuns(mk(() => "lost"), before)), null);
 }
 console.log("check-geo-diff (notableDrop): ok");
+
+import { promptAlerts } from "../lib/geo-diff.ts";
+{
+  const before = [c("A", "openai", "won"), c("A", "anthropic", "mentioned"), c("B", "openai", "mentioned"), c("B", "anthropic", "won"), c("C", "openai", "won")];
+  const after = [c("A", "openai", "lost", ["Rakip"]), c("A", "anthropic", "empty"), c("B", "openai", "empty"), c("B", "anthropic", "won"), c("C", "openai", "mentioned", ["Rakip"])];
+  const d = diffRuns(before, after);
+  assert.deepEqual(promptAlerts(d).map((a) => [a.prompt, a.kind]), [["A", "kayboldu"]], "2 motorda kayıp uyarı; tek motor (B) ve sıra düşüşü (C) değil");
+  const pri = promptAlerts(d, new Set(["B", "C"]));
+  assert.deepEqual(pri.map((a) => [a.prompt, a.kind]), [["B", "kayboldu"], ["C", "rakip öne geçti"], ["A", "kayboldu"]], "öncelikli sorularda tek motor ve rakibin öne geçmesi de uyarı, önce gelir");
+  assert.deepEqual(pri[1].rivals, ["Rakip"]);
+}
+console.log("check-geo-diff (promptAlerts): ok");
