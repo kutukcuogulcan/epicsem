@@ -19,12 +19,22 @@ export async function geminiGenerate(body: unknown, opts: { preferred?: string; 
   const key = process.env.GOOGLE_AI_API_KEY ?? "";
   let lastErr = "Gemini modeli bulunamadı";
   for (const model of geminiModelCandidates(opts.preferred)) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(body),
-      signal: opts.signal,
-    });
+    // Model başına 45 sn: Google bazen cevapsız bekletiyor; takılırsa sıradaki model denenir.
+    const timeout = AbortSignal.timeout(45_000);
+    let res: Response;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body),
+        signal: opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout,
+      });
+    } catch (e) {
+      if (opts.signal?.aborted) throw e;
+      lastErr = `Google AI: ${model} 45 sn içinde cevap vermedi`;
+      console.warn(`[gemini] ${lastErr}`);
+      continue;
+    }
     if (res.status === 404) {
       unavailable.add(model);
       lastErr = `Google AI API error: 404 ${(await res.text()).slice(0, 200)}`;
