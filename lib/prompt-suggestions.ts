@@ -149,7 +149,8 @@ function buildSlotFillPrompt(
     `- question: ends with "?"`,
     `- need: first-person need ("... arıyorum.", "... istiyorum.")`,
     `- imperative: a direct request ("... bul.", "... listele.", "... öner.")`,
-    `Use the given modifiers naturally; do not add other specific facts you invent.`,
+    `Modifiers are OPTIONAL hints: use at most one, only if it reads naturally; skip it otherwise. Never list alternatives ("limited budget, monthly budget or high budget"), never stack city + budget + company size. Most real questions have no such context.`,
+    `Write like a real person types into ChatGPT: short, specific, about a concrete need of this topic (e.g. "Akaryakıt harcamalarında puan veren en iyi kart hangisi?"). Do not add other specific facts you invent.`,
     `Return ONLY JSON matching the schema.`,
   ].join("\n");
 

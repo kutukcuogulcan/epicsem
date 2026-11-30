@@ -101,11 +101,9 @@ export function hardFilterReasons(text: string, slot: SlotSpec, ctx: FilterConte
 /** The three named-but-undefined-by-the-spec sub-scores (bağlam/uzunluk/kalıp skoru) — our
  * own reasonable implementation of what each name describes, documented so it's clear these
  * are this app's scoring choices, not numbers the spec itself hands us. */
-function contextScore(text: string, slot: SlotSpec): number {
-  if (slot.modifiers.length === 0) return 1;
-  const lower = trLower(text);
-  const hits = slot.modifiers.filter((m) => lower.includes(trLower(m))).length;
-  return hits / slot.modifiers.length;
+// Ek kullanmak ödüllendirilmez: ekleri zorla yerleştiren adaylar yapay oluyordu. Eksiz doğal soru tam puan alır.
+function contextScore(_text: string, _slot: SlotSpec): number {
+  return 1;
 }
 
 function lengthScore(text: string, persona: PersonaKey): number {

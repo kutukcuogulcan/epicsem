@@ -87,16 +87,18 @@ function buildPrompt(brand: BrandProfileInput, country: string, language: "tr" |
   const system = [
     `You are a GEO (Generative Engine Optimization) strategist. You design the topic`,
     `structure used to track how often a brand is recommended in AI assistant answers.`,
-    `A topic is a category-level area where a potential customer would ask an AI assistant`,
-    `for help, recommendations or comparisons. Rules:`,
+    `A topic is a concrete need or use case where a potential customer would ask an AI assistant`,
+    `for help, recommendations or comparisons (e.g. for a credit card brand: "Akaryakıt kampanyaları",`,
+    `"SGK ve vergi ödemesi taksit", "Nakit avans taksitlendirme", "Yurt dışı seyahat ve lounge"). Rules:`,
     `- Write topic names in ${lang}. 2-5 words. Prefer plural category nouns or "X and Y".`,
     `- NEVER include the brand name, its aliases, or any competitor name.`,
-    `- Not too broad ("Marketing"), not too narrow ("Instagram Reels budget").`,
+    `- Be SPECIFIC: build most topics from the site's real product/feature/campaign pages (site sections below), one topic per distinct offering or use case. At most 2 generic "choosing/comparing providers" topics. Avoid vague names like "X seçimi", "X modelleri", "X karşılaştırma" unless one generic comparison topic is needed.`,
+    `- Not too narrow: a single campaign date or one store is too narrow; a use case people repeatedly ask about is right.`,
     `- Topics must be clearly distinct from each other.`,
     `- Generate candidates from 4 sources:`,
     `  product  = one per product/service`,
     `  problem  = customer problems / needs implied by the description`,
-    `  category = choosing/comparing providers in this category (at least 2)`,
+    `  category = choosing/comparing providers in this category (1-2, no more)`,
     `  sector   = from the provided sector seeds (only if relevant)`,
     `- Score each candidate 1-5 on business_importance, brand_fit, demand.`,
     `Return ONLY JSON matching the schema.`,
@@ -116,7 +118,7 @@ function buildPrompt(brand: BrandProfileInput, country: string, language: "tr" |
     ...(siteSections.length
       ? [`Site sections and pages (from the site's real sitemap, most pages first — this is what the brand actually offers; make sure the main product/service areas here get product or problem topics, ignore corporate/legal pages): ${JSON.stringify(siteSections)}`]
       : []),
-    `Generate up to 14 topic candidates.`,
+    `Generate up to 20 topic candidates.`,
     ``,
     `Respond with ONLY a JSON object, no markdown fences, no commentary, matching exactly:`,
     `{"topics": [{"name": "string", "description": "string", "source": "product|problem|category|sector", "linked_products": ["string"], "business_importance": 1, "brand_fit": 1, "demand": 1}]}`,
@@ -137,7 +139,7 @@ function clamp1to5(n: unknown): number {
 async function dedupAndRank(candidates: TopicCandidate[]): Promise<{ ranked: TopicCandidate[]; dedupApplied: boolean }> {
   if (candidates.length === 0) return { ranked: [], dedupApplied: false };
   if (!isEmbeddingAvailable()) {
-    const ranked = [...candidates].sort((a, b) => b.score - a.score).slice(0, 10);
+    const ranked = [...candidates].sort((a, b) => b.score - a.score).slice(0, 15);
     return { ranked, dedupApplied: false };
   }
 
@@ -156,12 +158,12 @@ async function dedupAndRank(candidates: TopicCandidate[]): Promise<{ ranked: Top
       }
     }
     const survivors = candidates.filter((_, i) => !dropped.has(i));
-    const ranked = survivors.sort((a, b) => b.score - a.score).slice(0, 10);
+    const ranked = survivors.sort((a, b) => b.score - a.score).slice(0, 15);
     return { ranked, dedupApplied: true };
   } catch {
     // Embedding call failed (network/quota) — degrade to no-dedup rather than fail the
     // whole wizard step over a non-essential refinement.
-    const ranked = [...candidates].sort((a, b) => b.score - a.score).slice(0, 10);
+    const ranked = [...candidates].sort((a, b) => b.score - a.score).slice(0, 15);
     return { ranked, dedupApplied: false };
   }
 }
@@ -239,7 +241,7 @@ export async function generateTopicsForBrand(
   const rawTopics: any[] = Array.isArray(parsed.topics) ? parsed.topics : [];
   const scored: TopicCandidate[] = rawTopics
     .filter((t) => t && typeof t.name === "string" && t.name.trim())
-    .slice(0, 14)
+    .slice(0, 20)
     .map((t) => {
       const businessImportance = clamp1to5(t.business_importance);
       const brandFit = clamp1to5(t.brand_fit);

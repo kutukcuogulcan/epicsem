@@ -277,7 +277,7 @@ export async function generatePromptsForTopics(profile: GenerationProfile, topic
   const topicDescriptions = new Map(topicsResult.candidates.map((c) => [c.name, c.description]));
 
   const audience = normalizedAudience(profile.personas);
-  const slots = planSlotsForTopics(topicNames, pack, audience, 8, profile.productTags);
+  const slots = planSlotsForTopics(topicNames, pack, audience, 6, profile.productTags);
   const slotsByTopic = new Map<string, typeof slots>();
   for (const slot of slots) {
     const list = slotsByTopic.get(slot.topic) ?? [];

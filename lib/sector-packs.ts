@@ -56,8 +56,9 @@ export const PERSONA_STYLE: Record<
   { minWords: number; maxWords: number; minModifiers: number; maxModifiers: number; tone: string }
 > = {
   simple: { minWords: 6, maxWords: 14, minModifiers: 0, maxModifiers: 1, tone: "Günlük dil, \"önerir misin\" tarzı" },
-  informed: { minWords: 12, maxWords: 25, minModifiers: 1, maxModifiers: 2, tone: "Belirli bir ihtiyaç/özellik belirtir" },
-  researcher: { minWords: 18, maxWords: 35, minModifiers: 2, maxModifiers: 3, tone: "Kriterler, karşılaştırma, artı-eksi arar" },
+  // Ek (şehir, bütçe, ölçek) en fazla 1 ve isteğe bağlı: zorla eklenen bağlam soruları yapay yapıyordu ("sınırlı … ya da yüksek bütçeyle").
+  informed: { minWords: 10, maxWords: 22, minModifiers: 0, maxModifiers: 1, tone: "Belirli bir ihtiyaç/özellik belirtir" },
+  researcher: { minWords: 14, maxWords: 28, minModifiers: 0, maxModifiers: 1, tone: "Kriterler, karşılaştırma, artı-eksi arar" },
 };
 
 export interface ModifierPool {
