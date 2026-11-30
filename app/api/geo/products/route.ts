@@ -20,7 +20,8 @@ async function latest(userId: number) {
 function detail(rows: ProductRow[] | null, l: NonNullable<Awaited<ReturnType<typeof latest>>>) {
   if (!rows) return null;
   const manual = l.p.settings?.sourceTypes ?? {};
-  return enrichProducts(rows, l.geo.runs, (d, urls) => manual[d] === "Retail" || (manual[d] == null && isRetailSource(d, urls)));
+  const brands = [l.geo.brand.name, ...(l.p.competitors.length ? l.p.competitors : l.geo.competitors).map((c) => c.name)];
+  return enrichProducts(rows, l.geo.runs, (d, urls) => manual[d] === "Retail" || (manual[d] == null && isRetailSource(d, urls)), brands);
 }
 
 /** GET — son test için kayıtlı ürün görünürlüğü (yoksa null). */

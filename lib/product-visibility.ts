@@ -66,7 +66,7 @@ export interface ProductDetail extends ProductRow {
   prompts: string[];
 }
 
-const PRICE = /(?:₺\s?\d[\d.,]*|\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?\s?(?:TL|₺|TRY|lira)(?![\p{L}]))/giu;
+const PRICE = /(?:₺\s?\d[\d.,]*|\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?\s?(?:TL|₺|TRY|lira)(?![\p{L}]))/iu;
 const host = (u: string) => {
   try {
     return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
@@ -79,7 +79,10 @@ const host = (u: string) => {
  * Peec "Shopping" gibi ayrıntı, AI'sız: sayılmış ürünlere cevaplardan ilk sıra, fiyat, mağaza ve soru eklenir.
  * Fiyat yalnızca ürün adının geçtiği cümleden alınır (başka ürünün fiyatı karışmasın).
  */
-export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore: (domain: string, urls: string[]) => boolean): ProductDetail[] {
+export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore: (domain: string, urls: string[]) => boolean, brandNames: string[] = []): ProductDetail[] {
+  // Yalnızca marka adı (ör. "Royal Canin") ürün değildir: eski kayıtlarda AI bunları da çıkarmıştı.
+  const brands = new Set(brandNames.map(trLower));
+  rows = rows.filter((r) => !brands.has(trLower(r.name)) && trLower(r.name) !== trLower(r.brand));
   const keys = rows.map((r) => trLower(r.name));
   const firsts = new Map<string, number>();
   for (const r of runs) {
@@ -90,10 +93,19 @@ export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore
   return rows.map((row, i) => {
     const key = keys[i];
     const hits = runs.filter((r) => trLower(r.responseText).includes(key));
+    // Fiyat: ürün adından sonraki 80 karakterde, araya başka ürün adı girmeden gelen ilk fiyat (cümlede birkaç ürün olabilir).
     const prices = new Set<string>();
-    for (const r of hits)
-      for (const s of r.responseText.split(/(?<=[.!?])\s+|\n+/))
-        if (trLower(s).includes(key)) for (const m of s.matchAll(PRICE)) prices.add(m[0].trim());
+    for (const r of hits) {
+      const text = r.responseText;
+      const low = trLower(text);
+      for (let at = low.indexOf(key); at >= 0; at = low.indexOf(key, at + key.length)) {
+        const from = at + key.length;
+        const win = text.slice(from, from + 80);
+        const stop = Math.min(...keys.filter((k) => k !== key).map((k) => trLower(win).indexOf(k)).filter((x) => x >= 0), win.length);
+        const m = win.slice(0, stop).split(/\n/)[0].match(PRICE);
+        if (m) prices.add(m[0].trim());
+      }
+    }
     const storeCount = new Map<string, number>();
     for (const r of hits)
       for (const c of r.citations ?? []) {
