@@ -79,11 +79,9 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         {!r.sourcedAnswers && <p className="mt-1 text-sm text-sub">Bu testte hiçbir cevap kaynak göstermedi (motorlar web'de arama yapmadan cevapladı); kaynak ve rakip sayfası bulguları bu yüzden boş. Web aramalı motorlarla (ChatGPT, Gemini, Perplexity) yeni test kaynakları da gösterir.</p>}
       </Card>
 
-      {/* AI analisti: önceliklendirilmiş işler ve brief'ler (daha önce üretildiyse kayıttan gelir, yeni sorgu harcanmaz). */}
-      {d.domain && !shared && <Opportunities domain={d.domain} brand={d.brand ?? ""} />}
-      {shared && d.summary && (
+      {d.summary && (
         <Card>
-          <CardHeader title="Özet" />
+          <CardHeader title="Özet: ne yapmalı?" />
           <p className="mt-2 text-sm text-ink">{d.summary.headline}</p>
           {d.summary.cause && <p className="mt-1 text-sm text-sub">{d.summary.cause}</p>}
           {d.summary.actions.length > 0 && (
@@ -93,6 +91,9 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
           )}
         </Card>
       )}
+
+      {/* AI analisti: önceliklendirilmiş işler ve brief'ler (daha önce üretildiyse kayıttan gelir, yeni sorgu harcanmaz). */}
+      {d.domain && !shared && <Opportunities domain={d.domain} brand={d.brand ?? ""} />}
 
       {d.diff && d.prevAt && <Changes diff={d.diff} prevAt={d.prevAt} />}
 

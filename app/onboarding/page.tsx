@@ -213,7 +213,7 @@ export default function OnboardingPage() {
       { k: "settings", l: "Marka bilgileri", s: "pending" as StepStatus },
       { k: "prompts", l: `${chosen.length} AI sorusu takipte`, s: "pending" as StepStatus },
       ...(doAudit ? [{ k: "audit", l: "İlk site denetimi (ücretsiz)", s: "pending" as StepStatus }] : []),
-      ...(doGeo && chosen.length ? [{ k: "geo", l: "İlk GEO testi", s: "pending" as StepStatus }] : []),
+      ...(doGeo && chosen.length ? [{ k: "geo", l: "İlk GEO testi", s: "pending" as StepStatus }, { k: "summary", l: "Ne yapmalı: öncelikli işler", s: "pending" as StepStatus }] : []),
     ];
     setSetup(items);
     const mark = (k: string, st: StepStatus, note?: string) => setSetup((xs) => (xs ? xs.map((x) => (x.k === k ? { ...x, s: st, note } : x)) : xs));
@@ -271,6 +271,12 @@ export default function OnboardingPage() {
         const n = Array.isArray(gd.runs) ? gd.runs.length : 0;
         setGeoOk(gr.ok && n > 0);
         mark("geo", gr.ok && n ? "ready" : "error", gr.ok && n ? `${n} AI cevabı alındı ve kaydedildi` : gd.error ?? "Test çalıştırılamadı");
+        // İlk rapor "ne yapmalı" ile hazır açılsın (1 AI sorgusu); olmazsa raporda butonla yazılır, kurulum bozulmaz.
+        if (gr.ok && n) {
+          mark("summary", "running", "AI analisti cevapları okuyup öncelikli işleri çıkarıyor…");
+          const sr2 = await fetch("/api/geo/summary", { method: "POST" }).catch(() => null);
+          mark("summary", sr2?.ok ? "ready" : "error", sr2?.ok ? "Raporun en üstünde" : "Yazılamadı; rapordan tek tıkla yazdırabilirsin.");
+        } else mark("summary", "error", "Test olmadan yazılamaz");
         window.dispatchEvent(new Event("epicsem:usage-changed"));
       }
       setFinished(true);
