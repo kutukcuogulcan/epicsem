@@ -1,5 +1,6 @@
 "use client";
 
+import { BTN2 } from "@/components/ui";
 import { useEffect, useMemo, useState } from "react";
 import type { GeoRunResult } from "@/types";
 import { buildGeoReport } from "@/lib/geo-report";
@@ -48,7 +49,7 @@ export function PromptTags({ runs, own, rivals }: { runs: GeoRunResult[]; own: R
           <div className="text-sm font-semibold">Etiketlere göre görünürlük</div>
           <p className="mt-0.5 text-[13px] text-sub">Sorular niyetine göre otomatik etiketlenir (markasız, karşılaştırma, satın alma…); kendi etiketlerini de ekleyebilirsin. Bir soru birden çok etikette sayılır.</p>
         </div>
-        <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className="h-8 rounded-[10px] border border-border px-3 text-sm font-medium hover:bg-[#fafafa]">
+        <button type="button" onClick={() => setEditing(!editing)} aria-expanded={editing} className={BTN2}>
           {editing ? "Kapat" : "Soruları etiketle"}
         </button>
       </div>

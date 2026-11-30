@@ -1,5 +1,6 @@
 "use client";
 
+import { BTN2 } from "@/components/ui";
 import { useEffect, useState } from "react";
 
 interface Schedule {
@@ -86,7 +87,7 @@ export function MonitorScheduleBar({ domain, promptTotal, engineCount, lastRunAt
             <option value={14}>2 haftada bir</option>
             <option value={30}>Aylık</option>
           </select>
-          <button type="button" disabled={busy} onClick={() => save({ active: false })} className="h-8 rounded-[10px] border border-border px-3 text-sm font-medium hover:bg-[#fafafa] disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => save({ active: false })} className={BTN2}>
             Duraklat
           </button>
         </div>

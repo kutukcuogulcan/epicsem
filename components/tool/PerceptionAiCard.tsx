@@ -1,5 +1,6 @@
 "use client";
 
+import { BTN1 } from "@/components/ui";
 import { useEffect, useState } from "react";
 import type { PerceptionAi, Stance } from "@/lib/perception-ai";
 import { ENGINE_META } from "@/components/tool/MonitorBits";
@@ -46,7 +47,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
           <p className="mt-0.5 text-[13px] text-sub">Fiyat, kalite, hizmet… her konuda AI markanı rakiplerine göre nasıl anlatıyor; markana hangi itirazları yöneltiyor ve bunları nereden alıyor. Her bulgu cevaptan alıntıyla.</p>
           {err && <p className="mt-1 text-[13px] text-danger-ink">{err}</p>}
         </div>
-        <button type="button" onClick={run} disabled={busy} className="h-8 rounded-[10px] bg-accent px-3 text-sm font-medium text-white disabled:opacity-50">
+        <button type="button" onClick={run} disabled={busy} className={BTN1}>
           {busy ? "Analiz ediliyor…" : "Analiz et (1 AI sorgusu)"}
         </button>
       </div>

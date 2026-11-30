@@ -1,5 +1,6 @@
 "use client";
 
+import { BTN2 } from "@/components/ui";
 import { useEffect, useState } from "react";
 import type { CompetitorSuggestion } from "@/lib/competitor-suggest";
 
@@ -51,7 +52,7 @@ export function CompetitorSuggestions({ onAdded }: { onAdded?: () => void }) {
               <span className="font-medium text-ink">{s.name}</span> <span className="text-sub">{s.domain}</span>
               <div className="text-xs text-sub">{s.mentioned} cevapta adı geçiyor · {s.cited} cevapta kaynak</div>
             </div>
-            <button type="button" disabled={!!busy || full} onClick={() => add(s)} title={full ? "En fazla 8 rakip; Proje Ayarları'ndan birini çıkar" : undefined} className="h-8 rounded-[10px] border border-border px-3 text-sm font-medium hover:bg-[#fafafa] disabled:opacity-50">
+            <button type="button" disabled={!!busy || full} onClick={() => add(s)} title={full ? "En fazla 8 rakip; Proje Ayarları'ndan birini çıkar" : undefined} className={BTN2}>
               {busy === s.domain ? "Ekleniyor…" : "Rakip olarak ekle"}
             </button>
           </li>

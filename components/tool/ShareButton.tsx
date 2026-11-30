@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BTN2 } from "@/components/ui";
+import { BTN1, BTN2 } from "@/components/ui";
 
 interface Link {
   token: string;
@@ -51,12 +51,12 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   }
 
   return (
-    <div className="relative">
+    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <button type="button" onClick={toggle} aria-expanded={open} className={BTN2}>
         Paylaş
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-panel p-4 text-left shadow-lg">
+        <div role="dialog" aria-label="Raporu linkle paylaş" className="fixed inset-x-4 top-20 z-30 rounded-2xl border border-border bg-panel p-4 text-left shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]">
           <div className="text-sm font-semibold">{kind === "aylik" ? "Aylık raporu" : "Raporu"} linkle paylaş</div>
           <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur, her açılışta güncel). Süresi dolunca ya da iptal edince çalışmaz.</p>
           <div className="mt-3 flex items-center gap-2">
@@ -65,7 +65,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
               <option value={30}>30 gün</option>
               <option value={90}>90 gün</option>
             </select>
-            <button type="button" onClick={create} disabled={busy} className="h-8 rounded-[10px] bg-accent px-3 text-sm font-medium text-white disabled:opacity-50">
+            <button type="button" onClick={create} disabled={busy} className={BTN1}>
               {busy ? "Oluşturuluyor…" : "Link oluştur ve kopyala"}
             </button>
           </div>
