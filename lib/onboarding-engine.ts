@@ -51,6 +51,9 @@ import { consumeQuota } from "./usage-guard";
  * sonuçlarla "ready" işaretlenir. Önbellek sadece zincirin SONUNDA, beş adımın hepsi gerçekten
  * başarıyla bitince yazılır (bkz. aşağıdaki setOnboardingDomainCache çağrısı).
  */
+/** Konu/soru üretim mantığı değişince artırılır: aynı sitenin eski (7 günlük) önbellek sonucu yeni kurallarla üretilmiş gibi kullanılmasın. */
+const GEN_VERSION = "#g2";
+
 export async function runOnboardingChain(sessionId: number, userId: number): Promise<void> {
   const demo = isDemoMode();
   const session = await getOnboardingSession(userId, sessionId);
@@ -58,7 +61,7 @@ export async function runOnboardingChain(sessionId: number, userId: number): Pro
   const { url, language, country } = session;
 
   const domain = domainFromUrl(url);
-  const cached = await getOnboardingDomainCache(domain);
+  const cached = await getOnboardingDomainCache(`${domain}${GEN_VERSION}`);
   if (cached) {
     await updateOnboardingStep(sessionId, "crawl", { status: "ready", result: cached.crawlResult });
     await updateOnboardingStep(sessionId, "profile", { status: "ready", result: cached.profileResult });
@@ -181,7 +184,7 @@ export async function runOnboardingChain(sessionId: number, userId: number): Pro
 
     // Kart: Domain bazlı önbellek — sadece zincir (rakipler dahil) tamamen başarılıysa yazılır.
     if (competitorsSettled.status === "fulfilled") {
-      await setOnboardingDomainCache(domain, {
+      await setOnboardingDomainCache(`${domain}${GEN_VERSION}`, {
         crawlResult: demo ? { domain, page, demoMode: true } : { domain, page, siteCrawl },
         profileResult: profile,
         competitorsResult: competitorsSettled.value,
