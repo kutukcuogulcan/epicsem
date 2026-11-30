@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ProductRow } from "@/lib/product-visibility";
+import type { ProductDetail as ProductRow } from "@/lib/product-visibility";
 import { Card, CardHeader } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
@@ -69,21 +69,37 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
               )}
             </p>
           )}
-          <table className="mt-3 w-full text-sm">
-            <thead className="text-left text-xs text-sub">
-              <tr><th className="py-1.5 font-medium">Ürün</th><th className="font-medium">Marka</th><th className="text-right font-medium">Cevap</th><th className="pl-3 font-medium">Motor</th></tr>
-            </thead>
-            <tbody>
-              {rows.slice(0, 15).map((r) => (
-                <tr key={r.name} className="border-t border-border">
-                  <td className={`py-2 ${r.own ? "font-semibold text-ink" : "text-ink"}`}>{r.name}</td>
-                  <td className="text-sub">{r.own ? `${r.brand} (sen)` : r.brand}</td>
-                  <td className="text-right tabular-nums">{r.answers}</td>
-                  <td className="pl-3"><span className="flex gap-1">{r.engines.map((e) => <EngineDot key={e} engine={e} size={14} />)}</span></td>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-sub">
+                <tr>
+                  <th className="py-1.5 pr-3 font-medium">Ürün</th>
+                  <th className="pr-3 text-right font-medium">Cevap</th>
+                  <th className="pr-3 text-right font-medium" title="Cevapta ilk önerilen ürün olduğu cevap sayısı">İlk sırada</th>
+                  <th className="pr-3 font-medium" title="AI'ın bu ürün için söylediği fiyat, cevaptaki haliyle">AI&apos;ın söylediği fiyat</th>
+                  <th className="pr-3 font-medium">Mağazalar</th>
+                  <th className="font-medium">Motor</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.slice(0, 15).map((r) => (
+                  <tr key={r.name} className="border-t border-border align-top">
+                    <td className="py-2 pr-3">
+                      <div className={r.own ? "font-semibold text-ink" : "text-ink"}>{r.name}</div>
+                      <div className="text-xs text-sub">{r.own ? `${r.brand} (sen)` : r.brand}</div>
+                      {r.prompts?.length ? <div className="mt-0.5 max-w-[22rem] truncate text-xs text-sub" title={r.prompts.join(" · ")}>Soru: {r.prompts[0]}</div> : null}
+                    </td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{r.answers}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{r.firsts ?? 0}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-ink">{r.prices?.length ? r.prices.join(" · ") : <span className="text-sub">—</span>}</td>
+                    <td className="py-2 pr-3 text-xs text-sub">{r.stores?.length ? r.stores.join(", ") : "—"}</td>
+                    <td className="py-2"><span className="flex gap-1">{r.engines.map((e) => <EngineDot key={e} engine={e} size={14} />)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-sub">Fiyatlar AI&apos;ın cevapta söylediği rakamlardır, güncel mağaza fiyatı değildir; yanlış ya da eskiyse ürün sayfanda ve mağazalarda fiyatın açık ve güncel olduğunu kontrol et.</p>
         </>
       )}
     </Card>

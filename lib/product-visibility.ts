@@ -55,3 +55,57 @@ export function countProducts(raw: Record<string, unknown>, runs: GeoRunResult[]
   }
   return rows.sort((a, b) => b.answers - a.answers).slice(0, 30);
 }
+
+export interface ProductDetail extends ProductRow {
+  /** Cevapta ilk önerilen ürün olduğu cevap sayısı. */
+  firsts: number;
+  /** AI'ın söylediği fiyatlar, cevaptaki haliyle (ürünün geçtiği cümleden). */
+  prices: string[];
+  /** Ürünün geçtiği cevaplarda kaynak gösterilen mağaza / pazar yeri siteleri (en çok önce). */
+  stores: string[];
+  prompts: string[];
+}
+
+const PRICE = /(?:₺\s?\d[\d.,]*|\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?\s?(?:TL|₺|TRY|lira)(?![\p{L}]))/giu;
+const host = (u: string) => {
+  try {
+    return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * Peec "Shopping" gibi ayrıntı, AI'sız: sayılmış ürünlere cevaplardan ilk sıra, fiyat, mağaza ve soru eklenir.
+ * Fiyat yalnızca ürün adının geçtiği cümleden alınır (başka ürünün fiyatı karışmasın).
+ */
+export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore: (domain: string, urls: string[]) => boolean): ProductDetail[] {
+  const keys = rows.map((r) => trLower(r.name));
+  const firsts = new Map<string, number>();
+  for (const r of runs) {
+    const t = trLower(r.responseText);
+    const first = keys.map((k) => ({ k, at: t.indexOf(k) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0];
+    if (first) firsts.set(first.k, (firsts.get(first.k) ?? 0) + 1);
+  }
+  return rows.map((row, i) => {
+    const key = keys[i];
+    const hits = runs.filter((r) => trLower(r.responseText).includes(key));
+    const prices = new Set<string>();
+    for (const r of hits)
+      for (const s of r.responseText.split(/(?<=[.!?])\s+|\n+/))
+        if (trLower(s).includes(key)) for (const m of s.matchAll(PRICE)) prices.add(m[0].trim());
+    const storeCount = new Map<string, number>();
+    for (const r of hits)
+      for (const c of r.citations ?? []) {
+        const d = host(c.url);
+        if (d && isStore(d, [c.url])) storeCount.set(d, (storeCount.get(d) ?? 0) + 1);
+      }
+    return {
+      ...row,
+      firsts: firsts.get(key) ?? 0,
+      prices: [...prices].slice(0, 3),
+      stores: [...storeCount.entries()].sort((a, b) => b[1] - a[1]).map(([d]) => d).slice(0, 4),
+      prompts: [...new Set(hits.map((r) => r.promptText))].slice(0, 3),
+    };
+  });
+}

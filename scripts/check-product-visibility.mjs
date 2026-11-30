@@ -22,3 +22,23 @@ const rows = countProducts(
 assert.deepEqual(rows.map((r) => [r.name, r.answers, r.own]), [["Royal Canin Renal", 2, false], ["Pro Plan Sterilised", 1, true]], "cevaplarda geçmeyen (Hill's k/d) ve tekrar eden atılır");
 assert.deepEqual(rows[0].engines, ["openai", "anthropic"]);
 console.log("check-product-visibility: ok");
+
+import { enrichProducts } from "../lib/product-visibility.ts";
+{
+  const run = (text, urls = [], q = "mama?") => ({ engine: "openai", model: "m", promptText: q, topic: "", branded: false, mentioned: true, position: null, sentiment: null, responseText: text, citations: urls.map((url) => ({ url, domain: new URL(url).hostname, isOwnDomain: false })) });
+  const rows = [
+    { name: "Pro Plan Sterilised", brand: "Purina", own: true, answers: 2, engines: ["openai"] },
+    { name: "Renal", brand: "Royal Canin", own: false, answers: 2, engines: ["openai"] },
+  ];
+  const runs = [
+    run("1. Pro Plan Sterilised: 1.250 TL civarı. 2. Renal 900 TL.", ["https://www.trendyol.com/p-1", "https://blog.com/a"], "kısır kedi?"),
+    run("Renal öne çıkıyor. Pro Plan Sterilised da iyi.", ["https://www.trendyol.com/p-2", "https://akakce.com/x"], "böbrek?"),
+  ];
+  const d = enrichProducts(rows, runs, (dom) => ["trendyol.com", "akakce.com"].includes(dom));
+  assert.deepEqual(d.map((x) => x.firsts), [1, 1], "her cevapta ilk geçen ürün");
+  assert.deepEqual(d[0].prices, ["1.250 TL"], "fiyat yalnızca ürünün geçtiği cümleden");
+  assert.deepEqual(d[1].prices, ["900 TL"]);
+  assert.deepEqual(d[0].stores, ["trendyol.com", "akakce.com"], "mağazalar en çok kaynak gösterilen önce; blog değil");
+  assert.deepEqual(d[0].prompts, ["kısır kedi?", "böbrek?"]);
+}
+console.log("check-product-visibility (enrich): ok");

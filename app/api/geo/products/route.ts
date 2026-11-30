@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getGeoOpportunities, getLatestGeoRunFull, saveGeoOpportunities } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { countProducts, productExcerpts, productPrompt, type ProductRow } from "@/lib/product-visibility";
+import { countProducts, enrichProducts, productExcerpts, productPrompt, type ProductRow } from "@/lib/product-visibility";
+import { isRetailSource } from "@/lib/source-type";
 import { QuotaError, runSmallAiJson } from "@/lib/ai-small";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -15,13 +16,20 @@ async function latest(userId: number) {
   return geo && !geo.demoMode && geo.runs.length ? { p: p!, geo } : null;
 }
 
+/** Ayrıntı (ilk sıra, fiyat, mağaza, soru) her okumada cevaplardan hesaplanır: eski kayıtlarda da görünür, AI harcamaz. */
+function detail(rows: ProductRow[] | null, l: NonNullable<Awaited<ReturnType<typeof latest>>>) {
+  if (!rows) return null;
+  const manual = l.p.settings?.sourceTypes ?? {};
+  return enrichProducts(rows, l.geo.runs, (d, urls) => manual[d] === "Retail" || (manual[d] == null && isRetailSource(d, urls)));
+}
+
 /** GET — son test için kayıtlı ürün görünürlüğü (yoksa null). */
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const l = await latest(user.id);
   if (!l) return NextResponse.json({ products: null });
-  return NextResponse.json({ products: await getGeoOpportunities<ProductRow[]>(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt)), answers: l.geo.runs.length, brand: l.geo.brand.name });
+  return NextResponse.json({ products: detail(await getGeoOpportunities<ProductRow[]>(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt)), l), answers: l.geo.runs.length, brand: l.geo.brand.name });
 }
 
 /** POST — cevaplardan ürünleri çıkar (1 AI sorgusu, test başına bir kez), kodla say ve kaydet. */
@@ -33,7 +41,7 @@ export async function POST() {
   if (!l) return NextResponse.json({ error: "Önce gerçek bir GEO testi çalıştır." }, { status: 400 });
   const key = keyOf(l.geo.createdAt);
   const cached = await getGeoOpportunities<ProductRow[]>(user.id, l.geo.brand.domain, key);
-  if (cached) return NextResponse.json({ products: cached, answers: l.geo.runs.length, brand: l.geo.brand.name });
+  if (cached) return NextResponse.json({ products: detail(cached, l), answers: l.geo.runs.length, brand: l.geo.brand.name });
   const competitors = (l.p.competitors.length ? l.p.competitors : l.geo.competitors).map((c) => c.name);
   const excerpts = productExcerpts(l.geo.runs, [l.geo.brand.name, ...l.p.aliases, ...competitors]);
   if (!excerpts) return NextResponse.json({ products: [], answers: l.geo.runs.length, brand: l.geo.brand.name });
@@ -41,7 +49,7 @@ export async function POST() {
     const raw = await runSmallAiJson(user.id, productPrompt(l.geo.brand.name, l.p.aliases, competitors, excerpts));
     const products = countProducts(raw, l.geo.runs, l.geo.brand.name);
     await saveGeoOpportunities(user.id, l.geo.brand.domain, key, products);
-    return NextResponse.json({ products, answers: l.geo.runs.length, brand: l.geo.brand.name });
+    return NextResponse.json({ products: detail(products, l), answers: l.geo.runs.length, brand: l.geo.brand.name });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Ürünler çıkarılamadı" }, { status: e instanceof QuotaError ? 402 : 500 });
   }
