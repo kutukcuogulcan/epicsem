@@ -115,9 +115,10 @@ const SHARED_FALLBACK_TEMPLATES: Record<Intent, string> = {
   instructional: "{konu} nasıl yapılır, bu konuda hangi {kategori} destek veriyor?",
 };
 const SHARED_PROVIDER_CUES = ["hangi", "hangileri", "öner", "önerir", "önerirsin", "firma", "şirket", "ekip", "kim", "nereden", "kimi"];
-const SHARED_CITY = ["İstanbul", "Ankara", "İzmir", "Türkiye'de"];
-const SHARED_URGENCY = ["acil olarak", "bu ay içinde", "yakın zamanda"];
-const SHARED_BUDGET = ["sınırlı bir bütçeyle", "aylık belirli bir bütçeyle", "yüksek bütçeyle"];
+const SHARED_CITY = ["Türkiye'de", "İstanbul'da"];
+// İnsanların gerçekte yazdığı kısa ifadeler; "sınırlı bir bütçeyle / aylık belirli bir bütçeyle" gibi kalıplar soruları yapay yapıyordu.
+const SHARED_URGENCY = ["hemen", "bu ay"];
+const SHARED_BUDGET = ["uygun fiyatlı", "ekonomik", "en ucuz"];
 
 function makeIntentWeights(informational: number, commercial: number, transactional: number, instructional: number): Record<Intent, number> {
   return { informational, commercial, transactional, instructional };
