@@ -1,5 +1,6 @@
 "use client";
 
+import { YouTubeVisibility } from "@/components/tool/YouTubeVisibility";
 import { WatchUrlButton } from "@/components/tool/WatchUrlButton";
 import { CompetitorSuggestions } from "@/components/tool/CompetitorSuggestions";
 import { PromptTags } from "@/components/tool/PromptTags";
@@ -773,6 +774,7 @@ export default function GeoPage() {
       )}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <CompetitorSuggestions onAdded={() => window.location.reload()} />}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <ProductVisibility testAt={`${restoredAt}-${overviewKey}`} />}
+      {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <YouTubeVisibility />}
       {resultsTab === "rivals" && runs && <BattlecardsTab runs={runs} own={ownRef} competitors={competitorRefs} retail={retailDomains} />}
       {resultsTab === "impact" && <ImpactTab />}
       {resultsTab === "facts" && runs && <FactsTab runs={runs} brand={ownRef.name} />}
