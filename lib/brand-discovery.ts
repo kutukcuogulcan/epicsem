@@ -179,6 +179,8 @@ export interface BrandProfileResult {
   industry: string;
   identityAdjectives: string[];
   productTags: string[];
+  /** Sitenin açıkça hitap ettiği somut müşteri grupları ("üniversite öğrencileri", "küçük işletmeler"); sorular bunların ağzından da yazılır. */
+  audiences?: string[];
   personas: Record<PersonaKey, number>;
   demoMode: boolean;
   model: string;
@@ -243,11 +245,12 @@ function buildProfilePrompt(
     `- "description": a 1-2 sentence ${lang} summary of what this brand/site actually does, grounded only in the text above — if the content is too thin to tell, say so plainly instead of guessing.`,
     `- "industry": a short ${lang} category label for what market/industry this brand competes in (e.g. "dijital pazarlama ajansı", "e-ticaret - kadın giyim"). Be specific and literal about what the business actually does — do not default to a generic or adjacent category.`,
     `- "identityAdjectives": 3-5 short ${lang} adjectives describing the brand's own voice/positioning as the page itself conveys it (e.g. "güvenilir", "yenilikçi", "yerel").`,
-    `- "productTags": 3-6 short ${lang} tags for the specific products/services this brand actually offers per the page.`,
+    `- "productTags": 4-8 short ${lang} tags for the specific products/services this brand actually offers per the pages — cover each main product line or site section (including business/B2B, payment/installment, app/mobile offerings if the pages show them), not just the flagship.`,
+    `- "audiences": 3-6 concrete customer groups these pages explicitly serve, each tied to a real product or section (e.g. a student card → "üniversite öğrencileri", a business section → "küçük işletme sahipleri", a pet product → "evcil hayvan sahipleri"). Short ${lang} noun phrases. Only groups the pages actually show; empty list if none.`,
     `- "personaShares": estimate, for THIS brand's likely customers, what percentage falls into each of these 3 FIXED archetypes (they must sum to 100): "simple" = wants a quick recommendation, no detail; "informed" = has a specific need/feature in mind, compares options; "researcher" = compares criteria/pros-cons in depth before deciding. Respond as {"simple": 0, "informed": 0, "researcher": 0}.`,
     ``,
     `Respond with ONLY a JSON object, no markdown fences, no commentary, matching exactly:`,
-    `{"brandName": "...", "description": "...", "industry": "...", "identityAdjectives": ["..."], "productTags": ["..."], "personaShares": {"simple": 0, "informed": 0, "researcher": 0}}`,
+    `{"brandName": "...", "description": "...", "industry": "...", "identityAdjectives": ["..."], "productTags": ["..."], "audiences": ["..."], "personaShares": {"simple": 0, "informed": 0, "researcher": 0}}`,
   ].join("\n");
 }
 
@@ -284,7 +287,10 @@ export async function runProfileStep(
     ? parsed.identityAdjectives.filter((a: any) => typeof a === "string" && a.trim()).slice(0, 5).map((a: string) => a.trim())
     : [];
   const productTags: string[] = Array.isArray(parsed.productTags)
-    ? parsed.productTags.filter((a: any) => typeof a === "string" && a.trim()).slice(0, 6).map((a: string) => a.trim())
+    ? parsed.productTags.filter((a: any) => typeof a === "string" && a.trim()).slice(0, 8).map((a: string) => a.trim())
+    : [];
+  const audiences: string[] = Array.isArray(parsed.audiences)
+    ? parsed.audiences.filter((a: any) => typeof a === "string" && a.trim()).slice(0, 6).map((a: string) => a.trim().slice(0, 60))
     : [];
 
   return {
@@ -296,6 +302,7 @@ export async function runProfileStep(
     industry: typeof parsed.industry === "string" && parsed.industry.trim() ? parsed.industry.trim() : "[NEEDS: kategori]",
     identityAdjectives,
     productTags,
+    audiences,
     personas: normalizePersonaShares(parsed.personaShares),
     demoMode: false,
     model,

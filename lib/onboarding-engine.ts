@@ -52,7 +52,7 @@ import { consumeQuota } from "./usage-guard";
  * başarıyla bitince yazılır (bkz. aşağıdaki setOnboardingDomainCache çağrısı).
  */
 /** Konu/soru üretim mantığı değişince artırılır: aynı sitenin eski (7 günlük) önbellek sonucu yeni kurallarla üretilmiş gibi kullanılmasın. */
-const GEN_VERSION = "#g3";
+const GEN_VERSION = "#g4";
 
 export async function runOnboardingChain(sessionId: number, userId: number): Promise<void> {
   const demo = isDemoMode();
@@ -154,6 +154,7 @@ export async function runOnboardingChain(sessionId: number, userId: number): Pro
     industry: profile.industry,
     identityAdjectives: profile.identityAdjectives,
     productTags: profile.productTags,
+    audiences: profile.audiences ?? [],
     personas: profile.personas,
     competitors: [],
     country,
@@ -225,6 +226,7 @@ export interface GenerationProfile {
   industry: string;
   identityAdjectives: string[];
   productTags: string[];
+  audiences?: string[];
   /** Raw (not-necessarily-normalized) shares, same shape as BrandProfileResult.personas. */
   personas: Record<PersonaKey, number>;
   competitors: DiscoveredCompetitor[];
@@ -294,6 +296,7 @@ export async function generatePromptsForTopics(profile: GenerationProfile, topic
     description: profile.description,
     industry: profile.industry,
     productTags: profile.productTags,
+    audiences: profile.audiences ?? [],
   };
   const activeCompetitors = activeCompetitorsOf(profile.competitors);
   const { prompts, demoMode: fillDemoMode, model } = await fillAllSlots({
@@ -358,6 +361,7 @@ export async function generateTopicForProduct(
     description: profile.description,
     industry: profile.industry,
     productTags: profile.productTags,
+    audiences: profile.audiences ?? [],
   };
   const activeCompetitors = activeCompetitorsOf(profile.competitors);
   const { prompts, demoMode } = await fillAllSlots({

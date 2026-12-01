@@ -103,6 +103,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     industry: body.industry,
     identityAdjectives: body.identityAdjectives,
     productTags: newProducts,
+    audiences: session.profileResult?.audiences ?? [],
     personas: body.audience,
     competitors: body.competitors,
     country: session.country,

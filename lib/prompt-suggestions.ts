@@ -114,6 +114,7 @@ export interface BrandProfileRef {
   description?: string;
   industry?: string;
   productTags?: string[];
+  audiences?: string[];
 }
 
 /** C's system+user prompt (concatenated into one string — this app's LlmProvider.run()
@@ -159,6 +160,7 @@ function buildSlotFillPrompt(
     `- What the brand does: ${brand.description || "(not provided)"}`,
     `- Industry: ${brand.industry || "(not provided)"}`,
     `- Products/services: ${(brand.productTags ?? []).join(", ") || "(not provided)"}`,
+    ...(brand.audiences?.length ? [`- Customer groups the site serves: ${brand.audiences.join(", ")}. When a group fits this topic, write about 1 in 3 prompts from that person's point of view (e.g. "Üniversite öğrencisiyim, …", "Küçük bir kafem var, …"); never force an unrelated group.`] : []),
     `Topic: ${topicName}${topicDescription ? ` — ${topicDescription}` : ""}`,
     `Example phrasings for this sector (style reference, do not copy): ${JSON.stringify(pack.phraseExamples)}`,
     `Slots:`,
