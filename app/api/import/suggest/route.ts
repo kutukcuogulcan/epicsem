@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { suggestPageFix } from "@/lib/page-fix-suggest";
 import { getBrandKnowledge } from "@/lib/db";
@@ -18,9 +19,12 @@ export async function POST(req: NextRequest) {
   const url = typeof body.url === "string" ? body.url : "";
   if (!/^https?:\/\//i.test(url)) return NextResponse.json({ error: "Geçerli bir sayfa adresi gerekli." }, { status: 400 });
   const issues = Array.isArray(body.issues) ? body.issues.filter((x: unknown) => typeof x === "string").slice(0, 30) : [];
+  const quota = await reserveQuota(user.id, "engineQueries", 1);
+  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
   try {
     return NextResponse.json(await suggestPageFix(url, issues, (await getBrandKnowledge(user.id)).content));
   } catch (e) {
+    await refundQuota(user.id, "engineQueries", 1);
     return NextResponse.json({ error: e instanceof Error ? e.message : "Öneri üretilemedi" }, { status: 400 });
   }
 }

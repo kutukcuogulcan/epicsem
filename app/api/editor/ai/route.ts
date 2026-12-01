@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { runFast } from "@/lib/geo-providers";
 import { extractJsonObject } from "@/lib/llm-json";
@@ -63,7 +64,10 @@ export async function POST(req: NextRequest) {
   }
 
   prompt += await projectContextBlock(user.id);
+  const quota = await reserveQuota(user.id, "engineQueries", 1);
+  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
   const r = await runFast(prompt, 0.5).catch(() => null);
+  if (!r?.text) await refundQuota(user.id, "engineQueries", 1);
   if (!r?.text) return NextResponse.json({ error: "AI şu an yanıt vermedi (API anahtarı tanımlı mı?)." }, { status: 503 });
   if (action === "continue") {
     // Baştaki boşluk korunur: kelime sınırını o gösterir.

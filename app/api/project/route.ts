@@ -4,6 +4,7 @@ import { isDemoMode } from "@/lib/geo-providers";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { reserveQuota } from "@/lib/usage-guard";
 import { createClient, ensureMonitoredPage, getClient, listClients, listKnownSites, updateClient, type Client } from "@/lib/db";
 import { readableZodError } from "@/lib/zod-error";
 
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
     // Rakipsiz açılan projeye rakipleri arka planda yaz (sunucu sürekli çalışıyor; cevabı bekletmez).
     // Ücretsiz izleme kendiliğinden başlasın: ana sayfa Sayfa İzleme'ye eklenir (AI harcamaz; zamanlayıcı kontrol eder).
     void ensureMonitoredPage(user.id, `https://${norm(p.domain)}/`, `${p.name} ana sayfa`).catch(() => undefined);
-    if (!c.competitors.length && !isDemoMode()) void autofillCompetitors(user.id, c.id, norm(p.domain));
+    if (!c.competitors.length && !isDemoMode()) void reserveQuota(user.id, "engineQueries", 1).then((q) => (q.allowed ? autofillCompetitors(user.id, c.id, norm(p.domain)) : 0)).catch(() => 0);
     // Kurulum sihirbazının rakip adımından gelen alt marka adayları: siteyle doğrulanıp yazılır (AI çağrısı yok).
     else if (p.ownBrands?.length) void saveVerifiedAliases(user.id, c.id, norm(p.domain), p.ownBrands);
     return NextResponse.json({ active: toProject(c) });

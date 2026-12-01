@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { isDemoMode, runFast } from "@/lib/geo-providers";
 import { runForJsonObject } from "@/lib/llm-json";
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
 
   if (step === "topics") {
     if (isDemoMode()) return NextResponse.json({ topics: demoTopics(keyword), demo: true });
+    const quota = await reserveQuota(user.id, "engineQueries", 1);
+    if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
     const prompt = `Sen bir SEO ve GEO (yapay zekâ arama motorlarında alıntılanma) içerik stratejistisin. Hedef anahtar kelime: "${keyword}". ${brandLine}
 Bu anahtar kelime için 6 farklı blog yazısı konusu öner. Her biri farklı bir arama niyeti ya da açı olsun (ör. nasıl yapılır rehberi, karşılaştırma, liste, satın alma rehberi, sık yapılan hatalar, yeni başlayanlar için). Başlıklar ${lang}, 50-65 karakter, doğal ve tıklanabilir olsun; anahtar kelimeyi ya da yakın varyasyonunu içersin. Clickbait ve yıl uydurma yok.
 Yalnızca şu JSON'u döndür:
@@ -69,6 +72,7 @@ Yalnızca şu JSON'u döndür:
       if (!topics.length) throw new Error("Konu önerisi gelmedi, tekrar dene.");
       return NextResponse.json({ topics });
     } catch (e) {
+      await refundQuota(user.id, "engineQueries", 1);
       return NextResponse.json({ error: e instanceof Error ? e.message : "Konu önerileri alınamadı." }, { status: 500 });
     }
   }
@@ -76,6 +80,8 @@ Yalnızca şu JSON'u döndür:
   if (step === "outline") {
     if (title.length < 3) return NextResponse.json({ error: "Önce bir konu seç." }, { status: 400 });
     if (isDemoMode()) return NextResponse.json({ ...demoOutline(keyword, title), demo: true });
+    const quota = await reserveQuota(user.id, "engineQueries", 1);
+    if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
     const prompt = `Sen bir SEO ve GEO içerik editörüsün. ${brandLine}
 Yazı başlığı: "${title}"
 Hedef anahtar kelime: "${keyword}"
@@ -101,6 +107,7 @@ Yalnızca şu JSON'u döndür:
       if (!outline.length) throw new Error("Plan gelmedi, tekrar dene.");
       return NextResponse.json({ outline, questions });
     } catch (e) {
+      await refundQuota(user.id, "engineQueries", 1);
       return NextResponse.json({ error: e instanceof Error ? e.message : "Plan alınamadı." }, { status: 500 });
     }
   }

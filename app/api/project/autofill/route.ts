@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
+import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 import { rateLimit } from "@/lib/rate-limit";
 import { fetchPageSummary } from "@/lib/content-fetch";
 import { isDemoMode, runFast } from "@/lib/geo-providers";
@@ -41,6 +42,8 @@ export async function POST() {
       },
     });
   }
+  const quota = await reserveQuota(user.id, "engineQueries", 1);
+  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
   const prompt = `Aşağıdaki web sitesi ana sayfasına bakarak bu markanın içerik üretiminde kullanılacak marka ayarlarını Türkçe çıkar. SADECE sayfada görülen ya da açıkça çıkarılabilen bilgileri yaz; emin olmadığın alanı boş bırak. Rakam, ödül, fiyat uydurma.
 Site: ${p.domain}
 Başlık: ${page.title ?? ""}
@@ -68,6 +71,7 @@ Yalnızca şu JSON'u döndür:
       },
     });
   } catch (e) {
+    await refundQuota(user.id, "engineQueries", 1);
     return NextResponse.json({ error: e instanceof Error ? e.message : "Öneri çıkarılamadı." }, { status: 500 });
   }
 }
