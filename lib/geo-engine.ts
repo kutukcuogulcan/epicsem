@@ -55,6 +55,7 @@ export async function runPromptAcrossEngines(
       let model: string;
       let sources: string[] = [];
       let queries: string[] = [];
+      let retrieved: string[] = [];
 
       if (demo || !provider.isConfigured()) {
         const sim = simulateResponse(promptText, engineId, brand.name, brand.domain, competitors);
@@ -67,6 +68,7 @@ export async function runPromptAcrossEngines(
           model = res.model;
           sources = res.sources ?? [];
           queries = res.queries ?? [];
+          retrieved = (res.retrieved ?? []).filter((u) => /^https?:\/\//i.test(u)).slice(0, 40);
         } catch (err) {
           // Canlı çağrı başarısızsa bu motor-prompt sonucu atlanır (sahte veri yazılmaz).
           console.error(`[geo] ${engineId} çağrısı başarısız:`, err instanceof Error ? err.message : err);
@@ -90,6 +92,7 @@ export async function runPromptAcrossEngines(
         responseText: text,
         citations: analyzed.citations,
         ...(queries.length ? { searchQueries: queries } : {}),
+        ...(retrieved.length ? { retrieved } : {}),
       };
     })
   );
@@ -210,8 +213,21 @@ export function computeSourceDistribution(
   const counts = new Map<string, number>();
   const chatsCitedIn = new Map<string, Set<number>>();
   const urlsOf = new Map<string, string[]>();
+  const retrievedIn = new Map<string, Set<number>>();
+  const hostOf = (u: string) => {
+    try {
+      return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  };
 
   runs.forEach((run, runIdx) => {
+    // Baktığı: aramada okunan + kaynak gösterilen sayfaların siteleri (cevap başına bir kez).
+    for (const d of new Set([...(run.retrieved ?? []).map(hostOf), ...run.citations.map((c) => c.domain)].filter(Boolean))) {
+      if (!retrievedIn.has(d)) retrievedIn.set(d, new Set());
+      retrievedIn.get(d)!.add(runIdx);
+    }
     for (const citation of run.citations) {
       counts.set(citation.domain, (counts.get(citation.domain) ?? 0) + 1);
       urlsOf.set(citation.domain, [...(urlsOf.get(citation.domain) ?? []), citation.url]);
@@ -221,6 +237,9 @@ export function computeSourceDistribution(
   });
 
   const totalCitations = Array.from(counts.values()).reduce((a, b) => a + b, 0) || 1;
+
+  // Yalnızca baktığı (kaynak göstermediği) siteler de listede: "okuyor ama göstermiyor" bilgisi burada.
+  for (const d of retrievedIn.keys()) if (!counts.has(d)) counts.set(d, 0);
 
   return Array.from(counts.entries())
     .map(([domain, count]) => {
@@ -232,9 +251,10 @@ export function computeSourceDistribution(
         citationShare: count / totalCitations,
         citationRate: chatsCited ? count / chatsCited : 0,
         chatsCited,
+        chatsRetrieved: retrievedIn.get(domain)?.size ?? chatsCited,
       };
     })
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => b.count - a.count || (b.chatsRetrieved ?? 0) - (a.chatsRetrieved ?? 0));
 }
 
 /** Aggregates every citation into a per-URL breakdown — Kart §5 ("URL metrikleri"). Same scope

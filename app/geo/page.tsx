@@ -1,5 +1,6 @@
 "use client";
 
+import { RetrievedVsCited } from "@/components/tool/RetrievedVsCited";
 import { YouTubeVisibility } from "@/components/tool/YouTubeVisibility";
 import { WatchUrlButton } from "@/components/tool/WatchUrlButton";
 import { CompetitorSuggestions } from "@/components/tool/CompetitorSuggestions";
@@ -1012,6 +1013,10 @@ export default function GeoPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {resultsTab === "sources" && sourceDistribution && sourceDistribution.some((d) => (d.chatsRetrieved ?? 0) > d.chatsCited) && (
+        <RetrievedVsCited sources={sourceDistribution} answers={runs?.length ?? 0} />
       )}
 
       {resultsTab === "sources" && sourceDistribution && sourceDistribution.filter((d) => d.type !== "You" && d.type !== "Competitor").length > 0 && (

@@ -12,6 +12,8 @@ export interface ProviderResponse {
   sources?: string[];
   /** Motorun cevabı hazırlarken kendi yaptığı web aramaları ("fan-out" sorguları; search: true iken). */
   queries?: string[];
+  /** Aramada AI'ın baktığı (okuduğu) bütün sayfalar; kaynak gösterilmeyenler dahil (Peec "retrieved"). */
+  retrieved?: string[];
 }
 
 
@@ -103,14 +105,16 @@ class OpenAiProvider implements LlmProvider {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
                 // Maliyet: cevap ~1200 token ile sınırlı, arama bağlamı "low" (modele giden arama metni az).
-        body: JSON.stringify({ model, instructions: SEARCH_HINT, input: prompt, max_output_tokens: 1200, tools: [{ type: "web_search", search_context_size: "low", user_location: { type: "approximate", country: SEARCH_COUNTRY } }] }),
+        body: JSON.stringify({ model, instructions: SEARCH_HINT, input: prompt, max_output_tokens: 1200, tools: [{ type: "web_search", search_context_size: "low", user_location: { type: "approximate", country: SEARCH_COUNTRY } }], include: ["web_search_call.action.sources"] }),
       });
       if (!r.ok) throw new Error(friendlyApiError("ChatGPT (OpenAI)", r.status, await r.text()));
       const d = await r.json();
       const parts = (Array.isArray(d.output) ? d.output : []).filter((o: any) => o?.type === "message").flatMap((o: any) => (Array.isArray(o.content) ? o.content : []));
       const text = parts.filter((c: any) => c?.type === "output_text").map((c: any) => String(c.text ?? "")).join("");
       const sources = uniq(parts.flatMap((c: any) => (Array.isArray(c?.annotations) ? c.annotations : [])).filter((a: any) => a?.type === "url_citation").map((a: any) => String(a.url ?? "")));
-      return { text, model, sources, queries: extractSearchQueries("openai", d), truncated: d.status === "incomplete" };
+      // Aramanın döndürdüğü bütün sayfalar (cevapta link verilmeyenler dahil).
+      const retrieved = uniq((Array.isArray(d.output) ? d.output : []).filter((o: any) => o?.type === "web_search_call").flatMap((o: any) => (Array.isArray(o?.action?.sources) ? o.action.sources : [])).map((s: any) => String(s?.url ?? "")));
+      return { text, model, sources, retrieved, queries: extractSearchQueries("openai", d), truncated: d.status === "incomplete" };
     }
     // Yeni GPT (akıl yürüten) modelleri `temperature` kabul etmiyor; bir kez reddeden modele bir daha gönderilmez.
     const send = (withTemp: boolean) =>
@@ -232,7 +236,9 @@ class AnthropicProvider implements LlmProvider {
     // Yalnızca metin blokları (arama sorgusu / sonuç blokları metne karışmasın); kaynaklar = cevapta alıntılananlar.
     const text = blocks.filter((c) => c?.type === "text").map((c) => String(c.text ?? "")).join("");
     const sources = uniq(blocks.flatMap((c) => (Array.isArray(c?.citations) ? c.citations : [])).map((c: any) => String(c?.url ?? "")));
-    return { text, model, truncated: data.stop_reason === "max_tokens", ...(options?.search ? { sources, queries: extractSearchQueries("anthropic", data) } : {}) };
+    // Arama sonucu blokları: Claude'un okuduğu bütün sayfalar (cevapta alıntılanmayanlar dahil).
+    const retrieved = uniq(blocks.filter((c) => c?.type === "web_search_tool_result").flatMap((c) => (Array.isArray(c?.content) ? c.content : [])).map((r: any) => String(r?.url ?? "")));
+    return { text, model, truncated: data.stop_reason === "max_tokens", ...(options?.search ? { sources, retrieved, queries: extractSearchQueries("anthropic", data) } : {}) };
   }
 }
 

@@ -100,6 +100,8 @@ export interface GeoRunResult {
   citations: { url: string; domain: string; isOwnDomain: boolean }[];
   /** Motorun cevabı hazırlarken yaptığı web aramaları (fan-out). Eski kayıtlarda ve demo cevaplarda yok. */
   searchQueries?: string[];
+  /** Aramada baktığı (okuduğu) sayfalar, kaynak gösterilmeyenler dahil. Eski kayıtlarda yok. */
+  retrieved?: string[];
 }
 
 export interface GeoVisibilitySummary {
@@ -139,6 +141,8 @@ export interface SourceDomainStat {
   citationRate: number;
   /** Number of distinct chats (runs) that cite this domain at least once. */
   chatsCited: number;
+  /** Bu siteye baktığı (okuduğu ya da kaynak gösterdiği) cevap sayısı (Peec "retrieved"); eski testlerde kaynak gösterdiğiyle aynı. */
+  chatsRetrieved?: number;
 }
 
 /** Kart §8 — "Ana sayfa, Kategori, Ürün, Listicle, Karşılaştırma, Profil, Alternatif, Tartışma,
