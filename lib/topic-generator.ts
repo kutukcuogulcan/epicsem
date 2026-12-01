@@ -45,6 +45,7 @@ interface BrandProfileInput {
   industry: string;
   identityAdjectives: string[];
   productTags: string[];
+  audiences?: string[];
 }
 
 const PREFERRED_ORDER = ["anthropic", "openai", "google", "perplexity", "deepseek", "xai"] as const;
@@ -113,6 +114,7 @@ function buildPrompt(brand: BrandProfileInput, country: string, language: "tr" |
       identity: brand.identityAdjectives,
       products: brand.productTags,
     })}`,
+    ...(brand.audiences?.length ? [`Customer groups the site serves: ${JSON.stringify(brand.audiences)} — each group that has its own product/section on the site (e.g. a student card, a business section, a pet card) should get one topic about that group's need.`] : []),
     `Market: ${country}, Language: ${lang}`,
     `Sector seeds: ${JSON.stringify(sectorSeeds)}`,
     ...(siteSections.length
