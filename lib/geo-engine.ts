@@ -11,6 +11,7 @@ import type {
 import { PROVIDERS, isDemoMode } from "./geo-providers";
 import { simulateResponse } from "./geo-demo";
 import { analyzeResponse, extractCitations } from "./geo-analyze";
+import { brandSentiment } from "./brand-perception";
 import { brandMentioned, rankTrackedBrands } from "./text-match";
 import { classifyDomain, isRetailSource } from "./source-type";
 
@@ -129,7 +130,7 @@ export function summarizeByTopic(runs: GeoRunResult[]): TopicVisibility[] {
  * - Kendi marka: analizden gelen `mentioned` bayrağı (takma adlar dahil).
  * - Rakipler: cevap metninde adın geçmesi (eskiden yanlışlıkla "rakip VE sen anıldın" sayılıyordu).
  * - Pozisyon: cevapta takip edilen markalar arasındaki sıra (rankTrackedBrands) — GEO panosuyla aynı.
- * - Duygu yalnızca kendi marka için ölçülür; rakiplerde null.
+ * - Duygu her marka için, adının geçtiği cümlelerden (brandSentiment).
  */
 export function summarizeVisibility(
   runs: GeoRunResult[],
@@ -138,11 +139,10 @@ export function summarizeVisibility(
   const totalRuns = runs.length || 1;
   const ranks = runs.map((r) => rankTrackedBrands(r.responseText, brands, r.mentioned));
 
-  return brands.map((brand, bi) => {
-    const isOwn = bi === 0;
+  return brands.map((brand) => {
     const hitIdx = runs.map((_, i) => i).filter((i) => ranks[i].has(brand.name));
     const positions = hitIdx.map((i) => ranks[i].get(brand.name)!);
-    const sentiments = isOwn ? hitIdx.map((i) => runs[i].sentiment).filter((s): s is number => s != null) : [];
+    const sentiments = hitIdx.map((i) => brandSentiment(runs[i].responseText, brand) ?? 50);
     const citationCount = runs.reduce(
       (sum, r) => sum + r.citations.filter((c) => c.domain === brand.domain.replace(/^www\./i, "")).length,
       0

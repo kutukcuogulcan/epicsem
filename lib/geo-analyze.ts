@@ -1,18 +1,8 @@
 // Lightweight response analyzer: brand mention detection, position, naive sentiment,
 // and citation extraction from a raw AI-answer text.
-// (Production upgrade path: replace the sentiment heuristic with an LLM-as-judge call.)
 
-import { brandMentioned, findBrandIndex, trLower } from "./text-match";
-
-const POSITIVE_WORDS = [
-  "best", "excellent", "great", "strong", "leading", "top", "trusted", "reliable",
-  "recommended", "popular", "innovative", "well-regarded", "solid", "outstanding",
-  "efficient", "affordable", "user-friendly", "praised",
-];
-const NEGATIVE_WORDS = [
-  "poor", "weak", "expensive", "limited", "outdated", "unreliable", "complicated",
-  "confusing", "lacking", "issues", "problems", "criticized", "disappointing", "buggy",
-];
+import { brandMentioned, findBrandIndex } from "./text-match";
+import { brandSentiment } from "./brand-perception";
 
 export interface AnalyzedResponse {
   mentioned: boolean;
@@ -45,27 +35,11 @@ export function analyzeResponse(
     position = idx >= 0 ? idx + 1 : 1;
   }
 
-  const sentiment = mentioned ? scoreSentiment(extractSentenceWindow(text, brandName)) : null;
+  const sentiment = mentioned ? brandSentiment(text, brand) ?? 50 : null;
 
   const citations = extractCitations(text, brandDomain);
 
   return { mentioned, position, sentiment, citations };
-}
-
-function extractSentenceWindow(text: string, brandName: string): string {
-  const idx = trLower(text).indexOf(trLower(brandName));
-  if (idx === -1) return text;
-  const start = Math.max(0, idx - 120);
-  const end = Math.min(text.length, idx + 200);
-  return text.slice(start, end);
-}
-
-function scoreSentiment(window: string): number {
-  const lower = window.toLowerCase();
-  let score = 70; // neutral-positive baseline (most brand mentions in AI answers are neutral-to-favorable)
-  for (const w of POSITIVE_WORDS) if (lower.includes(w)) score += 4;
-  for (const w of NEGATIVE_WORDS) if (lower.includes(w)) score -= 6;
-  return Math.max(0, Math.min(100, Math.round(score)));
 }
 
 function extractCapitalizedPhrases(text: string): string[] {

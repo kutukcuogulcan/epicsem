@@ -87,6 +87,26 @@ function grams(s: string, drop: Set<string>): string[] {
   return [...out];
 }
 
+const POS = /(?<![\p{L}])(avantaj\p{L}*|popüler\p{L}*|güvenilir\p{L}*|en iyi\p{L}*|öne çık\p{L}*|tercih edil\p{L}*|kapsamlı|kolay\p{L}*|hızlı|cazip|güçlü|başarılı|memnun\p{L}*|ideal|öneril\p{L}*|lider\p{L}*|prestij\p{L}*|yaygın|ücretsiz|best|excellent|great|strong|leading|trusted|reliable|recommended|popular)(?![\p{L}])/giu;
+
+/**
+ * Markanın geçtiği cümlelerden 0-100 duygu. Sinyal yoksa 50 (nötr anılma); olumlu kelimeler yukarı,
+ * markayı eleştiren olumsuz ifadeler (isNegativeUse: "sindirim sorunu olan… için" sayılmaz) aşağı çeker. Marka geçmiyorsa null.
+ * shortcut: sözlük tabanlı, "pahalı değil" gibi olumsuzlamayı anlamaz; gerekirse AI ile puanlamaya geçilir.
+ */
+export function brandSentiment(text: string, brand: { name: string; aliases?: string[] }): number | null {
+  const names = [brand.name, ...(brand.aliases ?? [])].map(plain).map((n) => n.trim()).filter(Boolean);
+  const ss = sentences(text).filter((s) => names.some((nm) => plain(s).includes(nm)));
+  if (!ss.length) return null;
+  let pos = 0, neg = 0;
+  for (const s of ss) {
+    pos += plain(s).match(POS)?.length ?? 0;
+    const m = plain(s).match(PRICE_HIGH) ?? plain(s).match(NEG);
+    if (m && isNegativeUse(m[0], [s])) neg++;
+  }
+  return Math.round(50 + (50 * (pos - neg)) / (pos + neg + 2));
+}
+
 export function buildPerception(runs: GeoRunResult[], brands: { name: string; aliases?: string[] }[]): BrandPerception[] {
   // Marka adı ve alt markaları (Pro Plan, Felix…) ifade sayılmaz; alt marka geçen cümle de markanın cümlesidir.
   // Ad parçaları noktalama/boşlukla ayrılır: "arabam.com" → arabam, com (grams() da böyle böler).
