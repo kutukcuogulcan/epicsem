@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { blockedReason, privateIp, safeFetch, UnsafeUrlError } from "../lib/safe-fetch.ts";
 
-for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0", "100.64.0.1", "::1", "::", "fd00::1", "fe80::1", "::ffff:127.0.0.1"]) assert.equal(privateIp(ip), true, ip);
-for (const ip of ["8.8.8.8", "172.32.0.1", "1.1.1.1", "2606:4700::1111", "::ffff:8.8.8.8"]) assert.equal(privateIp(ip), false, ip);
+for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0", "100.64.0.1", "::1", "::", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:a9fe:a9fe"]) assert.equal(privateIp(ip), true, ip);
+for (const ip of ["8.8.8.8", "172.32.0.1", "1.1.1.1", "2606:4700::1111", "::ffff:8.8.8.8", "::ffff:808:808"]) assert.equal(privateIp(ip), false, ip);
 
 for (const u of ["http://127.0.0.1:5432/", "http://localhost/", "http://[::1]/", "file:///etc/passwd", "http://169.254.169.254/latest/meta-data/"])
   await assert.rejects(safeFetch(u), UnsafeUrlError, u);

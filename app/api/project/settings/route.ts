@@ -56,9 +56,8 @@ export async function PUT(req: NextRequest) {
   }
   try {
     if (b.name || b.domain || b.competitors || b.aliases) await updateClient(user.id, p.id, { name: b.name, domain: b.domain, competitors: b.competitors, aliases: b.aliases ? [...new Set(b.aliases)] : undefined });
-    // Ayarlar sayfası göndermediği alanları (ör. Backlinkler'de seçilen sektör) silmesin.
-    // Bu sayfanın göndermediği, başka ekranlarda ayarlanan alanlar (sektör, elle kaynak tipleri, soru etiketleri) silinmesin.
-    await saveClientSettings(user.id, p.id, { ...b.settings, sector: b.settings.sector ?? p.settings?.sector, sourceTypes: p.settings?.sourceTypes, promptTags: p.settings?.promptTags });
+    // Birleştir: gönderilmeyen alanlar (sektör, kaynak tipleri, soru etiketleri; onboarding tekrarında ses tonu, bilgi bankası…) silinmesin.
+    await saveClientSettings(user.id, p.id, { ...p.settings, ...b.settings });
     return NextResponse.json({ project: await getActiveProject(user.id) });
   } catch (e) {
     console.error("[api/project/settings] PUT failed:", e);

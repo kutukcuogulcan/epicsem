@@ -35,7 +35,7 @@ async function readText(url: string): Promise<{ text: string | null; blocked: st
     if (!r.ok) return { text: null, blocked: null };
     const buf = Buffer.from(await r.arrayBuffer());
     const gz = buf[0] === 0x1f && buf[1] === 0x8b; // .gz imzası
-    return { text: (gz ? gunzipSync(buf) : buf).toString("utf8"), blocked: null };
+    return { text: (gz ? gunzipSync(buf, { maxOutputLength: 100_000_000 }) : buf).toString("utf8"), blocked: null }; // gzip bombası: sınır aşılırsa hata → null
   } catch {
     return { text: null, blocked: null };
   }

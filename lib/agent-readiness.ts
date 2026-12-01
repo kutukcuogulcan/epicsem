@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { AI_BOTS } from "./ai-bots";
+import { safeFetch } from "./safe-fetch";
 import { isBotAllowed, parseRobotsTxt } from "./robots";
 import type { CheckOutcome, DomainReadiness, ReadinessCheck } from "./agent-readiness-types";
 
@@ -27,7 +28,7 @@ function privateIp(ip: string): boolean {
 
 async function get(url: string, ms = 9000): Promise<{ status: number; text: string; type: string }> {
   try {
-    const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html,application/json,text/plain,*/*" }, redirect: "follow", signal: AbortSignal.timeout(ms) });
+    const r = await safeFetch(url, { headers: { "User-Agent": UA, Accept: "text/html,application/json,text/plain,*/*" } }, { timeoutMs: ms, maxBytes: 5_000_000 }); // her yönlendirmede iç ağ kontrolü
     const type = r.headers.get("content-type") ?? "";
     const text = /text|json|xml|html/.test(type) || !type ? (await r.text()).slice(0, 600_000) : "";
     return { status: r.status, text, type };

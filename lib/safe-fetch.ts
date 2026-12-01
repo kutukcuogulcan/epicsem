@@ -15,6 +15,9 @@ export function privateIp(ip: string): boolean {
   if (isIP(ip) === 6) {
     const v = ip.toLowerCase();
     if (v.startsWith("::ffff:") && isIP(v.slice(7)) === 4) return privateIp(v.slice(7));
+    // URL ayrıştırıcı [::ffff:127.0.0.1] adresini [::ffff:7f00:1] yapar; onaltılık biçimi de IPv4'e çevir.
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v);
+    if (hex) { const [x, y] = [parseInt(hex[1], 16), parseInt(hex[2], 16)]; return privateIp(`${x >> 8}.${x & 255}.${y >> 8}.${y & 255}`); }
     return v === "::" || v === "::1" || /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || v.startsWith("64:ff9b:");
   }
   const [a, b] = ip.split(".").map(Number);

@@ -48,7 +48,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
           {err && <p className="mt-1 text-[13px] text-danger-ink">{err}</p>}
         </div>
         <button type="button" onClick={run} disabled={busy} className={BTN1}>
-          {busy ? "Analiz ediliyor…" : "Analiz et (1 AI sorgusu)"}
+          {busy ? "Analiz ediliyor…" : "Analiz et (en fazla 3 AI sorgusu)"}
         </button>
       </div>
     );

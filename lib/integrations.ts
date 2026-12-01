@@ -1,4 +1,5 @@
 import { getIntegration } from "./db";
+import { safeFetch } from "./safe-fetch";
 import type { ProviderId } from "./integration-providers";
 import { bingSites } from "./bing";
 import { verifyKeyFile } from "./indexnow";
@@ -38,7 +39,7 @@ async function serpbearCfg(userId: number) {
 }
 
 async function sbFetch(base: string, key: string, path: string, init: RequestInit = {}) {
-  const r = await fetch(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${key}`, Accept: "application/json" }, signal: T(30_000) });
+  const r = await safeFetch(`${base}${path}`, { ...init, headers: { Authorization: `Bearer ${key}`, Accept: "application/json" } }, { timeoutMs: 30_000 }); // adres kullanıcıdan: iç ağ yasak
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error("SerpBear API anahtarı geçersiz.");
   if (!r.ok || j.error) throw new Error(`SerpBear: ${j.error || `HTTP ${r.status}`}`);
