@@ -4,10 +4,13 @@ import { getGeoOpportunities, getLatestGeoRunFull, saveGeoOpportunities } from "
 import { getActiveProject } from "@/lib/project-context";
 import { QuotaError, runSmallAiJson } from "@/lib/ai-small";
 import { rateLimit } from "@/lib/rate-limit";
-import { parsePerception, perceptionPrompt, pickAnswers, type PerceptionAi } from "@/lib/perception-ai";
+import { parsePerception, perceptionPrompt, pickAnswers, probePrompt, type PerceptionAnswer, type PerceptionAi } from "@/lib/perception-ai";
+import { PROVIDERS } from "@/lib/geo-providers";
+import { refundQuota, reserveQuota } from "@/lib/usage-guard";
+import type { EngineId } from "@/types";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception4:${at}`; // 4: alıntı doğrulaması esnedi
+const keyOf = (at: string) => `perception5:${at}`; // 5: markalı algı sorusu eklendi
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);
@@ -35,10 +38,29 @@ export async function POST() {
   const cached = await getGeoOpportunities<PerceptionAi>(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt));
   if (cached) return NextResponse.json({ perception: cached });
   const brands = [l.own, ...l.rivals];
-  const answers = pickAnswers(
-    l.geo.runs.map((r) => ({ engine: r.engine, prompt: r.promptText, text: r.responseText ?? "", sources: [...new Set((r.citations ?? []).map((c) => c.domain))] })),
-    [...brands, ...l.aliases]
-  );
+  // Testteki motorlardan en fazla 2'sine markalı soru (gerçek, aramalı cevap); başarısız olan atlanır, kotası iade edilir.
+  const engines = [...new Set(l.geo.runs.map((r) => r.engine as EngineId))].filter((e) => PROVIDERS[e]?.isConfigured()).slice(0, 2);
+  const q = probePrompt(l.own);
+  const probes = (
+    await Promise.all(
+      engines.map(async (e): Promise<PerceptionAnswer | null> => {
+        if (!(await reserveQuota(user.id, "engineQueries", 1)).allowed) return null;
+        try {
+          const r = await PROVIDERS[e].run(q, { search: true });
+          return { engine: e, prompt: q, text: r.text, sources: [...new Set((r.sources ?? []).map((u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }).filter(Boolean))] };
+        } catch (err) {
+          await refundQuota(user.id, "engineQueries", 1);
+          console.error(`[perception-ai] ${e} markalı soru başarısız:`, err instanceof Error ? err.message : err);
+          return null;
+        }
+      })
+    )
+  ).filter((x): x is PerceptionAnswer => x != null);
+  const names = [...brands, ...l.aliases];
+  const answers = [
+    ...pickAnswers(probes, names, 2, 3500), // eksiler/şikâyetler cevabın sonunda; kesilmesin
+    ...pickAnswers(l.geo.runs.map((r) => ({ engine: r.engine, prompt: r.promptText, text: r.responseText ?? "", sources: [...new Set((r.citations ?? []).map((c) => c.domain))] })), names),
+  ];
   if (!answers.length) return NextResponse.json({ error: "Bu testte takip edilen markaların geçtiği cevap yok." }, { status: 400 });
   try {
     const raw = await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers, l.aliases));

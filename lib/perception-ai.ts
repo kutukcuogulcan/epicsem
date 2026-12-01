@@ -44,6 +44,9 @@ export function pickAnswers(answers: PerceptionAnswer[], brands: string[], max =
     .map((a) => ({ ...a, text: a.text.slice(0, chars) }));
 }
 
+/** Markalı algı sorusu: markasız test sorularında AI çekince söylemez; kullanıcının soracağı gibi doğrudan sorulur. */
+export const probePrompt = (own: string) => `${own} hakkında kullanıcılar ne düşünüyor? Artıları, eksileri ve en sık şikâyetler neler?`;
+
 export function perceptionPrompt(own: string, rivals: string[], answers: PerceptionAnswer[], ownAliases: string[] = []): string {
   const list = answers.map((a, i) => `[${i}] (${a.engine}) Soru: ${a.prompt}\n${a.text}`).join("\n\n");
   return `Aşağıda AI asistanlarının gerçek cevapları var. Görevin: bu cevaplara göre markaların nasıl anlatıldığını çıkarmak.
