@@ -92,6 +92,8 @@ function pickModifiers(
           .reduce((s, [, v]) => s + v, 0);
         if (projectedTotal > 0 && (cityUsed + 1) / projectedTotal > 0.3) return false; // city ≤ 30%
       }
+      // Fiyat ifadesi ("uygun fiyatlı") konu başına en fazla 1 soruda: her soruya eklenince yapay duruyor.
+      if (pack.modifierPool.budget.includes(m) && pack.modifierPool.budget.some((b) => usageInTopic.has(b))) return false;
       if (m === "Türkiye'de") {
         if (projectedTotal > 0 && (used + 1) / projectedTotal > 0.4) return false; // "Türkiye'de" ≤ 40%
       }

@@ -52,7 +52,7 @@ import { consumeQuota } from "./usage-guard";
  * başarıyla bitince yazılır (bkz. aşağıdaki setOnboardingDomainCache çağrısı).
  */
 /** Konu/soru üretim mantığı değişince artırılır: aynı sitenin eski (7 günlük) önbellek sonucu yeni kurallarla üretilmiş gibi kullanılmasın. */
-const GEN_VERSION = "#g5";
+const GEN_VERSION = "#g6";
 
 export async function runOnboardingChain(sessionId: number, userId: number): Promise<void> {
   const demo = isDemoMode();

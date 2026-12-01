@@ -118,7 +118,7 @@ const SHARED_PROVIDER_CUES = ["hangi", "hangileri", "öner", "önerir", "önerir
 const SHARED_CITY = ["Türkiye'de", "İstanbul'da"];
 // İnsanların gerçekte yazdığı kısa ifadeler; "sınırlı bir bütçeyle / aylık belirli bir bütçeyle" gibi kalıplar soruları yapay yapıyordu.
 const SHARED_URGENCY = ["hemen", "bu ay"];
-const SHARED_BUDGET = ["uygun fiyatlı", "ekonomik", "en ucuz"];
+const SHARED_BUDGET = ["uygun fiyatlı", "bütçe dostu"];
 
 function makeIntentWeights(informational: number, commercial: number, transactional: number, instructional: number): Record<Intent, number> {
   return { informational, commercial, transactional, instructional };

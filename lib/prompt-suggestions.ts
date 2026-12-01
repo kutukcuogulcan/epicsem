@@ -140,7 +140,7 @@ function buildSlotFillPrompt(
     `Intent rules:`,
     `- informational: user wants to understand the topic, BUT must also ask which providers/companies/tools stand out.`,
     `- commercial: asks for recommendations, the best options, comparisons or alternatives.`,
-    `- transactional: wants to buy/hire/get a quote now; mention a concrete action, price or budget.`,
+    `- transactional: wants to buy/hire/apply/get a quote now; mention the concrete action (apply, buy, get a quote). Do not add price words ("en ucuz", "ekonomik", "uygun fiyatlı") unless the slot has a budget modifier.`,
     `- instructional: how to do something, AND asks which service/tool/provider to use.`,
     `Persona rules:`,
     `- simple: 6-14 words, casual, at most 1 context detail.`,
