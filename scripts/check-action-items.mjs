@@ -9,3 +9,8 @@ assert.deepEqual(sinceDone(done, [{ createdAt: "2026-11-22T00:00:00.000Z", visib
 assert.deepEqual(sinceDone(done, [{ createdAt: "2026-12-08T00:00:00.000Z", visibility: 0.6 }, { createdAt: "2026-12-15T00:00:00.000Z", visibility: 0.64 }]), { tests: 2, from: 0.57, to: 0.64 });
 assert.equal(sinceDone({ doneAt: null, doneVisibility: null }, []), null);
 console.log("check-action-items: ok");
+import { readinessActions } from "../lib/action-items.ts";
+const ck = (id, level, tier, outcome) => ({ id, level, tier, outcome, title: id, detail: "d", why: "w", fix: `fix ${id}` });
+const ra = readinessActions([ck("sitemap", 2, "gate", "warn"), ck("llms_txt", 3, "reported", "fail"), ck("mcp", 4, "gate", "fail"), ck("canonical", 3, "reported", "pass")], "a.com");
+assert.deepEqual(ra.map((x) => [x.key, x.impact]), [["teknik sitemap", "yüksek"], ["teknik llms_txt", "düşük"]], "yalnızca 1-3. seviye geçemeyenler");
+console.log("check-action-items readiness: ok");

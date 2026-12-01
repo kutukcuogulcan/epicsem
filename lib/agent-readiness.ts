@@ -128,7 +128,7 @@ export async function checkDomain(domain: string, brand: string, own: boolean): 
   const sm = await get(smFromRobots || `${origin}/sitemap.xml`, 8000);
   const smUrls = (sm.text.match(/<loc>/gi) ?? []).length;
   const lastmod = /<lastmod>/i.test(sm.text);
-  checks.push(C(2, "gate", "sitemap", "Site haritası var", sm.status === 200 && smUrls > 0, sm.status === 200 && smUrls > 0 ? `${smUrls} adres${smFromRobots ? " · robots.txt'de bildirilmiş" : ""}` : "sitemap.xml bulunamadı ya da boş",
+  checks.push(C(2, "gate", "sitemap", "Site haritası var", sm.status === 200 && smUrls > 0 ? (smFromRobots ? true : "warn") : false, sm.status === 200 && smUrls > 0 ? `${smUrls} adres · ${smFromRobots ? "robots.txt'de bildirilmiş" : "robots.txt'de bildirilmemiş"}` : "sitemap.xml bulunamadı ya da boş",
     "Ajanlar ve arama motorları sitedeki sayfaları site haritasından keşfeder.",
     "Bir XML site haritası yayınla ve robots.txt'ye `Sitemap: https://alanadi/sitemap.xml` satırı ekle."));
   const soft404 = notFound.status === 200;

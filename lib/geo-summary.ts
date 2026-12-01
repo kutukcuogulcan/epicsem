@@ -51,11 +51,14 @@ ${facts}
 
 Yalnızca JSON döndür:
 {"headline":"tek cümle: en önemli durum (sayıyla)","cause":"tek cümle: olgulardan görünen en olası neden ya da null","urgentAction":"tek cümle, fiille başlayan en acil iş ya da null","actions":[{"action":"fiille başlayan somut iş (hangi soru/sayfa/kaynak)","why":"tek satır gerekçe, olgulardaki sayıyla","impact":"yüksek|orta|düşük","effort":"düşük|orta|yüksek"}]}
-Kurallar: 3-5 iş, etki×aciliyete göre sırala. Yalnızca olgulardaki sayıları, markaları, siteleri ve soruları kullan; yeni bilgi, ürün özelliği ya da rakam uydurma. Neden belirsizse "muhtemelen" de. Tek cevaplık değişimi eğilim diye sunma.`;
+Kurallar: 3-5 iş, etki×aciliyete göre sırala. Her iş uygulanabilir bir değişiklik olsun: ya sitede yeni bir sayfa/yazı ("…" başlığıyla, kaybedilen soruyu cevaplayan) ya da var olan bir sayfayı güncellemek (hangi bilgiyi ekleyeceği), ya da olgulardaki bir dış kaynakta yer almak (hangi site, ne için). "Kontrol edin", "izleyin", "ölçün", "not edin", "inceleyin", "değerlendirin" gibi yalnızca bakmayı söyleyen iş yazma. Yalnızca olgulardaki sayıları, markaları, siteleri ve soruları kullan; yeni bilgi, ürün özelliği ya da rakam uydurma. Neden belirsizse "muhtemelen" de. Tek cevaplık değişimi eğilim diye sunma.`;
 }
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
 const s = (v: unknown, n: number) => (typeof v === "string" && v.trim() && v.trim().toLowerCase() !== "null" ? v.trim().slice(0, n) : null);
+
+// Türkçede yüklem sonda: "…var mı kontrol edin." yalnızca bakmayı söyler, değişiklik değil → iş listesine girmez.
+const VAGUE = /(kontrol ed|izley|izlen|ölçün|not ed|inceley|değerlendir|takip ed|gözden geçir|gözlemle)\p{L}*[.!]?\s*$/iu;
 
 /** AI cevabını doğrular: eksik/boş alanlar atılır, etiketler sabit değerlere sıkıştırılır. */
 export function parseSummary(raw: Record<string, unknown>): GeoSummary | null {
@@ -63,7 +66,7 @@ export function parseSummary(raw: Record<string, unknown>): GeoSummary | null {
   if (!headline) return null;
   const actions = (Array.isArray(raw.actions) ? raw.actions : [])
     .map((a: any) => ({ action: s(a?.action, 220), why: s(a?.why, 260), impact: pick(a?.impact, ["yüksek", "orta", "düşük"] as const, "orta"), effort: pick(a?.effort, ["düşük", "orta", "yüksek"] as const, "orta") }))
-    .filter((a): a is SummaryAction => !!a.action && !!a.why)
+    .filter((a): a is SummaryAction => !!a.action && !!a.why && !VAGUE.test(a.action))
     .slice(0, 5);
   return { headline, cause: s(raw.cause, 260), urgentAction: s(raw.urgentAction, 220), actions };
 }

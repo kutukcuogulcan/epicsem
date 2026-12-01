@@ -21,3 +21,12 @@ assert.equal(ok.actions.length, 1);
 assert.equal(ok.actions[0].impact, "orta", "bilinmeyen etiket varsayılana düşer");
 assert.equal(parseSummary({ actions: [] }), null, "başlıksız özet geçersiz");
 console.log("check-geo-summary: ok");
+{
+  const vague = parseSummary({ headline: "h", actions: [
+    { action: "Kaynaklarda sayfaların bulunup bulunmadığını kontrol edin.", why: "w" },
+    { action: "Konuyu bir sonraki testte yeniden ölçün; sinyal olarak not edin.", why: "w" },
+    { action: "\"Kart aidatı nasıl iade alınır\" başlıklı bir rehber yayınlayın.", why: "w" },
+  ] });
+  assert.deepEqual(vague.actions.map((a) => a.action.slice(0, 5)), ["\"Kart"], "yalnızca bakmayı söyleyen işler atılır");
+  console.log("check-geo-summary vague: ok");
+}
