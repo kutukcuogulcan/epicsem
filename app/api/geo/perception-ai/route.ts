@@ -10,7 +10,7 @@ import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 import type { EngineId } from "@/types";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception5:${at}`; // 5: markalı algı sorusu eklendi
+const keyOf = (at: string) => `perception6:${at}`; // 6: çekince sıklığı
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);

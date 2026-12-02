@@ -53,3 +53,14 @@ assert.deepEqual(parsePerception(null, answers, ["X Bank"]), { attributes: [], o
   assert.deepEqual(q.attributes[0].brands.map((b) => b.brand), ["Reflex"], "küçük değişiklikli alıntı kalır, cevapta olmayan iddia düşer");
 }
 console.log("check-perception-ai: ok");
+{
+  const ans = [
+    { engine: "openai", prompt: "q1", text: "X Bank kartı iyi ama yıllık ücreti yüksek.", sources: [] },
+    { engine: "anthropic", prompt: "q2", text: "X Bank'ın yıllık ücreti yüksek bulunuyor.", sources: [] },
+    { engine: "google", prompt: "q3", text: "X Bank hızlıdır.", sources: [] },
+  ];
+  const p2 = parsePerception({ objections: [{ text: "Ücret yüksek", mentions: [{ answer: 0, quote: "yıllık ücreti yüksek" }, { answer: 1, quote: "yıllık ücreti yüksek bulunuyor" }, { answer: 2, quote: "ücreti çok yüksek uydurma" }] }] }, ans, ["X Bank"]);
+  assert.equal(p2.objections[0].count, 2, "yalnızca doğrulanan alıntılar sayılır");
+  assert.equal(p2.objections[0].of, 3, "payda: markanın geçtiği cevaplar");
+  console.log("check-perception-ai count: ok");
+}

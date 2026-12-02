@@ -106,7 +106,10 @@ export function PerceptionAiCard({ own }: { own: string }) {
           <ul className="mt-2 space-y-3">
             {p.objections.map((o, i) => (
               <li key={i} className="text-[13px]">
-                <div className="font-medium text-danger-ink">{o.text}</div>
+                <div className="font-medium text-danger-ink">
+                  {o.text}
+                  {o.count != null && o.of ? <span className="ml-2 text-xs font-normal text-sub">{o.count}/{o.of} cevapta · %{Math.round((o.count / o.of) * 100)}</span> : null}
+                </div>
                 <div className="text-sub">“{o.quote}” · {eng(o.engine)} · Soru: {o.prompt}</div>
                 {o.sources.length > 0 && <div className="text-xs text-sub">Bu cevabın kaynakları: {o.sources.join(", ")}</div>}
               </li>

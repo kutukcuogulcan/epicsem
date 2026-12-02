@@ -26,6 +26,9 @@ export interface Objection {
   engine: string;
   prompt: string;
   sources: string[];
+  /** Kaç cevapta geçtiği (alıntısı cevapta doğrulananlar) / markanın geçtiği cevap sayısı (Peec'teki yüzde gibi). */
+  count?: number;
+  of?: number;
 }
 
 export interface PerceptionAi {
@@ -53,11 +56,11 @@ export function perceptionPrompt(own: string, rivals: string[], answers: Percept
 Markam: ${own}${ownAliases.length ? ` (alt markaları / ürün adları da markamdır: ${ownAliases.join(", ")}; bunlar için brand alanına "${own}" yaz)` : ""}. Rakipler: ${rivals.join(", ") || "yok"}.
 
 1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
-2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe), quote (birebir parça), answer (numara). Çekince yoksa boş liste.
+2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe) ve mentions: bu çekincenin geçtiği HER cevap için {answer (numara), quote (o cevaptan birebir parça)}. Çekince yoksa boş liste.
 
 KARŞILAŞTIRMA: Her konuda, o konuda cevaplarda anılan HER markayı (markam ve rakipler) ayrı satır yaz; tek markalık konu seçme, birden çok markanın anıldığı konuları seç.
 KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
-Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","quote":"","answer":0}]}
+Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","mentions":[{"answer":0,"quote":""}]}]}
 
 CEVAPLAR:
 ${list}`;
@@ -106,14 +109,20 @@ export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brand
     if (rows.length) attributes.push({ name, brands: rows });
   }
 
+  // Payda: markamın (ya da alt markasının) geçtiği cevaplar.
+  const ownNames = [brands[0], ...ownAliases].map(norm).filter(Boolean);
+  const of = answers.filter((a) => ownNames.some((n) => norm(a.text).includes(n))).length;
   const objections: Objection[] = [];
   for (const x of Array.isArray(r.objections) ? r.objections.slice(0, 8) : []) {
-    const o = x as { text?: unknown; quote?: unknown; answer?: unknown };
+    const o = x as { text?: unknown; quote?: unknown; answer?: unknown; mentions?: unknown };
     const text = str(o.text, 120);
-    const quote = str(o.quote, 200);
-    const a = at(o.answer);
-    if (!text || !grounded(quote, a)) continue;
-    objections.push({ text, quote, engine: a!.engine, prompt: a!.prompt, sources: a!.sources.slice(0, 5) });
+    // Eski biçim (tek quote/answer) da kabul; her alıntı kendi cevabında doğrulanır, sayı yalnızca doğrulananlardan.
+    const raw = [...(Array.isArray(o.mentions) ? o.mentions : []), { quote: o.quote, answer: o.answer }] as { quote?: unknown; answer?: unknown }[];
+    const hits = raw.map((m) => ({ quote: str(m?.quote, 200), a: at(m?.answer), i: m?.answer as number })).filter((m) => grounded(m.quote, m.a));
+    if (!text || !hits.length) continue;
+    const first = hits[0];
+    objections.push({ text, quote: first.quote, engine: first.a!.engine, prompt: first.a!.prompt, sources: first.a!.sources.slice(0, 5), count: new Set(hits.map((h) => h.i)).size, of: Math.max(of, 1) });
   }
+  objections.sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
   return { attributes, objections };
 }
