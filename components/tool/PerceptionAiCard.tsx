@@ -53,49 +53,53 @@ export function PerceptionAiCard({ own }: { own: string }) {
       </div>
     );
 
-  const brands = [...new Set([own, ...p.attributes.flatMap((a) => a.brands.map((b) => b.brand))])];
+  const val = (c: { score?: number; stance: Stance }) => c.score ?? { olumlu: 100, nötr: 50, olumsuz: 0 }[c.stance];
   return (
     <div className="space-y-4">
       <div className={`${CARD} p-4`}>
-        <div className="text-sm font-semibold">Konulara göre AI markaları nasıl anlatıyor?</div>
-        <p className="mt-0.5 text-[13px] text-sub">Puan 0-100: AI o konuda markayı ne kadar olumlu anlatıyor (olumlu 100, nötr 50, olumsuz 0; yalnızca cevapta doğrulanan alıntılar). Hücreye tıkla: alıntı. Boş: o konuda anılmadı.</p>
+        <div className="text-sm font-semibold">Konulara göre AI seni nasıl anlatıyor?</div>
+        <p className="mt-0.5 text-[13px] text-sub">Puan 0-100: AI o konuda ne kadar olumlu anlatıyor (açık övgü 100, sadece adı geçiyor 50, eleştiri 0). Yalnızca cevapta doğrulanan alıntılar sayılır.</p>
         {p.attributes.length === 0 ? (
           <p className="mt-3 text-[13px] text-sub">Cevaplarda markalar belirli konularda karşılaştırılmıyor.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead className="text-left text-xs text-sub">
-                <tr>
-                  <th className="py-1.5 pr-3 font-medium">Konu</th>
-                  {brands.map((b) => <th key={b} className={`px-2 font-medium ${b === own ? "text-ink" : ""}`}>{b}{b === own ? " (sen)" : ""}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {p.attributes.map((a) => (
-                  <tr key={a.name} className="border-t border-border align-top">
-                    <td className="py-2 pr-3 font-medium text-ink">{a.name}</td>
-                    {brands.map((b) => {
-                      const c = a.brands.find((x) => x.brand === b);
-                      const id = `${a.name}|${b}`;
-                      return (
-                        <td key={b} className="px-2 py-2">
-                          {c ? (
-                            <button type="button" onClick={() => setOpen(open === id ? null : id)} className={`rounded-md px-2 py-0.5 text-xs font-medium ${TONE[c.stance]}`} aria-expanded={open === id}>
-                              {c.score != null ? `${c.score}` : c.stance}
-                              {c.n && c.n > 1 ? <span className="font-normal opacity-70"> · {c.n} cevap</span> : null}
-                            </button>
-                          ) : (
-                            <span className="text-sub">—</span>
-                          )}
-                          {c && open === id && <p className="mt-1 max-w-[16rem] text-xs text-sub">“{c.quote}” <span className="whitespace-nowrap">· {eng(c.engine)}</span></p>}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="mt-3 divide-y divide-border">
+            {p.attributes.map((a) => {
+              const me = a.brands.find((x) => x.brand === own);
+              const others = a.brands.filter((x) => x.brand !== own);
+              const avg = others.length ? Math.round(others.reduce((s, x) => s + val(x), 0) / others.length) : null;
+              const top = others.length ? Math.max(...others.map(val)) : null;
+              const verdict = !me ? "Bu konuda anılmıyorsun" : avg == null ? "Bu konuda yalnız sen anılıyorsun" : val(me) > avg ? "Rakiplerden olumlu anlatılıyorsun" : val(me) < avg ? "Rakiplerin gerisinde anlatılıyorsun" : "Rakiplerle aynı düzeyde";
+              return (
+                <li key={a.name} className="py-3 text-[13px]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-medium text-ink">{a.name}</span>
+                    <span className={`text-xs font-medium ${!me || (avg != null && val(me) < avg) ? "text-danger-ink" : "text-sub"}`}>{verdict}</span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sub">
+                    <span>Sen: <b className="text-ink">{me ? val(me) : "—"}</b>{me?.n ? ` (${me.n} cevap)` : ""}</span>
+                    {avg != null && <span>Rakip ortalaması: <b className="text-ink">{avg}</b></span>}
+                    {top != null && <span>En yüksek rakip: <b className="text-ink">{top}</b></span>}
+                  </div>
+                  {me && <p className="mt-1 text-xs text-sub">“{me.quote}” · {eng(me.engine)}</p>}
+                  {others.length > 0 && (
+                    <button type="button" onClick={() => setOpen(open === a.name ? null : a.name)} className="mt-1 text-xs text-accent hover:underline" aria-expanded={open === a.name}>
+                      {open === a.name ? "Rakipleri gizle" : `Rakipleri gör (${others.length})`}
+                    </button>
+                  )}
+                  {open === a.name && (
+                    <ul className="mt-1 space-y-1">
+                      {others.map((c) => (
+                        <li key={c.brand} className="text-xs text-sub">
+                          <span className={`mr-1.5 rounded px-1.5 py-0.5 font-medium ${TONE[c.stance]}`}>{val(c)}</span>
+                          {c.brand}: “{c.quote}”
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 
