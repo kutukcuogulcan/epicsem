@@ -77,3 +77,56 @@ export function pageActionItems(url: string, seenIn: number, issues: PageIssue[]
     key: `sayfa ${path} ${i.id}`,
   }));
 }
+
+/**
+ * Dış kaynak işleri (Peec "listicle / editorial" gibi): AI'ın son testte kaynak gösterdiği başkasının sayfaları, kaç cevapta.
+ * Kendi siten ve rakip siteleri hariç; en çok gösterilen ilk `max`.
+ */
+export function thirdPartyPages(runs: { citations: { url: string }[] }[], exclude: string[], max = 8): { url: string; count: number }[] {
+  const ex = exclude.map((d) => d.replace(/^www\./, "")).filter(Boolean);
+  const counts = new Map<string, number>();
+  for (const r of runs)
+    for (const u of new Set(r.citations.map((c) => clean(c.url)))) {
+      let h = "";
+      try {
+        h = new URL(u).hostname.replace(/^www\./, "");
+      } catch {
+        continue;
+      }
+      if (ex.some((d) => h === d || h.endsWith(`.${d}`)) || new URL(u).pathname.length < 2) continue; // ana sayfalar iş üretmez
+      counts.set(u, (counts.get(u) ?? 0) + 1);
+    }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([url, count]) => ({ url, count }));
+}
+
+// Kesme işareti boşluk olur: "Bonus'un" → "bonus un" (marka bulunur), "Bonuslu" bulunmaz.
+const fold = (s: string) => s.toLocaleLowerCase("tr").replace(/['’]/g, " ");
+/** Sayfada hangi markalar geçiyor (kelime sınırıyla); `own` kendi adın ve alt markaların. */
+export function brandsOnPage(html: string, own: string[], rivals: string[]): { title: string; own: boolean; rivals: string[] } {
+  const $ = cheerio.load(html.replace(/</g, " <")); // etiket sınırında boşluk: "…kartları</h1><p>Bonus" yapışmasın
+  const title = ($("h1").first().text() || $("title").text()).replace(/\s+/g, " ").trim();
+  $("script, style, noscript, nav, footer, header").remove();
+  const text = ` ${fold($("body").text().replace(/\s+/g, " "))} `;
+  const has = (n: string) => n.trim().length >= 2 && new RegExp(`[^\\p{L}]${fold(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^\\p{L}]`, "u").test(text);
+  return { title: title.slice(0, 120), own: own.some(has), rivals: rivals.filter(has) };
+}
+
+/** Rakiplerin geçip senin geçmediğin dış sayfa → yazarla iletişim işi. En az 2 rakip: karşılaştırma/liste/haber sayfası;
+ * tek markalı sayfa çoğunlukla o markanın kendi (ana şirket) sayfasıdır; başlığı/adresi liste-karşılaştırma gibiyse yine iş. */
+export function earnedActionItem(url: string, seenIn: number, p: { title: string; own: boolean; rivals: string[] }) {
+  const listLike = /en[- ]iyi|tavsiye|öneri|oneri|hangisi|karşılaştır|karsilastir|kıyas|liste|top[- ]?\d|best|vs\b|alternatif/i.test(`${p.title} ${url}`);
+  if (p.own || !p.rivals.length || (p.rivals.length < 2 && !listLike)) return null;
+  let host = url;
+  try {
+    host = new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    /* adres olduğu gibi */
+  }
+  return {
+    title: `${host}: "${p.title || url}" sayfasına girmek için yazar ya da editörle iletişime geç`,
+    why: `AI bu sayfayı ${seenIn} cevapta kaynak gösterdi. Sayfada ${p.rivals.join(", ")} var, sen yoksun. ${url}`,
+    impact: seenIn >= 2 ? "yüksek" : "orta",
+    effort: "orta",
+    key: `kaynak ${url.replace(/^https?:\/\//, "")}`.slice(0, 200),
+  };
+}

@@ -16,3 +16,19 @@ assert.deepEqual(ids(`<html><head><meta name="description" content="x"><script t
 assert.deepEqual(ids(`<html><body>${body}</body></html>`), ["meta_description", "h1"]);
 assert.equal(pageActionItems("https://a.com/kart", 3, pageIssues(`<html><body>${body}</body></html>`))[0].key, "sayfa /kart meta_description");
 console.log("check-page-actions: ok");
+import { thirdPartyPages, brandsOnPage, earnedActionItem } from "../lib/page-actions.ts";
+{
+  const runs = [
+    { citations: [{ url: "https://liste.com/en-iyi-kartlar?utm_source=openai" }, { url: "https://a.com/kart" }, { url: "https://rakip.com/x" }, { url: "https://haber.com/" }] },
+    { citations: [{ url: "https://www.liste.com/en-iyi-kartlar" }] },
+  ];
+  assert.deepEqual(thirdPartyPages(runs, ["a.com", "rakip.com"]), [{ url: "https://liste.com/en-iyi-kartlar", count: 2 }], "kendi/rakip site ve ana sayfa hariç");
+  const html = "<html><head><title>En iyi kartlar</title></head><body><h1>2026'nın en iyi kartları</h1><p>Bonus'un kampanyaları ve Axess puanları öne çıkıyor. Bonuslu alışveriş.</p></body></html>";
+  const p = brandsOnPage(html, ["Maximum"], ["Bonus", "Axess", "World"]);
+  assert.deepEqual(p, { title: "2026'nın en iyi kartları", own: false, rivals: ["Bonus", "Axess"] }, "kelime sınırı: Bonuslu sayılmaz ama Bonus'un sayılır");
+  assert.equal(earnedActionItem("https://liste.com/en-iyi-kartlar", 2, p).impact, "yüksek");
+  assert.equal(earnedActionItem("https://liste.com/x", 1, { ...p, own: true }), null, "zaten geçiyorsan iş yok");
+  assert.equal(earnedActionItem("https://rakipbanka.com/kart", 5, { title: "Kart", own: false, rivals: ["Axess"] }), null, "tek markalı sayfa (rakibin kendi sayfası) iş değil");
+  assert.ok(earnedActionItem("https://blog.com/en-iyi-kedi-mamasi-tavsiye", 1, { title: "En iyi kedi maması", own: false, rivals: ["Royal Canin"] }), "tek rakipli liste sayfası iş");
+  console.log("check-page-actions earned: ok");
+}

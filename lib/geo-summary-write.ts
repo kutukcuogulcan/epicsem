@@ -1,5 +1,6 @@
 import { getBacklinkCache, getLatestGeoRunFull, listActionItems, saveGeoOpportunities, setActionStatus, upsertActionItems } from "@/lib/db";
-import { ownPagesFromRuns, pageActionItems, pageIssues } from "@/lib/page-actions";
+import { brandsOnPage, earnedActionItem, ownPagesFromRuns, pageActionItems, pageIssues, thirdPartyPages } from "@/lib/page-actions";
+import { getActiveProject } from "@/lib/project-context";
 import { safeFetch } from "@/lib/safe-fetch";
 import { actionKey, readinessActions } from "@/lib/action-items";
 import { checkDomain } from "@/lib/agent-readiness";
@@ -20,7 +21,7 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   // Önceki özetlerden kalan, hiç başlanmamış AI işleri yeni özetle geçersiz olur (liste birikmesin); sayfa/teknik işler ve başlananlar kalır.
   const fresh = new Set([...summary.actions.map((x) => actionKey(x.action)), ...(summary.articles ?? []).map((a) => actionKey(`yazı ${a.title}`))]);
   for (const it of await listActionItems(userId, d.domain).catch(() => []))
-    if (it.status === "open" && !/^(sayfa|teknik) /.test(it.key) && !fresh.has(it.key)) await setActionStatus(userId, it.id, "dismissed", null).catch(() => undefined);
+    if (it.status === "open" && !/^(sayfa|teknik|kaynak) /.test(it.key) && !fresh.has(it.key)) await setActionStatus(userId, it.id, "dismissed", null).catch(() => undefined);
   // Yazı önerileri de iş listesine (başlık anahtar: aynı yazı testten teste tek iş).
   await upsertActionItems(userId, d.domain, (summary.articles ?? []).map((a) => ({ title: `"${a.title}" başlıklı yazı yayınla`, why: `${a.topic ? `${a.topic} konusunda ` : ""}AI'ın seni anmadığı sorulara cevap verir: ${a.questions.join(" · ")}`, impact: "yüksek", effort: "orta", key: actionKey(`yazı ${a.title}`) }))).catch(() => undefined);
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));
@@ -48,4 +49,17 @@ async function pageActions(userId: number, domain: string) {
     })
   );
   await upsertActionItems(userId, domain, items.flat());
+
+  // Dış kaynaklar: AI'ın gösterdiği başkasının sayfasında rakip var, sen yoksan → yazarla iletişim işi.
+  const aliases = (await getActiveProject(userId, domain).catch(() => null))?.aliases ?? [];
+  const own = [geo.brand.name, ...aliases];
+  const rivals = geo.competitors.map((c) => c.name).filter(Boolean);
+  const ext = thirdPartyPages(geo.runs, [domain, ...geo.competitors.map((c) => c.domain)]);
+  const earned = await Promise.all(
+    ext.map(async (p) => {
+      const r = await safeFetch(p.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; EpicsemBot/1.0)" } }, { timeoutMs: 15_000, maxBytes: 5_000_000 }).catch(() => null);
+      return r?.ok ? earnedActionItem(p.url, p.count, brandsOnPage(await r.text(), own, rivals)) : null;
+    })
+  );
+  await upsertActionItems(userId, domain, earned.filter((x): x is NonNullable<typeof x> => x != null));
 }
