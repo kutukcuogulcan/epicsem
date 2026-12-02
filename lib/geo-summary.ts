@@ -64,7 +64,9 @@ Kurallar: 3-5 iş, etki×aciliyete göre sırala. Her iş uygulanabilir bir değ
 }
 
 const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
-const s = (v: unknown, n: number) => (typeof v === "string" && v.trim() && v.trim().toLowerCase() !== "null" ? v.trim().slice(0, n) : null);
+// Sınırı aşan metin kelime ortasında kesilmesin: son boşlukta kes, "…" ekle.
+const cut = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`);
+const s = (v: unknown, n: number) => (typeof v === "string" && v.trim() && v.trim().toLowerCase() !== "null" ? cut(v.trim(), n) : null);
 
 // Türkçede yüklem sonda: "…var mı kontrol edin." yalnızca bakmayı söyler, değişiklik değil → iş listesine girmez.
 const VAGUE = /(kontrol ed|izley|izlen|ölçün|not ed|inceley|değerlendir|takip ed|gözden geçir|gözlemle)\p{L}*[.!]?\s*$/iu;
@@ -83,5 +85,5 @@ export function parseSummary(raw: Record<string, unknown>): GeoSummary | null {
     // Aynı soruyu hedefleyen ikinci yazı atılır.
     .filter((a: SummaryArticle, i: number, xs: SummaryArticle[]) => !xs.slice(0, i).some((b) => b.questions.some((q) => a.questions.includes(q))))
     .slice(0, 3);
-  return { headline, cause: s(raw.cause, 260), urgentAction: s(raw.urgentAction, 220), actions, articles };
+  return { headline, cause: s(raw.cause, 360), urgentAction: s(raw.urgentAction, 220), actions, articles };
 }

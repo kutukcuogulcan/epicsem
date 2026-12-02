@@ -47,3 +47,8 @@ console.log("check-geo-summary: ok");
   assert.deepEqual(a.articles.map((x) => x.title), ["A yazısı", "C yazısı"], "aynı soruya ikinci yazı atılır");
   console.log("check-geo-summary dedup: ok");
 }
+{
+  const long = parseSummary({ headline: "h", cause: "kelime ".repeat(80), actions: [] });
+  assert.ok(long.cause.endsWith("kelime…"), "kelime ortasında kesilmez");
+  console.log("check-geo-summary cut: ok");
+}

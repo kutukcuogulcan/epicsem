@@ -35,12 +35,15 @@ export function ScoreRing({ value, size = 30, stroke = 3 }: { value: number | nu
 export const netSentiment = (s: number | null) => (s == null ? null : Math.round((s - 50) * 2));
 export const sentimentLabel = (s: number | null) => (s == null ? "Veri yok" : s >= 60 ? "Pozitif" : s >= 40 ? "Nötr" : "Negatif");
 
-/** Kırmızı→sarı→yeşil degrade üzerinde konum işareti. */
+/** Kırmızı→sarı→yeşil degrade üzerinde konum işareti, yanında puan (renk tek başına anlam taşımasın). */
 export function SentimentBar({ value, width = 64 }: { value: number | null; width?: number }) {
   return (
+    <span className="inline-flex items-center gap-1.5" title={`Duygu: ${sentimentLabel(value)}`}>
     <span className="relative inline-block" style={{ width }}>
       <span className="block h-1.5 rounded-full" style={{ background: "linear-gradient(90deg,#f87171,#fbbf24 50%,#4ade80)", opacity: value == null ? 0.3 : 1 }} />
       {value != null && <span className="absolute -bottom-1.5 h-0 w-0 -translate-x-1/2 border-x-[3px] border-b-[4px] border-x-transparent border-b-ink/70" style={{ left: `${Math.max(3, Math.min(97, value))}%` }} />}
+    </span>
+    <span className="text-xs tabular-nums text-sub">{value ?? "—"}</span>
     </span>
   );
 }
