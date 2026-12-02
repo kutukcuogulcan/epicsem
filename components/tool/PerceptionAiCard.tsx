@@ -58,7 +58,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
     <div className="space-y-4">
       <div className={`${CARD} p-4`}>
         <div className="text-sm font-semibold">Konulara göre AI markaları nasıl anlatıyor?</div>
-        <p className="mt-0.5 text-[13px] text-sub">Hücreye tıkla: AI cevabındaki alıntı. Boş hücre: o konuda o marka anlatılmadı.</p>
+        <p className="mt-0.5 text-[13px] text-sub">Puan 0-100: AI o konuda markayı ne kadar olumlu anlatıyor (olumlu 100, nötr 50, olumsuz 0; yalnızca cevapta doğrulanan alıntılar). Hücreye tıkla: alıntı. Boş: o konuda anılmadı.</p>
         {p.attributes.length === 0 ? (
           <p className="mt-3 text-[13px] text-sub">Cevaplarda markalar belirli konularda karşılaştırılmıyor.</p>
         ) : (
@@ -81,7 +81,8 @@ export function PerceptionAiCard({ own }: { own: string }) {
                         <td key={b} className="px-2 py-2">
                           {c ? (
                             <button type="button" onClick={() => setOpen(open === id ? null : id)} className={`rounded-md px-2 py-0.5 text-xs font-medium ${TONE[c.stance]}`} aria-expanded={open === id}>
-                              {c.stance}
+                              {c.score != null ? `${c.score}` : c.stance}
+                              {c.n && c.n > 1 ? <span className="font-normal opacity-70"> · {c.n} cevap</span> : null}
                             </button>
                           ) : (
                             <span className="text-sub">—</span>

@@ -17,7 +17,8 @@ export interface PerceptionAnswer {
 
 export interface AttributeRow {
   name: string;
-  brands: { brand: string; stance: Stance; quote: string; engine: string; prompt: string }[];
+  /** score: doğrulanan anılmaların ortalaması (olumlu 100, nötr 50, olumsuz 0); n: kaç cevapta (Peec özellik puanı gibi). */
+  brands: { brand: string; stance: Stance; quote: string; engine: string; prompt: string; score?: number; n?: number }[];
 }
 
 export interface Objection {
@@ -55,13 +56,13 @@ export function perceptionPrompt(own: string, rivals: string[], answers: Percept
   return `Aşağıda AI asistanlarının gerçek cevapları var. Görevin: bu cevaplara göre markaların nasıl anlatıldığını çıkarmak.
 Markam: ${own}${ownAliases.length ? ` (alt markaları / ürün adları da markamdır: ${ownAliases.join(", ")}; bunlar için brand alanına "${own}" yaz)` : ""}. Rakipler: ${rivals.join(", ") || "yok"}.
 
-1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: stance ("olumlu" | "nötr" | "olumsuz"), quote (cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), answer (cevabın [numarası]).
+1) "attributes": Cevaplarda markaların karşılaştırıldığı en fazla 5 konu (ör. fiyat, kalite, müşteri hizmeti, ürün çeşidi, güvenilirlik). Her konu için, o konuda anlatılan her marka: brand ve mentions: markanın o konuda anıldığı HER cevap için (en fazla 4) {answer (cevabın [numarası]), quote (o cevaptan BİREBİR kopyalanmış, en fazla 100 karakterlik parça; marka adı ve konu bu parçada geçmeli), stance ("olumlu" | "nötr" | "olumsuz")}.
 2) "objections": En fazla 5 tane, AI'ın MARKAM (${own}) hakkındaki çekinceleri / itirazları (ör. "pahalı", "şikâyet var", "çeşit az"). Her biri: text (kısa, Türkçe) ve mentions: bu çekincenin geçtiği HER cevap için {answer (numara), quote (o cevaptan birebir parça)}. Çekince yoksa boş liste.
 
 KARŞILAŞTIRMA: Her konuda, o konuda cevaplarda anılan HER markayı (markam ve rakipler) ayrı satır yaz; tek markalık konu seçme, birden çok markanın anıldığı konuları seç.
 KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
 "Artıları, eksileri ve şikâyetler" sorusunun cevaplarındaki eksiler ve şikâyetler çekincedir; onları mutlaka çıkar (her çekince için en fazla 6 mention).
-Yalnızca JSON döndür (önce objections): {"objections":[{"text":"","mentions":[{"answer":0,"quote":""}]}],"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}]}
+Yalnızca JSON döndür (önce objections): {"objections":[{"text":"","mentions":[{"answer":0,"quote":""}]}],"attributes":[{"name":"","brands":[{"brand":"","mentions":[{"answer":0,"quote":"","stance":""}]}]}]}
 
 CEVAPLAR:
 ${list}`;
@@ -97,16 +98,29 @@ export function parsePerception(raw: unknown, answers: PerceptionAnswer[], brand
   for (const x of Array.isArray(r.attributes) ? r.attributes.slice(0, 6) : []) {
     const name = str((x as { name?: unknown })?.name, 40);
     if (!name) continue;
-    const rows: AttributeRow["brands"] = [];
+    // Marka başına doğrulanan anılmalar (aynı cevap bir kez); eski biçim (tek stance/quote/answer) de kabul.
+    const hits = new Map<string, { stance: Stance; quote: string; a: PerceptionAnswer; i: number }[]>();
     for (const b of Array.isArray((x as { brands?: unknown })?.brands) ? ((x as { brands: unknown[] }).brands) : []) {
-      const o = b as { brand?: unknown; stance?: unknown; quote?: unknown; answer?: unknown };
+      const o = b as { brand?: unknown; stance?: unknown; quote?: unknown; answer?: unknown; mentions?: unknown };
       const brand = resolve(str(o.brand, 80));
-      const stance = STANCES.find((s) => s === str(o.stance, 10).toLocaleLowerCase("tr"));
-      const quote = str(o.quote, 200);
-      const a = at(o.answer);
-      if (!brand || !stance || !grounded(quote, a) || rows.some((y) => y.brand === brand)) continue;
-      rows.push({ brand, stance, quote, engine: a!.engine, prompt: a!.prompt });
+      if (!brand) continue;
+      const list = hits.get(brand) ?? [];
+      for (const m of [...(Array.isArray(o.mentions) ? o.mentions : []), { stance: o.stance, quote: o.quote, answer: o.answer }] as { stance?: unknown; quote?: unknown; answer?: unknown }[]) {
+        const stance = STANCES.find((s) => s === str(m?.stance, 10).toLocaleLowerCase("tr"));
+        const quote = str(m?.quote, 200);
+        const a = at(m?.answer);
+        if (!stance || !grounded(quote, a) || list.some((h) => h.i === m.answer)) continue;
+        list.push({ stance, quote, a: a!, i: m.answer as number });
+      }
+      hits.set(brand, list);
     }
+    const VAL: Record<Stance, number> = { olumlu: 100, nötr: 50, olumsuz: 0 };
+    const rows: AttributeRow["brands"] = [...hits.entries()]
+      .filter(([, l]) => l.length)
+      .map(([brand, l]) => {
+        const score = Math.round(l.reduce((s, h) => s + VAL[h.stance], 0) / l.length);
+        return { brand, stance: score >= 67 ? "olumlu" : score <= 33 ? "olumsuz" : "nötr", quote: l[0].quote, engine: l[0].a.engine, prompt: l[0].a.prompt, score, n: l.length };
+      });
     if (rows.length) attributes.push({ name, brands: rows });
   }
 

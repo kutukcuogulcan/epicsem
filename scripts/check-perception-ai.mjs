@@ -64,3 +64,18 @@ console.log("check-perception-ai: ok");
   assert.equal(p2.objections[0].of, 3, "payda: markanın geçtiği cevaplar");
   console.log("check-perception-ai count: ok");
 }
+{
+  const ans = [
+    { engine: "openai", prompt: "q1", text: "X Bank uygulaması hızlı ve kolay.", sources: [] },
+    { engine: "anthropic", prompt: "q2", text: "X Bank uygulaması bazen yavaş kalıyor.", sources: [] },
+  ];
+  const p3 = parsePerception({ attributes: [{ name: "Uygulama", brands: [{ brand: "X Bank", mentions: [
+    { answer: 0, quote: "X Bank uygulaması hızlı ve kolay", stance: "olumlu" },
+    { answer: 1, quote: "X Bank uygulaması bazen yavaş", stance: "olumsuz" },
+    { answer: 1, quote: "X Bank uygulaması bazen yavaş kalıyor", stance: "olumsuz" },
+    { answer: 0, quote: "X Bank uygulaması çöküyor uydurma", stance: "olumsuz" },
+  ] }] }] }, ans, ["X Bank"]);
+  const c = p3.attributes[0].brands[0];
+  assert.deepEqual([c.score, c.n, c.stance], [50, 2, "nötr"], "puan doğrulanan, cevap başına bir anılmadan");
+  console.log("check-perception-ai score: ok");
+}
