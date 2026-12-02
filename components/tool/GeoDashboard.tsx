@@ -233,7 +233,7 @@ export default function GeoDashboard({
     if (lost) {
       const lostCount = ops.filter((o) => o.kind === "competitor-owned" || o.kind === "unclaimed").length;
       out.push({
-        kind: lost.leader ? "Rakip kazanıyor" : "Boş alan",
+        kind: lost.leader ? "Rakip önde" : "Kimse önerilmiyor",
         color: "text-danger-ink",
         title: lost.leader ? `"${lost.prompt}" sorusunda ${lost.leader.name} önde` : `"${lost.prompt}" sorusunda kimse önerilmiyor`,
         body: `${ops.length} sorunun ${lostCount} tanesinde hiç anılmıyorsun. Bu soruyu doğrudan cevaplayan bir yazı yayınla.`,

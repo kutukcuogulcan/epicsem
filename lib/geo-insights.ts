@@ -182,10 +182,18 @@ export interface Opportunity {
 }
 
 export const OPPORTUNITY_LABEL: Record<OpportunityKind, string> = {
-  "competitor-owned": "Rakip sahiplenmiş",
-  unclaimed: "Boş alan",
-  weak: "Zayıf",
-  strong: "Güçlü",
+  "competitor-owned": "Rakip önde",
+  unclaimed: "Kimse önerilmiyor",
+  weak: "Az görünüyorsun",
+  strong: "Güçlüsün",
+};
+/** Filtrenin altında gösterilen tek satır açıklama. */
+export const OPPORTUNITY_HINT: Record<OpportunityKind | "open", string> = {
+  open: "Senin hiç ya da az geçtiğin bütün sorular, en önemliden başlayarak.",
+  "competitor-owned": "AI bu sorularda rakibini öneriyor, seni hiç anmıyor. İlk ele alınacaklar bunlar.",
+  unclaimed: "AI bu sorularda takip ettiğin hiçbir markayı önermiyor. İlk yazan kazanır.",
+  weak: "Bazı cevaplarda geçiyorsun ama yarısından azında.",
+  strong: "Cevapların yarısından fazlasında geçiyorsun.",
 };
 
 export function findOpportunities(runs: GeoRunResult[], own: BrandRef, competitors: BrandRef[]): Opportunity[] {

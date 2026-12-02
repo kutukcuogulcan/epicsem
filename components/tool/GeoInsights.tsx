@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { GeoRunResult } from "@/types";
-import { buildBattlecards, findOpportunities, opportunityTopics, OPPORTUNITY_LABEL, type BrandRef, type OpportunityKind } from "@/lib/geo-insights";
+import { buildBattlecards, findOpportunities, opportunityTopics, OPPORTUNITY_HINT, OPPORTUNITY_LABEL, type BrandRef, type OpportunityKind } from "@/lib/geo-insights";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const ENGINE_SHORT: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok" };
@@ -230,6 +230,7 @@ export function OpportunitiesTab({ runs, own, competitors }: { runs: GeoRunResul
           {busy ? "Ekleniyor…" : `Seçilenleri Autoblog'a ekle (${sel.size})`}
         </button>
       </div>
+      <p className="-mt-1 text-[13px] text-sub">{OPPORTUNITY_HINT[filter as OpportunityKind | "open"]}</p>
       {msg && (
         <div className={`rounded-xl px-4 py-2.5 text-xs ${msg.ok ? "bg-seo/5 text-seo-ink" : "bg-danger/5 text-danger-ink"}`}>
           {msg.text}{" "}

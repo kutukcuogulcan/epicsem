@@ -700,12 +700,34 @@ export default function GeoPage() {
       {(() => {
         // 12 sekme 5 gruba indirildi (impeccable critique): grup sekmesi + gerekirse alt seçim.
         const GROUPS = [
-          { label: "Özet", subs: [["overview", "Özet"]] },
-          { label: "Aksiyonlar", subs: [["analyst", "Analist"], ["actions", "Aksiyon planı"], ["readiness", "AI ajan hazırlığı"], ["opportunities", "Fırsatlar"], ["facts", "Yanlış bilgi"], ["impact", "Etki"]] },
-          { label: "Promptlar", count: runs ? new Set(runs.map((r) => r.promptText)).size : null, subs: [["prompts", "Sonuçlar"], ["fanout", "AI'ın aramaları"], ["library", "Prompt kütüphanesi"]] },
-          { label: "Rakipler ve kaynaklar", count: competitorRefs.length || null, subs: [["rivals", "Rakipler"], ["sources", "Kaynaklar"], ["urls", "URL'ler"]] },
-          { label: "Marka algısı", subs: [["perception", "Algı"], ["sentiment", "Duygu"]] },
-          { label: "Diğer", subs: [["visibility", "Görünürlük"], ["entity", "Bilgi grafı"], ["botlog", "AI bot ziyaretleri"]] },
+          { label: "Özet", subs: [["overview", "Özet", ""]] },
+          { label: "Aksiyonlar", subs: [
+            ["actions", "Yapılacaklar", "AI'da daha çok görünmen için yapman gereken işler, en etkiliden başlayarak."],
+            ["opportunities", "Fırsatlar", "Senin geçmediğin ya da az geçtiğin sorular: hangisi için içerik yazmalısın."],
+            ["analyst", "AI yorumu", "Son testin kısa yorumu: ne oldu, neden, şimdi ne yapmalı."],
+            ["readiness", "Site teknik kontrolü", "AI botları siteni okuyabiliyor mu? Eksik teknik ayarlar ve düzeltmeleri."],
+            ["facts", "Yanlış bilgiler", "AI'ın markan hakkında söylediği yanlış ya da eski bilgiler."],
+            ["impact", "Yapılanların etkisi", "Yayınladığın içerik ya da yaptığın işten sonra görünürlüğün değişti mi?"],
+          ] },
+          { label: "Promptlar", count: runs ? new Set(runs.map((r) => r.promptText)).size : null, subs: [
+            ["prompts", "Sonuçlar", "Her soruda AI seni anmış mı, hangi sırada, kimi önermiş."],
+            ["fanout", "AI'ın aramaları", "AI cevap verirken Google'da ne aradı."],
+            ["library", "Prompt kütüphanesi", "Takip ettiğin sorular: ekle, çıkar, düzenle."],
+          ] },
+          { label: "Rakipler ve kaynaklar", count: competitorRefs.length || null, subs: [
+            ["rivals", "Rakipler", "Rakiplerin hangi sorularda senden önde."],
+            ["sources", "Kaynaklar", "AI cevap verirken hangi sitelere bakıyor ve hangilerini gösteriyor."],
+            ["urls", "Sayfalar", "AI'ın en çok gösterdiği tek tek sayfalar."],
+          ] },
+          { label: "Marka algısı", subs: [
+            ["perception", "Algı", "AI markanı hangi sözlerle anlatıyor, artıların ve eksiklerin neler."],
+            ["sentiment", "Duygu", "AI markandan olumlu mu olumsuz mu bahsediyor (0-100)."],
+          ] },
+          { label: "Diğer", subs: [
+            ["visibility", "Görünürlük", "Markaların görünürlüğü zaman içinde nasıl değişti."],
+            ["entity", "Bilgi grafı", "Markan Wikipedia, Wikidata gibi kaynaklarda tanımlı mı."],
+            ["botlog", "AI bot ziyaretleri", "ChatGPT, Claude gibi botlar siteni ne zaman ziyaret etti."],
+          ] },
         ] as const;
         const g = Math.max(0, GROUPS.findIndex((x) => x.subs.some(([k]) => k === resultsTab)));
         return (
@@ -727,6 +749,10 @@ export default function GeoPage() {
                 ))}
               </div>
             )}
+            {(() => {
+              const hint = GROUPS[g].subs.find(([k]) => k === resultsTab)?.[2];
+              return hint ? <p className="-mt-1 text-[13px] text-sub">{hint}</p> : null;
+            })()}
           </>
         );
       })()}
