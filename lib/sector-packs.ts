@@ -109,10 +109,11 @@ const SHARED_COMPAT: Record<Intent, Record<PersonaKey, number>> = {
   instructional: { simple: 1.0, informed: 1.2, researcher: 0.8 },
 };
 const SHARED_FALLBACK_TEMPLATES: Record<Intent, string> = {
-  commercial: "{modifier} için en iyi {kategori} hangileri?",
-  informational: "{kategori} seçerken nelere dikkat etmeliyim, hangi firmalar öne çıkıyor?",
-  transactional: "{modifier} için {kategori} hizmeti almak istiyorum, kimi önerirsin?",
-  instructional: "{konu} nasıl yapılır, bu konuda hangi {kategori} destek veriyor?",
+  // Konu adıyla kısa, insan gibi (sektör etiketi "dijital bankacılık - …" soruya girince yapay duruyordu).
+  commercial: "{konu} için en iyisi hangisi?",
+  informational: "{konu} konusunda hangi firmalara bakmalıyım?",
+  transactional: "{konu} için kimi önerirsin?",
+  instructional: "{konu} nasıl yapılır, hangi firma yardımcı olur?",
 };
 const SHARED_PROVIDER_CUES = ["hangi", "hangileri", "öner", "önerir", "önerirsin", "firma", "şirket", "ekip", "kim", "nereden", "kimi"];
 const SHARED_CITY = ["Türkiye'de", "İstanbul'da"];
