@@ -10,7 +10,7 @@ import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 import type { EngineId } from "@/types";
 
 export const maxDuration = 120;
-const keyOf = (at: string) => `perception6:${at}`; // 6: çekince sıklığı
+const keyOf = (at: string) => `perception7:${at}`; // 7: çekince sıklığı, çekinceler önce
 
 async function latest(userId: number) {
   const p = await getActiveProject(userId);
@@ -66,7 +66,7 @@ export async function POST() {
     const raw = await runSmallAiJson(user.id, perceptionPrompt(l.own, l.rivals, answers, l.aliases));
     const perception = parsePerception(raw, answers, brands, l.aliases);
     const count = (x: unknown) => (Array.isArray(x) ? x.length : 0);
-    console.log(`[perception-ai] AI: ${count(raw.attributes)} konu / ${(Array.isArray(raw.attributes) ? raw.attributes : []).reduce((n: number, a: { brands?: unknown }) => n + count(a?.brands), 0)} hücre / ${count(raw.objections)} çekince → doğrulanan: ${perception.attributes.length} konu / ${perception.attributes.reduce((n, a) => n + a.brands.length, 0)} hücre / ${perception.objections.length} çekince`);
+    console.log(`[perception-ai] markalı cevap: ${probes.length}/${engines.length}; AI: ${count(raw.attributes)} konu / ${(Array.isArray(raw.attributes) ? raw.attributes : []).reduce((n: number, a: { brands?: unknown }) => n + count(a?.brands), 0)} hücre / ${count(raw.objections)} çekince → doğrulanan: ${perception.attributes.length} konu / ${perception.attributes.reduce((n, a) => n + a.brands.length, 0)} hücre / ${perception.objections.length} çekince`);
     await saveGeoOpportunities(user.id, l.geo.brand.domain, keyOf(l.geo.createdAt), perception);
     return NextResponse.json({ perception });
   } catch (e) {

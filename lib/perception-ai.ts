@@ -60,7 +60,8 @@ Markam: ${own}${ownAliases.length ? ` (alt markaları / ürün adları da markam
 
 KARŞILAŞTIRMA: Her konuda, o konuda cevaplarda anılan HER markayı (markam ve rakipler) ayrı satır yaz; tek markalık konu seçme, birden çok markanın anıldığı konuları seç.
 KURALLAR: Sadece cevaplarda yazanı kullan, yorum ekleme. quote birebir kopya olmalı. Cevaplarda geçmeyen marka ya da konu yazma.
-Yalnızca JSON döndür: {"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}],"objections":[{"text":"","mentions":[{"answer":0,"quote":""}]}]}
+"Artıları, eksileri ve şikâyetler" sorusunun cevaplarındaki eksiler ve şikâyetler çekincedir; onları mutlaka çıkar (her çekince için en fazla 6 mention).
+Yalnızca JSON döndür (önce objections): {"objections":[{"text":"","mentions":[{"answer":0,"quote":""}]}],"attributes":[{"name":"","brands":[{"brand":"","stance":"","quote":"","answer":0}]}]}
 
 CEVAPLAR:
 ${list}`;
