@@ -1,4 +1,6 @@
-import { getBacklinkCache, saveGeoOpportunities, upsertActionItems } from "@/lib/db";
+import { getBacklinkCache, getLatestGeoRunFull, saveGeoOpportunities, upsertActionItems } from "@/lib/db";
+import { ownPagesFromRuns, pageActionItems, pageIssues } from "@/lib/page-actions";
+import { safeFetch } from "@/lib/safe-fetch";
 import { actionKey, readinessActions } from "@/lib/action-items";
 import { checkDomain } from "@/lib/agent-readiness";
 import type { DomainReadiness } from "@/lib/agent-readiness-types";
@@ -16,6 +18,7 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   await saveGeoOpportunities(userId, d.domain, summaryKey(d.createdAt), summary);
   await upsertActionItems(userId, d.domain, summary.actions.map((x) => ({ title: x.action, why: x.why, impact: x.impact, effort: x.effort, key: actionKey(x.action) }))).catch((e) => console.error("[geo-summary] işler kaydedilemedi", e));
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));
+  await pageActions(userId, d.domain).catch((e) => console.error("[geo-summary] sayfa işleri", e instanceof Error ? e.message : e));
   return summary;
 }
 
@@ -25,4 +28,18 @@ async function technicalActions(userId: number, domain: string, brand: string) {
   const cached = (await getBacklinkCache<DomainReadiness[]>(userId, `ready1:${host}`, 24 * 7))?.data.find((r) => r.own);
   const own = cached ?? (await checkDomain(host, brand, true));
   await upsertActionItems(userId, domain, readinessActions(own.checks, host));
+}
+
+/** AI'ın son testte baktığı kendi sayfaları (en çok 5) açılır, sayfa bazında eksikler iş olur. AI yok. */
+async function pageActions(userId: number, domain: string) {
+  const geo = await getLatestGeoRunFull(userId, domain);
+  if (!geo) return;
+  const pages = ownPagesFromRuns(geo.runs, domain);
+  const items = await Promise.all(
+    pages.map(async (p) => {
+      const r = await safeFetch(p.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; EpicsemBot/1.0)" } }, { timeoutMs: 15_000, maxBytes: 5_000_000 }).catch(() => null);
+      return r?.ok ? pageActionItems(p.url, p.count, pageIssues(await r.text())) : [];
+    })
+  );
+  await upsertActionItems(userId, domain, items.flat());
 }
