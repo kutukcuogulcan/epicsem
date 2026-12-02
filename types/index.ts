@@ -143,6 +143,8 @@ export interface SourceDomainStat {
   chatsCited: number;
   /** Bu siteye baktığı (okuduğu ya da kaynak gösterdiği) cevap sayısı (Peec "retrieved"); eski testlerde kaynak gösterdiğiyle aynı. */
   chatsRetrieved?: number;
+  /** Boşluk (Peec "gap"): bu siteye bakılan cevaplardan rakibin anılıp senin anılmadığı cevap sayısı. */
+  chatsGap?: number;
 }
 
 /** Kart §8 — "Ana sayfa, Kategori, Ürün, Listicle, Karşılaştırma, Profil, Alternatif, Tartışma,

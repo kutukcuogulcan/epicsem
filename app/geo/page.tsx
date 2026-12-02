@@ -1041,6 +1041,22 @@ export default function GeoPage() {
         </div>
       )}
 
+      {resultsTab === "sources" && sourceDistribution && sourceDistribution.some((d) => (d.chatsGap ?? 0) > 0 && !["You", "Competitor", "Corporate"].includes(d.type)) && (
+        <div className="card">
+          <h2 className="font-medium">Önce bu sitelere odaklan</h2>
+          <p className="mb-3 text-sm text-ink/60">AI cevap verirken bu sitelere baktı ve o cevaplarda rakibin anıldı, sen anılmadın. Bu sitelerde yer almak (yazı, liste, yorum) en çok bu cevapları değiştirir.</p>
+          <div className="space-y-1.5">
+            {[...sourceDistribution].filter((d) => (d.chatsGap ?? 0) > 0 && !["You", "Competitor", "Corporate"].includes(d.type)).sort((a, b) => (b.chatsGap ?? 0) - (a.chatsGap ?? 0)).slice(0, 8).map((d) => (
+              <div key={d.domain} className="flex items-center gap-3 text-sm">
+                <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${DOMAIN_TYPE_COLOR[d.type]}`} />
+                <span className="flex-1 truncate text-ink/80">{d.domain}</span>
+                <span className="text-xs text-ink/60">{DOMAIN_TYPE_LABEL[d.type]}</span>
+                <span className="w-40 shrink-0 text-right text-xs tabular-nums text-ink/70">{d.chatsGap} cevapta rakip var, sen yoksun</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {resultsTab === "sources" && sourceDistribution && sourceDistribution.some((d) => (d.chatsRetrieved ?? 0) > d.chatsCited) && (
         <RetrievedVsCited sources={sourceDistribution} answers={runs?.length ?? 0} />
       )}

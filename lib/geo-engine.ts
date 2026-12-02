@@ -214,6 +214,7 @@ export function computeSourceDistribution(
   const chatsCitedIn = new Map<string, Set<number>>();
   const urlsOf = new Map<string, string[]>();
   const retrievedIn = new Map<string, Set<number>>();
+  const gapIn = new Map<string, number>();
   const hostOf = (u: string) => {
     try {
       return new URL(u).hostname.toLowerCase().replace(/^www\./, "");
@@ -227,6 +228,7 @@ export function computeSourceDistribution(
     for (const d of new Set([...(run.retrieved ?? []).map(hostOf), ...run.citations.map((c) => c.domain)].filter(Boolean))) {
       if (!retrievedIn.has(d)) retrievedIn.set(d, new Set());
       retrievedIn.get(d)!.add(runIdx);
+      if (!run.mentioned && competitors.some((c) => brandMentioned(run.responseText, c))) gapIn.set(d, (gapIn.get(d) ?? 0) + 1);
     }
     for (const citation of run.citations) {
       counts.set(citation.domain, (counts.get(citation.domain) ?? 0) + 1);
@@ -252,6 +254,7 @@ export function computeSourceDistribution(
         citationRate: chatsCited ? count / chatsCited : 0,
         chatsCited,
         chatsRetrieved: retrievedIn.get(domain)?.size ?? chatsCited,
+        chatsGap: gapIn.get(domain) ?? 0,
       };
     })
     .sort((a, b) => b.count - a.count || (b.chatsRetrieved ?? 0) - (a.chatsRetrieved ?? 0));
