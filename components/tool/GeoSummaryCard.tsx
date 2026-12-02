@@ -114,8 +114,49 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
                 </ol>
               </div>
             )}
+            {!!s.articles?.length && (
+              <div className="border-t border-border pt-3">
+                <p className="text-xs font-medium text-sub">Yazılacak yazılar</p>
+                <p className="text-xs text-sub">AI'ın seni anmadığı sorulara doğrudan cevap veren yazılar.</p>
+                <ul className="mt-2 space-y-2.5">
+                  {s.articles.map((a) => (
+                    <li key={a.title} className="text-sm">
+                      <p className="font-medium text-ink">{a.title}</p>
+                      <p className="text-sub">Cevapladığı sorular: {a.questions.join(" · ")}</p>
+                      <Link
+                        href={`/editor?write=1&kw=${encodeURIComponent(a.keyword)}&title=${encodeURIComponent(a.title)}&note=${encodeURIComponent(`Bu yazı şu sorulara doğrudan cevap vermeli: ${a.questions.join(" | ")}`)}`}
+                        className="mt-1 inline-block text-xs font-medium text-accent hover:underline"
+                      >
+                        Yazısını yaz →
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {(() => {
-              const keys = new Set(s.actions.map((a) => actionKey(a.action)));
+              const site = items.filter((x) => x.status === "open" && /^(sayfa|teknik) /.test(x.key));
+              return site.length ? (
+                <div className="border-t border-border pt-3">
+                  <p className="text-xs font-medium text-sub">Sayfa ve site düzeltmeleri</p>
+                  <p className="text-xs text-sub">AI'ın baktığı sayfalarında ve site ayarlarında bulunan eksikler (otomatik kontrol).</p>
+                  <ul className="mt-1.5 space-y-2">
+                    {site.slice(0, 8).map((x) => (
+                      <li key={x.id} className="text-sm">
+                        <span className="text-ink">{x.title}</span>
+                        <p className="text-sub">{x.why}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className={`rounded-md px-1.5 py-0.5 ${TAG[x.impact] ?? TAG.düşük}`}>Etki: {x.impact}</span>
+                          <StatusButtons item={x} onSet={setStatus} />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })()}
+            {(() => {
+              const keys = new Set([...s.actions.map((a) => actionKey(a.action)), ...(s.articles ?? []).map((a) => actionKey(`yazı ${a.title}`))]);
               const tracked = items.filter((x) => (x.status === "doing" || x.status === "done") && !keys.has(x.key));
               return tracked.length ? (
                 <div className="border-t border-border pt-3">

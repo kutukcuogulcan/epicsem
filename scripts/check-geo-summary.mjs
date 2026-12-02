@@ -30,3 +30,11 @@ console.log("check-geo-summary: ok");
   assert.deepEqual(vague.actions.map((a) => a.action.slice(0, 5)), ["\"Kart"], "yalnızca bakmayı söyleyen işler atılır");
   console.log("check-geo-summary vague: ok");
 }
+{
+  const a = parseSummary({ headline: "h", actions: [], articles: [
+    { title: "Masrafsız vadesiz hesap hangi bankalarda var?", keyword: "masrafsız vadesiz hesap", topic: "Vadesiz hesap", questions: ["Masrafsız vadesiz hesap veren en iyi dijital bankaları öner."] },
+    { title: "Sorusuz yazı", keyword: "x", topic: "", questions: [] },
+  ] });
+  assert.equal(a.articles.length, 1, "sorusu olmayan yazı önerisi atılır");
+  console.log("check-geo-summary articles: ok");
+}

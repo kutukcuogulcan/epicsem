@@ -17,6 +17,8 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   if (!summary) return null;
   await saveGeoOpportunities(userId, d.domain, summaryKey(d.createdAt), summary);
   await upsertActionItems(userId, d.domain, summary.actions.map((x) => ({ title: x.action, why: x.why, impact: x.impact, effort: x.effort, key: actionKey(x.action) }))).catch((e) => console.error("[geo-summary] işler kaydedilemedi", e));
+  // Yazı önerileri de iş listesine (başlık anahtar: aynı yazı testten teste tek iş).
+  await upsertActionItems(userId, d.domain, (summary.articles ?? []).map((a) => ({ title: `"${a.title}" başlıklı yazı yayınla`, why: `${a.topic ? `${a.topic} konusunda ` : ""}AI'ın seni anmadığı sorulara cevap verir: ${a.questions.join(" · ")}`, impact: "yüksek", effort: "orta", key: actionKey(`yazı ${a.title}`) }))).catch(() => undefined);
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));
   await pageActions(userId, d.domain).catch((e) => console.error("[geo-summary] sayfa işleri", e instanceof Error ? e.message : e));
   return summary;
