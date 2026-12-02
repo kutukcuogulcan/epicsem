@@ -38,3 +38,12 @@ console.log("check-geo-summary: ok");
   assert.equal(a.articles.length, 1, "sorusu olmayan yazı önerisi atılır");
   console.log("check-geo-summary articles: ok");
 }
+{
+  const a = parseSummary({ headline: "h", actions: [], articles: [
+    { title: "A yazısı", keyword: "a", topic: "t", questions: ["Soru 1?"] },
+    { title: "B yazısı", keyword: "b", topic: "t", questions: ["Soru 1?"] },
+    { title: "C yazısı", keyword: "c", topic: "t", questions: ["Soru 2?"] },
+  ] });
+  assert.deepEqual(a.articles.map((x) => x.title), ["A yazısı", "C yazısı"], "aynı soruya ikinci yazı atılır");
+  console.log("check-geo-summary dedup: ok");
+}

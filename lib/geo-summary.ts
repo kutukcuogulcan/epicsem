@@ -59,7 +59,7 @@ ${facts}
 
 Yalnızca JSON döndür:
 {"headline":"tek cümle: en önemli durum (sayıyla)","cause":"tek cümle: olgulardan görünen en olası neden ya da null","urgentAction":"tek cümle, fiille başlayan en acil iş ya da null","actions":[{"action":"fiille başlayan somut iş (hangi soru/sayfa/kaynak)","why":"tek satır gerekçe, olgulardaki sayıyla","impact":"yüksek|orta|düşük","effort":"düşük|orta|yüksek"}],"articles":[{"title":"yazı başlığı","keyword":"ana arama ifadesi","topic":"konu adı","questions":["bu yazının cevaplayacağı kaybedilen soru"]}]}
-"articles": en zayıf konular ve kaybedilen sorular için 2-3 yazı önerisi (kaybedilen soru yoksa boş liste). Başlık soruyu doğrudan cevaplayan, 50-70 karakter, marka adı ve yıl yok; topic olgulardaki konu adı; questions olgulardaki kaybedilen sorulardan birebir kopya (1-3 tane).
+"articles": en zayıf konular ve kaybedilen sorular için 2-3 yazı önerisi (kaybedilen soru yoksa boş liste). Başlık soruyu doğrudan cevaplayan, 50-70 karakter, marka adı ve yıl yok; topic olgulardaki konu adı; questions olgulardaki kaybedilen sorulardan birebir kopya (1-3 tane). Her yazı farklı sorulara cevap versin (iki yazı aynı soruyu hedeflemesin). Yazı önerdiğin işi "actions" içinde tekrar yazma; actions sayfa güncelleme, dış kaynak ve diğer işler için.
 Kurallar: 3-5 iş, etki×aciliyete göre sırala. Her iş uygulanabilir bir değişiklik olsun: ya sitede yeni bir sayfa/yazı ("…" başlığıyla, kaybedilen soruyu cevaplayan) ya da var olan bir sayfayı güncellemek (hangi bilgiyi ekleyeceği), ya da olgulardaki bir dış kaynakta yer almak (hangi site, ne için). "Kontrol edin", "izleyin", "ölçün", "not edin", "inceleyin", "değerlendirin" gibi yalnızca bakmayı söyleyen iş yazma. Yalnızca olgulardaki sayıları, markaları, siteleri ve soruları kullan; yeni bilgi, ürün özelliği ya da rakam uydurma. Neden belirsizse "muhtemelen" de. Tek cevaplık değişimi eğilim diye sunma.`;
 }
 
@@ -80,6 +80,8 @@ export function parseSummary(raw: Record<string, unknown>): GeoSummary | null {
   const articles = (Array.isArray(raw.articles) ? raw.articles : [])
     .map((a: any) => ({ title: s(a?.title, 90), keyword: s(a?.keyword, 80), topic: s(a?.topic, 60) ?? "", questions: (Array.isArray(a?.questions) ? a.questions : []).map((q: unknown) => s(q, 220)).filter(Boolean).slice(0, 3) }))
     .filter((a: any): a is SummaryArticle => !!a.title && !!a.keyword && a.questions.length > 0)
+    // Aynı soruyu hedefleyen ikinci yazı atılır.
+    .filter((a: SummaryArticle, i: number, xs: SummaryArticle[]) => !xs.slice(0, i).some((b) => b.questions.some((q) => a.questions.includes(q))))
     .slice(0, 3);
   return { headline, cause: s(raw.cause, 260), urgentAction: s(raw.urgentAction, 220), actions, articles };
 }

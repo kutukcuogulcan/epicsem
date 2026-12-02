@@ -1,4 +1,4 @@
-import { getBacklinkCache, getLatestGeoRunFull, saveGeoOpportunities, upsertActionItems } from "@/lib/db";
+import { getBacklinkCache, getLatestGeoRunFull, listActionItems, saveGeoOpportunities, setActionStatus, upsertActionItems } from "@/lib/db";
 import { ownPagesFromRuns, pageActionItems, pageIssues } from "@/lib/page-actions";
 import { safeFetch } from "@/lib/safe-fetch";
 import { actionKey, readinessActions } from "@/lib/action-items";
@@ -17,6 +17,10 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   if (!summary) return null;
   await saveGeoOpportunities(userId, d.domain, summaryKey(d.createdAt), summary);
   await upsertActionItems(userId, d.domain, summary.actions.map((x) => ({ title: x.action, why: x.why, impact: x.impact, effort: x.effort, key: actionKey(x.action) }))).catch((e) => console.error("[geo-summary] işler kaydedilemedi", e));
+  // Önceki özetlerden kalan, hiç başlanmamış AI işleri yeni özetle geçersiz olur (liste birikmesin); sayfa/teknik işler ve başlananlar kalır.
+  const fresh = new Set([...summary.actions.map((x) => actionKey(x.action)), ...(summary.articles ?? []).map((a) => actionKey(`yazı ${a.title}`))]);
+  for (const it of await listActionItems(userId, d.domain).catch(() => []))
+    if (it.status === "open" && !/^(sayfa|teknik) /.test(it.key) && !fresh.has(it.key)) await setActionStatus(userId, it.id, "dismissed", null).catch(() => undefined);
   // Yazı önerileri de iş listesine (başlık anahtar: aynı yazı testten teste tek iş).
   await upsertActionItems(userId, d.domain, (summary.articles ?? []).map((a) => ({ title: `"${a.title}" başlıklı yazı yayınla`, why: `${a.topic ? `${a.topic} konusunda ` : ""}AI'ın seni anmadığı sorulara cevap verir: ${a.questions.join(" · ")}`, impact: "yüksek", effort: "orta", key: actionKey(`yazı ${a.title}`) }))).catch(() => undefined);
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));
