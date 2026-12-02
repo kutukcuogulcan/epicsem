@@ -62,20 +62,20 @@ export function isPlanId(v: string): v is PlanId {
   return v === "free" || v === "pro" || v === "agency";
 }
 
-/** Açık erişimde tarayıcı başına açılan misafir alanları: çerezini silen yeni alan açabildiği için AI kotası küçük
- * (20 soruluk bir kurulum testi × 2 motor + AI özeti sığar). Kalıcı kullanıcıya plan elle verilir (users.plan). */
-// Kurulum 3 adım harcar: 9 = misafir ayda 3 site deneyebilir (toplam harcamayı misafir ortak kotası sınırlar).
-export const GUEST_LIMITS: PlanLimits = { engineQueries: 50, contentGenerations: 3, promptSuggestions: 5, onboardingSetup: 9 };
+/** Misafir alanları: sahibin isteğiyle kota yok (harcamayı API sağlayıcılarındaki kredi ve saatlik hız sınırları sınırlar).
+ * shortcut: siteye giren herkes AI kredisi harcayabilir; ödeme açılınca ya da harcama artarsa GUEST_POOL_QUERIES ile ortak tavan koy. */
+const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
+export const GUEST_LIMITS: PlanLimits = UNLIMITED;
 
-/** Bütün misafir alanlarının ayda TOPLAM harcayabileceği (sahibin API bütçesini korur). GUEST_POOL_QUERIES ile değişir. */
+/** Bütün misafir alanlarının ayda TOPLAM harcayabileceği; GUEST_POOL_QUERIES verilmezse sınırsız. */
 export function guestPoolLimits(): PlanLimits {
-  const q = Number(process.env.GUEST_POOL_QUERIES) || 200;
-  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4) };
+  const q = Number(process.env.GUEST_POOL_QUERIES);
+  return q ? { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4) } : UNLIMITED;
 }
 
 export function limitsForPlan(plan: string): PlanLimits {
   if (plan === "guest") return GUEST_LIMITS;
-  if (plan === "owner") return { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
+  if (plan === "owner") return UNLIMITED;
   return PLAN_LIMITS[plan as PlanId] ?? PLAN_LIMITS[DEFAULT_PLAN];
 }
 
