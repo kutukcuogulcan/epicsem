@@ -9,6 +9,13 @@ import { Card } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
 const TAG: Record<string, string> = { yüksek: "bg-danger/10 text-danger-ink", orta: "bg-warn/10 text-warn-ink", düşük: "bg-muted text-sub" };
+/** İşin ilgili olduğu sayfa: "sayfa /yol id" → kendi sitende, "kaynak alan/yol" → dış sayfa. */
+const pageUrl = (x: { key: string; domain: string }) => {
+  const m = /^sayfa (\/\S*) /.exec(x.key) ?? null;
+  if (m) return `https://${x.domain.replace(/^www\./, "")}${m[1]}`;
+  const k = /^kaynak (\S+)/.exec(x.key);
+  return k ? `https://${k[1]}` : null;
+};
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 
 /** Maya/Peec tarzı özet: ne oldu, neden, şimdi ne yapmalı + öncelikli işler (AI, test başına 1 sorgu) ve kazanım/kayıplar (koddan). */
@@ -148,6 +155,11 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                           <span className={`rounded-md px-1.5 py-0.5 ${TAG[x.impact] ?? TAG.düşük}`}>Etki: {x.impact}</span>
                           <StatusButtons item={x} onSet={setStatus} />
+                          {pageUrl(x) && (
+                            <a href={pageUrl(x)!} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                              Sayfayı aç ↗
+                            </a>
+                          )}
                         </div>
                       </li>
                     ))}
