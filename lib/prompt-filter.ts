@@ -101,9 +101,11 @@ export function hardFilterReasons(text: string, slot: SlotSpec, ctx: FilterConte
 /** The three named-but-undefined-by-the-spec sub-scores (bağlam/uzunluk/kalıp skoru) — our
  * own reasonable implementation of what each name describes, documented so it's clear these
  * are this app's scoring choices, not numbers the spec itself hands us. */
-// Ek kullanmak ödüllendirilmez: ekleri zorla yerleştiren adaylar yapay oluyordu. Eksiz doğal soru tam puan alır.
-function contextScore(_text: string, _slot: SlotSpec): number {
-  return 1;
+// İnsan gibi mi: AI'ın kendi kalıpları ("… açısından hangi bankalar öne çıkıyor?") ve iki soruyu birleştirme puan kırar.
+const ROBOTIC = /öne çık|açısından|karşılaştırmalı|mantığını|bu alanda|neler olabilir|;/giu;
+export function contextScore(text: string, _slot?: SlotSpec): number {
+  const hits = (trLower(text).match(ROBOTIC) ?? []).length + Math.max(0, (text.match(/\?/g) ?? []).length - 1);
+  return Math.max(0, 1 - 0.5 * hits);
 }
 
 function lengthScore(text: string, persona: PersonaKey): number {
