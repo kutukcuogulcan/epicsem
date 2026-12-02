@@ -430,9 +430,21 @@ export function pickFastProvider(): LlmProvider | null {
  * exists for that engine) and the given temperature. Returns null when no provider is
  * configured at all (demo mode) — callers fall back to their own demo content. */
 export async function runFast(prompt: string, temperature = 0.7): Promise<ProviderResponse | null> {
-  const provider = pickFastProvider();
-  if (!provider) return null;
-  return provider.run(prompt, { model: FAST_MODEL[provider.engine], temperature, maxTokens: 8000 });
+  // Bir sağlayıcı boş döner (ret) ya da hata verirse sıradaki bağlı sağlayıcı denenir; hepsi başarısızsa son hata.
+  const providers = FAST_PREFERRED_ORDER.map((id) => PROVIDERS[id]).filter((p) => p.isConfigured());
+  if (!providers.length) return null;
+  let lastErr: unknown = null;
+  for (const provider of providers) {
+    try {
+      const r = await provider.run(prompt, { model: FAST_MODEL[provider.engine], temperature, maxTokens: 8000 });
+      if (r.text.trim()) return r;
+      console.error(`[runFast] ${provider.engine} boş cevap döndü; sıradaki sağlayıcı deneniyor`);
+      lastErr = new Error(`${provider.engine} boş cevap döndü`);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
 }
 
 export function isDemoMode(): boolean {
