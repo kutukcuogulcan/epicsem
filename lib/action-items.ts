@@ -88,3 +88,15 @@ export function agentPrompt(item: { key: string; title: string; why: string; dom
     `Rules: find the template/component that renders this page; keep the design unchanged; do not invent facts, prices or claims — use only content that already exists; if something is unknown, leave a TODO comment. Show me the diff before committing.`,
   ].filter(Boolean).join("\n");
 }
+
+export type PlanBucket = "hafta" | "ay" | "çeyrek";
+/** İş → plan dilimi ve gün sayısı (Peec/009 tarzı tarihli plan): yüksek etkili kolay işler bu hafta, gerisi bu ay ya da 90 gün içinde. */
+export function planBucket(impact: string, effort: string): { bucket: PlanBucket; days: number } {
+  if (impact === "yüksek" && effort !== "yüksek") return { bucket: "hafta", days: 7 };
+  if (impact === "yüksek" || (impact === "orta" && effort === "düşük")) return { bucket: "ay", days: 30 };
+  return { bucket: "çeyrek", days: 90 };
+}
+/** Hedef tarih: işin listeye girdiği gün + dilimin gün sayısı. */
+export function dueDate(item: { createdAt: string; impact: string; effort: string }): Date {
+  return new Date(new Date(item.createdAt).getTime() + planBucket(item.impact, item.effort).days * 864e5);
+}

@@ -23,3 +23,13 @@ import { agentPrompt } from "../lib/action-items.ts";
   assert.equal(agentPrompt({ key: "yazi baslik", title: "t", why: "w", domain: "a.com" }), null);
   console.log("check-action-items agentPrompt: ok");
 }
+import { planBucket, dueDate } from "../lib/action-items.ts";
+{
+  assert.equal(planBucket("yüksek", "düşük").bucket, "hafta");
+  assert.equal(planBucket("yüksek", "yüksek").bucket, "ay");
+  assert.equal(planBucket("orta", "düşük").bucket, "ay");
+  assert.equal(planBucket("orta", "orta").bucket, "çeyrek");
+  assert.equal(planBucket("düşük", "düşük").bucket, "çeyrek");
+  assert.equal(dueDate({ createdAt: "2026-12-01T00:00:00.000Z", impact: "yüksek", effort: "orta" }).toISOString().slice(0, 10), "2026-12-08");
+  console.log("check-action-items plan: ok");
+}

@@ -37,6 +37,7 @@ import OnboardingWizard from "@/components/OnboardingWizard";
 import PersonaPrompts from "@/components/tool/PersonaPrompts";
 import { BattlecardsTab, OpportunitiesTab } from "@/components/tool/GeoInsights";
 import GeoActionsTab from "@/components/tool/GeoActions";
+import ActionPlan from "@/components/tool/ActionPlan";
 import GeoReadinessTab from "@/components/tool/GeoReadiness";
 import GeoPerceptionTab from "@/components/tool/GeoPerception";
 import GeoFanoutTab from "@/components/tool/GeoFanout";
@@ -806,6 +807,7 @@ export default function GeoPage() {
       {resultsTab === "impact" && <ImpactTab />}
       {resultsTab === "facts" && runs && <FactsTab runs={runs} brand={ownRef.name} />}
       {resultsTab === "analyst" && ownRef.domain && <AnalystTab domain={ownRef.domain} brand={ownRef.name} />}
+      {resultsTab === "actions" && !demoMode && <ActionPlan />}
       {resultsTab === "actions" && runs && <GeoActionsTab runs={runs} own={ownRef} competitors={competitorRefs} onTab={(t) => setResultsTab(t)} />}
       {resultsTab === "opportunities" && runs && <OpportunitiesTab runs={runs} own={ownRef} competitors={competitorRefs} />}
 
