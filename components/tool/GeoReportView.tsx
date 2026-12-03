@@ -11,6 +11,7 @@ import { writeGapHref } from "@/lib/geo-loss";
 import { useAgencyName } from "@/lib/use-agency-name";
 import type { GeoSummary } from "@/lib/geo-summary";
 import { ShareButton } from "@/components/tool/ShareButton";
+import { reportMarkdown } from "@/lib/geo-report-md";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -58,6 +59,20 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
             <Link href="/geo" className={BTN2}>GEO'ya dön</Link>
             <Link href="/geo/aylik" className={BTN2}>Aylık rapor</Link>
             <ShareButton />
+            <button
+              className={BTN2}
+              title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
+              onClick={() => {
+                const md = reportMarkdown({ brand: d.brand ?? "", createdAt: d.createdAt!, report: r, summary: d.summary, siteItems: d.siteItems });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+                a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-ai-gorunurluk-${d.createdAt!.slice(0, 10)}.md`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+              }}
+            >
+              Markdown indir
+            </button>
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
           </div>
         }
