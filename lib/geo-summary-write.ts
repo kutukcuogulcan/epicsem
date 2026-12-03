@@ -2,6 +2,7 @@ import { getBacklinkCache, getLatestGeoRunFull, listActionItems, saveGeoOpportun
 import { brandsOnPage, earnedActionItem, ownPagesFromRuns, pageActionItems, pageIssues, pageModifiedAt, thirdPartyPages } from "@/lib/page-actions";
 import { getActiveProject } from "@/lib/project-context";
 import { safeFetch } from "@/lib/safe-fetch";
+import { generatePerception } from "@/lib/perception-run";
 import { actionKey, readinessActions } from "@/lib/action-items";
 import { checkDomain } from "@/lib/agent-readiness";
 import type { DomainReadiness } from "@/lib/agent-readiness-types";
@@ -26,6 +27,8 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   await upsertActionItems(userId, d.domain, (summary.articles ?? []).map((a) => ({ title: `"${a.title}" başlıklı yazı yayınla`, why: `${a.topic ? `${a.topic} konusunda ` : ""}AI'ın seni anmadığı sorulara cevap verir: ${a.questions.join(" · ")}`, impact: "yüksek", effort: "orta", key: actionKey(`yazı ${a.title}`) }))).catch(() => undefined);
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));
   await pageActions(userId, d.domain).catch((e) => console.error("[geo-summary] sayfa işleri", e instanceof Error ? e.message : e));
+  // Marka algısı da testten sonra hazır olsun (rakip araçlardaki gibi); özeti bekletmez (sunucu sürekli çalışıyor), başarısızsa sekmedeki buton yine çalışır.
+  void generatePerception(userId, d.domain).catch((e) => console.error("[geo-summary] algı", e instanceof Error ? e.message : e));
   return summary;
 }
 

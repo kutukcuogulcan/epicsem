@@ -44,11 +44,11 @@ export function PerceptionAiCard({ own }: { own: string }) {
       <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 p-4`}>
         <div>
           <div className="text-sm font-semibold">Konu bazında karşılaştırma ve AI&apos;ın çekinceleri</div>
-          <p className="mt-0.5 text-[13px] text-sub">Fiyat, kalite, hizmet… her konuda AI markanı rakiplerine göre nasıl anlatıyor; markana hangi itirazları yöneltiyor ve bunları nereden alıyor. Her bulgu cevaptan alıntıyla.</p>
+          <p className="mt-0.5 text-[13px] text-sub">Fiyat, kalite, hizmet… her konuda AI markanı rakiplerine göre nasıl anlatıyor; markana hangi itirazları yöneltiyor ve bunları nereden alıyor. Her bulgu cevaptan alıntıyla. Testten sonra kendiliğinden hazırlanır; birkaç dakika içinde burada görünür.</p>
           {err && <p className="mt-1 text-[13px] text-danger-ink">{err}</p>}
         </div>
         <button type="button" onClick={run} disabled={busy} className={BTN1}>
-          {busy ? "Analiz ediliyor…" : "Analiz et (en fazla 3 AI sorgusu)"}
+          {busy ? "Analiz ediliyor…" : "Şimdi analiz et (en fazla 3 AI sorgusu)"}
         </button>
       </div>
     );
