@@ -58,3 +58,12 @@ import { promptAlerts } from "../lib/geo-diff.ts";
   assert.deepEqual(pri[1].rivals, ["Rakip"]);
 }
 console.log("check-geo-diff (promptAlerts): ok");
+import { rivalOvertakes } from "../lib/geo-diff.ts";
+{
+  const base = { compared: 10, gained: [], lost: [], newSources: [], goneSources: [], byEngine: [], byTopic: [] };
+  const d = { ...base, visibilityBefore: 0.6, visibilityAfter: 0.5, rivals: [{ name: "A", before: 5, after: 7 }, { name: "B", before: 8, after: 9 }, { name: "C", before: 6, after: 6 }] };
+  assert.deepEqual(rivalOvertakes(d).map((r) => r.name), ["A"], "yalnızca arkandayken öne geçen rakip");
+  const tiny = { ...base, visibilityBefore: 0.5, visibilityAfter: 0.5, rivals: [{ name: "A", before: 5, after: 6 }] };
+  assert.deepEqual(rivalOvertakes(tiny), [], "tek cevaplık oynama uyarı değil");
+  console.log("check-geo-diff overtakes: ok");
+}

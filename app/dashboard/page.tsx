@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { inProject } from "@/lib/on-site";
-import { notableDrop, promptAlerts, PRIORITY_TAG } from "@/lib/geo-diff";
+import { notableDrop, promptAlerts, PRIORITY_TAG, rivalOvertakes } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { redirect } from "next/navigation";
@@ -87,6 +87,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Soru uyarıları: son test bir öncekine göre; "Öncelikli" etiketli sorularda küçük kayıp da sayılır.
   const priority = new Set(Object.entries((settings as { promptTags?: Record<string, string[]> }).promptTags ?? {}).filter(([, t]) => t.includes(PRIORITY_TAG)).map(([q]) => q));
   const qAlerts = report?.diff && !report.demo ? promptAlerts(report.diff, priority) : [];
+  const overtakes = report?.diff && !report.demo ? rivalOvertakes(report.diff) : [];
   // İzlenen bütün markalarda belirgin görünürlük düşüşü (son test bir öncekine göre); proje sayısı kadar sorgu.
   const drops = (
     await Promise.all(
@@ -216,6 +217,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <span className="whitespace-nowrap font-medium text-danger-ink">Neden düştü →</span>
         </Link>
       ))}
+
+      {overtakes.length > 0 && report?.diff && (
+        <Card>
+          <CardHeader
+            title={overtakes.length === 1 ? `${overtakes[0].name} seni geçti` : `${overtakes.length} rakip seni geçti`}
+            subtitle={`${fmtDate(report.prevAt ?? null)} testine göre, aynı ${report.diff.compared} cevapta kaç kez anıldığınız.`}
+            action={<Link href="/geo/rapor" className="text-sm font-medium text-accent hover:underline">Ne yapmalı →</Link>}
+          />
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {overtakes.slice(0, 3).map((o) => (
+              <li key={o.name} className="text-ink">
+                <span className="font-medium">{o.name}</span>: {o.before} → <b className="text-danger-ink">{o.after}</b> cevap · sen: {o.ownBefore} → {o.ownAfter}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {qAlerts.length > 0 && (
         <Card>

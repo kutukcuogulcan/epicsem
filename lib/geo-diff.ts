@@ -122,3 +122,16 @@ export function promptAlerts(d: RunDiff, priority: Set<string> = new Set()): Pro
   }
   return out.sort((a, b) => Number(b.priority) - Number(a.priority) || b.engines.length - a.engines.length);
 }
+
+/**
+ * Rakip seni geçti (Eskimoz "overtake" uyarısı gibi): önceki testte senden az ya da eşit cevapta anılan rakip,
+ * bu testte senden fazla cevapta anılıyor. Tek cevaplık oynamayı saymamak için toplam kayma en az 2 cevap olmalı.
+ */
+export function rivalOvertakes(d: RunDiff): { name: string; before: number; after: number; ownBefore: number; ownAfter: number }[] {
+  const ownBefore = Math.round(d.visibilityBefore * d.compared);
+  const ownAfter = Math.round(d.visibilityAfter * d.compared);
+  return d.rivals
+    .filter((r) => r.before <= ownBefore && r.after > ownAfter && r.after - r.before + (ownBefore - ownAfter) >= 2)
+    .map((r) => ({ ...r, ownBefore, ownAfter }))
+    .sort((a, b) => b.after - b.ownAfter - (a.after - a.ownAfter));
+}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GeoSummary } from "@/lib/geo-summary";
 import { actionKey, agentPrompt, type ActionItem, type ActionStatus } from "@/lib/action-items";
-import type { RunDiff } from "@/lib/geo-diff";
+import { rivalOvertakes, type RunDiff } from "@/lib/geo-diff";
 import { Card } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
@@ -186,6 +186,11 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
                 </div>
               ) : null;
             })()}
+            {diff && prevAt && diff.compared > 0 && rivalOvertakes(diff).map((o) => (
+              <p key={o.name} className="rounded-lg bg-danger/5 px-3 py-2 text-sm text-danger-ink">
+                <b>{o.name} seni geçti:</b> {day(prevAt)} testinde {o.before} cevapta anılıyordu, şimdi {o.after}; sen {o.ownBefore} → {o.ownAfter} (aynı {diff.compared} cevapta).
+              </p>
+            ))}
             {diff && prevAt && diff.compared > 0 && <WhyChanged diff={diff} />}
             <div className="grid gap-4 border-t border-border pt-3 sm:grid-cols-2">
               {diff && prevAt && diff.compared ? (
