@@ -12,6 +12,7 @@ export interface PageIssue {
   impact: "yüksek" | "orta" | "düşük";
 }
 
+const NON_HTML = /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|webp|svg|zip|mp4|txt|xml|json)$/i;
 // www'li/www'siz, sorgu ve sondaki / farkı aynı sayfa sayılır (fetch için https://www.… da aynı sayfaya düşer).
 const clean = (u: string) => u.replace(/[?#].*$/, "").replace(/\/+$/, "").replace("://www.", "://");
 
@@ -23,8 +24,10 @@ export function ownPagesFromRuns(runs: { retrieved?: string[]; citations: { url:
     const urls = new Set(
       [...(r.retrieved ?? []), ...r.citations.map((c) => c.url)].filter((u) => {
         try {
-          const h = new URL(u).hostname.replace(/^www\./, "");
-          return h === host || h.endsWith(`.${host}`);
+          const x = new URL(u);
+          const h = x.hostname.replace(/^www\./, "");
+          // PDF, görsel, belge vb. sayfa değil: HTML kontrolleri anlamsız iş üretir.
+          return (h === host || h.endsWith(`.${host}`)) && !NON_HTML.test(x.pathname);
         } catch {
           return false;
         }

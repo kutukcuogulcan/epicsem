@@ -45,3 +45,8 @@ import { pageModifiedAt } from "../lib/page-actions.ts";
   assert.equal(pageModifiedAt("<html><body>x</body></html>"), null, "tarih yoksa tahmin yok (sunucu başlığına güvenilmez)");
   console.log("check-page-actions stale: ok");
 }
+{
+  const runs = [{ retrieved: ["https://a.com/belge.PDF", "https://a.com/files/x%20y.pdf"], citations: [{ url: "https://a.com/kart" }] }];
+  assert.deepEqual(ownPagesFromRuns(runs, "a.com").map((p) => p.url), ["https://a.com/kart"], "PDF sayfa sayılmaz");
+  console.log("check-page-actions pdf: ok");
+}
