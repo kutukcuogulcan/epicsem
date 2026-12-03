@@ -14,3 +14,12 @@ const ck = (id, level, tier, outcome) => ({ id, level, tier, outcome, title: id,
 const ra = readinessActions([ck("sitemap", 2, "gate", "warn"), ck("llms_txt", 3, "reported", "fail"), ck("mcp", 4, "gate", "fail"), ck("canonical", 3, "reported", "pass")], "a.com");
 assert.deepEqual(ra.map((x) => [x.key, x.impact]), [["teknik sitemap", "yüksek"], ["teknik llms_txt", "düşük"]], "yalnızca 1-3. seviye geçemeyenler");
 console.log("check-action-items readiness: ok");
+import { agentPrompt } from "../lib/action-items.ts";
+{
+  const p = agentPrompt({ key: "sayfa /kedi/kuru faq_schema", title: "/kedi/kuru sayfası: SSS'yi FAQPage şemasıyla işaretle.", why: "AI 2 cevapta baktı.", domain: "www.a.com" });
+  assert.ok(p.includes("Page: https://a.com/kedi/kuru") && p.includes("FAQPage") && p.includes("do not invent"), "sayfa işi: adres + özel talimat + uydurma yasağı");
+  assert.ok(agentPrompt({ key: "teknik llms_txt", title: "t", why: "w", domain: "a.com" }).includes("Page: https://a.com\n"), "teknik iş: site adresi");
+  assert.equal(agentPrompt({ key: "kaynak liste.com/x", title: "t", why: "w", domain: "a.com" }), null, "dış kaynak işi kodla çözülmez");
+  assert.equal(agentPrompt({ key: "yazi baslik", title: "t", why: "w", domain: "a.com" }), null);
+  console.log("check-action-items agentPrompt: ok");
+}

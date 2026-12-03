@@ -58,3 +58,32 @@ export function readinessActions(checks: ReadinessCheck[], domain: string) {
       key: `teknik ${c.id}`,
     }));
 }
+
+// Kontrol kimliğine göre kod asistanına özel ek talimat (genel talimat her işte var).
+const AGENT_HINT: Record<string, string> = {
+  faq_schema: "Add a JSON-LD FAQPage block built ONLY from the questions and answers already visible on this page (same wording). Do not add new questions.",
+  table_th: "Turn the first row (or first column) of each data table into header cells (<th scope=\"col\"/\"row\">) and add a <caption> describing the table. Do not change the data.",
+  meta_description: "Write a 140-160 character meta description that summarises what this page already says. No claims that are not on the page.",
+  h1: "Make sure the page has exactly one <h1> that states the page topic; demote other <h1>s to <h2>.",
+  js_only: "Make the main text render in the server HTML (SSR/SSG or static markup) so it is visible without JavaScript.",
+  llms_txt: "Create /llms.txt (llmstxt.org format): a one-paragraph site summary and links to the most important pages, using only existing URLs and wording from the site.",
+};
+
+/**
+ * Sayfa/teknik iş → Claude Code, Cursor, Copilot'a yapıştırılacak düzeltme metni (Sonicar "AI agent prompt" gibi).
+ * Dış kaynak (kaynak …) ve AI özeti işleri kodla çözülmez → null.
+ */
+export function agentPrompt(item: { key: string; title: string; why: string; domain: string }): string | null {
+  const m = /^(sayfa|teknik) (?:(\/\S*) )?(\S+)$/.exec(item.key);
+  if (!m) return null;
+  const host = item.domain.replace(/^www\./, "");
+  const url = m[2] ? `https://${host}${m[2]}` : `https://${host}`;
+  return [
+    `Fix this AI-visibility issue in this website's codebase.`,
+    `Page: ${url}`,
+    `Task: ${item.title}`,
+    `Why: ${item.why}`,
+    AGENT_HINT[m[3]] ? `How: ${AGENT_HINT[m[3]]}` : "",
+    `Rules: find the template/component that renders this page; keep the design unchanged; do not invent facts, prices or claims — use only content that already exists; if something is unknown, leave a TODO comment. Show me the diff before committing.`,
+  ].filter(Boolean).join("\n");
+}
