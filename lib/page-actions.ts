@@ -35,8 +35,23 @@ export function ownPagesFromRuns(runs: { retrieved?: string[]; citations: { url:
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([url, count]) => ({ url, count }));
 }
 
-/** Bir sayfanın HTML'inde AI okunurluğunu bozan eksikler. */
-export function pageIssues(html: string): PageIssue[] {
+/** Sayfanın son güncellenme tarihi: JSON-LD dateModified, meta (article:modified_time vb.), <time datetime>. Bulunamazsa null (tahmin yok).
+ * Sunucunun Last-Modified başlığı kullanılmaz: CDN önbelleğinin tarihini verir, bayat sayfayı taze gösterir. */
+export function pageModifiedAt(html: string): Date | null {
+  const $ = cheerio.load(html);
+  const cands: string[] = [];
+  $('script[type="application/ld+json"]').each((_, el) => {
+    for (const m of $(el).text().matchAll(/"dateModified"\s*:\s*"([^"]+)"/g)) cands.push(m[1]);
+  });
+  for (const sel of ['meta[property="article:modified_time"]', 'meta[property="og:updated_time"]', 'meta[name="last-modified"]', 'meta[itemprop="dateModified"]'])
+    cands.push($(sel).attr("content") ?? "");
+  cands.push($("time[itemprop=dateModified]").attr("datetime") ?? "");
+  const found = cands.map((c) => new Date(c)).filter((d) => !isNaN(d.getTime()) && d.getTime() <= Date.now() + 864e5);
+  return found.length ? new Date(Math.max(...found.map((d) => d.getTime()))) : null;
+}
+
+/** Bir sayfanın HTML'inde AI okunurluğunu bozan eksikler; `modifiedAt` verilirse 30 günden eskiyse güncelleme işi. */
+export function pageIssues(html: string, modifiedAt?: Date | null, now = new Date()): PageIssue[] {
   const $ = cheerio.load(html);
   const ld = $('script[type="application/ld+json"]').map((_, el) => $(el).text()).get().join(" ");
   $("script, style, noscript").remove();
@@ -55,6 +70,11 @@ export function pageIssues(html: string): PageIssue[] {
     out.push({ id: "table_th", fix: "Tablolara başlık hücreleri (<th>) ekle; AI tabloyu satır-sütun olarak okusun.", detail: `${bareTables} tabloda başlık hücresi yok`, impact: "orta" });
   if (!($('meta[name="description"]').attr("content") ?? "").trim())
     out.push({ id: "meta_description", fix: "Bu sayfaya kendi meta açıklamasını yaz (140-160 karakter, sayfanın cevabını özetlesin).", detail: "Meta açıklama yok", impact: "orta" });
+  if (modifiedAt) {
+    const days = Math.floor((now.getTime() - modifiedAt.getTime()) / 864e5);
+    if (days > 30)
+      out.push({ id: "stale", fix: "Sayfanın içeriğini güncelle (bilgi, fiyat, tarih) ve güncelleme tarihini sayfada göster.", detail: `Son güncelleme ${days} gün önce (${modifiedAt.toISOString().slice(0, 10)})`, impact: days > 180 ? "yüksek" : "orta" });
+  }
   const h1 = $("h1").length;
   if (h1 !== 1) out.push({ id: "h1", fix: h1 ? "Sayfada tek bir H1 başlığı bırak." : "Sayfaya konuyu söyleyen bir H1 başlığı ekle.", detail: `${h1} adet H1`, impact: "düşük" });
   return out;

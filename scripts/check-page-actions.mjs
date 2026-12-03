@@ -32,3 +32,16 @@ import { thirdPartyPages, brandsOnPage, earnedActionItem } from "../lib/page-act
   assert.ok(earnedActionItem("https://blog.com/en-iyi-kedi-mamasi-tavsiye", 1, { title: "En iyi kedi maması", own: false, rivals: ["Royal Canin"] }), "tek rakipli liste sayfası iş");
   console.log("check-page-actions earned: ok");
 }
+import { pageModifiedAt } from "../lib/page-actions.ts";
+{
+  const now = new Date("2026-12-03T00:00:00Z");
+  const body = "<p>" + "kelime ".repeat(200) + "</p>";
+  const html = `<html><head><meta name="description" content="x"><script type="application/ld+json">{"@type":"WebPage","dateModified":"2026-08-01"}</script></head><body><h1>K</h1>${body}</body></html>`;
+  const d = pageModifiedAt(html);
+  assert.equal(d.toISOString().slice(0, 10), "2026-08-01", "sayfadaki dateModified");
+  const st = pageIssues(html, d, now).find((i) => i.id === "stale");
+  assert.ok(st && st.detail.includes("124 gün"), "30 günden eski → güncelleme işi");
+  assert.equal(pageIssues(html, new Date("2026-11-20"), now).some((i) => i.id === "stale"), false, "yeni sayfa iş değil");
+  assert.equal(pageModifiedAt("<html><body>x</body></html>"), null, "tarih yoksa tahmin yok (sunucu başlığına güvenilmez)");
+  console.log("check-page-actions stale: ok");
+}

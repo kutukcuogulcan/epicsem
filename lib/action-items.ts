@@ -66,6 +66,7 @@ const AGENT_HINT: Record<string, string> = {
   meta_description: "Write a 140-160 character meta description that summarises what this page already says. No claims that are not on the page.",
   h1: "Make sure the page has exactly one <h1> that states the page topic; demote other <h1>s to <h2>.",
   js_only: "Make the main text render in the server HTML (SSR/SSG or static markup) so it is visible without JavaScript.",
+  stale: "Refresh this page's content: check every fact, price, rate and date against the current source of truth and update what changed; show a visible 'last updated' date and set dateModified in the page's JSON-LD. Do not invent facts — list anything you cannot verify as TODO for a human.",
   llms_txt: "Create /llms.txt (llmstxt.org format): a one-paragraph site summary and links to the most important pages, using only existing URLs and wording from the site.",
 };
 

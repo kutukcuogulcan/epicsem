@@ -1,5 +1,5 @@
 import { getBacklinkCache, getLatestGeoRunFull, listActionItems, saveGeoOpportunities, setActionStatus, upsertActionItems } from "@/lib/db";
-import { brandsOnPage, earnedActionItem, ownPagesFromRuns, pageActionItems, pageIssues, thirdPartyPages } from "@/lib/page-actions";
+import { brandsOnPage, earnedActionItem, ownPagesFromRuns, pageActionItems, pageIssues, pageModifiedAt, thirdPartyPages } from "@/lib/page-actions";
 import { getActiveProject } from "@/lib/project-context";
 import { safeFetch } from "@/lib/safe-fetch";
 import { actionKey, readinessActions } from "@/lib/action-items";
@@ -45,7 +45,9 @@ async function pageActions(userId: number, domain: string) {
   const items = await Promise.all(
     pages.map(async (p) => {
       const r = await safeFetch(p.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; EpicsemBot/1.0)" } }, { timeoutMs: 15_000, maxBytes: 5_000_000 }).catch(() => null);
-      return r?.ok ? pageActionItems(p.url, p.count, pageIssues(await r.text())) : [];
+      if (!r?.ok) return [];
+      const html = await r.text();
+      return pageActionItems(p.url, p.count, pageIssues(html, pageModifiedAt(html)));
     })
   );
   await upsertActionItems(userId, domain, items.flat());
