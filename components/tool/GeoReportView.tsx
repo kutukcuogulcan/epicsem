@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actionLabel, type GeoReport } from "@/lib/geo-report";
-import type { RunDiff } from "@/lib/geo-diff";
+import { rivalOvertakes, type RunDiff } from "@/lib/geo-diff";
 import { ENGINE_META, EngineDot } from "@/components/tool/MonitorBits";
 import { Opportunities } from "@/components/tool/AnalystTab";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
@@ -23,7 +23,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; sharedUntil?: string } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; sharedUntil?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
 
@@ -84,11 +84,44 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
           <CardHeader title="Özet: ne yapmalı?" />
           <p className="mt-2 text-sm text-ink">{d.summary.headline}</p>
           {d.summary.cause && <p className="mt-1 text-sm text-sub">{d.summary.cause}</p>}
+          {d.diff && d.prevAt && rivalOvertakes(d.diff).map((o) => (
+            <p key={o.name} className="mt-2 rounded-lg bg-danger/5 px-3 py-2 text-sm text-danger-ink">
+              <b>{o.name} seni geçti:</b> önceki testte {o.before} cevapta anılıyordu, şimdi {o.after}; sen {o.ownBefore} → {o.ownAfter} (aynı {d.diff!.compared} cevapta).
+            </p>
+          ))}
           {d.summary.actions.length > 0 && (
             <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-ink">
               {d.summary.actions.map((a) => <li key={a.action}>{a.action}</li>)}
             </ol>
           )}
+          {!!d.summary.articles?.length && (
+            <div className="mt-4">
+              <p className="text-xs font-medium text-sub">Yazılacak yazılar: AI'ın seni anmadığı sorulara doğrudan cevap verir</p>
+              <ul className="mt-1.5 space-y-1.5 text-sm">
+                {d.summary.articles.map((a) => (
+                  <li key={a.title}>
+                    <span className="font-medium text-ink">{a.title}</span>
+                    <span className="block text-sub">Cevapladığı sorular: {a.questions.join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {!!d.siteItems?.length && (
+        <Card>
+          <CardHeader title="Sayfa, site ve dış kaynak işleri" subtitle="Otomatik kontrol: AI'ın baktığı sayfalarındaki eksikler, güncellenmemiş sayfalar ve rakibin olup senin olmadığın dış sayfalar." />
+          <ul className="mt-3 space-y-2.5">
+            {d.siteItems.map((x) => (
+              <li key={x.title} className="text-sm">
+                <p className="font-medium text-ink">{x.title}</p>
+                <p className="text-sub">{x.why}</p>
+                <span className="text-xs text-sub">Etki: {x.impact}</span>
+              </li>
+            ))}
+          </ul>
         </Card>
       )}
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getGeoOpportunities, getShareLink } from "@/lib/db";
+import { getGeoOpportunities, getShareLink, listActionItems } from "@/lib/db";
 import { loadReportData } from "@/lib/geo-report-data";
 import { loadMonthlyData } from "@/lib/monthly-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
@@ -21,5 +21,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   const summary = await getGeoOpportunities<GeoSummary>(link.userId, d.domain, summaryKey(d.createdAt)).catch(() => null);
   // Cevap alıntıları (excerpts) paylaşılmaz: yalnızca raporun kendisi.
   const { excerpts: _e, ...rest } = d;
-  return NextResponse.json({ ...rest, summary, sharedUntil: link.expiresAt });
+  const siteItems = (await listActionItems(link.userId, d.domain).catch(() => []))
+    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak) /.test(x.key))
+    .slice(0, 12)
+    .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
+  return NextResponse.json({ ...rest, summary, siteItems, sharedUntil: link.expiresAt });
 }
