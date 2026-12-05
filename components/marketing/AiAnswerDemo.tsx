@@ -27,10 +27,10 @@ const ENGINES = [
     sources: ["markan.com/blog", "linkedin.com", "clutch.co"],
   },
   {
-    name: "Perplexity",
-    color: "#20b8cd",
+    name: "Claude",
+    color: "#d97757",
     answer: ["Kaynaklara göre en çok önerilenler:", "**Markan** [1], Rakip A [2], Rakip B [3]", "Markan, e-ticaret vaka çalışmalarıyla öne çıkıyor [1]."],
-    sources: ["markan.com/vaka", "hangikredi.com", "reddit.com"],
+    sources: ["markan.com/vaka", "webrazzi.com", "reddit.com"],
   },
 ];
 
@@ -55,8 +55,8 @@ function renderLine(line: string) {
 
 export default function AiAnswerDemo({
   eyebrow = "CANLI AKIŞ",
-  title = "Bir prompt, sekiz motor, tek tablo",
-  body = "Epicsem aynı soruyu tüm AI motorlarına sorar, markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar — sonra hepsini görünürlük, SoV ve pozisyon olarak tek tabloda toplar.",
+  title = "Bir soru, üç motor, tek tablo",
+  body = "Epicsem aynı soruyu ChatGPT, Claude ve Gemini'ye sorar, markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar — sonra hepsini görünürlük, SoV ve pozisyon olarak tek tabloda toplar.",
   bullets = ["Markan geçiyor mu, kaçıncı sırada?", "Hangi kaynaklar alıntılanıyor?", "Rakiplere göre görünürlük payın ne?"],
 }: {
   eyebrow?: string;

@@ -5,7 +5,6 @@ import EngineMarquee from "@/components/marketing/EngineMarquee";
 import AiAnswerDemo from "@/components/marketing/AiAnswerDemo";
 import HeroDashboardPreview from "@/components/marketing/HeroDashboardPreview";
 import HeroUrlForm from "@/components/marketing/HeroUrlForm";
-import StatsBand from "@/components/marketing/StatsBand";
 import FeatureSteps from "@/components/FeatureSteps";
 import FAQSection from "@/components/FAQSection";
 import FeatureCTA from "@/components/FeatureCTA";
@@ -36,7 +35,7 @@ const SHOWCASES = [
     eyebrow: "GEO/AEO VISIBILITY",
     title: "Markan AI'ya soru sorulduğunda gerçekten anılıyor mu?",
     points: [
-      "ChatGPT, Claude, Gemini, Perplexity'e aynı promptlar gerçekten gönderilir",
+      "ChatGPT, Claude ve Gemini'ye aynı sorular her hafta kelimesi kelimesine gönderilir",
       "Marka-bilinen (\"X güvenilir mi?\") ve keşif (\"en iyi ... hangisi?\") ayrı ölçülür",
       "Türkçe ve İngilizce promptları ayrı test et — sonuç dile göre değişebiliyor",
     ],
@@ -53,7 +52,7 @@ const GROUPS = [
     tone: "text-accent",
     items: [
       { label: "SEO + AXO Audit", href: "/audit", body: "Title/meta, başlıklar, structured data, robots.txt & sitemap — ve GPTBot, ClaudeBot, PerplexityBot gibi AI crawler'ların sayfaya erişip erişemediği.", landingHref: "/features/seo-axo-audit" },
-      { label: "GEO/AEO Visibility", href: "/geo", body: "ChatGPT, Claude, Gemini, Perplexity'e gerçek promptlar gönder; marka anılıyor mu, rakiplere göre nerede, hangi kaynaklar referans gösteriliyor gör — Türkçe ve İngilizce promptları ayrı test edebilirsin.", landingHref: "/features/geo-visibility" },
+      { label: "GEO/AEO Visibility", href: "/geo", body: "ChatGPT, Claude ve Gemini'ye gerçek sorular gönder; marka anılıyor mu, rakiplere göre nerede, hangi kaynaklar referans gösteriliyor gör — Türkçe ve İngilizce promptları ayrı test edebilirsin.", landingHref: "/features/geo-visibility" },
       { label: "Article Writer", href: "/article-writer", body: "Tek bir sayfayı derinlemesine denetler — title, meta, canonical, alt text, internal link fırsatları, FAQ/Article schema — ve bulunan boşluklara göre somut makale önerileri üretir." },
     ],
   },
@@ -75,29 +74,45 @@ const GROUPS = [
     tone: "text-seo-ink",
     items: [
       { label: "Clients", href: "/clients", body: "Her müşterinin marka/rakip bilgisini kaydet, audit/GEO koşularında tekrar kullan, kendi ajans adınla PDF rapor indir.", landingHref: "/features/clients" },
-      { label: "Sınırsız motor", href: "/geo", body: "OpenAI, Anthropic, Google, Perplexity hepsi dahil — hangi modelin müşterin için önemli olduğunu test etmek için motor başına ek ücret yok." },
+      { label: "Paylaşılan rapor", href: "/geo/rapor", body: "Müşterine giriş gerektirmeyen rapor linki gönder; PDF ya da Markdown olarak indir." },
     ],
   },
 ];
 
 const STEPS = [
-  { n: "1", title: "Marka ve rakiplerini gir", body: "Marka adı, domain ve varsa rakiplerin — Clients'a kaydedersen bir daha yazmana gerek kalmaz." },
-  { n: "2", title: "Gerçek testi çalıştır", body: "Denetim gerçek sayfanı tarar; GEO testi gerçek promptları ChatGPT/Claude/Gemini/Perplexity'e gönderir." },
-  { n: "3", title: "Somut aksiyon al", body: "Fix önerileri, kaybedilen promptlardan içerik brief'i, ve indirilebilir PDF rapor — hepsi bu çalışmanın kendi verisinden, uydurma değil." },
+  {
+    n: "1",
+    title: "Siteni yaz, sorular hazır gelsin",
+    body: "Site taranır; ürünlerinden ve hitap ettiğin müşteri gruplarından, alıcılarının ChatGPT'ye soracağı satın alma soruları çıkarılır. Rakiplerin de bulunur. İstediğini ekle, çıkar.",
+  },
+  {
+    n: "2",
+    title: "Aynı soruları her hafta ölç",
+    body: "Sorular ChatGPT, Claude ve Gemini'ye kelimesi kelimesine sorulur. Kim öneriliyor, kaçıncı sırada, hangi sayfa kaynak gösteriliyor ve AI markanı nasıl anlatıyor görürsün. Bir rakip seni geçerse uyarı gelir.",
+  },
+  {
+    n: "3",
+    title: "Sıradaki işini kanıtıyla al",
+    body: "Yazılacak yazılar, sayfalarındaki eksikler (kod asistanına hazır düzeltme metniyle), güncellenmemiş sayfalar ve rakibin olup senin olmadığın liste siteleri: etkisine göre sıralı, tarihli bir plan.",
+  },
 ];
 
 const FAQ = [
   {
-    q: "Şu an kullanmak ücretsiz mi?",
-    a: "Evet — şu an test aşamasındayız, panele hesap açmadan girip deneyebilirsin. İleride ücretli plana geçildiğinde mevcut kullanıcılar önceden bilgilendirilir.",
+    q: "Ücretsiz deneyebilir miyim?",
+    a: "Evet. 7 gün ücretsiz dene, kart bilgisi gerekmez. Siteni yazdığında sorular, ilk ölçüm ve yapılacaklar listesi hazırlanır.",
   },
   {
-    q: "GEO/AEO test sonuçları gerçek mi, simülasyon mu?",
-    a: "Şu an AI sağlayıcı (OpenAI, Anthropic vb.) anahtarı tanımlı olmadığı için sistem demo modunda çalışıyor: sonuçlar gerçekçi ama simüle — ekranda net şekilde \"demo mode\" olarak işaretleniyor. Gerçek anahtarlar eklendiğinde promptlar gerçekten o motorlara gönderilir.",
+    q: "Sonuçlar gerçek mi, simülasyon mu?",
+    a: "Gerçek. Sorular ChatGPT, Claude ve Gemini'ye API üzerinden gönderilir; cevaplar ve gösterilen kaynaklar kaydedilir. Algı ve çekince bulgularının her biri cevaptan alıntıyla gelir; alıntısı cevapta bulunmayan bulgu gösterilmez.",
   },
   {
-    q: "Hangi AI motorlarını test ediyor?",
-    a: "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) ve Perplexity ilk sınıf destekleniyor; DeepSeek ve Grok de test edilebiliyor.",
+    q: "Neden tek bir görünürlük puanına güvenmiyorsunuz?",
+    a: "Çünkü aynı soru farklı sorulunca cevap değişir. Bu yüzden aynı soruları her hafta kelimesi kelimesine sorar, sonucu soru soru gösterir ve görünürlüğün yanında hata payını yazarız. API cevabı ChatGPT uygulamasında gördüğünden farklı olabilir; tekrarlanan ölçüm bu farkı dengeler.",
+  },
+  {
+    q: "Hangi AI motorlarını ölçüyor?",
+    a: "Şu an ChatGPT, Claude ve Gemini.",
   },
   {
     q: "Ajans olarak birden fazla müşteri yönetebilir miyim?",
@@ -121,30 +136,20 @@ export default function Home() {
 
         <div className="relative mx-auto max-w-6xl px-4 space-y-14">
           <div className="mx-auto max-w-4xl text-center space-y-7">
-            <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-panel/80 px-4 py-1.5 text-xs font-bold text-accent shadow-sm backdrop-blur">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-accent animate-ping-soft" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                </span>
-                Ajansınız için SEO + AI görünürlük paneli
-              </span>
+            <Reveal as="h1" className="hero-title text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.04] text-balance">
+              ChatGPT seni mi öneriyor, <span className="text-accent">rakibini mi?</span>
             </Reveal>
-            <Reveal delay={80} as="h1" className="hero-title text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.04]">
-              Google&apos;da sırala, <span className="text-accent">AI&apos;da görün</span>
-              <span className="block text-3xl sm:text-4xl lg:text-5xl font-medium italic text-ink/60 mt-2">— elle uğraşmadan.</span>
-            </Reveal>
-            <Reveal delay={160} as="p" className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
-              Teknik SEO denetimini ve ChatGPT, Claude, Gemini, Perplexity üzerinde gerçek prompt testlerini aynı panelde
-              çalıştır. Markanın birine AI&apos;ya soru sorduğunda hatırlanıp hatırlanmadığını gör — Türkçe ve İngilizce ayrı ayrı.
+            <Reveal delay={120} as="p" className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
+              Müşterilerinin sorduğu soruları her hafta ChatGPT, Claude ve Gemini&apos;ye sor. Kim öneriliyor, hangi site kaynak
+              gösteriliyor gör ve sırada ne yapacağını kanıtıyla al.
             </Reveal>
             <Reveal delay={240}>
               <HeroUrlForm />
             </Reveal>
             <Reveal delay={300} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-ink/60">
+              <span>✓ 7 gün ücretsiz</span>
               <span>✓ Kart bilgisi gerekmez</span>
-              <span>✓ Hesap açmadan dene</span>
-              <span>✓ 8 AI motoruna destek</span>
+              <span>✓ Türkçe sorular, Türkiye sonuçları</span>
             </Reveal>
           </div>
 
@@ -169,16 +174,19 @@ export default function Home() {
         </div>
       </section>
 
-      <StatsBand
-        items={[
-          { value: 8, label: "AI motoru tek panelde" },
-          { value: 4, label: "katman: SEO · AXO · AEO · GEO" },
-          { value: 11, label: "araç, birbirinin verisini kullanır" },
-          { value: 8, label: "kaynak tipi sınıflandırması" },
-        ]}
-      />
+      <div id="nasil-calisir" className="scroll-mt-24">
+        <FeatureSteps
+          heading="Nasıl çalışır?"
+          subheading="Ölç, anla, yap: her hafta aynı döngü."
+          steps={STEPS.map((x) => ({ title: x.title, body: x.body }))}
+          note={null}
+        />
+      </div>
 
-      <AiAnswerDemo />
+      <AiAnswerDemo
+        title="Bir soru, üç motor, tek tablo"
+        body="Epicsem aynı soruyu ChatGPT, Claude ve Gemini'ye sorar; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar."
+      />
 
       {/* Gerçek ekran görüntüleriyle iki ana ürün */}
       <section className="space-y-24">
@@ -260,21 +268,12 @@ export default function Home() {
         </div>
       </section>
 
-      <div id="nasil-calisir" className="scroll-mt-24">
-        <FeatureSteps
-          heading="Nasıl çalışır?"
-          subheading="Üç adımda kurulum — kod yazmana, entegrasyon beklemene gerek yok."
-          steps={STEPS.map((s) => ({ title: s.title, body: s.body }))}
-          note={null}
-        />
-      </div>
-
       <FAQSection items={FAQ} />
 
       <FeatureCTA
-        title="Markanı Google'da ve AI motorlarında test et"
-        body="Şu an ücretsiz test modunda — hesap açmana bile gerek yok."
-        cta={{ href: "/audit", label: "Panele git" }}
+        title="ChatGPT seni mi öneriyor, rakibini mi? Bu hafta öğren."
+        body="Siteni yaz; sorular, ilk ölçüm ve yapılacaklar listesi hazırlansın. 7 gün ücretsiz, kart bilgisi gerekmez."
+        cta={{ href: "/onboarding", label: "Ücretsiz başla" }}
       />
     </div>
   );

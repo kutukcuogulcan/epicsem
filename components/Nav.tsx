@@ -79,7 +79,7 @@ export default async function Nav() {
         <div className="flex items-center gap-4 shrink-0">
           {isDemoFallback ? (
             <div className="hidden lg:flex items-center gap-3 text-xs">
-              <span className="text-warn-ink font-medium">Giriş şart değil · çalışma alanın bu tarayıcıya özel</span>
+              <span className="text-warn-ink font-medium">7 gün ücretsiz · kart bilgisi gerekmez</span>
             </div>
           ) : user ? (
             <div className="hidden lg:flex items-center gap-3 text-xs">

@@ -18,7 +18,10 @@ export default function HeroUrlForm() {
       className="mx-auto flex w-full max-w-xl flex-col sm:flex-row gap-2 rounded-2xl border border-border bg-panel/90 p-2 shadow-xl shadow-accent/10 backdrop-blur"
     >
       <div className="flex flex-1 items-center gap-2 px-3">
-        <span className="text-ink/45">🌐</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" className="shrink-0 text-ink/45" aria-hidden>
+          <circle cx="8" cy="8" r="6.25" />
+          <path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75z" />
+        </svg>
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
