@@ -17,7 +17,7 @@ export default function Footer() {
             Epicsem <span className="font-medium text-ink/60">· SEO + GEO/AEO</span>
           </div>
           <p className="mt-1 max-w-sm text-xs text-ink/60">
-            Klasik arama sıralaması ve AI motorlarındaki görünürlük tek panelde. Şu an test aşamasında.
+            ChatGPT, Claude ve Gemini cevaplarında markanın görünürlüğünü ölçer, sıradaki işini söyler.
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
@@ -25,7 +25,6 @@ export default function Footer() {
           <Link href="/geo" className="hover:text-accent transition-colors">GEO/AEO</Link>
           <Link href="/ai-tracker/chatgpt" className="hover:text-accent transition-colors">ChatGPT takibi</Link>
           <Link href="/ai-tracker/gemini" className="hover:text-accent transition-colors">Gemini takibi</Link>
-          <Link href="/ai-tracker/perplexity" className="hover:text-accent transition-colors">Perplexity takibi</Link>
           <Link href="/privacy" className="hover:text-accent transition-colors">Gizlilik</Link>
           <Link href="/terms" className="hover:text-accent transition-colors">Kullanım Şartları</Link>
         </nav>
