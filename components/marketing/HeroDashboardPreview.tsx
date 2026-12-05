@@ -32,7 +32,11 @@ function path(points: number[], w: number, h: number) {
   return points.map((p, i) => `${i === 0 ? "M" : "L"}${(i * step).toFixed(1)},${(h - (p / max) * h).toFixed(1)}`).join(" ");
 }
 
-export default function HeroDashboardPreview() {
+export default function HeroDashboardPreview({ lang = "tr" }: { lang?: "tr" | "en" }) {
+  const en = lang === "en";
+  // Örnek marka adları dile göre (temsili veri, "Örnek görünüm" etiketli).
+  const nm = (n: string) => (en ? n.replace("Markan", "Your brand").replace("Rakip", "Competitor") : n);
+  const menu = en ? ["Overview", "Prompts", "Competitors", "Sources", "Gap analysis", "Actions"] : MENU;
   const [on, setOn] = useState(false);
   const [count, setCount] = useState(0);
 
@@ -59,7 +63,7 @@ export default function HeroDashboardPreview() {
         <span className="h-2.5 w-2.5 rounded-full bg-warn/60" />
         <span className="h-2.5 w-2.5 rounded-full bg-seo/60" />
         <span className="ml-2 rounded-md border border-border bg-panel px-2.5 py-0.5 text-xs text-ink/60">epicsem.app/dashboard</span>
-        <span className="ml-auto rounded-full bg-warn/10 px-2 py-0.5 text-xs font-bold text-warn-ink">Örnek görünüm</span>
+        <span className="ml-auto rounded-full bg-warn/10 px-2 py-0.5 text-xs font-bold text-warn-ink">{en ? "Sample view" : "Örnek görünüm"}</span>
       </div>
 
       <div className="grid grid-cols-[150px_1fr] max-md:grid-cols-1">
@@ -69,7 +73,7 @@ export default function HeroDashboardPreview() {
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent text-xs text-white">E</span>
             Epicsem
           </div>
-          {MENU.map((m, i) => (
+          {menu.map((m, i) => (
             <div key={m} className={`rounded-lg px-2.5 py-1.5 text-xs ${i === 0 ? "bg-accent/10 font-bold text-accent" : "text-ink/60"}`}>
               {m}
             </div>
@@ -80,9 +84,9 @@ export default function HeroDashboardPreview() {
           {/* KPI kartları */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { label: "Görünürlük", value: `%${count}`, sub: "+12 puan", tone: "text-seo-ink" },
-              { label: "Share of Voice", value: `%${Math.round(count / 2.1)}`, sub: "4 marka içinde", tone: "text-ink/60" },
-              { label: "Ort. pozisyon", value: "#2,1", sub: "-0,6", tone: "text-seo-ink" },
+              { label: en ? "Visibility" : "Görünürlük", value: en ? `${count}%` : `%${count}`, sub: en ? "+12 pts" : "+12 puan", tone: "text-seo-ink" },
+              { label: "Share of Voice", value: en ? `${Math.round(count / 2.1)}%` : `%${Math.round(count / 2.1)}`, sub: en ? "among 4 brands" : "4 marka içinde", tone: "text-ink/60" },
+              { label: en ? "Avg. position" : "Ort. pozisyon", value: en ? "#2.1" : "#2,1", sub: en ? "-0.6" : "-0,6", tone: "text-seo-ink" },
             ].map((k) => (
               <div key={k.label} className="rounded-xl border border-border p-3">
                 <div className="text-xs font-semibold uppercase tracking-wide text-ink/60">{k.label}</div>
@@ -96,7 +100,7 @@ export default function HeroDashboardPreview() {
             {/* grafik */}
             <div className="rounded-xl border border-border p-3">
               <div className="flex items-center justify-between pb-2">
-                <span className="text-xs font-bold">Görünürlük trendi</span>
+                <span className="text-xs font-bold">{en ? "Visibility trend" : "Görünürlük trendi"}</span>
                 <span className="flex gap-1 text-xs text-ink/60">
                   <span className="rounded bg-muted px-1.5 py-0.5 font-bold text-ink">G</span>
                   <span className="px-1.5 py-0.5">H</span>
@@ -132,17 +136,17 @@ export default function HeroDashboardPreview() {
 
             {/* tablo */}
             <div className="rounded-xl border border-border p-3">
-              <div className="pb-2 text-xs font-bold">İlk markalar</div>
+              <div className="pb-2 text-xs font-bold">{en ? "Top brands" : "İlk markalar"}</div>
               <div className="space-y-2">
                 {ROWS.map((r, i) => (
                   <div key={r.name} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5 font-semibold">
                         <span className="h-2 w-2 rounded-full" style={{ background: SERIES[i].color }} />
-                        {r.name}
+                        {nm(r.name)}
                       </span>
                       <span className="tabular-nums text-ink/60">
-                        %{r.vis} <span className={r.delta.startsWith("-") ? "text-danger-ink" : "text-seo-ink"}>{r.delta}</span>
+                        {en ? `${r.vis}%` : `%${r.vis}`} <span className={r.delta.startsWith("-") ? "text-danger-ink" : "text-seo-ink"}>{r.delta}</span>
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">

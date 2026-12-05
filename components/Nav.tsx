@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { DEMO_EMAIL, getCurrentUser, isOpenAccessEnabled, isGuestAccount } from "@/lib/auth";
 import { NAV_GROUPS } from "@/lib/nav-groups";
 import LogoutButton from "./LogoutButton";
@@ -14,11 +15,18 @@ export default async function Nav() {
   const user = await getCurrentUser();
   // Açık erişimde misafir ve sahip hesabı "giriş yapmış" gibi gösterilmez (çıkış düğmesi misafire düşürür).
   const isDemoFallback = isOpenAccessEnabled() && !!user && (user.email === DEMO_EMAIL || isGuestAccount(user.email));
+  // Ana sayfanın İngilizce sürümü /en: menü de İngilizce; dil düğmesi yalnızca iki ana sayfa arasında.
+  const path = (await headers()).get("x-pathname") ?? "";
+  const en = path === "/en" || path.startsWith("/en/");
+  const home = path === "/" || en;
+  const L = en
+    ? { products: "Products", all: "Explore all tools", panel: "Dashboard", free: "Free AI check", how: "How it works", note: "7-day free trial · no credit card", login: "Log in", go: "Dashboard" }
+    : { products: "Ürünler", all: "Tüm araçları keşfet", panel: "Panel", free: "Ücretsiz AI testi", how: "Nasıl çalışır", note: "7 gün ücretsiz · kart bilgisi gerekmez", login: "Giriş yap", go: "Panele git" };
 
   return (
     <header className="border-b border-border bg-panel/80 backdrop-blur sticky top-0 z-20">
       <div className="mx-auto max-w-6xl px-4 py-4 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
+        <Link href={en ? "/en" : "/"} className="flex items-center gap-2 shrink-0">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-white text-sm font-extrabold">
             E
           </span>
@@ -29,7 +37,7 @@ export default async function Nav() {
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink/70">
           <div className="relative group py-2">
             <button type="button" className="flex items-center gap-1 hover:text-accent transition-colors">
-              Ürünler
+              {L.products}
               <svg width="10" height="10" viewBox="0 0 12 12" fill="none" className="mt-px opacity-50">
                 <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -60,10 +68,10 @@ export default async function Nav() {
                   ))}
                 </div>
                 <Link
-                  href="/#tum-araclar"
+                  href={en ? "/en#tum-araclar" : "/#tum-araclar"}
                   className="flex items-center justify-between border-t border-border px-5 py-3 text-sm font-semibold hover:bg-muted transition-colors"
                 >
-                  Tüm araçları keşfet
+                  {L.all}
                   <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                     <path d="M2.5 6h7M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -71,15 +79,20 @@ export default async function Nav() {
               </div>
             </div>
           </div>
-          <Link href="/dashboard" className="hover:text-accent transition-colors">Panel</Link>
-          <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">Ücretsiz AI testi</Link>
-          <Link href="/#nasil-calisir" className="hover:text-accent transition-colors">Nasıl çalışır</Link>
+          <Link href="/dashboard" className="hover:text-accent transition-colors">{L.panel}</Link>
+          <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
+          <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
         </nav>
 
         <div className="flex items-center gap-4 shrink-0">
+          {home && (
+            <Link href={en ? "/" : "/en"} hrefLang={en ? "tr" : "en"} className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-ink/70 hover:text-accent" aria-label={en ? "Türkçe sürüm" : "English version"}>
+              {en ? "TR" : "EN"}
+            </Link>
+          )}
           {isDemoFallback ? (
             <div className="hidden lg:flex items-center gap-3 text-xs">
-              <span className="text-sub font-medium">7 gün ücretsiz · kart bilgisi gerekmez</span>
+              <span className="text-sub font-medium">{L.note}</span>
             </div>
           ) : user ? (
             <div className="hidden lg:flex items-center gap-3 text-xs">
@@ -87,13 +100,13 @@ export default async function Nav() {
               <LogoutButton />
             </div>
           ) : (
-            <Link href="/login" className="hidden lg:inline text-sm text-accent hover:underline">Giriş yap</Link>
+            <Link href="/login" className="hidden lg:inline text-sm text-accent hover:underline">{L.login}</Link>
           )}
           <Link
             href="/dashboard"
             className="rounded-lg bg-accent text-white px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            Panele git
+            {L.go}
           </Link>
         </div>
       </div>

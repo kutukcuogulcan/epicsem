@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const isAppShell = headersList.get("x-shell") === "app";
 
   return (
-    <html lang="tr" className={`${eudoxusSans.variable} ${GeistSans.variable}`}>
+    <html lang={/^\/en(\/|$)/.test(headersList.get("x-pathname") ?? "") ? "en" : "tr"} className={`${eudoxusSans.variable} ${GeistSans.variable}`}>
       <body className="font-sans">
         <script
           type="application/ld+json"

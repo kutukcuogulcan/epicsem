@@ -9,7 +9,11 @@ export default function FeatureSteps({
   subheading,
   steps,
   note = "Kurgusal bir örnek üzerinden anlatılmıştır — aracın gerçek koşularda nasıl çalıştığını somut şekilde göstermek içindir.",
+  eyebrow = "NASIL ÇALIŞIR",
+  stepLabel = "Adım",
 }: {
+  eyebrow?: string;
+  stepLabel?: string;
   heading: string;
   subheading: string;
   steps: { title: string; body: string }[];
@@ -19,7 +23,7 @@ export default function FeatureSteps({
   return (
     <section className="space-y-12">
       <Reveal className="mx-auto max-w-2xl text-center space-y-3">
-        <span className="pill-outline bg-accent/5">NASIL ÇALIŞIR</span>
+        <span className="pill-outline bg-accent/5">{eyebrow}</span>
         <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">{heading}</h2>
         <p className="text-ink/60">{subheading}</p>
       </Reveal>
@@ -43,7 +47,7 @@ export default function FeatureSteps({
                   spotlight
                   className={`ml-16 md:ml-0 rounded-2xl border border-border bg-panel p-6 shadow-sm transition-shadow hover:shadow-lg ${right ? "md:col-start-2" : "md:col-start-1 md:text-right"}`}
                 >
-                  <div className="text-xs font-bold uppercase tracking-wide text-accent">Adım {i + 1}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide text-accent">{stepLabel} {i + 1}</div>
                   <div className="mt-1.5 text-lg font-bold">{s.title}</div>
                   <p className="mt-2 text-sm text-ink/60">{s.body}</p>
                 </Reveal>

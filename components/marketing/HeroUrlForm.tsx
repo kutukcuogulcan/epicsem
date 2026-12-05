@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 /** Ana sayfa hero'sundaki "sitenin adresini yaz" kutusu: kurulumu başlatır (/onboarding?url=…&go=1) —
  * site taranır, marka/rakip/sorular çıkarılır, ilk test ve AI özeti hazırlanır. */
-export default function HeroUrlForm() {
+export default function HeroUrlForm({ lang = "tr" }: { lang?: "tr" | "en" }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   return (
@@ -25,8 +25,8 @@ export default function HeroUrlForm() {
         <input
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="siteniz.com"
-          aria-label="Sitenizin adresi"
+          placeholder={lang === "en" ? "yoursite.com" : "siteniz.com"}
+          aria-label={lang === "en" ? "Your website address" : "Sitenizin adresi"}
           className="w-full bg-transparent py-3 text-sm outline-none placeholder:text-ink/45"
         />
       </div>
@@ -34,7 +34,7 @@ export default function HeroUrlForm() {
         type="submit"
         className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-accent/30 transition-all hover:-translate-y-0.5"
       >
-        Ücretsiz analiz et
+        {lang === "en" ? "Analyze for free" : "Ücretsiz analiz et"}
         <span className="transition-transform group-hover:translate-x-1">→</span>
       </button>
     </form>
