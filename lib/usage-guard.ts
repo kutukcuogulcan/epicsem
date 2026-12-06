@@ -79,6 +79,7 @@ const METRIC_LABEL: Record<UsageMetric, string> = {
 
 export function quotaExceededMessage(metric: UsageMetric, quota: QuotaCheck, requested: number): string {
   const label = METRIC_LABEL[metric] ?? metric;
+  if (quota.plan === "expired") return "7 günlük ücretsiz deneme süren doldu. Devam etmek için bir paket seç ya da bizimle iletişime geç.";
   if (quota.pool) return `Deneme alanlarının bu ayki ortak ${label} hakkı doldu. Ayın başında (UTC) yenilenir; daha fazlası için bizimle iletişime geç.`;
   return `Aylık kullanım limitine ulaşıldı: ${quota.used}/${quota.limit} ${label} (bu işlem ${requested} daha gerektiriyor). Kota her ayın başında (UTC) sıfırlanır.`;
 }

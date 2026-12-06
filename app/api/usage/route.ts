@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { getUsageCount, getUserPlan } from "@/lib/db";
-import { guestPoolLimits, limitsForPlan, planLabel } from "@/lib/plans";
+import { getUsageCount, getUserCreatedAt, getUserPlan } from "@/lib/db";
+import { guestPoolLimits, limitsForPlan, planLabel, TRIAL_DAYS, TRIAL_EPOCH } from "@/lib/plans";
 import { guestPoolUserId } from "@/lib/auth";
 import { isDemoMode } from "@/lib/geo-providers";
 
@@ -19,8 +19,13 @@ export async function GET() {
     getUsageCount(user.id, "onboardingSetup"),
   ]);
 
+  // Deneme bitişi (misafir / kayıtlı deneme / süresi dolmuş): açılış (en erken TRIAL_EPOCH) + TRIAL_DAYS.
+  const created = ["guest", "trial", "expired"].includes(plan) ? await getUserCreatedAt(user.id) : null;
+  const trialEndsAt = ["guest", "trial", "expired"].includes(plan) ? new Date(Math.max(created?.getTime() ?? Date.now(), TRIAL_EPOCH) + TRIAL_DAYS * 864e5).toISOString() : null;
+
   return NextResponse.json({
     plan,
+    trialEndsAt,
     planLabel: planLabel(plan),
     demoMode: isDemoMode(),
     engineQueries: { used: engineUsed, limit: limits.engineQueries },

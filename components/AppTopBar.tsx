@@ -7,6 +7,7 @@ interface Usage {
   plan: string;
   planLabel?: string;
   demoMode: boolean;
+  trialEndsAt?: string | null;
   engineQueries: { used: number; limit: number };
 }
 
@@ -49,6 +50,14 @@ export default function AppTopBar() {
   return (
     <div className="hidden md:flex h-14 items-center justify-end gap-4 border-b border-border bg-panel px-6">
       {u.demoMode && <span className="badge badge-warning">Demo modu</span>}
+      {u.trialEndsAt && (() => {
+        const days = Math.ceil((new Date(u.trialEndsAt).getTime() - Date.now()) / 864e5);
+        return (
+          <span className={`rounded-md px-2 py-1 text-xs font-medium ${days > 0 ? "bg-accent/10 text-accent" : "bg-danger/10 text-danger-ink"}`}>
+            {days > 0 ? `Deneme: ${days} gün kaldı` : "Deneme süresi doldu"}
+          </span>
+        );
+      })()}
       <Link href="/billing" className="flex items-center gap-3 rounded-lg px-2 py-1 hover:bg-muted" title="Bu ayki AI motor sorgusu kullanımı (her ayın başında sıfırlanır) — ayrıntılar">
         <div className="text-right leading-tight">
           <div className="text-xs text-ink/60">AI motor sorgusu</div>

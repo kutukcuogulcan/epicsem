@@ -62,25 +62,38 @@ export function isPlanId(v: string): v is PlanId {
   return v === "free" || v === "pro" || v === "agency";
 }
 
-/** Misafir alanları: sahibin isteğiyle kota yok (harcamayı API sağlayıcılarındaki kredi ve saatlik hız sınırları sınırlar).
- * shortcut: siteye giren herkes AI kredisi harcayabilir; ödeme açılınca ya da harcama artarsa GUEST_POOL_QUERIES ile ortak tavan koy. */
 const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
-export const GUEST_LIMITS: PlanLimits = UNLIMITED;
+/** 7 günlük deneme (ücretli paketi olmayan her hesap: misafir ve kayıtlı): kurulum + 2-3 tam test sığar. */
+export const TRIAL_DAYS = 7;
+export const TRIAL_LIMITS: PlanLimits = { engineQueries: 200, contentGenerations: 5, promptSuggestions: 10, onboardingSetup: 6 };
+const NONE: PlanLimits = { engineQueries: 0, contentGenerations: 0, promptSuggestions: 0, onboardingSetup: 0 };
+export const GUEST_LIMITS: PlanLimits = TRIAL_LIMITS;
+/** Deneme saati bu tarihten önce başlamaz: özellik açılmadan önce açılmış hesaplar hemen kilitlenmesin. */
+export const TRIAL_EPOCH = Date.parse("2026-12-06T00:00:00Z");
 
-/** Bütün misafir alanlarının ayda TOPLAM harcayabileceği; GUEST_POOL_QUERIES verilmezse sınırsız. */
+/** Deneme durumu: ücretli paket ve sahip dışında herkes açılıştan (en erken TRIAL_EPOCH) itibaren TRIAL_DAYS gün denemede. */
+export function trialPlan(storedPlan: string, createdAt: Date | string | null, now = Date.now()): "trial" | "expired" | null {
+  if (storedPlan !== "free" && storedPlan !== "guest") return null;
+  const start = Math.max(createdAt ? new Date(createdAt).getTime() : now, TRIAL_EPOCH);
+  return now - start > TRIAL_DAYS * 864e5 ? "expired" : "trial";
+}
+
+/** Bütün misafir alanlarının ayda TOPLAM harcayabileceği (çerez silip yeni alan açmak sınırsız harcama sağlamasın); GUEST_POOL_QUERIES ile değişir. */
 export function guestPoolLimits(): PlanLimits {
-  const q = Number(process.env.GUEST_POOL_QUERIES);
-  return q ? { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4) } : UNLIMITED;
+  const q = Number(process.env.GUEST_POOL_QUERIES) || 3000;
+  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4) };
 }
 
 export function limitsForPlan(plan: string): PlanLimits {
-  if (plan === "guest") return GUEST_LIMITS;
+  if (plan === "guest" || plan === "trial") return TRIAL_LIMITS;
+  if (plan === "expired") return NONE;
   if (plan === "owner") return UNLIMITED;
   return PLAN_LIMITS[plan as PlanId] ?? PLAN_LIMITS[DEFAULT_PLAN];
 }
 
 export function planLabel(plan: string): string {
-  if (plan === "guest") return "Deneme";
+  if (plan === "guest" || plan === "trial") return "Deneme";
+  if (plan === "expired") return "Deneme bitti";
   if (plan === "owner") return "Sahip";
   return PLAN_META[plan as PlanId]?.label ?? PLAN_META.free.label;
 }

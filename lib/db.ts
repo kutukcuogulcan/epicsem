@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { isShareLinkValid } from "./share-link";
 import { parsePromptLine } from "./prompt-line";
+import { trialPlan } from "./plans";
 import type {
   BulkImportResult,
   CmsConnection,
@@ -1849,10 +1850,20 @@ export function currentUsagePeriod(): string {
 
 export async function getUserPlan(userId: number): Promise<string> {
   await ensureSchema();
-  const row = await one<any>(`SELECT plan, email FROM users WHERE id = $1`, [userId]);
+  const row = await one<any>(`SELECT plan, email, created_at FROM users WHERE id = $1`, [userId]);
   // Sahip hesabı (claim linkiyle girilen) kotaya takılmaz; harcamayı API sağlayıcılarındaki kredi sınırlar.
   if (row?.email === "demo@epicsem.local") return "owner";
-  return row?.plan ?? "free";
+  const plan: string = row?.plan ?? "free";
+  // 7 günlük deneme: misafir denemede "guest" kalır (ortak havuz kontrolü buna bakar), kayıtlı hesap "trial"; süre dolunca "expired".
+  const t = trialPlan(plan, row?.created_at ?? null);
+  if (t === "expired") return "expired";
+  if (t === "trial" && plan === "free") return "trial";
+  return plan;
+}
+
+export async function getUserCreatedAt(userId: number): Promise<Date | null> {
+  const row = await one<any>(`SELECT created_at FROM users WHERE id = $1`, [userId]);
+  return row?.created_at ? new Date(row.created_at) : null;
 }
 
 export async function getUsageCount(userId: number, metric: string, period: string = currentUsagePeriod()): Promise<number> {

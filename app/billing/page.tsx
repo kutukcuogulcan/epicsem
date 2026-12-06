@@ -50,6 +50,13 @@ export default function UsagePage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title="Kullanım" description={`Plan: ${u.planLabel} · kotalar ${reset}'da sıfırlanır.${u.demoMode ? " Demo modunda AI çağrısı yapılmaz, kota düşmez." : ""}`} />
 
+      {u.plan === "expired" && (
+        <Card>
+          <p className="text-sm text-ink">
+            <span className="font-medium">7 günlük ücretsiz deneme süren doldu.</span> Projelerin ve sonuçların duruyor; yeni test ve AI işleri için bir paket seçmen gerekiyor. Paket için bizimle iletişime geç.
+          </p>
+        </Card>
+      )}
       {u.plan === "guest" && (
         <Card>
           <p className="text-sm text-ink">
