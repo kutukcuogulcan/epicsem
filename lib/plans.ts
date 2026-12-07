@@ -17,14 +17,16 @@ export interface PlanLimits {
   promptSuggestions: number;
   /** URL-first onboarding wizard's 3-call chain, counted together. */
   onboardingSetup: number;
+  /** Google AI Özeti / sıralama sorgusu (DataForSEO SERP) — ayda; haftalık ölçüm ≈ kelime × 4.3. */
+  serpQueries: number;
 }
 
 // Fiyat sayfasındaki paketler (lib/pricing.ts): haftalık ölçüm × 3 motor ≈ soru × 13 sorgu/ay + özet, algı, kurulum payı.
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  free: { engineQueries: 300, contentGenerations: 20, promptSuggestions: 30, onboardingSetup: 30 },
-  starter: { engineQueries: 1000, contentGenerations: 5, promptSuggestions: 20, onboardingSetup: 10 },
-  pro: { engineQueries: 3000, contentGenerations: 30, promptSuggestions: 60, onboardingSetup: 30 },
-  agency: { engineQueries: 6000, contentGenerations: 100, promptSuggestions: 200, onboardingSetup: 100 },
+  free: { engineQueries: 300, contentGenerations: 20, promptSuggestions: 30, onboardingSetup: 30, serpQueries: 100 },
+  starter: { engineQueries: 1000, contentGenerations: 5, promptSuggestions: 20, onboardingSetup: 10, serpQueries: 300 },
+  pro: { engineQueries: 3000, contentGenerations: 30, promptSuggestions: 60, onboardingSetup: 30, serpQueries: 900 },
+  agency: { engineQueries: 6000, contentGenerations: 100, promptSuggestions: 200, onboardingSetup: 100, serpQueries: 1800 },
 };
 
 export const PAID_PLANS: PaidPlanId[] = ["starter", "pro", "agency"];
@@ -36,11 +38,11 @@ export function isPlanId(v: string): v is PlanId {
   return v === "free" || v === "starter" || v === "pro" || v === "agency";
 }
 
-const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
+const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9, serpQueries: 1e9 };
 /** 7 günlük deneme (ücretli paketi olmayan her hesap: misafir ve kayıtlı): kurulum + 2-3 tam test sığar. */
 export const TRIAL_DAYS = 7;
-export const TRIAL_LIMITS: PlanLimits = { engineQueries: 200, contentGenerations: 5, promptSuggestions: 10, onboardingSetup: 6 };
-const NONE: PlanLimits = { engineQueries: 0, contentGenerations: 0, promptSuggestions: 0, onboardingSetup: 0 };
+export const TRIAL_LIMITS: PlanLimits = { engineQueries: 200, contentGenerations: 5, promptSuggestions: 10, onboardingSetup: 6, serpQueries: 60 };
+const NONE: PlanLimits = { engineQueries: 0, contentGenerations: 0, promptSuggestions: 0, onboardingSetup: 0, serpQueries: 0 };
 export const GUEST_LIMITS: PlanLimits = TRIAL_LIMITS;
 /** Deneme saati bu tarihten önce başlamaz: özellik açılmadan önce açılmış hesaplar hemen kilitlenmesin. */
 export const TRIAL_EPOCH = Date.parse("2026-12-06T00:00:00Z");
@@ -55,7 +57,7 @@ export function trialPlan(storedPlan: string, createdAt: Date | string | null, n
 /** Bütün misafir alanlarının ayda TOPLAM harcayabileceği (çerez silip yeni alan açmak sınırsız harcama sağlamasın); GUEST_POOL_QUERIES ile değişir. */
 export function guestPoolLimits(): PlanLimits {
   const q = Number(process.env.GUEST_POOL_QUERIES) || 3000;
-  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4) };
+  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4), serpQueries: Math.ceil(q / 5) };
 }
 
 export function limitsForPlan(plan: string): PlanLimits {
@@ -70,4 +72,9 @@ export function planLabel(plan: string): string {
   if (plan === "expired") return "Deneme bitti";
   if (plan === "owner") return "Sahip";
   return ({ free: "Ücretsiz", starter: "Başlangıç", pro: "Pro", agency: "Ajans" } as Record<string, string>)[plan] ?? "Ücretsiz";
+}
+
+/** Google AI Özeti'nde takip edilebilecek en fazla kelime (fiyat sayfasındaki soru sayılarıyla aynı). */
+export function aioKeywordLimit(plan: string): number {
+  return ({ starter: 50, pro: 150, agency: 300, owner: 1000 } as Record<string, number>)[plan] ?? 20;
 }

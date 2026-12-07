@@ -3145,6 +3145,8 @@ export interface ProjectSettings {
   sourceTypes?: Record<string, SourceDomainType>;
   /** Kullanıcının soru etiketleri: soru metni → etiketler (otomatik niyet etiketlerine eklenir). */
   promptTags?: Record<string, string[]>;
+  /** Google AI Özeti'nde takip edilen kelimeler. */
+  aioKeywords?: string[];
 }
 
 async function ensureClientSettings() {
@@ -3432,4 +3434,62 @@ export async function listShareLinks(userId: number, domain: string, kind: strin
 export async function revokeShareLink(userId: number, token: string): Promise<void> {
   await ensureSchema();
   await exec(`UPDATE share_links SET revoked_at = now() WHERE token = $1 AND user_id = $2`, [token, userId]);
+}
+
+
+// ---- Google AI Özeti (DataForSEO) ----
+let aioReady: Promise<void> | null = null;
+function ensureAio() {
+  return (aioReady ??= (async () => {
+    await ensureSchema();
+    // Ortak önbellek: aynı kelime + konum + hafta bir kez çekilir, bütün hesaplar kullanır.
+    await exec(`CREATE TABLE IF NOT EXISTS aio_serp_cache (key TEXT PRIMARY KEY, result_json TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`, []);
+    await exec(`CREATE TABLE IF NOT EXISTS aio_results (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      brand_domain TEXT NOT NULL,
+      keyword TEXT NOT NULL,
+      result_json TEXT NOT NULL,
+      checked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`, []);
+    await exec(`CREATE INDEX IF NOT EXISTS aio_results_user_domain ON aio_results (user_id, brand_domain, checked_at DESC)`, []);
+  })().catch((e) => {
+    aioReady = null;
+    throw e;
+  }));
+}
+
+export async function getAioCache<T>(key: string, maxHours: number): Promise<T | null> {
+  await ensureAio();
+  const r = await one<any>(`SELECT result_json FROM aio_serp_cache WHERE key = $1 AND created_at > now() - ($2 || ' hours')::interval`, [key, String(maxHours)]);
+  return r ? (JSON.parse(r.result_json) as T) : null;
+}
+
+export async function setAioCache(key: string, value: unknown): Promise<void> {
+  await ensureAio();
+  await exec(`INSERT INTO aio_serp_cache (key, result_json) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET result_json = EXCLUDED.result_json, created_at = now()`, [key, JSON.stringify(value)]);
+}
+
+export async function saveAioResult(userId: number, domain: string, keyword: string, result: unknown): Promise<void> {
+  await ensureAio();
+  await exec(`INSERT INTO aio_results (user_id, brand_domain, keyword, result_json) VALUES ($1, $2, $3, $4)`, [userId, domain, keyword, JSON.stringify(result)]);
+}
+
+/** Her kelimenin son sonucu ve bir önceki (değişim için). */
+export async function listAioResults<T>(userId: number, domain: string): Promise<{ keyword: string; latest: T; previous: T | null }[]> {
+  await ensureAio();
+  const rows = await many<any>(
+    `SELECT keyword, result_json, rn FROM (
+       SELECT keyword, result_json, ROW_NUMBER() OVER (PARTITION BY keyword ORDER BY checked_at DESC) rn
+       FROM aio_results WHERE user_id = $1 AND brand_domain = $2
+     ) t WHERE rn <= 2 ORDER BY keyword, rn`,
+    [userId, domain]
+  );
+  const out = new Map<string, { keyword: string; latest: T; previous: T | null }>();
+  for (const r of rows) {
+    const v = JSON.parse(r.result_json) as T;
+    if (Number(r.rn) === 1) out.set(r.keyword, { keyword: r.keyword, latest: v, previous: null });
+    else if (out.has(r.keyword)) out.get(r.keyword)!.previous = v;
+  }
+  return [...out.values()];
 }

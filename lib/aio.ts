@@ -1,0 +1,101 @@
+/**
+ * Google AI Overviews takibi (DataForSEO SERP API): bir kelimede Google'ın AI özeti çıkıyor mu, markan özette geçiyor mu,
+ * siten kaynak mı (kaçıncı), rakip kaynaklar ve klasik Google sıran. Saf kısım: istek gövdesi, yanıt ayrıştırma, analiz.
+ * Belge: https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/
+ */
+
+export const TR_LOCATION = 2792; // Türkiye
+
+export function serpRequest(keyword: string, opts: { location?: number; language?: string; device?: "desktop" | "mobile" } = {}) {
+  return [{ keyword, location_code: opts.location ?? TR_LOCATION, language_code: opts.language ?? "tr", device: opts.device ?? "desktop", load_async_ai_overview: true, depth: 20 }];
+}
+
+export interface AioRef {
+  domain: string;
+  url: string;
+  title: string;
+}
+export interface ParsedSerp {
+  hasAio: boolean;
+  aioText: string;
+  refs: AioRef[];
+  organic: { rank: number; domain: string; url: string }[];
+}
+
+const host = (d: string) => d.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+
+/** DataForSEO "advanced" sonucundan AI özeti ve organik sonuçlar (yanıt: tasks[0].result[0]). */
+export function parseSerp(result: { items?: any[] } | null | undefined): ParsedSerp {
+  const items = Array.isArray(result?.items) ? result!.items : [];
+  const aio = items.find((i) => i?.type === "ai_overview");
+  const refs: AioRef[] = [];
+  const seen = new Set<string>();
+  const addRefs = (list: unknown) => {
+    for (const r of Array.isArray(list) ? list : []) {
+      const url = String((r as any)?.url ?? "");
+      const domain = host(String((r as any)?.domain ?? "") || url);
+      if (!domain || seen.has(url || domain)) continue;
+      seen.add(url || domain);
+      refs.push({ domain, url, title: String((r as any)?.title ?? (r as any)?.source ?? "") });
+    }
+  };
+  let aioText = "";
+  if (aio) {
+    addRefs(aio.references);
+    for (const el of Array.isArray(aio.items) ? aio.items : []) {
+      aioText += `${el?.title ? `${el.title}\n` : ""}${el?.text ?? el?.markdown ?? ""}\n`;
+      addRefs(el?.references);
+    }
+    if (!aioText.trim()) aioText = String(aio.markdown ?? aio.text ?? "");
+  }
+  const organic = items
+    .filter((i) => i?.type === "organic")
+    .map((i) => ({ rank: Number(i.rank_group) || 0, domain: host(String(i.domain ?? i.url ?? "")), url: String(i.url ?? "") }))
+    .filter((o) => o.rank > 0);
+  return { hasAio: !!aio, aioText: aioText.trim(), refs, organic };
+}
+
+export interface AioResult {
+  keyword: string;
+  hasAio: boolean;
+  /** Markan (ya da alt markan) AI özeti metninde geçiyor mu. */
+  mentioned: boolean;
+  /** Siten AI özetinde kaçıncı kaynak (1'den başlar); değilse null. */
+  ownRef: number | null;
+  /** Kaynak gösterilen rakip siteler. */
+  rivalRefs: string[];
+  refs: AioRef[];
+  /** Klasik Google sıran (ilk 20); yoksa null. */
+  ownRank: number | null;
+  checkedAt: string;
+}
+
+const fold = (s: string) => ` ${s.toLocaleLowerCase("tr").replace(/['’]/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+const sameSite = (d: string, site: string) => {
+  const a = host(d);
+  const b = host(site);
+  return !!b && (a === b || a.endsWith(`.${b}`));
+};
+
+export function analyzeSerp(keyword: string, p: ParsedSerp, own: { names: string[]; domain: string }, rivals: { name: string; domain: string }[], now = new Date()): AioResult {
+  const text = fold(p.aioText);
+  const mentioned = own.names.some((n) => n.trim().length >= 2 && text.includes(fold(n)));
+  const idx = p.refs.findIndex((r) => sameSite(r.domain, own.domain));
+  const rivalRefs = [...new Set(p.refs.filter((r) => rivals.some((x) => x.domain && sameSite(r.domain, x.domain))).map((r) => r.domain))];
+  const ownRank = p.organic.find((o) => sameSite(o.domain, own.domain))?.rank ?? null;
+  return { keyword, hasAio: p.hasAio, mentioned, ownRef: idx >= 0 ? idx + 1 : null, rivalRefs, refs: p.refs.slice(0, 10), ownRank, checkedAt: now.toISOString() };
+}
+
+/** Özet: AI özeti çıkan kelime oranı, bunların kaçında kaynaksın / anılıyorsun, en çok kaynak gösterilen siteler. */
+export function summarizeAio(rows: AioResult[]) {
+  const withAio = rows.filter((r) => r.hasAio);
+  const counts = new Map<string, number>();
+  for (const r of withAio) for (const d of new Set(r.refs.map((x) => x.domain))) counts.set(d, (counts.get(d) ?? 0) + 1);
+  return {
+    keywords: rows.length,
+    aioShare: rows.length ? withAio.length / rows.length : 0,
+    citedShare: withAio.length ? withAio.filter((r) => r.ownRef != null).length / withAio.length : 0,
+    mentionedShare: withAio.length ? withAio.filter((r) => r.mentioned).length / withAio.length : 0,
+    topSources: [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([domain, count]) => ({ domain, count })),
+  };
+}

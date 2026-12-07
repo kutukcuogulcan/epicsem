@@ -9,6 +9,7 @@ import { executeGeoRun } from "@/lib/geo-run";
 import { configuredEngines } from "@/lib/geo-providers";
 import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
+import { dataForSeoReady, runAio } from "@/lib/aio-run";
 import { parsePromptLine } from "@/lib/prompt-line";
 import type { EngineId } from "@/types";
 
@@ -56,6 +57,8 @@ export async function POST(req: NextRequest) {
         // Rapor açıldığında "ne değişti, ne yapmalı" hazır olsun: haftalık test başına 1 AI sorgusu. Hata testi bozmaz.
         const d = await loadReportData(s.userId, s.brandDomain).catch(() => null);
         if (d && !d.demo) await writeSummary(s.userId, d).catch((e) => console.error(`[brand-monitors/run] özet ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+        // Google AI Özeti kelimeleri de haftalık ölçülsün (kelime yoksa runAio boş döner).
+        if (dataForSeoReady()) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Çalıştırılamadı";
         console.error(`[brand-monitors/run] ${s.brandDomain}:`, msg);

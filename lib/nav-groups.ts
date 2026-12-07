@@ -22,6 +22,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/geo", label: "GEO Görünürlük", icon: "geo" },
       { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import"] },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor" },
+      { href: "/google-ai", label: "Google AI Özeti", icon: "geo", badge: "YENİ" },
       { href: "/ai-traffic", label: "AI Trafiği", icon: "rankings", badge: "YENİ" },
     ],
   },

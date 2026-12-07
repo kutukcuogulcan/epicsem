@@ -75,6 +75,7 @@ const METRIC_LABEL: Record<UsageMetric, string> = {
   contentGenerations: "içerik üretimi",
   promptSuggestions: "prompt önerisi",
   onboardingSetup: "otomatik kurulum adımı",
+  serpQueries: "Google sorgusu",
 };
 
 export function quotaExceededMessage(metric: UsageMetric, quota: QuotaCheck, requested: number): string {

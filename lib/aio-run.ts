@@ -1,0 +1,90 @@
+import { getAioCache, getLatestGeoRunFull, saveAioResult, setAioCache } from "@/lib/db";
+import { getActiveProject } from "@/lib/project-context";
+import { analyzeSerp, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { refundQuota, reserveQuota } from "@/lib/usage-guard";
+
+/** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
+export const dataForSeoReady = () => !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
+
+/** ISO hafta: aynı kelime aynı hafta içinde bir kez çekilir. */
+function isoWeek(d = new Date()): string {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return `${t.getUTCFullYear()}-W${String(Math.ceil(((t.getTime() - y.getTime()) / 864e5 + 1) / 7)).padStart(2, "0")}`;
+}
+
+/**
+ * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + Türkiye); yoksa DataForSEO.
+ * shortcut: canlı mod ($0,002 + AI özeti $0,002 / sorgu); hacim büyüyünce sıralı kuyruk (task_post/task_get, $0,0006) ile ucuzlat.
+ */
+async function fetchSerp(keyword: string): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
+  const key = `${keyword.toLocaleLowerCase("tr").trim()}|${TR_LOCATION}|tr|desktop|${isoWeek()}`;
+  const hit = await getAioCache<ParsedSerp>(key, 8 * 24);
+  if (hit) return { parsed: hit, fresh: false };
+  const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
+  const r = await fetch("https://api.dataforseo.com/v3/serp/google/organic/live/advanced", {
+    method: "POST",
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    body: JSON.stringify(serpRequest(keyword)),
+    signal: AbortSignal.timeout(90_000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 || j.status_code === 40100) throw new Error("DataForSEO giriş bilgileri hatalı (DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD).");
+  if (j.status_code === 40200 || j.tasks?.[0]?.status_code === 40200) throw new Error("DataForSEO bakiyesi yetersiz.");
+  const task = j.tasks?.[0];
+  if (!r.ok || j.status_code !== 20000 || task?.status_code !== 20000) throw new Error(`DataForSEO: ${task?.status_message ?? j.status_message ?? `HTTP ${r.status}`}`);
+  const parsed = parseSerp(task.result?.[0]);
+  await setAioCache(key, parsed);
+  return { parsed, fresh: true };
+}
+
+/** Projenin takip edilen kelimelerini ölçer; kota yalnızca gerçekten çekilen (önbellekte olmayan) sorgudan düşer. */
+export async function runAio(userId: number, domain?: string): Promise<{ results: AioResult[]; errors: string[]; stoppedForQuota: boolean }> {
+  const p = await getActiveProject(userId, domain);
+  if (!p) throw new Error("Önce bir proje seç.");
+  const keywords = (p.settings?.aioKeywords ?? []).slice(0, 1000);
+  const own = { names: [p.name, ...(p.aliases ?? [])], domain: p.domain };
+  const rivals = p.competitors.map((c) => ({ name: c.name, domain: c.domain }));
+  const results: AioResult[] = [];
+  const errors: string[] = [];
+  let stoppedForQuota = false;
+  // Aynı anda en fazla 4 sorgu.
+  const queue = [...keywords];
+  await Promise.all(
+    Array.from({ length: Math.min(4, queue.length) }, async () => {
+      for (let kw = queue.shift(); kw && !stoppedForQuota; kw = queue.shift()) {
+        let reserved = false;
+        try {
+          // Önbellekte yoksa önce kota ayır; önbellekten gelirse iade.
+          const q = await reserveQuota(userId, "serpQueries", 1);
+          if (!q.allowed) {
+            stoppedForQuota = true;
+            break;
+          }
+          reserved = true;
+          const { parsed, fresh } = await fetchSerp(kw);
+          if (!fresh) {
+            await refundQuota(userId, "serpQueries", 1);
+            reserved = false;
+          }
+          const res = analyzeSerp(kw, parsed, own, rivals);
+          await saveAioResult(userId, p.domain, kw, res);
+          results.push(res);
+        } catch (e) {
+          if (reserved) await refundQuota(userId, "serpQueries", 1).catch(() => undefined);
+          errors.push(`${kw}: ${e instanceof Error ? e.message : "hata"}`);
+          if (/giriş bilgileri|bakiyesi/.test(String(e))) break;
+        }
+      }
+    })
+  );
+  return { results, errors, stoppedForQuota };
+}
+
+/** Kelime önerileri: son GEO testindeki konular (projenin kendi soruları). */
+export async function suggestAioKeywords(userId: number, domain: string): Promise<string[]> {
+  const geo = await getLatestGeoRunFull(userId, domain).catch(() => null);
+  return [...new Set((geo?.runs ?? []).map((r) => String(r.topic ?? "").trim()).filter((t) => t && t !== "Genel"))].slice(0, 30);
+}
