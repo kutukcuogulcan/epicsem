@@ -7,7 +7,7 @@ import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 /** Rapora giren açık sayfa / site / dış kaynak işleri (otomatik kontrol). */
 const siteItemsOf = async (userId: number, domain: string) =>
   (await listActionItems(userId, domain).catch(() => []))
-    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak) /.test(x.key))
+    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key))
     .slice(0, 12)
     .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
 

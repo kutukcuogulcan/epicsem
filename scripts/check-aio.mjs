@@ -1,6 +1,6 @@
 // Google AI Overviews ayrıştırma ve analiz. Çalıştır: node --experimental-strip-types scripts/check-aio.mjs
 import assert from "node:assert/strict";
-import { parseSerp, analyzeSerp, summarizeAio, serpRequest } from "../lib/aio.ts";
+import { parseSerp, analyzeSerp, summarizeAio, serpRequest, aioActionItem } from "../lib/aio.ts";
 
 assert.equal(serpRequest("aidatsız kart")[0].location_code, 2792);
 assert.equal(serpRequest("x")[0].load_async_ai_overview, true);
@@ -29,4 +29,13 @@ const s = summarizeAio([a, none]);
 assert.equal(s.aioShare, 0.5);
 assert.equal(s.citedShare, 1);
 assert.equal(s.topSources[0].count, 1);
+// Yapılacak iş: kaynaksan iş yok; rakip kaynak, sen değilsen yüksek etki ve kendi sayfan hedeflenir.
+assert.equal(aioActionItem(a), null);
+assert.equal(a.ownUrl, "https://www.alfa.com.tr/kart");
+const lost = analyzeSerp("aidatsız kart", p, { names: ["Gama"], domain: "www.alfa.com.tr" }, [{ name: "Beta", domain: "beta.com" }]);
+assert.equal(aioActionItem({ ...lost, ownRef: null }).impact, "yüksek");
+assert.match(aioActionItem({ ...lost, ownRef: null }).title, /alfa\.com\.tr\/kart sayfasının başına/);
+assert.equal(aioActionItem({ ...lost, ownRef: null, rivalRefs: [], ownRank: 15 }), null, "ilk 10'da değil, rakip yok → iş yok");
+assert.equal(aioActionItem({ ...lost, ownRef: null, rivalRefs: [] }).impact, "orta");
+assert.equal(aioActionItem(none), null);
 console.log("check-aio: ok");

@@ -22,7 +22,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   // Cevap alıntıları (excerpts) paylaşılmaz: yalnızca raporun kendisi.
   const { excerpts: _e, ...rest } = d;
   const siteItems = (await listActionItems(link.userId, d.domain).catch(() => []))
-    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak) /.test(x.key))
+    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key))
     .slice(0, 12)
     .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
   return NextResponse.json({ ...rest, summary, siteItems, sharedUntil: link.expiresAt });

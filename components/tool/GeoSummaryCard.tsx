@@ -142,11 +142,11 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
               </div>
             )}
             {(() => {
-              const site = items.filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak) /.test(x.key));
+              const site = items.filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key));
               return site.length ? (
                 <div className="border-t border-border pt-3">
                   <p className="text-xs font-medium text-sub">Sayfa, site ve dış kaynak işleri</p>
-                  <p className="text-xs text-sub">AI'ın baktığı sayfalarındaki eksikler ve AI'ın kaynak gösterdiği, rakibin olup senin olmadığın dış sayfalar (otomatik kontrol).</p>
+                  <p className="text-xs text-sub">AI'ın baktığı sayfalarındaki eksikler, AI'ın kaynak gösterdiği ve rakibin olup senin olmadığın dış sayfalar, Google AI özetinde kaynak olmadığın kelimeler (otomatik kontrol).</p>
                   <ul className="mt-1.5 space-y-2">
                     {site.slice(0, 12).map((x) => (
                       <li key={x.id} className="text-sm">

@@ -125,7 +125,7 @@ export default function GoogleAiPage() {
         </Card>
       ) : (
         <Card>
-          <CardHeader title="Kelimelere göre" subtitle="Kaynak sırası: AI özetinde kaçıncı kaynak olduğun. Değişim bir önceki ölçüme göre." />
+          <CardHeader title="Kelimelere göre" subtitle="Kaynak sırası: AI özetinde kaçıncı kaynak olduğun. Kaynak olmadığın kelimeler GEO → Özet yapılacaklarına eklenir." />
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead className="text-left text-xs text-sub">

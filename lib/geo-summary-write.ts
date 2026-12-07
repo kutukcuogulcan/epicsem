@@ -22,7 +22,7 @@ export async function writeSummary(userId: number, d: ReportData): Promise<GeoSu
   // Önceki özetlerden kalan, hiç başlanmamış AI işleri yeni özetle geçersiz olur (liste birikmesin); sayfa/teknik işler ve başlananlar kalır.
   const fresh = new Set([...summary.actions.map((x) => actionKey(x.action)), ...(summary.articles ?? []).map((a) => actionKey(`yazı ${a.title}`))]);
   for (const it of await listActionItems(userId, d.domain).catch(() => []))
-    if (it.status === "open" && ((!/^(sayfa|teknik|kaynak) /.test(it.key) && !fresh.has(it.key)) || /^sayfa \S+\.(pdf|docx?|xlsx?|pptx?)\s/i.test(it.key))) await setActionStatus(userId, it.id, "dismissed", null).catch(() => undefined);
+    if (it.status === "open" && ((!/^(sayfa|teknik|kaynak|aio) /.test(it.key) && !fresh.has(it.key)) || /^sayfa \S+\.(pdf|docx?|xlsx?|pptx?)\s/i.test(it.key))) await setActionStatus(userId, it.id, "dismissed", null).catch(() => undefined);
   // Yazı önerileri de iş listesine (başlık anahtar: aynı yazı testten teste tek iş).
   await upsertActionItems(userId, d.domain, (summary.articles ?? []).map((a) => ({ title: `"${a.title}" başlıklı yazı yayınla`, why: `${a.topic ? `${a.topic} konusunda ` : ""}AI'ın seni anmadığı sorulara cevap verir: ${a.questions.join(" · ")}`, impact: "yüksek", effort: "orta", key: actionKey(`yazı ${a.title}`) }))).catch(() => undefined);
   await technicalActions(userId, d.domain, d.brand).catch((e) => console.error("[geo-summary] teknik işler", e instanceof Error ? e.message : e));

@@ -1,6 +1,6 @@
-import { getAioCache, getLatestGeoRunFull, saveAioResult, setAioCache } from "@/lib/db";
+import { getAioCache, getLatestGeoRunFull, listActionItems, saveAioResult, setActionStatus, setAioCache, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { analyzeSerp, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 /** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
@@ -80,6 +80,14 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
       }
     })
   );
+  // Kaynak olmadığın kelimeler yapılacaklar listesine düşer (aynı anahtar tekrar eklenmez).
+  const items = results.map(aioActionItem).filter((x): x is NonNullable<typeof x> => x != null);
+  if (items.length) await upsertActionItems(userId, p.domain, items).catch((e) => console.error("[aio] işler kaydedilemedi", e));
+  // Artık kaynak gösterildiğin kelimenin açık işi kendiliğinden "yapıldı" olur.
+  const cited = new Set(results.filter((r) => r.ownRef != null).map((r) => `aio ${r.keyword}`.slice(0, 200)));
+  if (cited.size)
+    for (const it of await listActionItems(userId, p.domain).catch(() => []))
+      if (it.status === "open" && cited.has(it.key)) await setActionStatus(userId, it.id, "done", null).catch(() => undefined);
   return { results, errors, stoppedForQuota };
 }
 

@@ -67,6 +67,8 @@ export interface AioResult {
   refs: AioRef[];
   /** Klasik Google sıran (ilk 20); yoksa null. */
   ownRank: number | null;
+  /** Klasik sonuçtaki kendi sayfan (varsa). */
+  ownUrl?: string | null;
   checkedAt: string;
 }
 
@@ -82,8 +84,8 @@ export function analyzeSerp(keyword: string, p: ParsedSerp, own: { names: string
   const mentioned = own.names.some((n) => n.trim().length >= 2 && text.includes(fold(n)));
   const idx = p.refs.findIndex((r) => sameSite(r.domain, own.domain));
   const rivalRefs = [...new Set(p.refs.filter((r) => rivals.some((x) => x.domain && sameSite(r.domain, x.domain))).map((r) => r.domain))];
-  const ownRank = p.organic.find((o) => sameSite(o.domain, own.domain))?.rank ?? null;
-  return { keyword, hasAio: p.hasAio, mentioned, ownRef: idx >= 0 ? idx + 1 : null, rivalRefs, refs: p.refs.slice(0, 10), ownRank, checkedAt: now.toISOString() };
+  const ownOrg = p.organic.find((o) => sameSite(o.domain, own.domain));
+  return { keyword, hasAio: p.hasAio, mentioned, ownRef: idx >= 0 ? idx + 1 : null, rivalRefs, refs: p.refs.slice(0, 10), ownRank: ownOrg?.rank ?? null, ownUrl: ownOrg?.url ?? null, checkedAt: now.toISOString() };
 }
 
 /** Özet: AI özeti çıkan kelime oranı, bunların kaçında kaynaksın / anılıyorsun, en çok kaynak gösterilen siteler. */
@@ -98,4 +100,31 @@ export function summarizeAio(rows: AioResult[]) {
     mentionedShare: withAio.length ? withAio.filter((r) => r.mentioned).length / withAio.length : 0,
     topSources: [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([domain, count]) => ({ domain, count })),
   };
+}
+
+/**
+ * Yapılacak iş: AI özeti çıkıyor ama siten kaynak değilse. Rakip kaynaksa yüksek etki; rakip yok ama Google'da ilk 10'daysan
+ * sayfanın başına net cevap eklemek kolay kazanım. Diğer durumlarda iş yok (uydurma öneri üretilmez).
+ */
+export function aioActionItem(r: AioResult): { title: string; why: string; impact: string; effort: string; key: string } | null {
+  if (!r.hasAio || r.ownRef != null) return null;
+  const key = `aio ${r.keyword}`.slice(0, 200);
+  const page = r.ownUrl ? `${r.ownUrl} sayfasının` : null;
+  if (r.rivalRefs.length)
+    return {
+      title: page ? `"${r.keyword}" için ${page} başına soruya net cevap ve SSS ekle` : `"${r.keyword}" sorusuna doğrudan cevap veren bir sayfa yayınla`,
+      why: `Google'ın AI özeti bu aramada ${r.rivalRefs.join(", ")} sitesini kaynak gösteriyor, seni göstermiyor.${r.ownRank ? ` Klasik sonuçta ${r.ownRank}. sıradasın.` : ""}`,
+      impact: "yüksek",
+      effort: page ? "düşük" : "orta",
+      key,
+    };
+  if (page && r.ownRank != null && r.ownRank <= 10)
+    return {
+      title: `"${r.keyword}" için ${page} başına 40-60 kelimelik net cevap ekle`,
+      why: `Google'da ${r.ownRank}. sıradasın ama AI özetinde kaynak gösterilmiyorsun; özet genelde sayfanın başındaki kısa cevabı alıntılar.`,
+      impact: "orta",
+      effort: "düşük",
+      key,
+    };
+  return null;
 }
