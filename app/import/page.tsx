@@ -6,6 +6,7 @@ import type { BulkImportResult } from "@/types";
 import PromptBlock from "@/components/PromptBlock";
 import { buildBulkImportFixPrompt } from "@/lib/claude-code-prompt";
 import ToolPageHeader from "@/components/ToolPageHeader";
+import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
 import SiteAuditReport, { type RunSummary } from "@/components/tool/SiteAuditReport";
 import GhostChart from "@/components/tool/GhostChart";
 import { useProject } from "@/components/ProjectProvider";
@@ -105,8 +106,9 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-8">
+      <AuditScopeTabs active="site" />
       <ToolPageHeader
-        breadcrumbLabel="Site Taraması"
+        breadcrumbLabel="Site Denetimi"
         title="Sitenin tüm sayfaları sağlıklı mı?"
         body="Tüm siteni tara: sağlık skoru, hatalar/uyarılar/bildirimler, tematik puanlar ve her sorun için neden önemli, nasıl düzeltilir."
       />

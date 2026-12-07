@@ -97,7 +97,7 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
             {!closed[group.title] && (
               <div className="space-y-px">
                 {group.items.map((item) => {
-                  const active = isActive(item.href);
+                  const active = isActive(item.href) || (item.also ?? []).some((p) => pathname === p || pathname.startsWith(`${p}/`));
                   return (
                     <Link
                       key={item.href}

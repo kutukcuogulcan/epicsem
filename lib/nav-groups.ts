@@ -7,6 +7,8 @@ export interface NavItem {
   label: string;
   icon: string;
   badge?: string;
+  /** Bu araca ait başka yollar (menüde ayrı durmaz ama bu öğe aktif görünür). */
+  also?: string[];
 }
 export interface NavGroup {
   title: string;
@@ -18,8 +20,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Analiz",
     items: [
       { href: "/geo", label: "GEO Görünürlük", icon: "geo" },
-      { href: "/rankings", label: "Sıralama Takibi", icon: "rankings" },
-      { href: "/import", label: "Site Gezgini", icon: "import" },
+      { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import"] },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor" },
     ],
   },
@@ -37,7 +38,6 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Otorite",
     items: [
       { href: "/backlinks", label: "Backlinkler", icon: "backlinks" },
-      { href: "/audit", label: "Site Denetimi", icon: "audit" },
     ],
   },
   {

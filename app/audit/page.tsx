@@ -7,6 +7,7 @@ import AuditDashboard, { type AuditHistoryPoint } from "@/components/tool/AuditD
 import { useAgencyName } from "@/lib/use-agency-name";
 import { useProject } from "@/components/ProjectProvider";
 import { Drawer, ErrorBlock, PageHeader, BTN1, BTN2 } from "@/components/ui";
+import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
 
 export default function AuditPage() {
   const [url, setUrl] = useState("");
@@ -127,6 +128,7 @@ export default function AuditPage() {
 
   return (
     <div className="space-y-6">
+      <AuditScopeTabs active="page" />
       <PageHeader
         title={result ? `${host} ne kadar sağlıklı?` : "Site Denetimi"}
         description={
