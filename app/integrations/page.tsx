@@ -20,6 +20,7 @@ const GROUPS: { title: string; ids: ProviderId[]; ownerOnly?: boolean; note?: st
     ownerOnly: true,
     note: "Uygulamanın tamamında kullanılır (AI yazma, öneriler, GEO testleri). Anahtar sunucuda saklanır, kaydedince hemen devreye girer; Render'daki değerin önüne geçer.",
   },
+  { title: "Analitik", ids: ["google_analytics"] },
   { title: "Arama verisi", ids: ["serpapi", "google_ads", "serpbear"] },
   { title: "İndeksleme", ids: ["indexnow", "bing"] },
   { title: "Performans ve görsel", ids: ["google_psi", "ogimg"] },
@@ -28,6 +29,7 @@ const GROUPS: { title: string; ids: ProviderId[]; ownerOnly?: boolean; note?: st
 const LOGO: Record<ProviderId, { bg: string; t: string }> = {
   serpapi: { bg: "bg-[#0f9d58]", t: "S" },
   google_ads: { bg: "bg-[#4285f4]", t: "G" },
+  google_analytics: { bg: "bg-[#e37400]", t: "GA" },
   serpbear: { bg: "bg-[#7c5cff]", t: "SB" },
   indexnow: { bg: "bg-[#0a7aff]", t: "IN" },
   bing: { bg: "bg-[#008373]", t: "B" },

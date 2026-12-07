@@ -4,7 +4,7 @@
  * Hiçbiri zorunlu değil: bağlı değilse araçlar Epicsem'in ücretsiz yerleşik yöntemini kullanır.
  */
 
-export type ProviderId = "serpapi" | "serpbear" | "ogimg" | "google_ads" | "google_psi" | "bing" | "indexnow" | "ahrefs" | "anthropic" | "openai" | "google_ai" | "perplexity";
+export type ProviderId = "serpapi" | "serpbear" | "ogimg" | "google_ads" | "google_psi" | "bing" | "indexnow" | "ahrefs" | "google_analytics" | "anthropic" | "openai" | "google_ai" | "perplexity";
 
 export interface ProviderField {
   key: string;
@@ -96,6 +96,25 @@ export const PROVIDERS: ProviderDef[] = [
       "Google Cloud'da OAuth istemcisi (Web/Desktop) oluştur, Google Ads API'yi etkinleştir.",
       "OAuth Playground'da kendi istemcinle adwords kapsamına izin verip refresh token al.",
       "Bilgileri aşağıya gir.",
+    ],
+  },
+  {
+    id: "google_analytics",
+    name: "Google Analytics ve Search Console",
+    tagline: "ChatGPT, Perplexity, Gemini, Copilot ve Claude'dan gelen ziyaretçiler, girdikleri sayfalar ve dönüşümler; Search Console'dan Google tıklamaları. AI Trafiği sayfası.",
+    price: "Ücretsiz",
+    usedIn: ["AI Trafiği"],
+    docsUrl: "https://support.google.com/analytics/answer/9305788",
+    signupUrl: "https://analytics.google.com/",
+    fields: [
+      { key: "propertyId", label: "GA4 mülk kimliği", placeholder: "123456789", help: "GA4 → Yönetici → Mülk ayrıntıları → Mülk kimliği (yalnızca rakamlar)." },
+      { key: "gscSite", label: "Search Console sitesi", optional: true, placeholder: "sc-domain:siteniz.com ya da https://www.siteniz.com/" },
+    ],
+    steps: [
+      "AI Trafiği sayfasında yazan servis hesabı e-postasını kopyala.",
+      "GA4 → Yönetici → Mülk erişim yönetimi → + → bu e-postayı 'Görüntüleyici' olarak ekle.",
+      "Search Console → Ayarlar → Kullanıcılar ve izinler → bu e-postayı 'Kısıtlı' olarak ekle (isteğe bağlı).",
+      "Mülk kimliğini ve Search Console sitesini aşağıya yaz, kaydet.",
     ],
   },
   {

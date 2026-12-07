@@ -195,6 +195,15 @@ export async function testIntegration(provider: ProviderId, config: Record<strin
       if (!r.ok) throw new Error(`PageSpeed: ${j?.error?.message ?? `HTTP ${r.status}`}`);
       return "Bağlandı · kendi kotanla çalışıyor";
     }
+    case "google_analytics": {
+      if (!/^\d+$/.test((config.propertyId ?? "").trim())) throw new Error("GA4 mülk kimliği yalnızca rakamlardan oluşur.");
+      const { googleAccessToken } = await import("./google-sa");
+      const token = await googleAccessToken(["https://www.googleapis.com/auth/analytics.readonly"]);
+      const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${config.propertyId.trim()}/metadata`, { headers: { Authorization: `Bearer ${token}` }, signal: T(15_000) });
+      if (r.status === 403) throw new Error("Servis hesabı bu GA4 mülküne eklenmemiş: GA4 → Yönetici → Mülk erişim yönetimi'nden 'Görüntüleyici' olarak ekle.");
+      if (!r.ok) throw new Error(`GA4: HTTP ${r.status}`);
+      return "Bağlandı · GA4 verisi okunabiliyor";
+    }
     case "bing": {
       if (!secrets.apiKey) throw new Error("API anahtarı boş.");
       const sites = await bingSites(secrets.apiKey);
