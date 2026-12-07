@@ -31,7 +31,6 @@ const APP_SHELL_PREFIXES = [
   "/backlinks",
   "/import",
   "/content",
-  "/local",
   "/clients",
   "/prompts",
   "/billing",

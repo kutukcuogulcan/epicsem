@@ -12,7 +12,6 @@ const TOOL_PAGES = [
   "/campaigns",
   "/import",
   "/content",
-  "/local",
   "/clients",
   "/prompts",
 ];

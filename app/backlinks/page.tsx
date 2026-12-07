@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import CitationTab from "@/components/tool/CitationTab";
 import LinkPlanTab from "@/components/tool/LinkPlanTab";
 import SectorSourcesTab from "@/components/tool/SectorSourcesTab";
 import { UnderlineTabs, ErrorBlock, TableSkeleton, EmptyBlock, PageHeader, Drawer, BTN1, BTN2 } from "@/components/ui";
@@ -46,13 +45,6 @@ interface Data {
   cachedAt?: string | null;
   drLicense?: boolean;
 }
-interface Gap {
-  domain: string;
-  dr: number | null;
-  traffic: number | null;
-  linksTo: string[];
-}
-
 const drTone = (d: number | null) => (d === null ? "bg-muted text-ink/60" : d >= 60 ? "bg-seo/10 text-seo-ink" : d >= 30 ? "bg-accent/10 text-accent" : d >= 10 ? "bg-warn/10 text-warn-ink" : "bg-muted text-ink/60");
 const fmtDate = (s: string | null) => (s ? new Date(s).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "2-digit" }) : "—");
 const SRC: Record<Src, { l: string; c: string }> = {
@@ -83,8 +75,8 @@ export default function BacklinksPage() {
   const [mf, setMf] = useState<"all" | "unlinked" | "linked">("all");
   const [imp, setImp] = useState<{ busy: boolean; msg: string | null; err: boolean }>({ busy: false, msg: null, err: false });
   const modeParam = useSearchParams().get("mode");
-  const modeOf = (m: string | null) => (m === "citations" || m === "plan" || m === "sector" ? m : "analysis");
-  const [mode, setMode] = useState<"analysis" | "citations" | "plan" | "sector">(modeOf(modeParam));
+  const modeOf = (m: string | null) => (m === "plan" || m === "sector" ? m : "analysis");
+  const [mode, setMode] = useState<"analysis" | "plan" | "sector">(modeOf(modeParam));
   useEffect(() => {
     setMode(modeOf(modeParam));
   }, [modeParam]);
@@ -107,10 +99,6 @@ export default function BacklinksPage() {
       setMail({ busy: false, err: e instanceof Error ? e.message : "Taslak yazılamadı", to: target.domain, subject: "", body: "" });
     }
   }
-  const [comps, setComps] = useState<string[]>(["", "", ""]);
-  const [gap, setGap] = useState<{ gaps: Gap[]; checked: string[]; cachedAt?: string } | null>(null);
-  const [gapBusy, setGapBusy] = useState(false);
-  const [gapErr, setGapErr] = useState<string | null>(null);
 
   async function load(s: string, refresh = false) {
     if (!s.trim()) return;
@@ -171,20 +159,7 @@ export default function BacklinksPage() {
     .filter((d) => (status === "live" ? !d.lostAt : status === "lost" ? !!d.lostAt : status === "high" ? (d.dr ?? 0) >= 50 && !d.lostAt : true))
     .filter((d) => !q || d.domain.includes(q.toLowerCase()) || d.anchors.some((a) => a.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr"))));
 
-  async function runGap() {
-    setGapBusy(true);
-    setGapErr(null);
-    try {
-      const r = await fetch("/api/backlinks/gap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site, competitors: comps.filter((c) => c.trim()) }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error ?? "Karşılaştırma başarısız");
-      setGap(d);
-    } catch (e) {
-      setGapErr(e instanceof Error ? e.message : "Karşılaştırma başarısız");
-    } finally {
-      setGapBusy(false);
-    }
-  }
+
 
   const mentions = data?.mentions ?? [];
   const srcDist = useMemo(() => {
@@ -261,24 +236,12 @@ export default function BacklinksPage() {
         </button>
       ),
     });
-  if (!data?.sources.ahrefs && kpi.avgDr === null)
-    actions.push({
-      kind: "Eksik veri",
-      color: "text-accent",
-      title: "Hangi linkler güçlü, öğren",
-      body: "Domain Rating olmadan güçlü ve zayıf linki ayıramazsın. Ahrefs'i bağla; DR ve rakip karşılaştırması açılır.",
-      cta: (
-        <Link href="/integrations" className={BTN2}>
-          Ahrefs&apos;i bağla
-        </Link>
-      ),
-    });
   if (actions.length < 3)
     actions.push({
       kind: "Fırsat",
       color: "text-warn-ink",
       title: "Rakiplerine link veren siteleri bul",
-      body: "AI'ın GEO testinde kaynak gösterdiği siteler (ücretsiz): rakip anılıp senin anılmadığın yerler en değerli fırsatlar." + (data?.sources.ahrefs ? "" : " Rakip link karşılaştırması için Ahrefs gerekir."),
+      body: "AI'ın GEO testinde kaynak gösterdiği siteler (ücretsiz): rakip anılıp senin anılmadığın yerler en değerli fırsatlar.",
       cta: (
         <button type="button" onClick={() => setTab("gap")} className={BTN2}>
           Fırsatları bul
@@ -293,7 +256,6 @@ export default function BacklinksPage() {
     ["mentions", "Bahsetmeler", mentions.length],
     ["pages", "En çok link alan sayfalar", data?.pages?.length ?? 0],
     ["gap", "Rakip fırsatları", null],
-    ["citations", "Kayıt listesi", null],
   ] as const;
   const activeTab = mode === "analysis" ? tab : mode;
 
@@ -330,7 +292,7 @@ export default function BacklinksPage() {
           {[
             ["Link veren site", String(kpi.refs), "", ""],
             ["Toplam link", kpi.links.toLocaleString("tr-TR"), "", ""],
-            ["Ortalama DR", kpi.avgDr !== null ? String(kpi.avgDr) : "—", "/100", kpi.avgDr === null ? "DR için Ahrefs gerekir" : ""],
+            ["Ortalama DR", kpi.avgDr !== null ? String(kpi.avgDr) : "—", "/100", ""],
             ["Güçlü kaynak", String(kpi.high), "", "DR 50 ve üstü"],
             ["Linksiz bahsetme", String(unlinked.length), "", "link isteme fırsatı"],
           ].map(([l, v, suf, hint]) => (
@@ -366,7 +328,7 @@ export default function BacklinksPage() {
         value={TABS.findIndex(([k]) => k === activeTab)}
         onChange={(i) => {
           const k = TABS[i][0];
-          if (k === "citations" || k === "plan" || k === "sector") setMode(k);
+          if (k === "plan" || k === "sector") setMode(k);
           else {
             setMode("analysis");
             setTab(k);
@@ -375,7 +337,6 @@ export default function BacklinksPage() {
         tabs={TABS.map(([, l, n]) => ({ label: l, count: n ?? null }))}
       />
 
-      {activeTab === "citations" && <CitationTab site={site.trim()} />}
       {activeTab === "sector" && <SectorSourcesTab onPitch={(d, comps) => draftMail("gap", { domain: d }, { competitors: comps })} />}
       {activeTab === "plan" && <LinkPlanTab site={(data?.site ?? site).trim()} ownLinkers={data?.site ? live.map((d) => d.domain) : null} onPitch={(d, o) => draftMail("gap", { domain: d, url: o?.url }, { offer: o?.offer, competitors: o?.competitors })} />}
 
@@ -468,7 +429,7 @@ export default function BacklinksPage() {
             {(withDr.length > 0 || srcDist.length > 1) && <div className={card}>
               <div className="px-5 pt-4">
                 <h2 className="text-sm font-semibold">{withDr.length ? "Otorite dağılımı (DR)" : "Kaynağa göre"}</h2>
-                <p className="text-xs text-sub">{withDr.length ? "Link veren sitelerin Domain Rating aralıkları" : "DR için Ahrefs bağlantısı gerekir"}</p>
+                <p className="text-xs text-sub">{withDr.length ? "Link veren sitelerin Domain Rating aralıkları" : "Domain Rating verisi yok"}</p>
               </div>
               <div className="h-40 px-2 pb-2 pt-3">
                 <ResponsiveContainer width="100%" height="100%">
@@ -598,77 +559,6 @@ export default function BacklinksPage() {
       {mode === "analysis" && data?.site && tab === "gap" && (
         <div className="space-y-3">
           <AiSourceOutreach site={data.site} onPitch={(d, url, comps) => draftMail("gap", { domain: d, url }, { competitors: comps })} />
-          <div className={`${card} p-5`}>
-            <h2 className="text-sm font-semibold">Rakiplerine link verip sana vermeyen siteler</h2>
-            <p className="mt-1 text-xs text-sub">En fazla 4 rakip gir. Birden çok rakibe link veren siteler en üstte; bunlar sana da link vermeye en yatkın olanlar. Ahrefs gerekir, sonuç 24 saat saklanır.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {comps.map((c, i) => (
-                <input key={i} value={c} onChange={(e) => setComps((a) => a.map((x, j) => (j === i ? e.target.value : x)))} placeholder={`rakip${i + 1}.com`} className="h-8 w-44 rounded-[9px] border border-border bg-panel px-3 text-[13px] outline-none focus:border-[#BDB4FF]" />
-              ))}
-              {comps.length < 4 && (
-                <button type="button" onClick={() => setComps((a) => [...a, ""])} className="h-8 rounded-[9px] border border-dashed border-border px-3 text-[13px] text-sub hover:text-ink">
-                  + rakip
-                </button>
-              )}
-              <button type="button" onClick={runGap} disabled={gapBusy || !comps.some((c) => c.trim()) || !data.sources.ahrefs} className={BTN1}>
-                {gapBusy ? "Karşılaştırılıyor…" : "Fırsatları bul"}
-              </button>
-            </div>
-            {!data.sources.ahrefs && (
-              <p className="mt-3 text-xs text-sub">
-                Bu karşılaştırma için{" "}
-                <Link href="/integrations" className="font-medium text-accent">
-                  Ahrefs&apos;i bağla
-                </Link>
-                .
-              </p>
-            )}
-            <ErrorBlock message={gapErr} />
-          </div>
-          {gap && (
-            <div className={`${card} overflow-hidden`}>
-              <div className="px-5 py-3 text-sm font-semibold">
-                {gap.gaps.length} fırsat <span className="font-normal text-sub">· {gap.checked.join(", ")}</span>
-              </div>
-              <table className="w-full text-[13px]">
-                <thead>
-                  <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
-                    <th className="px-5 py-2 font-medium">Site</th>
-                    <th className="py-2 pr-3 font-medium">DR</th>
-                    <th className="py-2 pr-3 font-medium">Link verdiği rakipler</th>
-                    <th className="py-2 pr-5" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {gap.gaps.slice(0, 200).map((g) => (
-                    <tr key={g.domain}>
-                      <td className="px-5 py-2.5 font-medium">{g.domain}</td>
-                      <td className="py-2.5 pr-3">
-                        <span className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${drTone(g.dr)}`}>{g.dr !== null ? Math.round(g.dr) : "—"}</span>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="flex flex-wrap gap-1">
-                          {g.linksTo.map((c) => (
-                            <span key={c} className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-sub">
-                              {c}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap py-2.5 pr-5 text-right text-xs">
-                        <button type="button" onClick={() => draftMail("gap", { domain: g.domain })} className="mr-3 font-medium text-accent hover:underline" title="1 AI sorgusu">
-                          ✦ Tanışma e-postası
-                        </button>
-                        <a href={`https://${g.domain}`} target="_blank" rel="noreferrer" className="font-medium text-sub hover:text-accent">
-                          Siteye git ↗
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
         </div>
       )}
 
@@ -814,7 +704,7 @@ export default function BacklinksPage() {
                   <span className="rounded-md bg-seo/10 px-2 py-0.5 text-xs font-medium text-seo-ink">Ücretsiz · açık</span>
                 </li>
               ))}
-              {(["bing", "ahrefs"] as const).map((k) => (
+              {(["bing"] as const).map((k) => (
                 <li key={k} className="flex items-center justify-between px-3 py-2">
                   <span className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ background: SRC[k].c }} />

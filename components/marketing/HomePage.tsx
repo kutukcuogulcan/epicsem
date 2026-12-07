@@ -65,7 +65,6 @@ const GROUPS_TR = [
       { label: "Autoblog", href: "/campaigns", body: "Anahtar kelime listesi, RSS beslemesi ya da GEO'da kaybedilen sorulardan günlük/haftalık/aylık otomatik taslak makale üretir — hiçbir şey kendiliğinden yayınlanmaz." },
       { label: "Site Taraması", href: "/import", body: "Sadece adresi yaz; tüm siteyi tarayıp eksik meta/başlık, kırık link ve thin content sorunlarını tek panoda gör.", landingHref: "/features/bulk-import" },
       { label: "Content Studio", href: "/content", body: "Kaybedilen promptları somut başlık/FAQ önerilerine çevirir, taslağı WordPress veya Shopify'a yayınlar.", landingHref: "/features/content-studio" },
-      { label: "Yerel İşletme (GBP)", href: "/local", body: "Google Business Profile gönderisi ve müşteri yorumlarına yanıt taslağı üretir — kopyala, yapıştır, sen onayla." },
     ],
   },
   {
@@ -172,7 +171,6 @@ const GROUPS_EN: typeof GROUPS_TR = [
       { label: "Autoblog", href: "/campaigns", body: "Drafts articles daily, weekly or monthly from a keyword list, an RSS feed or the questions you lose in GEO — nothing is published without you." },
       { label: "Site Crawl", href: "/import", body: "Just enter the address; crawl the whole site and see missing meta, broken links and thin content in one place.", landingHref: "/features/bulk-import" },
       { label: "Content Studio", href: "/content", body: "Turns lost questions into concrete titles and FAQs, and publishes the draft to WordPress or Shopify.", landingHref: "/features/content-studio" },
-      { label: "Local business (GBP)", href: "/local", body: "Drafts Google Business Profile posts and review replies — copy, paste, you approve." },
     ],
   },
   {

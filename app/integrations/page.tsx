@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import ToolPageHeader from "@/components/ToolPageHeader";
 import { PROVIDERS, type ProviderDef, type ProviderId } from "@/lib/integration-providers";
@@ -20,7 +21,7 @@ const GROUPS: { title: string; ids: ProviderId[]; ownerOnly?: boolean; note?: st
     note: "Uygulamanın tamamında kullanılır (AI yazma, öneriler, GEO testleri). Anahtar sunucuda saklanır, kaydedince hemen devreye girer; Render'daki değerin önüne geçer.",
   },
   { title: "Arama verisi", ids: ["serpapi", "google_ads", "serpbear"] },
-  { title: "İndeksleme ve backlink", ids: ["indexnow", "bing", "ahrefs"] },
+  { title: "İndeksleme", ids: ["indexnow", "bing"] },
   { title: "Performans ve görsel", ids: ["google_psi", "ogimg"] },
 ];
 
@@ -69,9 +70,26 @@ export default function IntegrationsPage() {
     <div className="space-y-8">
       <ToolPageHeader
         breadcrumbLabel="Entegrasyonlar"
-        title="Entegrasyonlar"
-        body="Kendi hesaplarını bağla; veriler doğrudan o servisten gelir. Hiçbiri zorunlu değil — bağlı olmayanlarda Epicsem'in ücretsiz yerleşik yöntemi çalışır."
+        title="Bağlantılar"
+        body="Bütün bağlantılar burada: sitene yayın, indeksleme ve veri servisleri. Hiçbiri zorunlu değil; bağlı olmayanlarda Epicsem'in ücretsiz yerleşik yöntemi çalışır."
       />
+
+      {/* Site bağlantıları: kendi ekranı olan bağlantılar menüde ayrı durmasın, tek yerden açılsın. */}
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold">Siten</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { href: "/content", t: "Yayın hedefleri", b: "WordPress ya da Shopify'ı bağla; yazılar tek tıkla yayınlansın." },
+            { href: "/indexing", t: "URL indeksleme", b: "Yeni ve güncellenen sayfaları arama motorlarına bildir." },
+            { href: "/bing", t: "Bing Webmaster", b: "Bing verisi ve sayfa bazlı backlinkler." },
+          ].map((x) => (
+            <Link key={x.href} href={x.href} className="rounded-2xl border border-border bg-panel p-4 transition hover:border-accent/40">
+              <div className="text-sm font-medium">{x.t} →</div>
+              <p className="mt-1 text-xs text-ink/60">{x.b}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {sharedDemo && (
         <div className="rounded-2xl border border-warn/30 bg-warn/5 p-4 text-sm leading-6 text-ink/70">

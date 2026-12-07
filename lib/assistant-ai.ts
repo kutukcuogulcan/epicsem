@@ -17,7 +17,6 @@ const PAGES: Record<string, string> = {
   "/monitor": "Sayfa izleme",
   "/backlinks": "Backlinkler",
   "/rankings": "Sıralama takibi",
-  "/local": "Yerel SEO",
 };
 
 const flatten = (blocks: Block[]) =>

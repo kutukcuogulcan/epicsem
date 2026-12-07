@@ -28,18 +28,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/editor", label: "Yazılar ve Takvim", icon: "editor" },
       { href: "/campaigns", label: "Autoblog", icon: "campaigns" },
-      { href: "/content", label: "Yayın Hedefleri", icon: "content" },
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords" },
       { href: "/feeds", label: "Beslemeler", icon: "feeds" },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article" },
-    ],
-  },
-  {
-    title: "Yerel",
-    items: [
-      { href: "/local?tab=reviews", label: "Yorum Yanıtları", icon: "reviews" },
-      { href: "/local", label: "GBP Gönderileri", icon: "local" },
-      { href: "/backlinks?mode=citations", label: "İşletme Kayıtları", icon: "listing" },
     ],
   },
   {
@@ -47,8 +38,6 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/backlinks", label: "Backlinkler", icon: "backlinks" },
       { href: "/audit", label: "Site Denetimi", icon: "audit" },
-      { href: "/indexing", label: "URL İndeksleme", icon: "indexing", badge: "YENİ" },
-      { href: "/bing", label: "Bing Webmaster", icon: "bing" },
     ],
   },
   {
@@ -56,7 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/project", label: "Proje Ayarları", icon: "settings" },
       { href: "/clients", label: "Müşteriler", icon: "clients" },
-      { href: "/integrations", label: "Entegrasyonlar", icon: "integrations" },
+      { href: "/integrations", label: "Bağlantılar", icon: "integrations" },
       { href: "/prompts", label: "Claude Code Prompts", icon: "prompts" },
     ],
   },
