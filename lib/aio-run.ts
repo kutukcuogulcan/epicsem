@@ -86,5 +86,5 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
 /** Kelime önerileri: son GEO testindeki konular (projenin kendi soruları). */
 export async function suggestAioKeywords(userId: number, domain: string): Promise<string[]> {
   const geo = await getLatestGeoRunFull(userId, domain).catch(() => null);
-  return [...new Set((geo?.runs ?? []).map((r) => String(r.topic ?? "").trim()).filter((t) => t && t !== "Genel"))].slice(0, 30);
+  return [...new Set((geo?.runs ?? []).map((r) => String(r.topic ?? "").trim().toLocaleLowerCase("tr")).filter((t) => t && t !== "genel"))].slice(0, 30);
 }
