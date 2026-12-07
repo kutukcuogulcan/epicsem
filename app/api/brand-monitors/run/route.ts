@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, listDueImpactTracks, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
@@ -10,6 +10,7 @@ import { configuredEngines } from "@/lib/geo-providers";
 import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
 import { dataForSeoReady, runAio } from "@/lib/aio-run";
+import { aioKeywordLimit } from "@/lib/plans";
 import { parsePromptLine } from "@/lib/prompt-line";
 import type { EngineId } from "@/types";
 
@@ -36,7 +37,7 @@ async function rerun(userId: number, domain: string, fixed?: { text: string; top
   const proj = await getActiveProject(userId, domain).catch(() => null);
   const brand = { ...last.brand, aliases: proj?.aliases ?? [] };
   const competitors = proj?.competitors.length ? proj.competitors : last.competitors;
-  const res = await executeGeoRun(userId, { brand, competitors, prompts: prompts.slice(0, 20), engines });
+  const res = await executeGeoRun(userId, { brand, competitors, prompts: prompts.slice(0, aioKeywordLimit(await getUserPlan(userId))), engines }); // paketteki soru sayısı
   return { domain, prompts: prompts.length, engines: engines.length, demoMode: res.demoMode };
 }
 

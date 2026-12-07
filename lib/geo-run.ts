@@ -29,7 +29,10 @@ export async function executeGeoRun(userId: number, input: GeoRunInput) {
   }
   let allRuns: Awaited<ReturnType<typeof runPromptAcrossEngines>>;
   try {
-    allRuns = (await Promise.all(prompts.map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines, p.topic)))).flat();
+    // 10'arlı gruplar: 150-300 soruluk izleme setinde sağlayıcı hız sınırına takılmasın.
+    allRuns = [];
+    for (let i = 0; i < prompts.length; i += 10)
+      allRuns.push(...(await Promise.all(prompts.slice(i, i + 10).map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines, p.topic)))).flat());
   } catch (e) {
     if (!demoMode) await refundQuota(userId, "engineQueries", planned);
     throw e;

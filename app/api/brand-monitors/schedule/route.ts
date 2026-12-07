@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { getLatestGeoRunFull, listMonitorSchedules, setMonitorSchedule } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listMonitorSchedules, setMonitorSchedule } from "@/lib/db";
+import { aioKeywordLimit } from "@/lib/plans";
 import { getActiveProject } from "@/lib/project-context";
 import { buildGeoReport } from "@/lib/geo-report";
 import { pickTrackedPrompts } from "@/lib/tracked-prompts";
@@ -41,11 +42,12 @@ export async function PUT(req: NextRequest) {
     if (count || (b.active === true && !(await listMonitorSchedules(user.id)).find((x) => x.brandDomain === domain)?.prompts)) prompts = await pick(count ?? TRACKED_PROMPTS);
     // addPrompt: önerilen bir soruyu sabit izleme setine ekle (en fazla 20; aynısı tekrar eklenmez).
     const add = b.addPrompt && typeof b.addPrompt.text === "string" && b.addPrompt.text.trim().length >= 8 ? { text: b.addPrompt.text.trim().slice(0, 300), topic: String(b.addPrompt.topic ?? "Genel").slice(0, 60) } : null;
+    let max = 0;
     if (add && !prompts) {
       // Set henüz seçilmemişse önce en önemli sorular seçilir, öneri onlara eklenir (tek soruluk set kalmasın).
       const cur = (await listMonitorSchedules(user.id)).find((x) => x.brandDomain === domain)?.prompts ?? (await pick(TRACKED_PROMPTS)) ?? [];
       if (cur.some((x) => x.text === add.text)) prompts = cur;
-      else if (cur.length >= 20) return NextResponse.json({ error: "İzleme setinde en fazla 20 soru olabilir." }, { status: 400 });
+      else if (cur.length >= (max = aioKeywordLimit(await getUserPlan(user.id)))) return NextResponse.json({ error: `Paketinde izleme setine en fazla ${max} soru eklenebilir.` }, { status: 400 });
       else prompts = [...cur, add];
     }
     const s = await setMonitorSchedule(user.id, domain, { active: typeof b.active === "boolean" ? b.active : undefined, intervalDays, prompts });
