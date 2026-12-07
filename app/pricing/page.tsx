@@ -3,7 +3,7 @@ import PricingPage from "@/components/marketing/PricingPage";
 
 export const metadata: Metadata = {
   title: "Fiyatlar — Epicsem",
-  description: "Başlangıç 1.490 TL, Pro 3.990 TL, Ajans 9.990 TL / ay. 7 gün ücretsiz dene, kart bilgisi gerekmez.",
+  description: "Başlangıç 1.990 TL, Pro 4.990 TL, Ajans 11.990 TL / ay. 7 gün ücretsiz dene, kart bilgisi gerekmez.",
   alternates: { canonical: "/pricing", languages: { tr: "/pricing", en: "/en/pricing" } },
 };
 

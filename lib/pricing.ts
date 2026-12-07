@@ -8,9 +8,9 @@ export type Lang = "tr" | "en";
 export type PlanKey = "starter" | "pro" | "agency";
 
 export const PRICES: Record<PlanKey, { tr: number; en: number }> = {
-  starter: { tr: 1490, en: 39 },
-  pro: { tr: 3990, en: 99 },
-  agency: { tr: 9990, en: 249 },
+  starter: { tr: 1990, en: 49 },
+  pro: { tr: 4990, en: 129 },
+  agency: { tr: 11990, en: 299 },
 };
 
 /** Para birimiyle yazım: 1.490 TL / $39. */
