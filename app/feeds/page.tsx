@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import ToolPageHeader from "@/components/ToolPageHeader";
+import { WritingTabs } from "@/components/tool/WritingTabs";
 import { Drawer, ErrorBlock, TableSkeleton } from "@/components/ui";
 
 type Kind = "keyword" | "news" | "rss" | "youtube";
@@ -168,6 +169,7 @@ export default function FeedsPage() {
 
   return (
     <div className="space-y-8">
+      <WritingTabs active="feeds" />
       <ToolPageHeader
         breadcrumbLabel="Beslemeler"
         title="Autoblog'un konuları nereden geliyor?"

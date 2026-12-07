@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import UsageMeter from "@/components/UsageMeter";
 import { Drawer, ErrorBlock, PageHeader, TableSkeleton, BTN1, BTN2, CARD } from "@/components/ui";
+import { WritingTabs } from "@/components/tool/WritingTabs";
 import { useProject } from "@/components/ProjectProvider";
 
 type Source = "gap" | "rss" | "keywords" | "feed";
@@ -435,6 +436,7 @@ export default function CampaignsPage() {
 
   return (
     <div className="space-y-6">
+      <WritingTabs active="autoblog" />
       <PageHeader
         title={list.length ? "Autoblog'ların bu hafta ne yazacak?" : "Autoblog"}
         description={

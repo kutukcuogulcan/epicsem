@@ -27,10 +27,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "İçerik",
     items: [
-      { href: "/editor", label: "Yazılar ve Takvim", icon: "editor" },
-      { href: "/campaigns", label: "Autoblog", icon: "campaigns" },
+      { href: "/editor", label: "Yazılar ve Takvim", icon: "editor", also: ["/calendar", "/campaigns", "/feeds"] },
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords" },
-      { href: "/feeds", label: "Beslemeler", icon: "feeds" },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article" },
     ],
   },
@@ -46,7 +44,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/project", label: "Proje Ayarları", icon: "settings" },
       { href: "/clients", label: "Müşteriler", icon: "clients" },
       { href: "/integrations", label: "Bağlantılar", icon: "integrations" },
-      { href: "/prompts", label: "Claude Code Prompts", icon: "prompts" },
     ],
   },
 ];
