@@ -933,14 +933,14 @@ function LinksPanel({ blocks, sourceUrl, activeId, onApply, site, brand, keyword
         </div>
       )}
       <div className="text-xs font-semibold">Bu yazıdan sitene link ver</div>
-      <p className="text-xs leading-relaxed text-ink/60">Öneriler, bu sitenin son <b>Site Taraması</b> ya da sitemap sayfalarından gelir (AI kullanmaz). Metinde geçen ifade bulunursa link o kelimelere eklenir.</p>
+      <p className="text-xs leading-relaxed text-ink/60">Öneriler, bu sitenin son <b>Site Denetimi (bütün site)</b> ya da sitemap sayfalarından gelir (AI kullanmaz). Metinde geçen ifade bulunursa link o kelimelere eklenir.</p>
       <div className="flex gap-2">
         <input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="siteniz.com" className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs outline-none focus:border-accent" />
         <button type="button" onClick={load} className="rounded-lg border border-border px-3 text-xs font-medium text-ink/60">{loading ? "…" : "Getir"}</button>
       </div>
       {pages !== null && pages.length === 0 && (
         <div className="rounded-lg bg-muted/60 p-3 text-xs text-ink/60">
-          Bu site için tarama yok. <Link href="/import" className="font-medium text-accent">Site Taraması</Link> yapınca sayfaları burada önerilir.
+          Bu site için tarama yok. <Link href="/import" className="font-medium text-accent">Bütün site denetimi</Link> yapınca sayfaları burada önerilir.
         </div>
       )}
       <div className="space-y-1.5">

@@ -156,7 +156,7 @@ export default function AssistantPage() {
             </div>
             {sites && sites.length === 0 && (
               <p className="text-xs text-ink/60">
-                Henüz verin yok — önce <Link href="/import" className="font-medium text-accent">Site Taraması</Link> ya da <Link href="/geo" className="font-medium text-accent">GEO testi</Link> çalıştır.
+                Henüz verin yok — önce <Link href="/import" className="font-medium text-accent">Bütün site denetimi</Link> ya da <Link href="/geo" className="font-medium text-accent">GEO testi</Link> çalıştır.
               </p>
             )}
           </div>

@@ -305,7 +305,7 @@ export default function AiFixSuggest({ row }: { row: BulkImportRow }) {
           <div className="mt-2 h-8 animate-pulse rounded bg-muted" />
         ) : conns.length === 0 ? (
           <p className="mt-1.5 text-xs text-ink/60">
-            Önce <a href="/content" className="font-medium text-accent">Content Studio › CMS bağlantıları</a>'ndan bu sitenin WordPress bağlantısını ekleyin (uygulama parolasıyla).
+            Önce <a href="/content" className="font-medium text-accent">Yazılar ve Takvim › Yayın hedefleri</a>'nden bu sitenin WordPress bağlantısını ekleyin (uygulama parolasıyla).
           </p>
         ) : (
           <div className="mt-2 space-y-2">

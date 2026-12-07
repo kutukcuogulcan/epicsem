@@ -676,7 +676,7 @@ export default function KeywordsPage() {
               <div className="border-t border-border px-5 py-6 text-[13px] text-sub">
                 Sitenin sayfaları okunamadı (sitemap.xml yok ya da erişilemiyor).{" "}
                 <Link href="/import" className="font-medium text-accent">
-                  Site Taraması
+                  Bütün site denetimi
                 </Link>{" "}
                 çalıştırırsan harita çıkar.
               </div>
