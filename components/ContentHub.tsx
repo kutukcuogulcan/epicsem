@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useProject } from "@/components/ProjectProvider";
 import { ErrorBlock, TableSkeleton } from "@/components/ui";
 
 interface BrandRow {
@@ -47,12 +48,10 @@ const TYPE_BADGE_CLASS: Record<InputType, string> = {
 };
 
 // Quick-action cards: clicking reveals a single URL field, since that URL *is* the grounding source.
-const CARDS: { type: InputType | "youtube" | "free-tool"; title: string; hint: string; disabled?: boolean }[] = [
+const CARDS: { type: InputType; title: string; hint: string }[] = [
   { type: "news", title: "Haber Temelli Yazı", hint: "Gerçek bir haber URL'si" },
   { type: "comparison", title: "Rakip Karşılaştırması", hint: "Rakip sayfa URL'si" },
   { type: "alternatives", title: "Rakip Alternatifleri", hint: "Rakip sayfa URL'si" },
-  { type: "youtube", title: "YouTube → Blog Yazısı", hint: "Yakında", disabled: true },
-  { type: "free-tool", title: "Ücretsiz Araç Şablonu", hint: "Yakında", disabled: true },
 ];
 
 function CardIcon({ type }: { type: string }) {
@@ -96,13 +95,6 @@ function CardIcon({ type }: { type: string }) {
           <path d="M15 9h-5M10 9l2-2M10 9l2 2" />
         </svg>
       );
-    case "youtube":
-      return (
-        <svg {...common}>
-          <rect x="2.5" y="4.5" width="13" height="9" rx="2" />
-          <path d="M7.5 7.2v3.6l3.5-1.8z" fill="currentColor" stroke="none" />
-        </svg>
-      );
     default:
       return (
         <svg {...common}>
@@ -123,6 +115,11 @@ export default function ContentHub() {
   const [urlValue, setUrlValue] = useState("");
   const [addingType, setAddingType] = useState<InputType | null>(null);
   const [generatingId, setGeneratingId] = useState<number | null>(null);
+  const { project } = useProject();
+  // Aktif proje varsa marka alanları ondan dolar (kullanıcı yine değiştirebilir).
+  useEffect(() => {
+    if (project) setBrand((b) => (b.name || b.domain ? b : { name: project.name, domain: project.domain }));
+  }, [project]);
 
   const hasBrand = Boolean(brand.name && brand.domain);
 
@@ -195,11 +192,10 @@ export default function ContentHub() {
     }
   }
 
-  function onCardClick(type: InputType | "youtube" | "free-tool", disabled?: boolean) {
-    if (disabled) return;
+  function onCardClick(type: InputType) {
     setError(null);
     setUrlValue("");
-    setOpenFormType(openFormType === type ? null : (type as InputType));
+    setOpenFormType(openFormType === type ? null : type);
   }
 
   async function generate(id: number) {
@@ -265,13 +261,13 @@ export default function ContentHub() {
           />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {CARDS.map((c) => (
             <button
               key={c.type}
               type="button"
-              disabled={!hasBrand || c.disabled || addingType === c.type}
-              onClick={() => onCardClick(c.type, c.disabled)}
+              disabled={!hasBrand || addingType === c.type}
+              onClick={() => onCardClick(c.type)}
               className={`text-left rounded-lg border p-2.5 transition-colors ${
                 openFormType === c.type ? "border-accent bg-accent/5" : "border-border hover:bg-muted"
               } disabled:opacity-40 disabled:cursor-not-allowed`}

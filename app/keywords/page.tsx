@@ -79,6 +79,15 @@ export default function KeywordsPage() {
   const [pMsg, setPMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [cmap, setCmap] = useState<{ busy: boolean; err: string | null; rows: MapRow[]; scanned: number } | null>(null);
   const [mf, setMf] = useState<"all" | MapRow["status"]>("all");
+  // Boş açılmasın: projenin GEO konuları (son testten) tek tıkla aranabilsin.
+  const [topics, setTopics] = useState<string[]>([]);
+  useEffect(() => {
+    if (!project) return;
+    fetch("/api/aio")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setTopics([...(d?.keywords ?? []), ...(d?.suggestions ?? [])].slice(0, 10)))
+      .catch(() => {});
+  }, [project?.domain]);
 
   async function runAi() {
     if (!data) return;
@@ -381,6 +390,16 @@ export default function KeywordsPage() {
           {busy ? "Aranıyor…" : "Kelime bul"}
         </button>
       </form>
+      {!data && !busy && topics.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="text-sub">{project?.name} konuları:</span>
+          {topics.map((t) => (
+            <button key={t} type="button" onClick={() => { setSeed(t); run(t); }} className="rounded-full border border-border bg-panel px-2.5 py-1 hover:border-accent/40 hover:text-accent">
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
       {busy && <p className="text-xs text-sub">Google önerileri soru kalıpları ve a–z harfleriyle taranıyor (yaklaşık 60 sorgu, 10–20 saniye)…</p>}
       <ErrorBlock message={error} />
 
