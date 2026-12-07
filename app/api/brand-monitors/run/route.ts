@@ -41,53 +41,67 @@ async function rerun(userId: number, domain: string, fixed?: { text: string; top
   return { domain, prompts: prompts.length, engines: engines.length, demoMode: res.demoMode };
 }
 
+// Aynı anda tek tarama: önceki tarama sürerken gelen cron yeni tarama başlatmaz.
+let sweeping = false;
+
+/** Sırası gelen tüm monitörler + etki ölçümleri. Uzun sürer (büyük soru setinde dakikalar), bu yüzden istekten bağımsız çalışır. */
+async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
+  const results = [];
+  for (const s of due) {
+    try {
+      results.push({ ok: true, ...(await rerun(s.userId, s.brandDomain, s.prompts)) });
+      await markMonitorRun(s.userId, s.brandDomain, null);
+      // Rapor açıldığında "ne değişti, ne yapmalı" hazır olsun: haftalık test başına 1 AI sorgusu. Hata testi bozmaz.
+      const d = await loadReportData(s.userId, s.brandDomain).catch(() => null);
+      if (d && !d.demo) await writeSummary(s.userId, d).catch((e) => console.error(`[brand-monitors/run] özet ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+      // Google AI Özeti kelimeleri de haftalık ölçülsün (kelime yoksa runAio boş döner).
+      if (dataForSeoReady()) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Çalıştırılamadı";
+      console.error(`[brand-monitors/run] ${s.brandDomain}:`, msg);
+      await markMonitorRun(s.userId, s.brandDomain, msg);
+      results.push({ ok: false, domain: s.brandDomain, error: msg });
+    }
+  }
+  // Etki ölçümleri: işi tamamlanmış takipleri 3 gün arayla en fazla 3 kez yeniden ölç.
+  const impacts = [];
+  for (const t of (await listDueImpactTracks().catch(() => [])).slice(0, 10)) {
+    await markImpactAttempt(t.id).catch(() => {}); // hata da olsa sıranın sonuna geçsin
+    try {
+      const p = await getActiveProject(t.userId, t.domain);
+      if (!p) continue;
+      const check = await measureImpact(t.userId, {
+        prompts: t.prompts,
+        engines: t.engines,
+        brand: { name: p.name || t.domain.split(".")[0], domain: t.domain },
+        competitors: (p.competitors ?? []).slice(0, 5).map((c) => ({ name: c.name, domain: rootHost(c.domain) })),
+      });
+      await updateImpactTrack(t.userId, t.id, { checks: [...t.checks, check].slice(-6) });
+      impacts.push({ ok: true, id: t.id });
+    } catch (e) {
+      console.error(`[brand-monitors/run] impact ${t.id}:`, e instanceof Error ? e.message : e);
+      impacts.push({ ok: false, id: t.id });
+    }
+  }
+  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü`);
+}
+
 /**
  * POST /api/brand-monitors/run
- *  - GitHub Actions cron (x-cron-secret): sırası gelen tüm aktif monitörleri çalıştırır.
+ *  - GitHub Actions cron (x-cron-secret): sırası gelen monitörleri arka planda çalıştırmaya başlar, hemen döner.
  *  - Oturumlu kullanıcı { domain }: "Şimdi çalıştır".
  */
 export async function POST(req: NextRequest) {
   const isCron = !!process.env.CRON_SECRET && req.headers.get("x-cron-secret") === process.env.CRON_SECRET;
   if (isCron) {
+    // shortcut: tarama sunucu belleğinde arka planda; sunucu yeniden başlarsa yarım kalan monitör bir sonraki cron'da tekrar sıraya girer.
+    if (sweeping) return NextResponse.json({ started: false, running: true });
     const due = await listDueMonitorSchedules();
-    const results = [];
-    for (const s of due) {
-      try {
-        results.push({ ok: true, ...(await rerun(s.userId, s.brandDomain, s.prompts)) });
-        await markMonitorRun(s.userId, s.brandDomain, null);
-        // Rapor açıldığında "ne değişti, ne yapmalı" hazır olsun: haftalık test başına 1 AI sorgusu. Hata testi bozmaz.
-        const d = await loadReportData(s.userId, s.brandDomain).catch(() => null);
-        if (d && !d.demo) await writeSummary(s.userId, d).catch((e) => console.error(`[brand-monitors/run] özet ${s.brandDomain}:`, e instanceof Error ? e.message : e));
-        // Google AI Özeti kelimeleri de haftalık ölçülsün (kelime yoksa runAio boş döner).
-        if (dataForSeoReady()) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : "Çalıştırılamadı";
-        console.error(`[brand-monitors/run] ${s.brandDomain}:`, msg);
-        await markMonitorRun(s.userId, s.brandDomain, msg);
-        results.push({ ok: false, domain: s.brandDomain, error: msg });
-      }
-    }
-    // Etki ölçümleri: işi tamamlanmış takipleri 3 gün arayla en fazla 3 kez yeniden ölç.
-    const impacts = [];
-    for (const t of (await listDueImpactTracks().catch(() => [])).slice(0, 10)) {
-      await markImpactAttempt(t.id).catch(() => {}); // hata da olsa sıranın sonuna geçsin
-      try {
-        const p = await getActiveProject(t.userId, t.domain);
-        if (!p) continue;
-        const check = await measureImpact(t.userId, {
-          prompts: t.prompts,
-          engines: t.engines,
-          brand: { name: p.name || t.domain.split(".")[0], domain: t.domain },
-          competitors: (p.competitors ?? []).slice(0, 5).map((c) => ({ name: c.name, domain: rootHost(c.domain) })),
-        });
-        await updateImpactTrack(t.userId, t.id, { checks: [...t.checks, check].slice(-6) });
-        impacts.push({ ok: true, id: t.id });
-      } catch (e) {
-        console.error(`[brand-monitors/run] impact ${t.id}:`, e instanceof Error ? e.message : e);
-        impacts.push({ ok: false, id: t.id });
-      }
-    }
-    return NextResponse.json({ checked: due.length, results, impacts });
+    sweeping = true;
+    void sweep(due)
+      .catch((e) => console.error("[brand-monitors/run] tarama:", e))
+      .finally(() => (sweeping = false));
+    return NextResponse.json({ started: true, checked: due.length });
   }
 
   const user = await requireUser();

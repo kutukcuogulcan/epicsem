@@ -12,5 +12,5 @@ if (!res.ok) {
   console.error(`[epicsem-brand-monitors] failed: ${data.error ?? res.statusText}`);
   process.exit(1);
 }
-const failed = (data.results ?? []).filter((r) => !r.ok);
-console.log(`[epicsem-brand-monitors] ${new Date().toISOString()} — ${data.checked} monitor(s) due, ${failed.length} failed`, failed.length ? failed : "");
+// Tarama sunucuda arka planda sürer; sonuç Render loglarında "[brand-monitors/run] tarama bitti" satırında.
+console.log(`[epicsem-brand-monitors] ${new Date().toISOString()} — ${data.running ? "önceki tarama hâlâ sürüyor" : `${data.checked} monitor(s) due, started in background`}`);
