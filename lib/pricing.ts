@@ -1,7 +1,7 @@
 /**
  * Fiyat sayfasının verisi (TR ve EN). Kotalar lib/plans.ts PLAN_LIMITS ile eşleşir.
  * Yıllık ödeme: 2 ay bedava (yıllık = aylık × 10).
- * shortcut: soru ve proje sayısı henüz sistemde sınırlanmıyor, yalnızca aylık AI sorgusu kotası var; ödeme açılınca sınırla.
+ * shortcut: soru sayısı paket bazında sınırlanmıyor (izleme seti proje başına en fazla 20); proje sayısı ve aylık sorgu kotası sınırlı.
  */
 
 export type Lang = "tr" | "en";

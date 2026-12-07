@@ -4,7 +4,7 @@ import { isDemoMode } from "@/lib/geo-providers";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { reserveQuota } from "@/lib/usage-guard";
+import { projectLimitError, reserveQuota } from "@/lib/usage-guard";
 import { createClient, ensureMonitoredPage, getClient, listClients, listKnownSites, updateClient, type Client } from "@/lib/db";
 import { readableZodError } from "@/lib/zod-error";
 
@@ -86,6 +86,8 @@ export async function POST(req: NextRequest) {
       (await cookies()).set(COOKIE, String(existing.id), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
       return NextResponse.json({ active: toProject(existing), existed: true });
     }
+    const limitErr = await projectLimitError(user.id);
+    if (limitErr) return NextResponse.json({ error: limitErr }, { status: 402 });
     const c = await createClient(user.id, { name: p.name, domain: norm(p.domain), competitors: p.competitors.map((x) => ({ name: x.name, domain: norm(x.domain) })) });
     (await cookies()).set(COOKIE, String(c.id), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
     // Rakipsiz açılan projeye rakipleri arka planda yaz (sunucu sürekli çalışıyor; cevabı bekletmez).

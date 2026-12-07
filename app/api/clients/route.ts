@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, deleteClient, listClients } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { projectLimitError } from "@/lib/usage-guard";
 import { readableZodError } from "@/lib/zod-error";
 
 export async function GET() {
@@ -28,6 +29,8 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
   }
+  const limitErr = await projectLimitError(user.id);
+  if (limitErr) return NextResponse.json({ error: limitErr }, { status: 402 });
   const client = await createClient(user.id, parsed);
   return NextResponse.json({ client });
 }

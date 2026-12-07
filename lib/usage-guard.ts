@@ -1,5 +1,5 @@
-import { getUsageCount, getUserPlan, incrementUsage, tryIncrementUsage } from "@/lib/db";
-import { guestPoolLimits, limitsForPlan, type UsageMetric } from "@/lib/plans";
+import { getUsageCount, getUserPlan, incrementUsage, listClients, tryIncrementUsage } from "@/lib/db";
+import { guestPoolLimits, limitsForPlan, planLabel, projectLimit, type UsageMetric } from "@/lib/plans";
 
 /**
  * Thin wrapper around lib/db.ts's usage_counters table — the enforcement half of the
@@ -83,4 +83,12 @@ export function quotaExceededMessage(metric: UsageMetric, quota: QuotaCheck, req
   if (quota.plan === "expired") return "7 günlük ücretsiz deneme süren doldu. Devam etmek için bir paket seç ya da bizimle iletişime geç.";
   if (quota.pool) return `Deneme alanlarının bu ayki ortak ${label} hakkı doldu. Ayın başında (UTC) yenilenir; daha fazlası için bizimle iletişime geç.`;
   return `Aylık kullanım limitine ulaşıldı: ${quota.used}/${quota.limit} ${label} (bu işlem ${requested} daha gerektiriyor). Kota her ayın başında (UTC) sıfırlanır.`;
+}
+
+/** Yeni proje açılabilir mi? Açılamıyorsa kullanıcıya gösterilecek mesaj; açılabiliyorsa null. */
+export async function projectLimitError(userId: number): Promise<string | null> {
+  const plan = await getUserPlan(userId);
+  const max = projectLimit(plan);
+  if ((await listClients(userId)).length < max) return null;
+  return `${planLabel(plan)} paketinde en fazla ${max} proje açılabilir. Daha fazlası için paketini yükselt.`;
 }

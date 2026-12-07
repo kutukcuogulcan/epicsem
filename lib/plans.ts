@@ -78,3 +78,8 @@ export function planLabel(plan: string): string {
 export function aioKeywordLimit(plan: string): number {
   return ({ starter: 50, pro: 150, agency: 300, owner: 1000 } as Record<string, number>)[plan] ?? 20;
 }
+
+/** Paketteki proje (marka/site) sayısı — fiyat sayfasıyla aynı. Deneme ve ücretsiz: 1. */
+export function projectLimit(plan: string): number {
+  return ({ pro: 3, agency: 10, owner: 1e9 } as Record<string, number>)[plan] ?? 1;
+}
