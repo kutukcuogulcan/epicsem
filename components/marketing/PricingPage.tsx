@@ -14,8 +14,8 @@ const T = {
     annual: "Yıllık",
     save: "2 ay bedava",
     perMonth: "/ay",
-    billedYearly: (v: string) => `Yıllık ${v} olarak ödenir`,
-    vat: "Fiyatlara KDV dahil değildir.",
+    billedYearly: (v: string) => `Yıllık ${v} olarak ödenir · +KDV`,
+    billedMonthly: "Aylık ödenir · +KDV",
     cta: "7 gün ücretsiz dene",
     popular: "En çok tercih edilen",
     compare: "Paketleri karşılaştır",
@@ -39,7 +39,7 @@ const T = {
     save: "2 months free",
     perMonth: "/mo",
     billedYearly: (v: string) => `Billed ${v} yearly`,
-    vat: "Prices exclude VAT.",
+    billedMonthly: "Billed monthly",
     cta: "Start 7-day free trial",
     popular: "Most popular",
     compare: "Compare plans",
@@ -102,14 +102,15 @@ export default function PricingPage({ lang }: { lang: Lang }) {
                 <span className="text-4xl font-extrabold tracking-tight tabular-nums">{money(annual ? y.perMonth : m, lang)}</span>
                 <span className="text-sm text-ink/60">{t.perMonth}</span>
               </div>
-              <p className="mt-1 h-5 text-xs text-ink/60">{annual ? t.billedYearly(money(y.total, lang)) : ""}</p>
+              <p className="mt-1 h-5 text-xs text-ink/60">{annual ? t.billedYearly(money(y.total, lang)) : t.billedMonthly}</p>
               <Link
                 href="/onboarding"
                 className={`mt-5 rounded-xl px-4 py-2.5 text-center text-sm font-bold transition-opacity hover:opacity-90 ${p.highlight ? "bg-accent text-white" : "border border-border bg-panel text-ink"}`}
               >
                 {t.cta}
               </Link>
-              <ul className="mt-6 space-y-2.5 text-sm text-ink/75">
+              {p.inherits && <p className="mt-6 text-sm font-semibold text-ink">{p.inherits}</p>}
+              <ul className={`${p.inherits ? "mt-3" : "mt-6"} space-y-2.5 text-sm text-ink/75`}>
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
                     <Check />
@@ -121,7 +122,6 @@ export default function PricingPage({ lang }: { lang: Lang }) {
           );
         })}
       </section>
-      {lang === "tr" && <p className="-mt-14 text-center text-xs text-ink/60">{t.vat}</p>}
 
       <section className="space-y-6">
         <h2 className="text-center text-2xl font-extrabold tracking-tight sm:text-3xl">{t.compare}</h2>

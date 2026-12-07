@@ -23,16 +23,16 @@ export function yearly(monthly: number): { total: number; perMonth: number } {
   return { total: monthly * 10, perMonth: Math.floor((monthly * 10) / 12) };
 }
 
-export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; highlight?: boolean; features: string[] }[]> = {
+export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; highlight?: boolean; inherits?: string; features: string[] }[]> = {
   tr: [
     { key: "starter", name: "Başlangıç", tagline: "Tek marka, AI görünürlüğüne yeni başlayanlar için", features: ["50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler"] },
-    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, features: ["150 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)", "Başlangıç'taki her şey"] },
-    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", features: ["300 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor", "Pro'daki her şey"] },
+    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, inherits: "Başlangıç'taki her şey, artı:", features: ["150 soru, haftalık ölçüm", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)"] },
+    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", inherits: "Pro'daki her şey, artı:", features: ["300 soru, haftalık ölçüm", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor"] },
   ],
   en: [
     { key: "starter", name: "Starter", tagline: "For one brand getting started with AI visibility", features: ["50 questions, measured weekly", "ChatGPT, Claude and Gemini", "1 project", "5 articles a month", "To-do list and dated plan", "Brand perception and objections"] },
-    { key: "pro", name: "Pro", tagline: "For teams managing several brands or product lines", highlight: true, features: ["150 questions, measured weekly", "ChatGPT, Claude and Gemini", "3 projects", "30 articles a month", "Shared reports (PDF, Markdown, link)", "Everything in Starter"] },
-    { key: "agency", name: "Agency", tagline: "For agencies running AI visibility for clients", features: ["300 questions, measured weekly", "ChatGPT, Claude and Gemini", "10 projects", "100 articles a month", "Reports under your agency's name", "Everything in Pro"] },
+    { key: "pro", name: "Pro", tagline: "For teams managing several brands or product lines", highlight: true, inherits: "Everything in Starter, plus:", features: ["150 questions, measured weekly", "3 projects", "30 articles a month", "Shared reports (PDF, Markdown, link)"] },
+    { key: "agency", name: "Agency", tagline: "For agencies running AI visibility for clients", inherits: "Everything in Pro, plus:", features: ["300 questions, measured weekly", "10 projects", "100 articles a month", "Reports under your agency's name"] },
   ],
 };
 
