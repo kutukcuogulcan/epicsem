@@ -38,7 +38,7 @@ export default function UsageMeter({ metric }: { metric: keyof typeof METRIC_LAB
 
   return (
     <p className="text-xs text-ink/60">
-      Bu ay: {m.used}/{m.limit} {METRIC_LABEL[metric]} kullanıldı
+      Bu ay: {m.used}/{m.limit >= 1e9 ? "sınırsız" : m.limit} {METRIC_LABEL[metric]} kullanıldı
       {data.demoMode && <span> (demo modda sayılmaz — gerçek API anahtarı bağlandığında geçerli olur)</span>}
       {pct >= 90 && !data.demoMode && <span className="text-warn-ink"> — limite yaklaşıyorsunuz</span>}
     </p>

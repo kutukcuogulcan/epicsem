@@ -392,7 +392,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </div>
               </div>
             )}
-            {monitor && report?.diff && (
+            {monitor && !!report?.diff?.compared && (
               <div className="mt-3 border-t border-border pt-3 text-sm">
                 <div>
                   {fmtDate(report.prevAt)} testine göre görünürlük %{Math.round(report.diff.visibilityBefore * 100)} → <b>%{Math.round(report.diff.visibilityAfter * 100)}</b>
