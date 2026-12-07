@@ -5,7 +5,7 @@
  * Bir kullanıcıya daha yüksek kota vermek için: UPDATE users SET plan = 'pro' (ya da 'agency') WHERE email = '…'.
  */
 
-export type PlanId = "free" | "pro" | "agency";
+export type PlanId = "free" | "starter" | "pro" | "agency";
 export type PaidPlanId = Exclude<PlanId, "free">;
 
 export interface PlanLimits {
@@ -19,47 +19,21 @@ export interface PlanLimits {
   onboardingSetup: number;
 }
 
+// Fiyat sayfasındaki paketler (lib/pricing.ts): haftalık ölçüm × 3 motor ≈ soru × 13 sorgu/ay + özet, algı, kurulum payı.
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   free: { engineQueries: 300, contentGenerations: 20, promptSuggestions: 30, onboardingSetup: 30 },
-  pro: { engineQueries: 3000, contentGenerations: 150, promptSuggestions: 300, onboardingSetup: 150 },
-  agency: { engineQueries: 15000, contentGenerations: 750, promptSuggestions: 1500, onboardingSetup: 750 },
+  starter: { engineQueries: 1000, contentGenerations: 5, promptSuggestions: 20, onboardingSetup: 10 },
+  pro: { engineQueries: 3000, contentGenerations: 30, promptSuggestions: 60, onboardingSetup: 30 },
+  agency: { engineQueries: 6000, contentGenerations: 100, promptSuggestions: 200, onboardingSetup: 100 },
 };
 
-export interface PlanMeta {
-  id: PlanId;
-  label: string;
-  tagline: string;
-  features: string[];
-}
-
-export const PLAN_META: Record<PlanId, PlanMeta> = {
-  free: {
-    id: "free",
-    label: "Ücretsiz",
-    tagline: "Denemek ve tek marka için",
-    features: ["Tüm araçlar", "Aylık 300 AI motor sorgusu", "Aylık 20 içerik üretimi", "Sınırsız SEO + AXO audit"],
-  },
-  pro: {
-    id: "pro",
-    label: "Pro",
-    tagline: "Büyüyen markalar için",
-    features: ["Ücretsizdeki her şey", "Aylık 3.000 AI motor sorgusu", "Aylık 150 içerik üretimi", "Öncelikli izleme"],
-  },
-  agency: {
-    id: "agency",
-    label: "Ajans",
-    tagline: "Birden çok müşteri yöneten ajanslar için",
-    features: ["Pro'daki her şey", "Aylık 15.000 AI motor sorgusu", "Aylık 750 içerik üretimi", "White-label PDF raporlar"],
-  },
-};
-
-export const PAID_PLANS: PaidPlanId[] = ["pro", "agency"];
+export const PAID_PLANS: PaidPlanId[] = ["starter", "pro", "agency"];
 export const DEFAULT_PLAN: PlanId = "free";
 
 export type UsageMetric = keyof PlanLimits;
 
 export function isPlanId(v: string): v is PlanId {
-  return v === "free" || v === "pro" || v === "agency";
+  return v === "free" || v === "starter" || v === "pro" || v === "agency";
 }
 
 const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9 };
@@ -95,5 +69,5 @@ export function planLabel(plan: string): string {
   if (plan === "guest" || plan === "trial") return "Deneme";
   if (plan === "expired") return "Deneme bitti";
   if (plan === "owner") return "Sahip";
-  return PLAN_META[plan as PlanId]?.label ?? PLAN_META.free.label;
+  return ({ free: "Ücretsiz", starter: "Başlangıç", pro: "Pro", agency: "Ajans" } as Record<string, string>)[plan] ?? "Ücretsiz";
 }

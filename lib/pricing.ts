@@ -1,0 +1,71 @@
+/**
+ * Fiyat sayfasının verisi (TR ve EN). Kotalar lib/plans.ts PLAN_LIMITS ile eşleşir.
+ * Yıllık ödeme: 2 ay bedava (yıllık = aylık × 10).
+ * shortcut: soru ve proje sayısı henüz sistemde sınırlanmıyor, yalnızca aylık AI sorgusu kotası var; ödeme açılınca sınırla.
+ */
+
+export type Lang = "tr" | "en";
+export type PlanKey = "starter" | "pro" | "agency";
+
+export const PRICES: Record<PlanKey, { tr: number; en: number }> = {
+  starter: { tr: 1490, en: 39 },
+  pro: { tr: 3990, en: 99 },
+  agency: { tr: 9990, en: 249 },
+};
+
+/** Para birimiyle yazım: 1.490 TL / $39. */
+export function money(v: number, lang: Lang): string {
+  return lang === "tr" ? `${v.toLocaleString("tr-TR")} TL` : `$${v.toLocaleString("en-US")}`;
+}
+
+/** Yıllık toplam (2 ay bedava) ve aylık karşılığı (aşağı yuvarlı). */
+export function yearly(monthly: number): { total: number; perMonth: number } {
+  return { total: monthly * 10, perMonth: Math.floor((monthly * 10) / 12) };
+}
+
+export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; highlight?: boolean; features: string[] }[]> = {
+  tr: [
+    { key: "starter", name: "Başlangıç", tagline: "Tek marka, AI görünürlüğüne yeni başlayanlar için", features: ["50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler"] },
+    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, features: ["150 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)", "Başlangıç'taki her şey"] },
+    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", features: ["300 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor", "Pro'daki her şey"] },
+  ],
+  en: [
+    { key: "starter", name: "Starter", tagline: "For one brand getting started with AI visibility", features: ["50 questions, measured weekly", "ChatGPT, Claude and Gemini", "1 project", "5 articles a month", "To-do list and dated plan", "Brand perception and objections"] },
+    { key: "pro", name: "Pro", tagline: "For teams managing several brands or product lines", highlight: true, features: ["150 questions, measured weekly", "ChatGPT, Claude and Gemini", "3 projects", "30 articles a month", "Shared reports (PDF, Markdown, link)", "Everything in Starter"] },
+    { key: "agency", name: "Agency", tagline: "For agencies running AI visibility for clients", features: ["300 questions, measured weekly", "ChatGPT, Claude and Gemini", "10 projects", "100 articles a month", "Reports under your agency's name", "Everything in Pro"] },
+  ],
+};
+
+/** Karşılaştırma tablosu: [satır adı, Başlangıç, Pro, Ajans]; true = var, false = yok, metin = değer. */
+export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, string | boolean][]> = {
+  tr: [
+    ["Takip edilen soru", "50", "150", "300"],
+    ["Ölçüm sıklığı", "Haftalık", "Haftalık", "Haftalık"],
+    ["AI motorları", "3", "3", "3"],
+    ["Proje", "1", "3", "10"],
+    ["Yazı (aylık)", "5", "30", "100"],
+    ["Rakip karşılaştırması ve kaynaklar", true, true, true],
+    ["Yapılacaklar listesi, tarihli plan", true, true, true],
+    ["Sayfa düzeltmeleri ve kod asistanı metni", true, true, true],
+    ["Tazelik ve dış kaynak işleri", true, true, true],
+    ["Marka algısı ve çekinceler", true, true, true],
+    ["\"Rakip seni geçti\" uyarısı", true, true, true],
+    ["Paylaşılan rapor", false, true, true],
+    ["Kendi ajans adınla rapor", false, false, true],
+  ],
+  en: [
+    ["Questions tracked", "50", "150", "300"],
+    ["Measurement", "Weekly", "Weekly", "Weekly"],
+    ["AI engines", "3", "3", "3"],
+    ["Projects", "1", "3", "10"],
+    ["Articles (monthly)", "5", "30", "100"],
+    ["Competitor comparison and sources", true, true, true],
+    ["To-do list, dated plan", true, true, true],
+    ["Page fixes and coding-assistant prompts", true, true, true],
+    ["Freshness and third-party source tasks", true, true, true],
+    ["Brand perception and objections", true, true, true],
+    ["\"A competitor overtook you\" alerts", true, true, true],
+    ["Shared reports", false, true, true],
+    ["Reports under your agency's name", false, false, true],
+  ],
+};

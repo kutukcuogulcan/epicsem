@@ -18,10 +18,10 @@ export default async function Nav() {
   // Ana sayfanın İngilizce sürümü /en: menü de İngilizce; dil düğmesi yalnızca iki ana sayfa arasında.
   const path = (await headers()).get("x-pathname") ?? "";
   const en = path === "/en" || path.startsWith("/en/");
-  const home = path === "/" || en;
+  const home = path === "/" || path === "/en" || path === "/pricing" || path === "/en/pricing";
   const L = en
-    ? { products: "Products", all: "Explore all tools", panel: "Dashboard", free: "Free AI check", how: "How it works", note: "7-day free trial · no credit card", login: "Log in", go: "Dashboard" }
-    : { products: "Ürünler", all: "Tüm araçları keşfet", panel: "Panel", free: "Ücretsiz AI testi", how: "Nasıl çalışır", note: "7 gün ücretsiz · kart bilgisi gerekmez", login: "Giriş yap", go: "Panele git" };
+    ? { pricing: "Pricing", products: "Products", all: "Explore all tools", panel: "Dashboard", free: "Free AI check", how: "How it works", note: "7-day free trial · no credit card", login: "Log in", go: "Dashboard" }
+    : { pricing: "Fiyatlar", products: "Ürünler", all: "Tüm araçları keşfet", panel: "Panel", free: "Ücretsiz AI testi", how: "Nasıl çalışır", note: "7 gün ücretsiz · kart bilgisi gerekmez", login: "Giriş yap", go: "Panele git" };
 
   return (
     <header className="border-b border-border bg-panel/80 backdrop-blur sticky top-0 z-20">
@@ -82,11 +82,12 @@ export default async function Nav() {
           <Link href="/dashboard" className="hover:text-accent transition-colors">{L.panel}</Link>
           <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
           <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
+          <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>
 
         <div className="flex items-center gap-4 shrink-0">
           {home && (
-            <Link href={en ? "/" : "/en"} hrefLang={en ? "tr" : "en"} className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-ink/70 hover:text-accent" aria-label={en ? "Türkçe sürüm" : "English version"}>
+            <Link href={path.endsWith("pricing") ? (en ? "/pricing" : "/en/pricing") : en ? "/" : "/en"} hrefLang={en ? "tr" : "en"} className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-ink/70 hover:text-accent" aria-label={en ? "Türkçe sürüm" : "English version"}>
               {en ? "TR" : "EN"}
             </Link>
           )}

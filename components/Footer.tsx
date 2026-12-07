@@ -24,6 +24,7 @@ export default async function Footer() {
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{en ? "Pricing" : "Fiyatlar"}</Link>
           <Link href="/audit" className="hover:text-accent transition-colors">Audit</Link>
           <Link href="/geo" className="hover:text-accent transition-colors">GEO/AEO</Link>
           <Link href="/ai-tracker/chatgpt" className="hover:text-accent transition-colors">{en ? "ChatGPT tracking" : "ChatGPT takibi"}</Link>
