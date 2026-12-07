@@ -36,7 +36,7 @@ export default function GeoHealthStrip({ runs, brand, competitors, onTab }: { ru
       tab: "perception",
       label: "Marka algısı",
       value: neg.length ? `${neg.length} olumsuz ifade` : top ? `“${top.term}”` : "Belirgin ifade yok",
-      hint: neg.length ? `ör. “${neg[0].term}”` : me?.mentions ? `${me.mentions} cevapta anıldın` : "Cevaplarda anılmadın",
+      hint: neg.length ? `ör. “${neg[0].term}”` : top ? `AI'ın seni en sık anlattığı ifade · ${me?.mentions ?? 0} cevap` : me?.mentions ? `${me.mentions} cevapta anıldın` : "Cevaplarda anılmadın",
       warn: neg.length > 0,
     },
     {
