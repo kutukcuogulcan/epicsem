@@ -8,8 +8,10 @@ import type {
   UrlStat,
   UrlType,
 } from "@/types";
-import { setEngineError } from "./db";
 import { PROVIDERS, isDemoMode } from "./geo-providers";
+
+/** Motorun son canlı çağrı sonucu (null = başarılı); geo-run kalıcı yazar. Bu dosya istemciye de girdiği için db import edilmez. */
+export const lastEngineError = new Map<EngineId, string | null>();
 import { simulateResponse } from "./geo-demo";
 import { analyzeResponse, extractCitations } from "./geo-analyze";
 import { brandSentiment } from "./brand-perception";
@@ -71,9 +73,9 @@ export async function runPromptAcrossEngines(
           sources = res.sources ?? [];
           queries = res.queries ?? [];
           retrieved = (res.retrieved ?? []).filter((u) => /^https?:\/\//i.test(u)).slice(0, 40);
-          void setEngineError(engineId, null).catch(() => undefined);
+          lastEngineError.set(engineId, null);
         } catch (err) {
-          void setEngineError(engineId, err instanceof Error ? err.message : String(err)).catch(() => undefined);
+          lastEngineError.set(engineId, err instanceof Error ? err.message : String(err));
           // Canlı çağrı başarısızsa bu motor-prompt sonucu atlanır (sahte veri yazılmaz).
           console.error(`[geo] ${engineId} çağrısı başarısız:`, err instanceof Error ? err.message : err);
           return null;

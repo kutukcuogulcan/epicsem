@@ -1,7 +1,7 @@
 import type { EngineId } from "@/types";
-import { computeShareOfVoice, computeSourceDistribution, computeUrlStats, runPromptAcrossEngines, summarizeByTopic, summarizeVisibility } from "@/lib/geo-engine";
+import { computeShareOfVoice, computeSourceDistribution, computeUrlStats, lastEngineError, runPromptAcrossEngines, summarizeByTopic, summarizeVisibility } from "@/lib/geo-engine";
 import { isDemoMode, configuredEngines } from "@/lib/geo-providers";
-import { saveGeoRun } from "@/lib/db";
+import { saveGeoRun, setEngineError } from "@/lib/db";
 import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 export interface GeoRunInput {
@@ -37,6 +37,7 @@ export async function executeGeoRun(userId: number, input: GeoRunInput) {
     if (!demoMode) await refundQuota(userId, "engineQueries", planned);
     throw e;
   }
+  for (const [e, msg] of lastEngineError) await setEngineError(e, msg).catch(() => undefined);
   if (!demoMode) await refundQuota(userId, "engineQueries", planned - allRuns.length); // sadece gerçekten cevap gelen sorgular sayılır
 
   const allBrands = [brand, ...competitors];
