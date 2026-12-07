@@ -9,7 +9,10 @@ interface Usage {
   demoMode: boolean;
   trialEndsAt?: string | null;
   engineQueries: { used: number; limit: number };
+  engineErrors?: { engine: string; message: string; at: string }[];
 }
+
+const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity" };
 
 /** Thin bar above every app page: current plan + this month's engine usage + upgrade. */
 export default function AppTopBar() {
@@ -50,6 +53,11 @@ export default function AppTopBar() {
   return (
     <div className="hidden md:flex h-14 items-center justify-end gap-4 border-b border-border bg-panel px-6">
       {u.demoMode && <span className="badge badge-warning">Demo modu</span>}
+      {u.engineErrors?.map((e) => (
+        <span key={e.engine} role="alert" title={`${e.message} (${new Date(e.at).toLocaleString("tr-TR")})`} className="rounded-md bg-danger/10 px-2 py-1 text-xs font-medium text-danger-ink">
+          {ENGINE_NAME[e.engine] ?? e.engine} ölçülmüyor: {/kredi/i.test(e.message) ? "kredi bitti" : /anahtar/i.test(e.message) ? "anahtar geçersiz" : "hata"}
+        </span>
+      ))}
       {u.trialEndsAt && (() => {
         const days = Math.ceil((new Date(u.trialEndsAt).getTime() - Date.now()) / 864e5);
         return (

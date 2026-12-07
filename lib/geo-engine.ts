@@ -8,6 +8,7 @@ import type {
   UrlStat,
   UrlType,
 } from "@/types";
+import { setEngineError } from "./db";
 import { PROVIDERS, isDemoMode } from "./geo-providers";
 import { simulateResponse } from "./geo-demo";
 import { analyzeResponse, extractCitations } from "./geo-analyze";
@@ -70,7 +71,9 @@ export async function runPromptAcrossEngines(
           sources = res.sources ?? [];
           queries = res.queries ?? [];
           retrieved = (res.retrieved ?? []).filter((u) => /^https?:\/\//i.test(u)).slice(0, 40);
+          void setEngineError(engineId, null).catch(() => undefined);
         } catch (err) {
+          void setEngineError(engineId, err instanceof Error ? err.message : String(err)).catch(() => undefined);
           // Canlı çağrı başarısızsa bu motor-prompt sonucu atlanır (sahte veri yazılmaz).
           console.error(`[geo] ${engineId} çağrısı başarısız:`, err instanceof Error ? err.message : err);
           return null;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { getUsageCount, getUserCreatedAt, getUserPlan } from "@/lib/db";
+import { getUsageCount, getUserCreatedAt, getUserPlan, listEngineErrors } from "@/lib/db";
 import { guestPoolLimits, limitsForPlan, planLabel, TRIAL_DAYS, TRIAL_EPOCH } from "@/lib/plans";
 import { guestPoolUserId } from "@/lib/auth";
 import { isDemoMode } from "@/lib/geo-providers";
@@ -28,6 +28,8 @@ export async function GET() {
     trialEndsAt,
     planLabel: planLabel(plan),
     demoMode: isDemoMode(),
+    // Platform anahtarlarının hatası (kredi bitti vb.) yalnızca sahibe gösterilir; düzeltebilecek tek kişi o.
+    engineErrors: plan === "owner" ? await listEngineErrors().catch(() => []) : [],
     engineQueries: { used: engineUsed, limit: limits.engineQueries },
     contentGenerations: { used: contentUsed, limit: limits.contentGenerations },
     promptSuggestions: { used: suggestUsed, limit: limits.promptSuggestions },

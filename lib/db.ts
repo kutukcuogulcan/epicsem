@@ -3493,3 +3493,16 @@ export async function listAioResults<T>(userId: number, domain: string): Promise
   }
   return [...out.values()];
 }
+
+/** Motorun son canlı çağrı hatası (kredi bitti, anahtar geçersiz…): sahip üst çubukta görsün. null = son çağrı başarılı. */
+export async function setEngineError(engine: string, message: string | null): Promise<void> {
+  await ensureSchema();
+  if (message) await exec(`INSERT INTO _meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, [`engine_error:${engine}`, JSON.stringify({ message, at: new Date().toISOString() })]);
+  else await exec(`DELETE FROM _meta WHERE k = $1`, [`engine_error:${engine}`]);
+}
+
+export async function listEngineErrors(): Promise<{ engine: string; message: string; at: string }[]> {
+  await ensureSchema();
+  const rows = await many<{ k: string; v: string }>(`SELECT k, v FROM _meta WHERE k LIKE 'engine_error:%'`);
+  return rows.map((r) => ({ engine: r.k.slice(13), ...JSON.parse(r.v) }));
+}
