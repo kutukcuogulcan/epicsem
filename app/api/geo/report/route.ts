@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getGeoOpportunities, listActionItems } from "@/lib/db";
 import { loadReportData } from "@/lib/geo-report-data";
+import { aioReport } from "@/lib/aio-run";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 
 /** Rapora giren açık sayfa / site / dış kaynak işleri (otomatik kontrol). */
@@ -18,5 +19,5 @@ export async function GET() {
   const d = await loadReportData(user.id);
   if (!d) return NextResponse.json({ report: null });
   const summary = await getGeoOpportunities<GeoSummary>(user.id, d.domain, summaryKey(d.createdAt)).catch(() => null);
-  return NextResponse.json({ ...d, summary, siteItems: await siteItemsOf(user.id, d.domain) });
+  return NextResponse.json({ ...d, summary, siteItems: await siteItemsOf(user.id, d.domain), aio: await aioReport(user.id, d.domain) });
 }

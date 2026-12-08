@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGeoOpportunities, getShareLink, listActionItems } from "@/lib/db";
 import { loadReportData } from "@/lib/geo-report-data";
+import { aioReport } from "@/lib/aio-run";
 import { loadMonthlyData } from "@/lib/monthly-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
@@ -25,5 +26,5 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
     .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key))
     .slice(0, 12)
     .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
-  return NextResponse.json({ ...rest, summary, siteItems, sharedUntil: link.expiresAt });
+  return NextResponse.json({ ...rest, summary, siteItems, aio: await aioReport(link.userId, d.domain), sharedUntil: link.expiresAt });
 }

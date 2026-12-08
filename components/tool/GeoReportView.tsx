@@ -10,6 +10,7 @@ import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader
 import { writeGapHref } from "@/lib/geo-loss";
 import { useAgencyName } from "@/lib/use-agency-name";
 import type { GeoSummary } from "@/lib/geo-summary";
+import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
 
@@ -24,7 +25,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; sharedUntil?: string } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
 
@@ -63,7 +64,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
               className={BTN2}
               title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
               onClick={() => {
-                const md = reportMarkdown({ brand: d.brand ?? "", createdAt: d.createdAt!, report: r, summary: d.summary, siteItems: d.siteItems });
+                const md = reportMarkdown({ brand: d.brand ?? "", createdAt: d.createdAt!, report: r, summary: d.summary, siteItems: d.siteItems, aio: d.aio });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
                 a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-ai-gorunurluk-${d.createdAt!.slice(0, 10)}.md`;
@@ -122,6 +123,39 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
               </ul>
             </div>
           )}
+        </Card>
+      )}
+
+      {d.aio && (
+        <Card>
+          <CardHeader
+            title="Google AI özeti"
+            subtitle={`${d.aio.summary.keywords} kelimenin %${Math.round(d.aio.summary.aioShare * 100)}'inde Google'ın AI özeti çıkıyor; bunların %${Math.round(d.aio.summary.citedShare * 100)}'inde siten kaynak gösteriliyor.`}
+          />
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[520px] text-sm">
+              <thead className="text-left text-xs text-sub">
+                <tr>
+                  <th className="py-1.5 font-medium">Kelime</th>
+                  <th className="font-medium">AI özeti</th>
+                  <th className="font-medium">Kaynak sıran</th>
+                  <th className="font-medium">Rakip kaynaklar</th>
+                  <th className="text-right font-medium">Google sıran</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.aio.rows.map((x) => (
+                  <tr key={x.keyword} className="border-t border-border">
+                    <td className="py-1.5 pr-3 text-ink">{x.keyword}</td>
+                    <td className="pr-3">{x.hasAio ? "Var" : <span className="text-sub">Yok</span>}</td>
+                    <td className="pr-3 tabular-nums">{x.ownRef != null ? `${x.ownRef}. kaynak` : x.hasAio ? <span className="text-danger-ink">Değilsin</span> : "—"}</td>
+                    <td className="pr-3 text-xs text-sub">{x.rivalRefs.join(", ") || "—"}</td>
+                    <td className="text-right tabular-nums">{x.ownRank ?? "20+"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
 

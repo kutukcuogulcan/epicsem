@@ -10,6 +10,7 @@ export function reportMarkdown(d: {
   report: GeoReport;
   summary?: GeoSummary | null;
   siteItems?: { title: string; why: string; impact: string }[];
+  aio?: { summary: { keywords: number; aioShare: number; citedShare: number; topSources: { domain: string; count: number }[] }; rows: { keyword: string; hasAio: boolean; ownRef: number | null; ownRank: number | null; rivalRefs: string[] }[] } | null;
 }): string {
   const r = d.report;
   const pct = (x: number) => `%${Math.round(x * 100)}`;
@@ -25,6 +26,11 @@ export function reportMarkdown(d: {
     if (s.cause) L.push(``, s.cause);
     if (s.actions.length) L.push(``, `### Öncelikli işler`, ``, ...s.actions.map((a, i) => `${i + 1}. ${a.action} _(etki: ${a.impact}, efor: ${a.effort})_ — ${a.why}`));
     if (s.articles?.length) L.push(``, `### Yazılacak yazılar`, ``, ...s.articles.map((a) => `- **${a.title}** — cevapladığı sorular: ${a.questions.join(" · ")}`));
+  }
+  if (d.aio) {
+    const a = d.aio;
+    L.push(``, `## Google AI özeti`, ``, `${a.summary.keywords} kelimenin ${pct(a.summary.aioShare)}'inde AI özeti çıkıyor; bunların ${pct(a.summary.citedShare)}'inde siten kaynak.`, ``, `| Kelime | AI özeti | Kaynak sıran | Rakip kaynaklar | Google sıran |`, `|---|---|---|---|---|`);
+    for (const x of a.rows) L.push(`| ${x.keyword} | ${x.hasAio ? "var" : "yok"} | ${x.ownRef ?? (x.hasAio ? "değilsin" : "—")} | ${x.rivalRefs.join(", ") || "—"} | ${x.ownRank ?? "20+"} |`);
   }
   if (d.siteItems?.length) L.push(``, `## Sayfa, site ve dış kaynak işleri`, ``, ...d.siteItems.map((x) => `- ${x.title} _(etki: ${x.impact})_ — ${x.why}`));
   if (r.brands.length) {

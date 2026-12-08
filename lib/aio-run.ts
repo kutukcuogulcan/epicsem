@@ -1,6 +1,6 @@
-import { getAioCache, getLatestGeoRunFull, listActionItems, saveAioResult, setActionStatus, setAioCache, upsertActionItems } from "@/lib/db";
+import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { aioActionItem, analyzeSerp, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 /** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
@@ -95,4 +95,13 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
 export async function suggestAioKeywords(userId: number, domain: string): Promise<string[]> {
   const geo = await getLatestGeoRunFull(userId, domain).catch(() => null);
   return [...new Set((geo?.runs ?? []).map((r) => String(r.topic ?? "").trim().toLocaleLowerCase("tr")).filter((t) => t && t !== "genel"))].slice(0, 30);
+}
+
+export type AioReport = { summary: ReturnType<typeof summarizeAio>; rows: Pick<AioResult, "keyword" | "hasAio" | "mentioned" | "ownRef" | "ownRank" | "rivalRefs">[] };
+
+/** Rapora giren Google AI Özeti bölümü (son ölçüm); ölçüm yoksa null. */
+export async function aioReport(userId: number, domain: string): Promise<AioReport | null> {
+  const latest = (await listAioResults<AioResult>(userId, domain).catch(() => [])).map((x) => x.latest);
+  if (!latest.length) return null;
+  return { summary: summarizeAio(latest), rows: latest.map(({ keyword, hasAio, mentioned, ownRef, ownRank, rivalRefs }) => ({ keyword, hasAio, mentioned, ownRef, ownRank, rivalRefs })) };
 }
