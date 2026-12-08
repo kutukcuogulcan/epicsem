@@ -3539,3 +3539,13 @@ export async function takeResetToken(tokenHash: string): Promise<{ userId: numbe
   const row = await one<{ v: string }>(`DELETE FROM _meta WHERE k = $1 RETURNING v`, [`reset:${tokenHash}`]);
   return row ? JSON.parse(row.v) : null;
 }
+
+/** Misafir kayıt olunca aynı hesap kayıtlı hesaba döner: proje, test ve kullanım aynen kalır; deneme süresi (created_at) sıfırlanmaz. */
+export async function claimGuestUser(guestId: number, email: string, passwordHash: string, name: string | null): Promise<UserRow | null> {
+  await ensureSchema();
+  const row = await one<any>(
+    `UPDATE users SET email = $1, password_hash = $2, name = $3, plan = 'free' WHERE id = $4 AND email LIKE '%@guest.epicsem.local' RETURNING *`,
+    [email, passwordHash, name, guestId]
+  );
+  return row ? rowToUser(row) : null;
+}

@@ -11,6 +11,7 @@ import {
   saveResetToken,
   takeResetToken,
   setUserPassword,
+  claimGuestUser,
 } from "@/lib/db";
 import { GUEST_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
 
@@ -86,6 +87,11 @@ export async function signup(email: string, password: string, name?: string): Pr
   const existing = await findUserByEmail(normalized);
   if (existing) throw new Error("Bu e-posta zaten kayıtlı");
   const passwordHash = hashPassword(password);
+  // Bu tarayıcıda misafir olarak kurulan proje ve testler kayıtla birlikte hesaba geçer.
+  const guest = (await cookies()).get(GUEST_COOKIE)?.value;
+  const guestUser = guest && /^[a-f0-9]{32}$/.test(guest) ? await findUserByEmail(guestEmail(guest)) : null;
+  const claimed = guestUser ? await claimGuestUser(guestUser.id, normalized, passwordHash, name?.trim() || null) : null;
+  if (claimed) return { id: claimed.id, email: claimed.email, name: claimed.name };
   const user = await dbCreateUser(normalized, passwordHash, name?.trim() || null);
   return { id: user.id, email: user.email, name: user.name };
 }
