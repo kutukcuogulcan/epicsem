@@ -31,6 +31,36 @@ const ROWS: { key: keyof Pick<Usage, "engineQueries" | "contentGenerations" | "p
 const tone = (p: number) => (p >= 90 ? "bg-danger" : p >= 70 ? "bg-warn" : "bg-accent");
 
 /** Kullanım: plan, aylık kotalar, ne neyi harcar, ne zaman sıfırlanır. Ödeme yok; plan elle değiştirilir. */
+/** KVKK: müşteri hesabını ve bütün verisini kendisi silebilir (e-postasını yazarak onaylar). */
+function DeleteAccount() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState("");
+  const [state, setState] = useState<{ busy?: boolean; error?: string }>({});
+  useEffect(() => {
+    fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)).then((d) => setEmail(d?.user?.email ?? null)).catch(() => {});
+  }, []);
+  if (!email || email.endsWith("@guest.epicsem.local")) return null;
+  async function del() {
+    setState({ busy: true });
+    const r = await fetch("/api/auth/me", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return setState({ error: d.error ?? "Silinemedi" });
+    window.location.href = "/";
+  }
+  return (
+    <Card>
+      <CardHeader title="Hesabı sil" subtitle="Hesabın, projelerin, testlerin, yazıların ve bağlantıların kalıcı olarak silinir. Geri alınamaz." />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={email} aria-label="Onay için e-posta adresin" className="h-9 min-w-0 flex-1 rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]" />
+        <button type="button" onClick={del} disabled={state.busy || confirm.trim().toLowerCase() !== email.toLowerCase()} className="h-9 rounded-[10px] border border-danger/40 px-3 text-sm font-medium text-danger-ink hover:bg-danger/10 disabled:opacity-40">
+          {state.busy ? "Siliniyor…" : "Hesabımı kalıcı sil"}
+        </button>
+      </div>
+      {state.error && <p role="alert" className="mt-2 text-sm text-danger-ink">{state.error}</p>}
+    </Card>
+  );
+}
+
 export default function UsagePage() {
   const [u, setU] = useState<Usage | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -113,6 +143,8 @@ export default function UsagePage() {
           })}
         </ul>
       </Card>
+
+      <DeleteAccount />
     </div>
   );
 }

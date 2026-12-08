@@ -37,6 +37,13 @@ export default function AdminPage() {
     setMsg({ id: u.id, text: `Kopyalandı, 48 saat geçerli: ${d.url}` });
   }
 
+  async function remove(u: U) {
+    if (!window.confirm(`${u.email} hesabı ve bütün verisi kalıcı silinsin mi? Geri alınamaz.`)) return;
+    const r = await fetch("/api/admin/users", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: u.id }) });
+    if (!r.ok) return setMsg({ id: u.id, text: "Silinemedi" });
+    load();
+  }
+
   if (err) return <ErrorBlock message={err} />;
   if (!users) return <PageSkeleton />;
   const list = users.filter((u) => !q.trim() || u.email.includes(q.trim().toLowerCase()));
@@ -83,6 +90,9 @@ export default function AdminPage() {
                     <td className="text-right">
                       <button type="button" onClick={() => resetLink(u)} className={`${BTN2} h-8 text-xs`}>
                         Şifre sıfırlama linki
+                      </button>
+                      <button type="button" onClick={() => remove(u)} className="ml-2 text-xs text-danger-ink hover:underline">
+                        Sil
                       </button>
                     </td>
                   </tr>

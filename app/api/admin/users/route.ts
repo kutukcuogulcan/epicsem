@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPasswordResetPath, requireUser } from "@/lib/auth";
-import { getUserPlan, listUsersForAdmin, setUserPlan } from "@/lib/db";
+import { deleteUserData, getUserPlan, listUsersForAdmin, setUserPlan } from "@/lib/db";
 import { isPlanId } from "@/lib/plans";
 
 /** Yalnızca sahip hesabı. */
@@ -31,4 +31,14 @@ export async function POST(req: NextRequest) {
   const userId = Number((await req.json().catch(() => ({}))).userId);
   if (!Number.isInteger(userId)) return NextResponse.json({ error: "Geçersiz kullanıcı" }, { status: 400 });
   return NextResponse.json({ url: `${req.nextUrl.origin}${await createPasswordResetPath(userId)}` });
+}
+
+/** DELETE { userId }: hesabı ve bütün verisini kalıcı siler (müşteri talebi ya da test hesabı). */
+export async function DELETE(req: NextRequest) {
+  const me = await owner();
+  if (!me) return NextResponse.json({ error: "Yetkin yok" }, { status: 403 });
+  const userId = Number((await req.json().catch(() => ({}))).userId);
+  if (!Number.isInteger(userId) || userId === me.id) return NextResponse.json({ error: "Geçersiz kullanıcı" }, { status: 400 });
+  await deleteUserData(userId);
+  return NextResponse.json({ ok: true });
 }

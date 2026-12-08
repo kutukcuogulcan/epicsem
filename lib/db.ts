@@ -3549,3 +3549,21 @@ export async function claimGuestUser(guestId: number, email: string, passwordHas
   );
   return row ? rowToUser(row) : null;
 }
+
+/**
+ * Hesabı ve ona bağlı bütün veriyi kalıcı siler (gizlilik sayfasındaki söz). user_id taşıyan her tablo şemadan bulunur,
+ * yeni tablo eklendiğinde de kapsanır; yabancı anahtar sırası için birkaç tur denenir.
+ */
+export async function deleteUserData(userId: number): Promise<void> {
+  await ensureSchema();
+  await exec(`DELETE FROM monitor_checks WHERE monitored_page_id IN (SELECT id FROM monitored_pages WHERE user_id = $1)`, [userId]);
+  await exec(`DELETE FROM alerts WHERE monitored_page_id IN (SELECT id FROM monitored_pages WHERE user_id = $1)`, [userId]);
+  let tables = (await many<{ table_name: string }>(`SELECT DISTINCT table_name FROM information_schema.columns WHERE table_schema = current_schema() AND column_name = 'user_id' AND table_name <> 'users'`, [])).map((r) => r.table_name);
+  for (let pass = 0; pass < 5 && tables.length; pass++) {
+    const failed: string[] = [];
+    for (const t of tables) await exec(`DELETE FROM "${t.replace(/"/g, "")}" WHERE user_id = $1`, [userId]).catch(() => failed.push(t));
+    tables = failed;
+  }
+  if (tables.length) throw new Error(`Silinemeyen tablolar: ${tables.join(", ")}`);
+  await exec(`DELETE FROM users WHERE id = $1`, [userId]);
+}

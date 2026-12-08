@@ -66,9 +66,9 @@ const SECTIONS = [
     title: "5. Veri saklama süresi",
     body: (
       <p>
-        Verileriniz hesabınız aktif olduğu sürece saklanır. Hesabınızın silinmesini talep ederseniz, hesabınıza
-        bağlı tüm veriler (denetim geçmişi, kaydedilen müşteriler, CMS bağlantıları) makul bir süre içinde kalıcı
-        olarak silinir.
+        Verileriniz hesabınız aktif olduğu sürece saklanır. Hesabınızı Kullanım sayfasındaki &quot;Hesabı sil&quot;
+        bölümünden kendiniz silebilir ya da bizden talep edebilirsiniz; silme anında hesabınıza bağlı tüm veriler
+        (projeler, testler, denetim geçmişi, yazılar, kaydedilen müşteriler, bağlantılar) kalıcı olarak silinir.
       </p>
     ),
   },
