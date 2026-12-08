@@ -76,29 +76,39 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const monitor = domain ? monitors.find((m) => norm(m.brandDomain) === domain) ?? null : null;
   const schedule = monitor ? schedules.find((s) => norm(s.brandDomain) === norm(monitor.brandDomain)) ?? null : null;
   const selectedBrand = brand ? geoBrands.find((b) => b.brandDomain === brand) : domain ? geoBrands.find((b) => b.brandDomain === domain) : undefined;
-  const overviewRuns = selectedBrand ? await listGeoRunsForOverview(user.id, selectedBrand.brandDomain, 90) : [];
-  // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
-  const audit = domain ? await getLatestAuditForHost(user.id, domain).catch(() => null) : null;
+  // Birbirinden bağımsız okumalar paralel; izlenen markaların raporu bir kez yüklenir (aktif proje de onların içinde).
+  const reportOf = new Map<string, ReturnType<typeof loadReportData>>();
+  const loadReport = (d: string) => {
+    if (!reportOf.has(d)) reportOf.set(d, loadReportData(user.id, d).catch(() => null));
+    return reportOf.get(d)!;
+  };
+  const [overviewRuns, audit, alerts, report] = await Promise.all([
+    selectedBrand ? listGeoRunsForOverview(user.id, selectedBrand.brandDomain, 90) : Promise.resolve([]),
+    // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
+    domain ? getLatestAuditForHost(user.id, domain).catch(() => null) : Promise.resolve(null),
+    listAlerts(user.id).catch(() => []),
+    // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
+    monitor ? loadReport(monitor.brandDomain) : Promise.resolve(null),
+  ]);
   // Sayfa İzleme uyarıları yalnızca bu projenin sayfalarından (tıklayınca açılan liste de öyle).
-  const projAlerts = (await listAlerts(user.id).catch(() => [])).filter((x) => inProject(x, domain)).length;
+  const projAlerts = alerts.filter((x) => inProject(x, domain)).length;
   const lastReal = [...overviewRuns].reverse().find((r) => !r.demoMode);
-  // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
-  const report = monitor ? await loadReportData(user.id, monitor.brandDomain).catch(() => null) : null;
   // Soru uyarıları: son test bir öncekine göre; "Öncelikli" etiketli sorularda küçük kayıp da sayılır.
   const priority = new Set(Object.entries((settings as { promptTags?: Record<string, string[]> }).promptTags ?? {}).filter(([, t]) => t.includes(PRIORITY_TAG)).map(([q]) => q));
   const qAlerts = report?.diff && !report.demo ? promptAlerts(report.diff, priority) : [];
   const overtakes = report?.diff && !report.demo ? rivalOvertakes(report.diff) : [];
-  // İzlenen bütün markalarda belirgin görünürlük düşüşü (son test bir öncekine göre); proje sayısı kadar sorgu.
-  const drops = (
-    await Promise.all(
+  // İzlenen bütün markalarda belirgin görünürlük düşüşü (son test bir öncekine göre).
+  const [dropsAll, weekly] = await Promise.all([
+    Promise.all(
       schedules.filter((x) => x.active).map(async (x) => {
-        const r = await loadReportData(user.id, x.brandDomain).catch(() => null);
+        const r = await loadReport(x.brandDomain);
         const drop = r?.diff && !r.demo ? notableDrop(r.diff) : null;
         return drop && r ? { domain: r.domain, brand: r.brand, at: r.createdAt, ...drop } : null;
       })
-    )
-  ).filter((x) => x !== null);
-  const weekly = report ? await getGeoOpportunities<GeoSummary>(user.id, report.domain, summaryKey(report.createdAt)).catch(() => null) : null;
+    ),
+    report ? getGeoOpportunities<GeoSummary>(user.id, report.domain, summaryKey(report.createdAt)).catch(() => null) : Promise.resolve(null),
+  ]);
+  const drops = dropsAll.filter((x) => x !== null);
   const ownVis = lastReal?.summaries.find((s) => norm(s.domain) === domain)?.visibility ?? null;
 
   const settingsFilled = ["description", "audience", "products"].filter((k) => String((settings as Record<string, unknown>)[k] ?? "").trim()).length >= 2;
