@@ -42,15 +42,7 @@ export async function runPageSpeed(url: string, opts: { strategy?: "mobile" | "d
   const qs = new URLSearchParams({ url, strategy, category: "performance", locale: "tr" });
   const key = opts.apiKey || process.env.GOOGLE_PSI_API_KEY;
   if (key) qs.set("key", key);
-  const call = () => fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${qs}`, { signal: AbortSignal.timeout(90_000) });
-  let r = await call();
-  // Anahtarsız ortak kota dolunca sunucudaki Google AI anahtarıyla bir kez dene (aynı GCP projesinde PSI açıksa çalışır).
-  if (r.status === 429 && !key && process.env.GOOGLE_AI_API_KEY) {
-    qs.set("key", process.env.GOOGLE_AI_API_KEY);
-    const r2 = await call();
-    if (r2.ok || r2.status === 429) r = r2;
-    else console.error("[pagespeed] GOOGLE_AI_API_KEY ile denenemedi:", r2.status);
-  }
+  const r = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${qs}`, { signal: AbortSignal.timeout(90_000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = j?.error?.message ?? `HTTP ${r.status}`;
