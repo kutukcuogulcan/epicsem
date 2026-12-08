@@ -12,7 +12,7 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nextPath, setNextPath] = useState("/audit");
+  const [nextPath, setNextPath] = useState("/dashboard");
 
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
@@ -51,7 +51,7 @@ export default function LoginPage() {
         <p className="text-ink/60 text-sm">
           {mode === "login"
             ? "Epicsem hesabınla devam et."
-            : "Ücretsiz hesabını oluştur, verilerin sadece sana ait olsun."}
+            : "Bu tarayıcıda kurduğun proje ve testler hesabına geçer; 7 günlük deneme kaldığı yerden sürer."}
         </p>
       </div>
 

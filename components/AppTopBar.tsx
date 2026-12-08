@@ -53,6 +53,11 @@ export default function AppTopBar() {
   return (
     <div className="hidden md:flex h-14 items-center justify-end gap-4 border-b border-border bg-panel px-6">
       {u.demoMode && <span className="badge badge-warning">Demo modu</span>}
+      {u.plan === "guest" && (
+        <Link href="/login?mode=signup" title="Şu an her şey yalnızca bu tarayıcıda. Kayıt olursan projen ve testlerin hesabına geçer." className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90">
+          Kayıt ol, verilerin kaybolmasın
+        </Link>
+      )}
       {u.plan === "owner" && <Link href="/admin" className="text-xs font-medium text-ink/60 hover:text-ink">Müşteri hesapları</Link>}
       {u.engineErrors?.map((e) => (
         <span key={e.engine} role="alert" title={`${e.message} (${new Date(e.at).toLocaleString("tr-TR")})`} className="rounded-md bg-danger/10 px-2 py-1 text-xs font-medium text-danger-ink">
