@@ -37,6 +37,7 @@ import OnboardingWizard from "@/components/OnboardingWizard";
 import PersonaPrompts from "@/components/tool/PersonaPrompts";
 import { BattlecardsTab, OpportunitiesTab } from "@/components/tool/GeoInsights";
 import GeoActionsTab from "@/components/tool/GeoActions";
+import TopicMatrix from "@/components/tool/TopicMatrix";
 import ActionPlan from "@/components/tool/ActionPlan";
 import GeoReadinessTab from "@/components/tool/GeoReadiness";
 import GeoPerceptionTab from "@/components/tool/GeoPerception";
@@ -142,7 +143,7 @@ interface PromptInput {
 
 
 
-const RESULTS_TABS = ["overview", "analyst", "actions", "impact", "facts", "visibility", "sentiment", "prompts", "sources", "urls", "rivals", "opportunities", "library", "entity", "perception", "readiness", "fanout", "botlog"] as const;
+const RESULTS_TABS = ["overview", "analyst", "actions", "impact", "facts", "visibility", "sentiment", "prompts", "sources", "urls", "rivals", "opportunities", "library", "entity", "perception", "readiness", "fanout", "botlog", "topics"] as const;
 type ResultsTab = (typeof RESULTS_TABS)[number];
 
 export default function GeoPage() {
@@ -717,6 +718,7 @@ export default function GeoPage() {
           ] },
           { label: "Rakipler ve kaynaklar", count: competitorRefs.length || null, subs: [
             ["rivals", "Rakipler", "Rakiplerin hangi sorularda senden önde."],
+            ["topics", "Konular", "Her konuda sen ve rakipler kaç cevapta geçiyor, kim önde."],
             ["sources", "Kaynaklar", "AI cevap verirken hangi sitelere bakıyor ve hangilerini gösteriyor."],
             ["urls", "Sayfalar", "AI'ın en çok gösterdiği tek tek sayfalar."],
           ] },
@@ -800,6 +802,7 @@ export default function GeoPage() {
       {restoredAt && summaries && !["overview", "library", "entity", "impact", "readiness", "botlog"].includes(resultsTab) && (
         <p className="-mt-2 text-xs text-ink/60">Son test: {new Date(restoredAt).toLocaleString("tr-TR")} — yeni test çalıştırınca güncellenir.</p>
       )}
+      {resultsTab === "topics" && runs && <TopicMatrix runs={runs} own={ownRef} rivals={competitorRefs} />}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <CompetitorSuggestions onAdded={() => window.location.reload()} />}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <ProductVisibility testAt={`${restoredAt}-${overviewKey}`} />}
       {resultsTab === "rivals" && runs && runs.length > 0 && !demoMode && <YouTubeVisibility />}
