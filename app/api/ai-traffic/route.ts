@@ -50,7 +50,8 @@ export async function GET(req: NextRequest) {
   const integ = await getIntegration(user.id, "google_analytics");
   const propertyId = (integ?.config.propertyId ?? "").trim();
   const gscSite = (integ?.config.gscSite ?? "").trim();
-  if (!propertyId) return NextResponse.json({ ready: true, saEmail: sa.client_email, connected: false });
+  // Doğrulanmamış (ör. başkasına ait mülk) bağlantı okunmaz.
+  if (!propertyId || integ?.config._status !== "ok") return NextResponse.json({ ready: true, saEmail: sa.client_email, connected: false });
 
   const key = `${user.id}:${propertyId}:${gscSite}:${days}`;
   const hit = cache.get(key);

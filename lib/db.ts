@@ -2840,6 +2840,18 @@ export async function getIntegration(userId: number, provider: string): Promise<
   return r ? { config: parseObj(r.config_json), secrets: parseObj(openSecret(r.secrets_json)) } : null;
 }
 
+/** Paylaşılan Google servis hesabı yüzünden aynı GA4 mülkü / GSC sitesi tek hesaba bağlanabilir (başka müşterinin verisi okunmasın). */
+export async function googleSourceTaken(userId: number, propertyId: string, gscSite: string): Promise<boolean> {
+  await ensureSchema();
+  const r = await one<any>(
+    `SELECT 1 FROM user_integrations WHERE provider = 'google_analytics' AND user_id <> $1
+       AND config_json::jsonb->>'_status' = 'ok'
+       AND (config_json::jsonb->>'propertyId' = $2 OR ($3 <> '' AND lower(config_json::jsonb->>'gscSite') = lower($3))) LIMIT 1`,
+    [userId, propertyId, gscSite],
+  );
+  return !!r;
+}
+
 /** Boş bırakılan gizli alanlar mevcut değeri korur. */
 export async function saveIntegration(userId: number, provider: string, config: Record<string, string>, secrets: Record<string, string>): Promise<void> {
   await ensureSchema();

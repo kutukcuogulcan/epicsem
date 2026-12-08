@@ -1,4 +1,4 @@
-import { getIntegration } from "./db";
+import { getIntegration, googleSourceTaken } from "./db";
 import { safeFetch } from "./safe-fetch";
 import type { ProviderId } from "./integration-providers";
 import { bingSites } from "./bing";
@@ -197,6 +197,7 @@ export async function testIntegration(provider: ProviderId, config: Record<strin
     }
     case "google_analytics": {
       if (!/^\d+$/.test((config.propertyId ?? "").trim())) throw new Error("GA4 mülk kimliği yalnızca rakamlardan oluşur.");
+      if (await googleSourceTaken(userId, config.propertyId.trim(), (config.gscSite ?? "").trim())) throw new Error("Bu GA4 mülkü ya da Search Console sitesi başka bir hesaba bağlı. Sana aitse destek ekibine yaz.");
       const { googleAccessToken } = await import("./google-sa");
       const token = await googleAccessToken(["https://www.googleapis.com/auth/analytics.readonly"]);
       const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${config.propertyId.trim()}/metadata`, { headers: { Authorization: `Bearer ${token}` }, signal: T(15_000) });
