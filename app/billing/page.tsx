@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
+import Link from "next/link";
+import { BTN1, BTN2, Card, CardHeader, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
+import { CONTACT_EMAIL } from "@/lib/site";
+import { PLANS, PRICES, money } from "@/lib/pricing";
 
 interface Meter {
   used: number;
@@ -53,8 +56,16 @@ export default function UsagePage() {
       {u.plan === "expired" && (
         <Card>
           <p className="text-sm text-ink">
-            <span className="font-medium">7 günlük ücretsiz deneme süren doldu.</span> Projelerin ve sonuçların duruyor; yeni test ve AI işleri için bir paket seçmen gerekiyor. Paket için bizimle iletişime geç.
+            <span className="font-medium">7 günlük ücretsiz deneme süren doldu.</span> Projelerin ve sonuçların duruyor; yeni test ve AI işleri için bir paket seç. Paketi seçince bize hazır bir e-posta açılır; ödeme ve paketin açılması için sana dönüş yaparız.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {PLANS.tr.map((p) => (
+              <a key={p.key} href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Epicsem ${p.name} paketi`)}&body=${encodeURIComponent(`Merhaba, ${p.name} paketine geçmek istiyorum.\nFatura bilgilerim:\n`)}`} className={p.highlight ? BTN1 : BTN2}>
+                {p.name} · {money(PRICES[p.key].tr, "tr")}/ay
+              </a>
+            ))}
+            <Link href="/pricing" className="self-center text-sm font-medium text-accent hover:underline">Paketleri karşılaştır →</Link>
+          </div>
         </Card>
       )}
       {u.plan === "guest" && (
