@@ -1,4 +1,4 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import {
   createUser as dbCreateUser,
@@ -8,6 +8,9 @@ import {
   getSession as dbGetSession,
   deleteSession as dbDeleteSession,
   setUserPlan,
+  saveResetToken,
+  takeResetToken,
+  setUserPassword,
 } from "@/lib/db";
 import { GUEST_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
 
@@ -197,4 +200,23 @@ export async function demoOwnerUser(): Promise<AuthUser> {
 /** Use at the top of any API route that touches user data. Returns null if not signed in. */
 export async function requireUser(): Promise<AuthUser | null> {
   return getCurrentUser();
+}
+
+const RESET_HOURS = 48;
+const tokenHash = (t: string) => createHash("sha256").update(t).digest("hex");
+
+/** Sahibin müşteriye ileteceği tek kullanımlık şifre sıfırlama yolu (48 saat geçerli). */
+export async function createPasswordResetPath(userId: number): Promise<string> {
+  const token = randomBytes(24).toString("hex");
+  await saveResetToken(tokenHash(token), userId, Date.now() + RESET_HOURS * 3600e3);
+  return `/reset?token=${token}`;
+}
+
+/** Token bir kez kullanılır; süresi geçmişse ya da yoksa hata. Başarılıysa kullanıcının eski oturumları kapanır. */
+export async function resetPassword(token: string, password: string): Promise<number> {
+  if (password.length < 8) throw new Error("Şifre en az 8 karakter olmalı");
+  const t = /^[a-f0-9]{48}$/.test(token) ? await takeResetToken(tokenHash(token)) : null;
+  if (!t || t.expiresAt < Date.now()) throw new Error("Bağlantı geçersiz ya da süresi dolmuş. Yeni bağlantı iste.");
+  await setUserPassword(t.userId, hashPassword(password));
+  return t.userId;
 }

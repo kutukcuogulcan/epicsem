@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { BTN2, Card, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
+import { planLabel } from "@/lib/plans";
+
+interface U { id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number }
+
+const PLANS = ["free", "starter", "pro", "agency"] as const;
+
+/** Sahip paneli: müşteriler, paket atama (ödeme alındıktan sonra), şifre sıfırlama bağlantısı. */
+export default function AdminPage() {
+  const [users, setUsers] = useState<U[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ id: number; text: string } | null>(null);
+  const [q, setQ] = useState("");
+
+  const load = () =>
+    fetch("/api/admin/users")
+      .then(async (r) => ((r.ok ? r.json() : Promise.reject((await r.json().catch(() => ({}))).error ?? "Yüklenemedi"))))
+      .then((d) => setUsers(d.users))
+      .catch((e) => setErr(String(e)));
+  useEffect(() => {
+    load();
+  }, []);
+
+  async function setPlan(u: U, plan: string) {
+    const r = await fetch("/api/admin/users", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: u.id, plan }) });
+    setMsg({ id: u.id, text: r.ok ? `Paket: ${planLabel(plan)}` : "Kaydedilemedi" });
+    load();
+  }
+  async function resetLink(u: U) {
+    const r = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: u.id }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg({ id: u.id, text: d.error ?? "Bağlantı üretilemedi" });
+    await navigator.clipboard.writeText(d.url).catch(() => undefined);
+    setMsg({ id: u.id, text: `Kopyalandı, 48 saat geçerli: ${d.url}` });
+  }
+
+  if (err) return <ErrorBlock message={err} />;
+  if (!users) return <PageSkeleton />;
+  const list = users.filter((u) => !q.trim() || u.email.includes(q.trim().toLowerCase()));
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Müşteriler (sahip)" description={`${users.length} kayıtlı hesap. Ödeme alınca paketi buradan ata; şifresini unutana tek kullanımlık sıfırlama bağlantısı gönder.`} />
+      <Card>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="E-posta ara" aria-label="E-posta ara" className="h-9 w-full max-w-xs rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]" />
+        {!list.length ? (
+          <EmptyBlock title="Kayıtlı hesap yok" />
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="text-left text-xs text-sub">
+                <tr>
+                  <th className="py-1.5 font-medium">Hesap</th>
+                  <th className="font-medium">Kayıt</th>
+                  <th className="font-medium">Proje</th>
+                  <th className="font-medium">AI sorgusu (bu ay)</th>
+                  <th className="font-medium">Paket</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((u) => (
+                  <tr key={u.id} className="border-t border-border align-top">
+                    <td className="py-2 pr-3">
+                      <div className="font-medium text-ink">{u.email}</div>
+                      {u.name && <div className="text-xs text-sub">{u.name}</div>}
+                      {msg?.id === u.id && <div className="mt-1 break-all text-xs text-accent">{msg.text}</div>}
+                    </td>
+                    <td className="pr-3 text-xs text-sub">{new Date(u.createdAt).toLocaleDateString("tr-TR")}</td>
+                    <td className="pr-3 tabular-nums">{u.projects}</td>
+                    <td className="pr-3 tabular-nums">{u.queries}</td>
+                    <td className="pr-3">
+                      <select value={u.plan} onChange={(e) => setPlan(u, e.target.value)} aria-label={`${u.email} paketi`} className="h-8 rounded-[8px] border border-border bg-panel px-2 text-xs">
+                        {PLANS.map((p) => (
+                          <option key={p} value={p}>
+                            {p === "free" ? "Deneme / ücretsiz" : planLabel(p)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="text-right">
+                      <button type="button" onClick={() => resetLink(u)} className={`${BTN2} h-8 text-xs`}>
+                        Şifre sıfırlama linki
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

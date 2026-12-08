@@ -3507,3 +3507,35 @@ export async function listEngineErrors(): Promise<{ engine: string; message: str
   const rows = await many<{ k: string; v: string }>(`SELECT k, v FROM _meta WHERE k LIKE 'engine_error:%'`);
   return rows.map((r) => ({ engine: r.k.slice(13), ...JSON.parse(r.v) }));
 }
+
+/** Sahip paneli: kayıtlı kullanıcılar (misafir ve sahip hesabı hariç), proje sayısı ve bu ayki AI sorgusu. */
+export async function listUsersForAdmin(): Promise<{ id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT u.id, u.email, u.name, COALESCE(u.plan, 'free') AS plan, u.created_at,
+       (SELECT count(*) FROM clients c WHERE c.user_id = u.id) AS projects,
+       COALESCE((SELECT count FROM usage_counters x WHERE x.user_id = u.id AND x.period = $1 AND x.metric = 'engineQueries'), 0) AS queries
+     FROM users u WHERE u.email NOT LIKE '%@guest.epicsem.local' AND u.email <> 'demo@epicsem.local' ORDER BY u.created_at DESC LIMIT 500`,
+    [currentUsagePeriod()]
+  );
+  return rows.map((r) => ({ id: r.id, email: r.email, name: r.name, plan: r.plan, createdAt: toIso(r.created_at), projects: Number(r.projects), queries: Number(r.queries) }));
+}
+
+/** Şifre değişir ve kullanıcının bütün oturumları kapanır. */
+export async function setUserPassword(userId: number, passwordHash: string): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET password_hash = $1 WHERE id = $2`, [passwordHash, userId]);
+  await exec(`DELETE FROM sessions WHERE user_id = $1`, [userId]);
+}
+
+/** Tek kullanımlık şifre sıfırlama: _meta'da yalnızca token'ın özeti tutulur. */
+export async function saveResetToken(tokenHash: string, userId: number, expiresAt: number): Promise<void> {
+  await ensureSchema();
+  await exec(`INSERT INTO _meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, [`reset:${tokenHash}`, JSON.stringify({ userId, expiresAt })]);
+}
+
+export async function takeResetToken(tokenHash: string): Promise<{ userId: number; expiresAt: number } | null> {
+  await ensureSchema();
+  const row = await one<{ v: string }>(`DELETE FROM _meta WHERE k = $1 RETURNING v`, [`reset:${tokenHash}`]);
+  return row ? JSON.parse(row.v) : null;
+}
