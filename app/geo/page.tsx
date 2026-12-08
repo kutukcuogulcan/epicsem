@@ -496,7 +496,11 @@ export default function GeoPage() {
         title={brand.name && runs?.length ? `AI'da ${brand.name} ne kadar görünüyor?` : "GEO Görünürlük"}
         description={
           runs?.length
-            ? `${new Set(runs.map((r) => r.promptText)).size} prompt · ${new Set(runs.map((r) => r.engine)).size} motor · ${runs.length} AI cevabı${restoredAt ? ` · son test ${new Date(restoredAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}`
+            ? `${new Set(runs.map((r) => r.promptText)).size} prompt · ${new Set(runs.map((r) => r.engine)).size} motor · ${runs.length} AI cevabı${(() => {
+                // Fiyat sayfası 3 motor söylüyor: biri bu testte cevap vermediyse (kredi, kesinti) açıkça yazılsın.
+                const missing = (["openai", "anthropic", "google"] as const).filter((e) => !runs.some((r) => r.engine === e)).map((e) => ({ openai: "ChatGPT", anthropic: "Claude", google: "Gemini" })[e]);
+                return missing.length ? ` · bu testte ${missing.join(", ")} ölçülemedi` : "";
+              })()}${restoredAt ? ` · son test ${new Date(restoredAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}`
             : "Markanın ChatGPT, Claude, Gemini ve Perplexity cevaplarında ne sıklıkla, kaçıncı sırada ve hangi kaynaklarla geçtiği."
         }
         actions={
