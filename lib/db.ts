@@ -225,7 +225,6 @@ async function initSchema(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS idx_geo_runs_user_domain ON geo_runs(user_id, brand_domain);
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS runs_json TEXT;
-    ALTER TABLE monitored_pages ADD COLUMN IF NOT EXISTS project_domain TEXT;
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS competitors_json TEXT;
 
     CREATE TABLE IF NOT EXISTS gap_runs (
@@ -259,6 +258,8 @@ async function initSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       UNIQUE(user_id, url)
     );
+    -- Tablo oluştuktan sonra: boş veritabanında ALTER önce gelirse kurulum hata verir.
+    ALTER TABLE monitored_pages ADD COLUMN IF NOT EXISTS project_domain TEXT;
 
     CREATE TABLE IF NOT EXISTS monitor_checks (
       id SERIAL PRIMARY KEY,
