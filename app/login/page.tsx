@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ErrorBlock } from "@/components/ui";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -101,6 +102,17 @@ export default function LoginPage() {
           {loading ? "..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}
         </button>
       </form>
+
+      {mode === "login" && (
+        <p className="text-center text-xs text-ink/60">
+          {/* shortcut: e-posta servisi yok, sıfırlama linkini destek elle üretir (/admin); servis gelince otomatik e-postaya çevir. */}
+          Şifreni mi unuttun?{" "}
+          <a className="text-accent hover:underline" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Şifre sıfırlama")}`}>
+            {CONTACT_EMAIL}
+          </a>{" "}
+          adresine kayıtlı e-postandan yaz, sıfırlama linki gönderelim.
+        </p>
+      )}
 
       <p className="text-center text-sm text-ink/60">
         {mode === "login" ? (
