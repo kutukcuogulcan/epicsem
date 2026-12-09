@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { fetchUsage } from "@/lib/usage-client";
 
 interface Usage {
   plan: string;
@@ -21,10 +22,8 @@ export default function AppTopBar() {
 
   useEffect(() => {
     const load = () =>
-      fetch("/api/usage")
-        .then((r) => (r.ok ? r.json() : null))
+      fetchUsage()
         .then(setU)
-        .catch(() => {})
         .finally(() => setLoaded(true));
     load();
     window.addEventListener("epicsem:usage-changed", load);

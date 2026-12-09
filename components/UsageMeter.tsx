@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchUsage } from "@/lib/usage-client";
 
 interface UsageData {
   plan: string;
@@ -22,10 +23,7 @@ export default function UsageMeter({ metric }: { metric: keyof typeof METRIC_LAB
 
   useEffect(() => {
     const load = () =>
-      fetch("/api/usage")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((d) => d && setData(d))
-        .catch(() => {});
+      fetchUsage().then((d) => d && setData(d));
     load();
     // Kota harcayan bir işlem bitince (ör. GEO testi) sayfa "epicsem:usage-changed" olayı yayar.
     window.addEventListener("epicsem:usage-changed", load);
