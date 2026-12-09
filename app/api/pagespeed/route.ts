@@ -4,6 +4,9 @@ import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { getIntegration } from "@/lib/db";
 import { runPageSpeed } from "@/lib/pagespeed";
 
+// shortcut: süreç içi 24 saatlik önbellek (hız günde bir değişmez, Google kotası korunur); çok sunuculu olunca veritabanına taşı.
+const cache = new Map<string, { at: number; body: unknown }>();
+
 /** GET /api/pagespeed?url=&strategy=mobile|desktop — gerçek kullanıcı (CrUX) + laboratuvar hız verisi. */
 export async function GET(req: NextRequest) {
   const user = await requireUser();
@@ -15,8 +18,14 @@ export async function GET(req: NextRequest) {
   if (!/^https?:\/\/[^/\s]+\.[^/\s]+/.test(url)) return NextResponse.json({ error: "Geçerli bir adres gir (https://…)." }, { status: 400 });
   const strategy = req.nextUrl.searchParams.get("strategy") === "desktop" ? "desktop" : "mobile";
   const i = await getIntegration(user.id, "google_psi").catch(() => null);
+  const key = `${strategy}|${url}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < 864e5) return NextResponse.json(hit.body);
   try {
-    return NextResponse.json(await runPageSpeed(url, { strategy, apiKey: i?.secrets.apiKey }));
+    const body = await runPageSpeed(url, { strategy, apiKey: i?.secrets.apiKey });
+    if (cache.size > 2000) cache.clear();
+    cache.set(key, { at: Date.now(), body });
+    return NextResponse.json(body);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Ölçüm başarısız" }, { status: 502 });
   }
