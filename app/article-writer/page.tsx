@@ -271,6 +271,33 @@ export default function ArticleWriterPage() {
             </div>
           )}
 
+          {result.contentChecks?.length ? (
+            <div className="card space-y-2">
+              <h2 className="font-medium">İçerik kontrolleri</h2>
+              <p className="text-sm text-ink/60 -mt-1">
+                Sayfanın kendi metnine göre. Çelişki ancak sayfadan alıntıyla gösterilebiliyorsa sayılır; karar verilemeyenler &quot;belirsiz&quot; kalır.
+              </p>
+              <ul className="divide-y divide-border text-sm">
+                {[...result.contentChecks]
+                  .sort((a, b) => Number(a.ok !== false) - Number(b.ok !== false))
+                  .map((c) => (
+                    <li key={c.key} className="flex gap-3 py-2">
+                      <span
+                        className={`shrink-0 w-16 rounded px-1.5 py-0.5 text-center text-xs font-medium ${c.ok === false ? "bg-danger/10 text-danger-ink" : c.ok ? "bg-seo/10 text-seo-ink" : "bg-muted text-ink/60"}`}
+                      >
+                        {c.ok === false ? "Eksik" : c.ok ? "Var" : "Belirsiz"}
+                      </span>
+                      <div className="min-w-0">
+                        <div className={c.ok === false ? "font-medium" : ""}>{c.label}</div>
+                        {c.evidence && <div className="text-xs text-ink/60">{c.evidence}</div>}
+                        {c.fix && <div className="mt-0.5 text-xs text-ink">Öneri: {c.fix}</div>}
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : null}
+
           <div className="space-y-3">
             <div>
               <h2 className="font-medium">10. AI Citability Score &amp; GEO Rewrite</h2>

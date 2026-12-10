@@ -2,6 +2,7 @@ import { jsonrepair } from "jsonrepair";
 import * as cheerio from "cheerio";
 import { analyzePassages, citInputFromHtml, passagesFromHtml, scoreCitability, type CitabilityResult, type PassageReport } from "./citability";
 import type { ArticleAuditResult } from "@/types";
+import { contentChecksPrompt, normalizeContentChecks } from "./content-checks";
 import { PROVIDERS, isDemoMode } from "@/lib/geo-providers";
 import { blockedReason, safeFetch } from "@/lib/safe-fetch";
 
@@ -286,6 +287,7 @@ function buildPrompt(page: ExtractedPage): string {
   lines.push(
     "10d. citationSuggestions: 2-5 short descriptions of the KIND of authoritative data point that would strengthen this page's citability if added (e.g. 'a recent industry statistic on [topic]', 'the publish/last-updated date', 'a named source or study for the claim in paragraph 2'). These are suggestions of what to go find and add — NEVER a specific number, statistic, or source you made up presented as if it were real."
   );
+  lines.push(contentChecksPrompt());
   lines.push("---");
   lines.push(
     `Respond with ONLY a single JSON object, no markdown fences, no commentary, matching EXACTLY this shape:
@@ -306,7 +308,8 @@ function buildPrompt(page: ExtractedPage): string {
   "citabilityScore": 0,
   "citabilityWeaknesses": [ { "issue": "string", "why": "string" } ],
   "geoRewrite": "string (markdown, 300-600 words, [NEEDS: ...] placeholders for anything not grounded in the real content)",
-  "citationSuggestions": ["string", "string"]
+  "citationSuggestions": ["string", "string"],
+  "contentChecks": [ { "key": "string", "ok": true, "evidence": "string", "fix": "string" } ]
 }
 Only include real problems — if imageAlts, linkIssues, or missingLinks have nothing to flag, return an empty array rather than inventing one.
 Keep it compact: at most 12 imageAlts, 8 linkIssues, 7 missingLinks. The output must be strictly valid JSON: escape double quotes inside strings as \\" and line breaks inside strings as \\n.`
@@ -408,6 +411,7 @@ function demoResult(page: ExtractedPage, failureNote?: string): ArticleAuditResu
     ...citabilityExtras(page),
     geoRewrite: `[DEMO DATA — gerçek bir GEO yeniden yazımı için bir model API anahtarı bağlanmalı.]\n\n[NEEDS: gerçek model çağrısı olmadan bu bölüm doldurulamaz]`,
     citationSuggestions: ["[DEMO DATA]"],
+    contentChecks: [],
     demoMode: true,
     model: failureNote ? "demo (live call failed)" : "demo (no API key configured)",
   };
@@ -445,6 +449,7 @@ export async function runArticleAudit(rawUrl: string): Promise<ArticleAuditResul
   return {
     url: page.url,
     fetchedAt: new Date().toISOString(),
+    contentChecks: normalizeContentChecks(parsed.contentChecks, [page.title, page.metaDescription, ...page.h1s, page.bodyText].join(" ")),
     pageType: String(parsed.pageType ?? ""),
     searchIntent: String(parsed.searchIntent ?? ""),
     targetKeyword: String(parsed.targetKeyword ?? ""),

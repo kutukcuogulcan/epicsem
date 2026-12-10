@@ -512,6 +512,8 @@ export interface ArticleAuditResult {
    * X here", "the year this claim was last updated") — suggestions of what to add,
    * never a fabricated number/source presented as real. */
   citationSuggestions: string[];
+  /** AI içerik kontrolleri (meta/başlık çelişkisi, özet, SSS, güven…); eski kayıtlarda yok. */
+  contentChecks?: import("@/lib/content-checks").ContentCheck[];
   demoMode: boolean;
   model: string;
 }
