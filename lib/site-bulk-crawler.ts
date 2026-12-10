@@ -201,6 +201,22 @@ function jsonLdSignals($: cheerio.CheerioAPI) {
   return out;
 }
 
+const DEPRECATED_TAGS = ["font", "center", "marquee", "blink", "frame", "frameset", "big", "strike", "tt", "applet"];
+
+/** Sayfa tipi: beklenen yapısal veriyi seçmek için (ana sayfa → WebSite, ürün → Product, yazı → Article, şube/mağaza → LocalBusiness). */
+export function pageTypeOf(url: string, $: cheerio.CheerioAPI, htmlLower: string, isArticle: boolean): "home" | "product" | "article" | "local" | null {
+  const path = new URL(url).pathname;
+  if (path === "/" || path === "") return "home";
+  const product =
+    ($('meta[property="og:type"]').attr("content") ?? "").toLowerCase() === "product" ||
+    $('[itemprop="price"], meta[property="product:price:amount"]').length > 0 ||
+    /sepete ekle|add to cart|add-to-cart/.test(htmlLower);
+  if (product) return "product";
+  if (isArticle) return "article";
+  if (/\/(sube|magaza|store|location|bayi|branch)/i.test(path)) return "local";
+  return null;
+}
+
 async function crawlOne(url: string, host: string): Promise<PageOutcome> {
   const base: RawBulkRow = {
     url,
@@ -351,6 +367,18 @@ async function crawlOne(url: string, host: string): Promise<PageOutcome> {
       return /^https?:/i.test(href) && !sameSite(href, host) && !/noopener|noreferrer/i.test($(el).attr("rel") ?? "");
     }).length,
     metaRefresh: $('meta[http-equiv="refresh" i]').length > 0,
+    ogDescription: $('meta[property="og:description"], meta[name="og:description"]').length > 0,
+    dupMeta: [
+      ["title", $("head title").length],
+      ["description", $('meta[name="description" i]').length],
+      ["canonical", $('link[rel="canonical" i]').length],
+      ["robots", $('meta[name="robots" i]').length],
+      ["viewport", $('meta[name="viewport" i]').length],
+      ["og:title", $('meta[property="og:title"]').length],
+    ].filter(([, n]) => (n as number) > 1).map(([k]) => k as string),
+    deprecated: DEPRECATED_TAGS.filter((t) => $(t).length > 0),
+    pageType: pageTypeOf(url, $, rawHtmlLower, isArticle),
+    textRatio: null as number | null,
     devLeak: /(https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)[:/"']|https?:\/\/[a-z0-9.-]*\b(staging|stage|dev|test)\.[a-z0-9-]+\.[a-z]{2,})/.test(rawHtmlLower),
   };
   const metricsPartial = {
@@ -380,6 +408,7 @@ async function crawlOne(url: string, host: string): Promise<PageOutcome> {
     .replace(/\s+/g, " ")
     .trim();
   const wordCount = text ? text.split(" ").length : 0;
+  tech.textRatio = html.length ? Math.round((text.length / html.length) * 100) : null;
   const yearM = text.match(/(?:©|&copy;|copyright)\s*(?:\d{4}\s*[-–]\s*)?(\d{4})/i);
   const techText = {
     placeholder: /lorem ipsum|dolor sit amet|consectetur adipiscing/i.test(text),

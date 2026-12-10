@@ -13,6 +13,14 @@ const META_DESC_MIN = 70;
 const SLOW_MS = 1500;
 const LARGE_HTML_KB = 500;
 const DEEP_CLICKS = 4;
+const LOW_TEXT_RATIO = 8;
+/** Sayfa tipine göre beklenen şema: [kabul edilen tipler, önerilen tip]. */
+export const EXPECTED_SCHEMA: Record<string, [RegExp, string]> = {
+  home: [/^WebSite$/, "WebSite"],
+  product: [/^(Product|ProductGroup|Offer|AggregateOffer)$/, "Product"],
+  article: [/(Article|BlogPosting|Posting)$/, "Article"],
+  local: [/(LocalBusiness|Store|Bank|BankOrCreditUnion|Restaurant|Hotel|Shop|Branch)$/, "LocalBusiness"],
+};
 
 /**
  * Site genelindeki teknik SEO sorunlarını satırlardan çıkarır: kırık/yönlendirme, eksik/uzun/
@@ -62,7 +70,9 @@ export function buildBulkResult(raw: RawBulkRow[], filename: string, columns: st
         if (metaDescription && metaDescription.length < META_DESC_MIN) issues.push("meta-description-too-short");
         if (m.imagesMissingAlt > 0) issues.push("images-missing-alt");
         if (!r.canonical) issues.push("missing-canonical");
-        if (m.schemaTypes.length === 0) issues.push("missing-schema");
+        const exp = m.tech?.pageType ? EXPECTED_SCHEMA[m.tech.pageType] : null;
+        if (exp && !m.schemaTypes.some((t) => exp[0].test(t))) issues.push("missing-expected-schema");
+        else if (m.schemaTypes.length === 0) issues.push("missing-schema");
         if (!m.hasViewport) issues.push("missing-viewport");
         if (!m.lang) issues.push("missing-lang");
         if (!m.hasOpenGraph) issues.push("missing-open-graph");
@@ -79,6 +89,10 @@ export function buildBulkResult(raw: RawBulkRow[], filename: string, columns: st
           if (t.metaRefresh) issues.push("meta-refresh");
           if (t.unrenderedMarkdown) issues.push("unrendered-markdown");
           if (m.internalOut === 0) issues.push("dead-end-page");
+          if (m.hasOpenGraph && t.ogDescription === false) issues.push("missing-og-description");
+          if (t.dupMeta?.length) issues.push("duplicate-meta-tags");
+          if (t.deprecated?.length) issues.push("deprecated-html");
+          if (t.textRatio != null && t.textRatio < LOW_TEXT_RATIO) issues.push("low-text-ratio");
         }
         try {
           const path = new URL(url).pathname;

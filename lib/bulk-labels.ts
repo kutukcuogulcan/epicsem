@@ -1,6 +1,11 @@
 /** Site taraması sorun kodlarının Türkçe adları ve Screaming Frog sekmelerine benzer grupları. */
 export const ISSUE_LABEL: Record<string, string> = {
   "missing-og-image": "Paylaşım görseli (og:image) yok",
+  "missing-og-description": "Paylaşım açıklaması (og:description) yok",
+  "duplicate-meta-tags": "Aynı head etiketi birden çok kez var",
+  "deprecated-html": "Eski (kullanımdan kalkmış) HTML etiketi",
+  "low-text-ratio": "Metin oranı çok düşük (kod ağırlıklı sayfa)",
+  "missing-expected-schema": "Sayfa tipine uygun şema yok",
   "missing-twitter-card": "Twitter/X kartı yok",
   "no-favicon": "Favicon yok",
   "bad-charset": "Karakter kodlaması UTF-8 değil / yok",
@@ -93,6 +98,11 @@ export type Severity = "error" | "warning" | "notice";
 /** Ahrefs/Semrush Site Audit mantığı: Hata = sıralamayı doğrudan bozar, Uyarı = düzeltilmeli, Bildirim = bilgi. */
 export const ISSUE_SEVERITY: Record<string, Severity> = {
   "missing-og-image": "warning",
+  "missing-og-description": "notice",
+  "duplicate-meta-tags": "warning",
+  "deprecated-html": "notice",
+  "low-text-ratio": "notice",
+  "missing-expected-schema": "warning",
   "missing-twitter-card": "notice",
   "no-favicon": "notice",
   "bad-charset": "notice",
@@ -197,6 +207,44 @@ export interface IssueInfo {
 
 /** Her sorun için Ahrefs/Semrush'taki "About this issue / How to fix" karşılığı. */
 export const ISSUE_INFO: Record<string, IssueInfo> = {
+  "missing-og-description": {
+    what: "Sayfada og:title var ama og:description yok.",
+    why: "Link paylaşıldığında kartta açıklama çıkmaz ya da platform rastgele bir metin seçer; tıklanma düşer.",
+    steps: ["Meta açıklamayla aynı ya da benzer 1-2 cümlelik og:description ekleyin.", "200 karakteri geçmeyin."],
+    example: '<meta property="og:description" content="Sayfanın ne sunduğunu anlatan kısa cümle." />',
+    impact: "düşük",
+    effort: "kolay",
+  },
+  "duplicate-meta-tags": {
+    what: "title, description, canonical, robots, viewport ya da og:title etiketlerinden biri head içinde birden çok kez tanımlanmış.",
+    why: "Arama motoru ve AI tarayıcıları hangisini kullanacağını tahmin eder; çoğu zaman yanlış olanı seçer. Canonical ya da robots tekrarında sayfa yanlış indekslenebilir.",
+    steps: ["Tekrarlayan etiketi hangi eklentinin ya da şablonun bastığını bulun (genelde iki SEO eklentisi aynı anda çalışıyor).", "Birini kapatın; her etiketten tek bir tane kalsın."],
+    impact: "orta",
+    effort: "kolay",
+  },
+  "deprecated-html": {
+    what: "Sayfada <font>, <center>, <marquee> gibi HTML5'te kaldırılmış etiketler var.",
+    why: "Tarayıcılar hâlâ gösterir ama erişilebilirlik ve mobil görünüm bozulabilir; eski şablon işaretidir.",
+    steps: ["Etiketi CSS ile aynı görünümü veren modern karşılığıyla değiştirin (ör. <center> yerine text-align: center).", "Genelde eski bir içerik editöründen gelir; şablondaki ya da içerikteki kaynağı temizleyin."],
+    example: '<p style="text-align:center">…</p>',
+    impact: "düşük",
+    effort: "kolay",
+  },
+  "low-text-ratio": {
+    what: "Sayfanın HTML'inin çok küçük bir kısmı okunabilir metin; geri kalanı kod, script ve stil.",
+    why: "AI motorları ve arama motorları sayfayı metinden anlar; metin azsa sayfa neyle ilgili olduğunu zayıf anlatır ve sayfa ağır yüklenir.",
+    steps: ["Sayfanın ana konusunu anlatan metni artırın (kısa giriş, sık sorulan sorular).", "Satır içi (inline) büyük script ve stilleri ayrı dosyaya taşıyın, kullanılmayan kodu kaldırın."],
+    impact: "düşük",
+    effort: "orta",
+  },
+  "missing-expected-schema": {
+    what: "Sayfanın tipi (ana sayfa, ürün, yazı, şube/mağaza) belli ama o tipe uygun yapısal veri (schema) yok.",
+    why: "AI motorları ve Google ürünü, fiyatı, yazarı ya da adresi bu şemadan okur. Uygun şeması olmayan sayfa karşılaştırma ve öneri cevaplarında daha az kaynak gösterilir.",
+    steps: ["Ana sayfaya WebSite, ürün sayfasına Product (ad, görsel, açıklama, fiyat), yazıya Article (başlık, yazar, tarih), şube/mağaza sayfasına LocalBusiness (ad, adres, telefon) ekleyin.", "Şemayı sayfayı üreten şablona bir kez ekleyin; aynı tipteki bütün sayfalar düzelir.", "Google Zengin Sonuçlar Testi ile doğrulayın."],
+    example: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"…","image":"…","description":"…","offers":{"@type":"Offer","price":"…","priceCurrency":"TRY"}}</script>',
+    impact: "yüksek",
+    effort: "orta",
+  },
   "missing-og-image": {
     what: "Sayfada og:image (paylaşım görseli) etiketi yok.",
     why: "Link WhatsApp, LinkedIn, Facebook ya da X'te paylaşıldığında görselsiz, sönük bir kart çıkar; tıklanma düşer.",
@@ -830,7 +878,7 @@ Object.assign(ISSUE_INFO, {
 } satisfies Record<string, IssueInfo>);
 
 /** Etkilenen URL için o sayfaya özgü kısa not (ör. mevcut title'ın uzunluğu). */
-export function pageAdvice(code: string, row: { title: string | null; metaDescription: string | null; titleLength: number | null; metaDescriptionLength: number | null; h1Count: number; wordCount: number | null; metrics?: { imagesMissingAlt: number; imagesTotal: number; responseMs: number | null; htmlKb: number | null; depth: number | null; brokenOutlinks: string[]; redirectTarget: string | null; mixedContent: number; geo?: { citability: number | null; citabilityTop: string[]; maxSnippet: number | null; nosnippetRatio: number } } }, site?: { aiBlockedCitation?: string[]; aiBlockedTraining?: string[]; securityMissing?: string[] }): string | null {
+export function pageAdvice(code: string, row: { title: string | null; metaDescription: string | null; titleLength: number | null; metaDescriptionLength: number | null; h1Count: number; wordCount: number | null; metrics?: { imagesMissingAlt: number; imagesTotal: number; responseMs: number | null; htmlKb: number | null; depth: number | null; brokenOutlinks: string[]; redirectTarget: string | null; mixedContent: number; tech?: { pageType?: string | null; dupMeta?: string[]; deprecated?: string[]; textRatio?: number | null }; geo?: { citability: number | null; citabilityTop: string[]; maxSnippet: number | null; nosnippetRatio: number } } }, site?: { aiBlockedCitation?: string[]; aiBlockedTraining?: string[]; securityMissing?: string[] }): string | null {
   const m = row.metrics;
   switch (code) {
     case "title-too-long":
@@ -860,6 +908,16 @@ export function pageAdvice(code: string, row: { title: string | null; metaDescri
     case "redirect":
     case "redirect-chain":
       return m?.redirectTarget ? `→ ${m.redirectTarget.replace(/^https?:\/\/(www\.)?/, "")}` : null;
+    case "missing-expected-schema": {
+      const want: Record<string, string> = { home: "Ana sayfa: WebSite", product: "Ürün sayfası: Product", article: "Yazı: Article", local: "Şube/mağaza: LocalBusiness" };
+      return m?.tech?.pageType ? `${want[m.tech.pageType] ?? m.tech.pageType} şeması bekleniyor` : null;
+    }
+    case "duplicate-meta-tags":
+      return m?.tech?.dupMeta?.length ? m.tech.dupMeta.join(", ") : null;
+    case "deprecated-html":
+      return m?.tech?.deprecated?.length ? m.tech.deprecated.map((t) => `<${t}>`).join(", ") : null;
+    case "low-text-ratio":
+      return m?.tech?.textRatio != null ? `metin oranı %${m.tech.textRatio}` : null;
     case "mixed-content":
       return m ? `${m.mixedContent} http kaynak` : null;
     case "low-citability":
@@ -894,6 +952,6 @@ export const THEMES: { key: string; label: string; codes: string[] }[] = [
   { key: "links", label: "Linkleme", codes: ["broken-outlinks", "broken-external-links", "orphan-page", "redirect", "empty-anchor", "nofollow-internal"] },
   { key: "content", label: "İçerik & meta", codes: ["missing-title", "duplicate-title", "title-too-long", "title-too-short", "missing-meta-description", "duplicate-meta-description", "meta-description-too-long", "meta-description-too-short", "missing-h1", "multiple-h1", "thin-content", "missing-h2"] },
   { key: "perf", label: "Performans", codes: ["slow-response", "large-page", "large-images", "images-no-dimensions"] },
-  { key: "tech", label: "Mobil & teknik", codes: ["bad-charset", "meta-refresh", "dev-leakage", "unrendered-markdown", "placeholder-text", "no-favicon", "no-compression", "heading-skip", "empty-heading", "dead-end-page", "missing-og-image", "missing-twitter-card", "no-about-page", "no-contact-page", "no-privacy-page", "no-organization-schema", "missing-viewport", "missing-lang", "mixed-content", "missing-canonical", "images-missing-alt", "broken-images", "https-to-http", "no-https", "http-not-redirected"] },
-  { key: "ai", label: "AI & GEO", codes: ["missing-schema", "missing-open-graph", "ai-citation-bots-blocked", "snippet-blocked", "nosnippet-heavy", "low-citability", "no-author", "no-date", "future-date", "schema-name-hidden", "no-sitemap-in-robots"] },
+  { key: "tech", label: "Mobil & teknik", codes: ["bad-charset", "meta-refresh", "dev-leakage", "unrendered-markdown", "placeholder-text", "no-favicon", "no-compression", "heading-skip", "empty-heading", "dead-end-page", "missing-og-image", "missing-og-description", "duplicate-meta-tags", "deprecated-html", "low-text-ratio", "missing-twitter-card", "no-about-page", "no-contact-page", "no-privacy-page", "no-organization-schema", "missing-viewport", "missing-lang", "mixed-content", "missing-canonical", "images-missing-alt", "broken-images", "https-to-http", "no-https", "http-not-redirected"] },
+  { key: "ai", label: "AI & GEO", codes: ["missing-schema", "missing-expected-schema", "missing-open-graph", "ai-citation-bots-blocked", "snippet-blocked", "nosnippet-heavy", "low-citability", "no-author", "no-date", "future-date", "schema-name-hidden", "no-sitemap-in-robots"] },
 ];

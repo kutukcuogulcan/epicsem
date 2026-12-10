@@ -250,6 +250,16 @@ export interface BulkPageMetrics {
     placeholder: boolean;
     unrenderedMarkdown: boolean;
     copyrightYear: number | null;
+    /** Yeni taramalarda var; eski kayıtlarda undefined. */
+    ogDescription?: boolean;
+    /** Birden çok kez tanımlanmış head etiketleri (title, description, canonical…). */
+    dupMeta?: string[];
+    /** Kullanımdan kalkmış HTML etiketleri (font, center…). */
+    deprecated?: string[];
+    /** Görünür metnin HTML'e oranı (%). */
+    textRatio?: number | null;
+    /** Adres ve içerikten tahmin edilen sayfa tipi; beklenen şemayı belirler. */
+    pageType?: "home" | "product" | "article" | "local" | null;
   };
   /** GEO / Google AI hazırlığı sinyalleri. */
   geo?: {
