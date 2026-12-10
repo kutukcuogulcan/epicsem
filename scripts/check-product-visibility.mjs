@@ -44,3 +44,16 @@ import { enrichProducts } from "../lib/product-visibility.ts";
   assert.deepEqual(b.map((x) => x.name), ["Pro Plan Sterilised", "Renal"], "yalnızca marka adı ürün sayılmaz");
 }
 console.log("check-product-visibility (enrich): ok");
+
+// Ürün öneren cevap oranı + markasız/konu sayımı.
+{
+  const { productShare, enrichProducts } = await import("../lib/product-visibility.ts");
+  const r = (t, branded, topic) => ({ engine: "openai", model: "m", promptText: "q", topic, branded, responseText: t, mentioned: false, position: null, sentiment: null, citations: [] });
+  const rs = [r("Pro Plan Sterilised ve Renal iyi.", false, "Kedi"), r("Renal öneririm.", true, "Kedi"), r("Marka önermem.", false, "Köpek"), r("Hiçbiri.", false, "")];
+  assert.deepEqual(productShare("t", rs, ["Pro Plan Sterilised", "Renal"], ["Pro Plan Sterilised"]), { at: "t", answers: 4, rate: 50, perAnswer: 1.5, own: 25 });
+  assert.equal(productShare("t", [], ["x"], []).rate, 0);
+  const [d] = enrichProducts([{ name: "Renal", brand: "RC", own: false, answers: 2, engines: [] }], rs, () => false);
+  assert.equal(d.unbranded, 1);
+  assert.deepEqual(d.topics, { Kedi: 2 });
+}
+console.log("check-product-visibility (share): ok");

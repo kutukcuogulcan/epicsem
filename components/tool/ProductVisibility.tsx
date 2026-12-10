@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ProductDetail as ProductRow } from "@/lib/product-visibility";
+import type { ProductDetail as ProductRow, ProductSharePoint } from "@/lib/product-visibility";
 import { Card, CardHeader } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
@@ -12,6 +12,8 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
   const [brand, setBrand] = useState("");
   const [state, setState] = useState<"loading" | "writing" | "ready" | "error" | "none">("loading");
   const [msg, setMsg] = useState("");
+  const [trend, setTrend] = useState<ProductSharePoint[]>([]);
+  const [scope, setScope] = useState("all"); // all | unbranded | topic:<ad>
 
   useEffect(() => {
     let off = false;
@@ -21,6 +23,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
       if (!g || g.answers == null) return setState("none");
       setAnswers(g.answers);
       setBrand(g.brand ?? "");
+      setTrend(g.trend ?? []);
       if (g.products) return setRows(g.products), setState("ready");
       setState("writing");
       const r = await fetch("/api/geo/products", { method: "POST" });
@@ -28,6 +31,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
       if (off) return;
       if (r.ok) {
         setRows(d.products ?? []);
+        setTrend(d.trend ?? []);
         setState("ready");
         window.dispatchEvent(new Event("epicsem:usage-changed"));
       } else {
@@ -43,6 +47,10 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
   if (state === "none") return null;
   const own = (rows ?? []).filter((r) => r.own);
   const rival = (rows ?? []).filter((r) => !r.own);
+  const topics = [...new Set((rows ?? []).flatMap((r) => Object.keys(r.topics ?? {})))].sort();
+  const countOf = (r: ProductRow) => (scope === "all" ? r.answers : scope === "unbranded" ? (r.unbranded ?? 0) : (r.topics?.[scope.slice(6)] ?? 0));
+  const shown = (rows ?? []).filter((r) => countOf(r) > 0).sort((a, b) => countOf(b) - countOf(a));
+  const now = trend[trend.length - 1];
   return (
     <Card>
       <CardHeader
@@ -69,6 +77,34 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
               )}
             </p>
           )}
+          {now && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <Stat label="Ürün öneren cevap" value={`%${now.rate}`} hint={`${now.answers} cevaptan`} />
+              <Stat label="Cevap başına ürün" value={String(now.perAnswer).replace(".", ",")} hint="ürün öneren cevaplarda" />
+              <Stat label={`${brand} ürünü geçen cevap`} value={`%${now.own}`} hint="en az bir ürünün" />
+            </div>
+          )}
+          {trend.length > 1 && (
+            <div className="mt-3">
+              <div className="text-xs text-sub">Testlere göre ürün öneren cevap oranı (koyu: senin ürünlerin). Eski testler bugünkü ürün listesiyle ölçülür.</div>
+              <div className="mt-1.5 flex h-16 items-end gap-1" role="img" aria-label={`Ürün öneren cevap oranı: ${trend.map((t) => `%${t.rate}`).join(", ")}`}>
+                {trend.slice(-20).map((t) => (
+                  <div key={t.at} className="relative flex-1 rounded-sm bg-muted" style={{ height: `${Math.max(t.rate, 2)}%` }} title={`${new Date(t.at).toLocaleDateString("tr-TR")}: %${t.rate} ürün, %${t.own} senin ürünün`}>
+                    <div className="absolute inset-x-0 bottom-0 rounded-sm bg-accent" style={{ height: t.rate ? `${(t.own / t.rate) * 100}%` : 0 }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <label className="mt-3 flex items-center gap-2 text-xs text-sub">
+            Sorular
+            <select value={scope} onChange={(e) => setScope(e.target.value)} className="rounded-md border border-border bg-panel px-2 py-1 text-sm text-ink">
+              <option value="all">Tümü</option>
+              <option value="unbranded">Markasız sorular</option>
+              {topics.map((t) => <option key={t} value={`topic:${t}`}>Konu: {t}</option>)}
+            </select>
+          </label>
+          {!shown.length ? <p className="mt-3 text-sm text-sub">Bu sorularda ürün adı geçmiyor.</p> : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-sub">
@@ -82,14 +118,14 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, 15).map((r) => (
+                {shown.slice(0, 15).map((r) => (
                   <tr key={r.name} className="border-t border-border align-top">
                     <td className="py-2 pr-3">
                       <div className={r.own ? "font-semibold text-ink" : "text-ink"}>{r.name}</div>
                       <div className="text-xs text-sub">{r.own ? `${r.brand} (sen)` : r.brand}</div>
                       {r.prompts?.length ? <div className="mt-0.5 max-w-[22rem] truncate text-xs text-sub" title={r.prompts.join(" · ")}>Soru: {r.prompts[0]}</div> : null}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.answers}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{countOf(r)}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.firsts ?? 0}</td>
                     <td className="py-2 pr-3 whitespace-nowrap tabular-nums text-ink">{r.prices?.length ? r.prices.join(" · ") : <span className="text-sub">—</span>}</td>
                     <td className="py-2 pr-3 text-xs text-sub">{r.stores?.length ? r.stores.join(", ") : "—"}</td>
@@ -99,9 +135,20 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-sub">Fiyatlar AI&apos;ın cevapta söylediği rakamlardır, güncel mağaza fiyatı değildir; yanlış ya da eskiyse ürün sayfanda ve mağazalarda fiyatın açık ve güncel olduğunu kontrol et.</p>
+          )}
+          <p className="mt-2 text-xs text-sub">Fiyatlar AI&apos;ın cevapta söylediği rakamlardır, güncel mağaza fiyatı değildir; yanlış ya da eskiyse ürün sayfanda ve mağazalarda fiyatın açık ve güncel olduğunu kontrol et. Alışveriş kartındaki görsel, puan ve satıcı bilgisi: [NEEDS: ChatGPT alışveriş kartı verisi veren bir kaynak]</p>
         </>
       )}
     </Card>
+  );
+}
+
+function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className="rounded-lg border border-border px-3 py-2">
+      <div className="text-xs text-sub">{label}</div>
+      <div className="text-lg font-semibold tabular-nums text-ink">{value}</div>
+      <div className="text-xs text-sub">{hint}</div>
+    </div>
   );
 }

@@ -64,6 +64,34 @@ export interface ProductDetail extends ProductRow {
   /** Ürünün geçtiği cevaplarda kaynak gösterilen mağaza / pazar yeri siteleri (en çok önce). */
   stores: string[];
   prompts: string[];
+  /** Markasız (marka adı geçmeyen) sorulardaki cevap sayısı. */
+  unbranded: number;
+  /** Konu → cevap sayısı. */
+  topics: Record<string, number>;
+}
+
+export interface ProductSharePoint {
+  at: string;
+  answers: number;
+  /** Ürün öneren cevapların oranı (0-100) ve ürün öneren cevap başına ortalama ürün sayısı. */
+  rate: number;
+  perAnswer: number;
+  /** Kendi ürünlerinden en az birinin geçtiği cevap oranı (0-100). */
+  own: number;
+}
+
+/** Bir testte ürün geçen cevap oranı; ürün listesi verilir (eski testler bugünkü listeyle ölçülür). */
+export function productShare(at: string, runs: GeoRunResult[], names: string[], ownNames: string[]): ProductSharePoint {
+  const keys = names.map(trLower), own = ownNames.map(trLower);
+  let withP = 0, total = 0, withOwn = 0;
+  for (const r of runs) {
+    const t = trLower(r.responseText);
+    const n = keys.filter((k) => t.includes(k)).length;
+    if (n) (withP++, (total += n));
+    if (own.some((k) => t.includes(k))) withOwn++;
+  }
+  const pct = (x: number) => (runs.length ? Math.round((x / runs.length) * 100) : 0);
+  return { at, answers: runs.length, rate: pct(withP), perAnswer: withP ? Math.round((total / withP) * 10) / 10 : 0, own: pct(withOwn) };
 }
 
 const PRICE = /(?:₺\s?\d[\d.,]*|\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?\s?(?:TL|₺|TRY|lira)(?![\p{L}]))/iu;
@@ -118,6 +146,8 @@ export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore
       prices: [...prices].slice(0, 3),
       stores: [...storeCount.entries()].sort((a, b) => b[1] - a[1]).map(([d]) => d).slice(0, 4),
       prompts: [...new Set(hits.map((r) => r.promptText))].slice(0, 3),
+      unbranded: hits.filter((r) => !r.branded).length,
+      topics: hits.reduce<Record<string, number>>((o, r) => ((o[r.topic || "Genel"] = (o[r.topic || "Genel"] ?? 0) + 1), o), {}),
     };
   });
 }
