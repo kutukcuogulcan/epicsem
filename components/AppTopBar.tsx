@@ -13,7 +13,7 @@ interface Usage {
   engineErrors?: { engine: string; message: string; at: string }[];
 }
 
-const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity" };
+const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", dataforseo: "Google AI Özeti" };
 
 /** Thin bar above every app page: current plan + this month's engine usage + upgrade. */
 export default function AppTopBar() {
@@ -60,7 +60,7 @@ export default function AppTopBar() {
       {u.plan === "owner" && <Link href="/admin" className="text-xs font-medium text-ink/60 hover:text-ink">Müşteri hesapları</Link>}
       {u.engineErrors?.map((e) => (
         <span key={e.engine} role="alert" title={`${e.message} (${new Date(e.at).toLocaleString("tr-TR")})`} className="rounded-md bg-danger/10 px-2 py-1 text-xs font-medium text-danger-ink">
-          {ENGINE_NAME[e.engine] ?? e.engine} ölçülmüyor: {/kredi/i.test(e.message) ? "kredi bitti" : /anahtar/i.test(e.message) ? "anahtar geçersiz" : "hata"}
+          {ENGINE_NAME[e.engine] ?? e.engine} ölçülmüyor: {/kredi|bakiye|verify/i.test(e.message) ? "kredi/bakiye yok" : /anahtar/i.test(e.message) ? "anahtar geçersiz" : "hata"}
         </span>
       ))}
       {u.trialEndsAt && (() => {

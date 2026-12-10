@@ -1,4 +1,4 @@
-import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, upsertActionItems } from "@/lib/db";
+import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, setEngineError, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
@@ -37,6 +37,7 @@ async function fetchSerp(keyword: string): Promise<{ parsed: ParsedSerp; fresh: 
   if (!r.ok || j.status_code !== 20000 || task?.status_code !== 20000) throw new Error(`DataForSEO: ${task?.status_message ?? j.status_message ?? `HTTP ${r.status}`}`);
   const parsed = parseSerp(task.result?.[0]);
   await setAioCache(key, parsed);
+  await setEngineError("dataforseo", null).catch(() => undefined);
   return { parsed, fresh: true };
 }
 
@@ -74,8 +75,15 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
           results.push(res);
         } catch (e) {
           if (reserved) await refundQuota(userId, "serpQueries", 1).catch(() => undefined);
-          errors.push(`${kw}: ${e instanceof Error ? e.message : "hata"}`);
-          if (/giriş bilgileri|bakiyesi/.test(String(e))) break;
+          const msg = e instanceof Error ? e.message : "hata";
+          // Sağlayıcı hatası (bakiye, hesap, giriş) müşteriye gösterilmez; sahibin üst çubuğuna düşer, ölçüm durur.
+          if (msg.startsWith("DataForSEO")) {
+            await setEngineError("dataforseo", msg).catch(() => undefined);
+            errors.push(`${kw}: Google AI özeti şu an ölçülemiyor, ekibimiz haberdar.`);
+            queue.length = 0;
+            break;
+          }
+          errors.push(`${kw}: ${msg}`);
         }
       }
     })
