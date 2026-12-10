@@ -3579,3 +3579,63 @@ export async function deleteUserData(userId: number): Promise<void> {
   if (tables.length) throw new Error(`Silinemeyen tablolar: ${tables.join(", ")}`);
   await exec(`DELETE FROM users WHERE id = $1`, [userId]);
 }
+
+// ---- Site taraması: sorun durumu (çözüldü / ertelendi) ----
+let issueStateReady: Promise<void> | null = null;
+function ensureIssueStates() {
+  return (issueStateReady ??= (async () => {
+    await ensureSchema();
+    await exec(`CREATE TABLE IF NOT EXISTS site_issue_states (
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      site TEXT NOT NULL,
+      code TEXT NOT NULL,
+      status TEXT NOT NULL,
+      until TIMESTAMPTZ,
+      marked_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (user_id, site, code)
+    )`, []);
+  })().catch((e) => {
+    issueStateReady = null;
+    throw e;
+  }));
+}
+
+export async function listIssueStates(userId: number, site: string): Promise<{ code: string; status: "resolved" | "paused"; until: string | null; markedAt: string }[]> {
+  await ensureIssueStates();
+  const rows = await many<any>(`SELECT code, status, until, marked_at FROM site_issue_states WHERE user_id = $1 AND site = $2`, [userId, site]);
+  return rows.map((r) => ({ code: r.code, status: r.status, until: r.until ? toIso(r.until) : null, markedAt: toIso(r.marked_at) }));
+}
+
+/** status null: durumu kaldırır (sorun yeniden "açık"). */
+export async function setIssueState(userId: number, site: string, code: string, status: "resolved" | "paused" | null, until: Date | null = null): Promise<void> {
+  await ensureIssueStates();
+  if (!status) {
+    await exec(`DELETE FROM site_issue_states WHERE user_id = $1 AND site = $2 AND code = $3`, [userId, site, code]);
+    return;
+  }
+  await exec(
+    `INSERT INTO site_issue_states (user_id, site, code, status, until, marked_at) VALUES ($1, $2, $3, $4, $5, now())
+     ON CONFLICT (user_id, site, code) DO UPDATE SET status = EXCLUDED.status, until = EXCLUDED.until, marked_at = now()`,
+    [userId, site, code, status, until],
+  );
+}
+
+/** Kendi sayfalarının AI alıntıları için: son N günün GEO koşularındaki ham cevaplar. */
+export async function listGeoRunsJson(userId: number, brandDomain: string, days = 60): Promise<{ createdAt: string; demo: boolean; runs: GeoRunResult[] }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT created_at, demo_mode, runs_json FROM geo_runs
+      WHERE user_id = $1 AND brand_domain = $2 AND runs_json IS NOT NULL AND created_at >= now() - ($3 || ' days')::interval
+      ORDER BY id DESC LIMIT 200`,
+    [userId, brandDomain, String(days)],
+  );
+  const out: { createdAt: string; demo: boolean; runs: GeoRunResult[] }[] = [];
+  for (const r of rows) {
+    try {
+      out.push({ createdAt: toIso(r.created_at), demo: !!r.demo_mode, runs: JSON.parse(r.runs_json) });
+    } catch {
+      /* bozuk kayıt atlanır */
+    }
+  }
+  return out;
+}

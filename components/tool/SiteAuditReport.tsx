@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { BulkImportResult } from "@/types";
 import { ISSUE_INFO, ISSUE_LABEL, ISSUE_SEVERITY, SEVERITY_LABEL, THEMES, pageAdvice, priorityScore, type IssueInfo, type Severity } from "@/lib/bulk-labels";
@@ -11,6 +11,7 @@ import { prioritizedPages } from "@/lib/page-priority";
 import SiteSignals from "./SiteSignals";
 import ProposalButton from "./ProposalButton";
 import { UnderlineTabs } from "@/components/ui";
+import { issueFixPrompt, issueView, type IssueState, type IssueView } from "@/lib/issue-state";
 
 export interface RunSummary {
   id: number;
@@ -72,6 +73,24 @@ export default function SiteAuditReport({
 }) {
   const [tab, setTab] = useState<"overview" | "issues" | "pages" | "links" | "images" | "redirects" | "compare">("overview");
   const [openIssue, setOpenIssue] = useState<string | null>(null);
+  const [states, setStates] = useState<IssueState[]>([]);
+  const host = site(result.filename);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/import/issue-state?site=${encodeURIComponent(host)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => !off && j && setStates(j.states))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [host]);
+  async function markIssue(code: string, status: "resolved" | "paused" | null, days?: number) {
+    const r = await fetch("/api/import/issue-state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: host, code, status, days }) });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j) setStates(j.states);
+  }
+  const viewOf = (code: string) => issueView(states.find((x) => x.code === code), result.importedAt);
   const [sevFilter, setSevFilter] = useState<Severity | "all">("all");
   const [pageFilter, setPageFilter] = useState<string | null>(null);
   const [openUrl, setOpenUrl] = useState<string | null>(null);
@@ -502,7 +521,7 @@ export default function SiteAuditReport({
             </thead>
             <tbody>
               {data.issues
-                .filter((i) => sevFilter === "all" || i.sev === sevFilter)
+                .filter((i) => (sevFilter === "all" || i.sev === sevFilter) && !["resolved", "paused"].includes(viewOf(i.code)))
                 .map((i) => {
                   const open = openIssue === i.code;
                   const info = ISSUE_INFO[i.code];
@@ -522,12 +541,41 @@ export default function SiteAuditReport({
                       info={info}
                       affected={affected}
                       onShowAll={() => showPages(i.code)}
+                      view={viewOf(i.code)}
+                      onMark={(st, days) => markIssue(i.code, st, days)}
+                      host={host}
                     />
                   );
                 })}
             </tbody>
           </table>
           {data.issues.length === 0 && <div className="px-5 py-8 text-center text-sm font-medium text-seo-ink">Bu taramada sorun bulunmadı.</div>}
+          {(() => {
+            const hidden = data.issues.filter((i) => ["resolved", "paused"].includes(viewOf(i.code)));
+            if (!hidden.length) return null;
+            return (
+              <details className="border-t border-border px-5 py-3 text-sm">
+                <summary className="cursor-pointer text-xs font-medium text-ink/60">Çözüldü ya da ertelendi olarak işaretlenenler ({hidden.length})</summary>
+                <ul className="mt-2 divide-y divide-border">
+                  {hidden.map((i) => {
+                    const st = states.find((x) => x.code === i.code);
+                    return (
+                      <li key={i.code} className="flex flex-wrap items-center gap-2 py-2">
+                        <span className="font-medium">{ISSUE_LABEL[i.code] ?? i.code}</span>
+                        <span className="text-xs text-sub">
+                          {viewOf(i.code) === "paused"
+                            ? `${new Date(st!.until!).toLocaleDateString("tr-TR")} tarihine kadar ertelendi`
+                            : "çözüldü işaretli · bir sonraki taramada kontrol edilecek"}
+                          {" · "}bu taramada {i.n} sayfa
+                        </span>
+                        <button type="button" onClick={() => markIssue(i.code, null)} className="ml-auto text-xs font-medium text-accent hover:underline">Geri al</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            );
+          })()}
         </div>
       )}
 
@@ -593,6 +641,32 @@ export default function SiteAuditReport({
   );
 }
 
+function IssueActions({ view, onMark, prompt }: { view: IssueView; onMark: (status: "resolved" | "paused" | null, days?: number) => void; prompt: string }) {
+  const [copied, setCopied] = useState(false);
+  const btn = "rounded-lg border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink/75 hover:border-ink/30";
+  return (
+    <div className="flex flex-wrap gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        className="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+        title="Bütün etkilenen sayfalarla tek görev; Claude Code, Cursor gibi kodlama asistanına yapıştır"
+        onClick={() =>
+          navigator.clipboard?.writeText(prompt).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          })
+        }
+      >
+        {copied ? "Kopyalandı" : "Kodlama asistanı için kopyala"}
+      </button>
+      <button type="button" className={btn} onClick={() => onMark("resolved")}>
+        {view === "reopened" ? "Yine çözüldü işaretle" : "Çözüldü olarak işaretle"}
+      </button>
+      <button type="button" className={btn} onClick={() => onMark("paused", 30)}>30 gün ertele</button>
+    </div>
+  );
+}
+
 function CopyCode({ code }: { code: string }) {
   const [ok, setOk] = useState(false);
   return (
@@ -628,6 +702,9 @@ function IssueRow({
   affected,
   onShowAll,
   site,
+  view,
+  onMark,
+  host,
 }: {
   code: string;
   open: boolean;
@@ -640,6 +717,9 @@ function IssueRow({
   info?: IssueInfo;
   affected: BulkImportRow[];
   onShowAll: () => void;
+  view: IssueView;
+  onMark: (status: "resolved" | "paused" | null, days?: number) => void;
+  host: string;
   site?: { aiBlockedCitation?: string[]; aiBlockedTraining?: string[]; securityMissing?: string[] };
 }) {
   const d = prev == null ? null : n - prev;
@@ -649,6 +729,7 @@ function IssueRow({
         <td className="px-5 py-3 font-medium">
           <span className="mr-1.5 inline-block text-ink/45">{open ? "▾" : "▸"}</span>
           {label}
+          {view === "reopened" && <span className="ml-2 rounded bg-danger/10 px-1.5 py-0.5 text-xs font-medium text-danger-ink" title="Çözüldü işaretlendikten sonraki taramada hâlâ bulundu">Tekrar çıktı</span>}
         </td>
         <td className="py-3 pr-3">
           <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${SEV_STYLE[sev].badge}`}>{SEVERITY_LABEL[sev]}</span>
@@ -702,6 +783,11 @@ function IssueRow({
                     )}
                   </>
                 ) : null}
+                <IssueActions
+                  view={view}
+                  onMark={onMark}
+                  prompt={issueFixPrompt({ site: host, label, what: info?.what, steps: info?.steps, pages: affected.map((r) => ({ url: r.url, note: pageAdvice(code, r as any, site) })) })}
+                />
               </div>
               <div>
                 <div className="flex items-center justify-between text-xs font-medium text-ink/60">

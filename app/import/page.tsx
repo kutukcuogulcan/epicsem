@@ -7,6 +7,7 @@ import PromptBlock from "@/components/PromptBlock";
 import { buildBulkImportFixPrompt } from "@/lib/claude-code-prompt";
 import ToolPageHeader from "@/components/ToolPageHeader";
 import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
+import OwnCitationsCard from "@/components/tool/OwnCitationsCard";
 import SiteAuditReport, { type RunSummary } from "@/components/tool/SiteAuditReport";
 import GhostChart from "@/components/tool/GhostChart";
 import { useProject } from "@/components/ProjectProvider";
@@ -165,6 +166,7 @@ export default function ImportPage() {
       <ErrorBlock message={error} />
 
       {project?.domain && <SiteUrlsCard site={project.domain} />}
+      {project?.domain && <OwnCitationsCard site={project.domain} />}
 
       {runs === null && !result && (
         <div className="space-y-3 animate-pulse">
