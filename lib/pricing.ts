@@ -25,18 +25,19 @@ export function yearly(monthly: number): { total: number; perMonth: number } {
 
 export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; highlight?: boolean; inherits?: string; features: string[] }[]> = {
   tr: [
-    { key: "starter", name: "Başlangıç", tagline: "Tek marka, AI görünürlüğüne yeni başlayanlar için", features: ["50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler", "Google AI özetinde 50 kelime", "AI'dan gelen trafik"] },
-    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, inherits: "Başlangıç'taki her şey, artı:", features: ["150 soru, haftalık ölçüm", "Google AI özetinde 150 kelime", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)"] },
-    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", inherits: "Pro'daki her şey, artı:", features: ["300 soru, haftalık ölçüm", "Google AI özetinde 300 kelime", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor"] },
+    { key: "starter", name: "Başlangıç", tagline: "Tek marka, AI görünürlüğüne yeni başlayanlar için", features: ["50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler", "Google AI özetinde 50 kelime (yakında)", "AI'dan gelen trafik (yakında)"] },
+    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, inherits: "Başlangıç'taki her şey, artı:", features: ["150 soru, haftalık ölçüm", "Google AI özetinde 150 kelime (yakında)", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)"] },
+    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", inherits: "Pro'daki her şey, artı:", features: ["300 soru, haftalık ölçüm", "Google AI özetinde 300 kelime (yakında)", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor"] },
   ],
   en: [
-    { key: "starter", name: "Starter", tagline: "For one brand getting started with AI visibility", features: ["50 questions, measured weekly", "ChatGPT, Claude and Gemini", "1 project", "5 articles a month", "To-do list and dated plan", "Brand perception and objections", "50 keywords in Google AI Overviews", "Traffic from AI"] },
-    { key: "pro", name: "Pro", tagline: "For teams managing several brands or product lines", highlight: true, inherits: "Everything in Starter, plus:", features: ["150 questions, measured weekly", "150 keywords in Google AI Overviews", "3 projects", "30 articles a month", "Shared reports (PDF, Markdown, link)"] },
-    { key: "agency", name: "Agency", tagline: "For agencies running AI visibility for clients", inherits: "Everything in Pro, plus:", features: ["300 questions, measured weekly", "300 keywords in Google AI Overviews", "10 projects", "100 articles a month", "Reports under your agency's name"] },
+    { key: "starter", name: "Starter", tagline: "For one brand getting started with AI visibility", features: ["50 questions, measured weekly", "ChatGPT, Claude and Gemini", "1 project", "5 articles a month", "To-do list and dated plan", "Brand perception and objections", "50 keywords in Google AI Overviews (coming soon)", "Traffic from AI (coming soon)"] },
+    { key: "pro", name: "Pro", tagline: "For teams managing several brands or product lines", highlight: true, inherits: "Everything in Starter, plus:", features: ["150 questions, measured weekly", "150 keywords in Google AI Overviews (coming soon)", "3 projects", "30 articles a month", "Shared reports (PDF, Markdown, link)"] },
+    { key: "agency", name: "Agency", tagline: "For agencies running AI visibility for clients", inherits: "Everything in Pro, plus:", features: ["300 questions, measured weekly", "300 keywords in Google AI Overviews (coming soon)", "10 projects", "100 articles a month", "Reports under your agency's name"] },
   ],
 };
 
 /** Karşılaştırma tablosu: [satır adı, Başlangıç, Pro, Ajans]; true = var, false = yok, metin = değer. */
+// shortcut: "yakında" etiketleri elle; DataForSEO bakiyesi ve GOOGLE_SERVICE_ACCOUNT_JSON gelince kaldır.
 export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, string | boolean][]> = {
   tr: [
     ["Takip edilen soru", "50", "150", "300"],
@@ -44,8 +45,8 @@ export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, 
     ["AI motorları", "3", "3", "3"],
     ["Proje", "1", "3", "10"],
     ["Yazı (aylık)", "5", "30", "100"],
-    ["Google AI özeti takibi (kelime)", "50", "150", "300"],
-    ["AI'dan gelen trafik (GA4 + Search Console)", true, true, true],
+    ["Google AI özeti takibi (kelime) · yakında", "50", "150", "300"],
+    ["AI'dan gelen trafik (GA4 + Search Console) · yakında", true, true, true],
     ["Rakip karşılaştırması ve kaynaklar", true, true, true],
     ["Yapılacaklar listesi, tarihli plan", true, true, true],
     ["Sayfa düzeltmeleri ve kod asistanı metni", true, true, true],
@@ -61,8 +62,8 @@ export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, 
     ["AI engines", "3", "3", "3"],
     ["Projects", "1", "3", "10"],
     ["Articles (monthly)", "5", "30", "100"],
-    ["Google AI Overviews tracking (keywords)", "50", "150", "300"],
-    ["Traffic from AI (GA4 + Search Console)", true, true, true],
+    ["Google AI Overviews tracking (keywords) · coming soon", "50", "150", "300"],
+    ["Traffic from AI (GA4 + Search Console) · coming soon", true, true, true],
     ["Competitor comparison and sources", true, true, true],
     ["To-do list, dated plan", true, true, true],
     ["Page fixes and coding-assistant prompts", true, true, true],
