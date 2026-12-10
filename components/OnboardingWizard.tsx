@@ -125,7 +125,7 @@ interface Props {
 }
 
 const inputClass = "rounded-lg bg-muted border border-border px-3 py-2 text-sm outline-none focus:border-accent w-full";
-const ENGINE_BADGES = ["GPT", "Claude", "Gemini", "PPX", "DeepSeek", "Grok"];
+const ENGINE_BADGES = ["GPT", "Claude", "Gemini"];
 const SOURCE_LABEL: Record<TopicCandidate["source"], string> = {
   product: "Ürün",
   problem: "Problem",

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BTN1, BTN2, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton, StatCard } from "@/components/ui";
 import type { AioResult } from "@/lib/aio";
@@ -72,7 +73,7 @@ export default function GoogleAiPage() {
         </Card>
       </div>
     );
-  if (!d.project) return <div className="space-y-6">{header}<Card><EmptyBlock title="Önce bir proje seç" /></Card></div>;
+  if (!d.project) return <div className="space-y-6">{header}<Card><EmptyBlock title="Önce siteni ekle" description="Siteni tanıyalım, takip edilecek kelimeleri biz önerelim." action={<Link href="/onboarding" className="text-sm font-medium text-accent hover:underline">Kuruluma başla →</Link>} /></Card></div>;
 
   const list = text.split("\n").map((x) => x.trim()).filter(Boolean);
   const s = d.summary!;

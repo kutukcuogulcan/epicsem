@@ -5,6 +5,7 @@ import FeatureCTA from "@/components/FeatureCTA";
 import FeatureComparison from "@/components/FeatureComparison";
 import FeatureSteps from "@/components/FeatureSteps";
 import AiAnswerDemo from "@/components/marketing/AiAnswerDemo";
+import { TRACKER_ENGINES } from "@/lib/ai-tracker-engines";
 
 const COMPARISON = {
   without: {
@@ -19,7 +20,7 @@ const COMPARISON = {
   withItems: {
     title: "Epicsem GEO/AEO Visibility ile",
     items: [
-      "ChatGPT, Claude, Gemini, Perplexity'e gerçek promptlar gönderilir",
+      "ChatGPT, Claude ve Gemini'ye gerçek promptlar gönderilir",
       "Marka-bilinen ve keşif görünürlüğü ayrı ölçülür",
       "Hangi kaynakların referans gösterildiği görülür",
       "Türkçe promptlar İngilizce eşdeğerinden ayrı test edilir",
@@ -30,7 +31,7 @@ const COMPARISON = {
 export const metadata = {
   title: "AI'da Marka Görünürlüğü Testi (ChatGPT, Claude, Gemini) — Epicsem GEO/AEO",
   description:
-    "Markanız ChatGPT, Claude, Gemini ve Perplexity'e soru sorulduğunda rakiplerinize karşı ne kadar görünüyor? Epicsem'in GEO/AEO aracıyla gerçek promptlarla ücretsiz test edin.",
+    "Markanız ChatGPT, Claude ve Gemini'ye soru sorulduğunda rakiplerinize karşı ne kadar görünüyor? Epicsem'in GEO/AEO aracıyla gerçek promptlarla ücretsiz test edin.",
 };
 
 const SCENARIO_STEPS = [
@@ -44,7 +45,7 @@ const SCENARIO_STEPS = [
   },
   {
     title: "Test dört motora gönderilir",
-    body: "ChatGPT, Claude, Gemini ve Perplexity'e aynı promptlar gönderilir.",
+    body: "ChatGPT, Claude ve Gemini'ye aynı promptlar gönderilir.",
   },
   {
     title: "Sonuç: marka-bilinende görünür, keşifte görünmez",
@@ -59,7 +60,7 @@ const SCENARIO_STEPS = [
 const FAQ_ITEMS = [
   {
     q: "Hangi AI motorlarını gerçekten test ediyor?",
-    a: "ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google) ve Perplexity gerçek API entegrasyonuyla çalışır; DeepSeek ve Grok da gerçek entegre. Meta AI ve Microsoft Copilot'un genel API'si olmadığı için bu ikisi her zaman simüle çalışır — ekranda \"demo only\" olarak işaretli.",
+    a: "ChatGPT (OpenAI), Claude (Anthropic) ve Gemini (Google), resmi API'leri üzerinden gerçek promptlarla test edilir. Simülasyon yok; bir motor o an cevap vermezse sonuç ekranında \"ölçülemedi\" diye yazar.",
   },
   {
     q: "Sonuçlar gerçek mi, simülasyon mu?",
@@ -80,7 +81,7 @@ const FAQ_ITEMS = [
 ];
 
 const FEATURES = [
-  { title: "Gerçek API testi", body: "Simülasyon değil — ChatGPT, Claude, Gemini, Perplexity, DeepSeek ve Grok'a gerçek promptlar gönderilir." },
+  { title: "Gerçek API testi", body: "Simülasyon değil — ChatGPT, Claude ve Gemini'ye gerçek promptlar gönderilir." },
   { title: "Marka-bilinen / keşif ayrımı", body: "Seni zaten bilenlerin sorduğu sorularla, kategoriyi araştıranların sorduğu sorular ayrı ölçülür." },
   { title: "Konu bazında kırılım", body: "\"Fiyat: ...\" gibi etiketlerle hangi konuda görünür, hangi konuda görünmez olduğunu gör." },
   { title: "Kaynak dağılımı", body: "AI motorlarının cevaplarında hangi domainleri kaynak gösterdiğini — seni, rakiplerini veya üçüncü taraf siteleri — gör." },
@@ -96,7 +97,7 @@ export default function GeoVisibilityLandingPage() {
         breadcrumbLabel="GEO/AEO Görünürlük"
         eyebrow="GEO/AEO VISIBILITY"
         title={<>Markanız yapay zekâya soru sorulduğunda <span className="text-accent">gerçekten görünüyor mu?</span></>}
-        body="Kullanıcılar artık sadece Google'a değil, ChatGPT'ye, Claude'a, Gemini'ye ve Perplexity'e de soruyor. Epicsem'in GEO/AEO Visibility testi, markanızın bu motorlarda gerçekten anılıp anılmadığını, rakiplerinize karşı nerede durduğunuzu ve hangi kaynakların referans gösterildiğini gerçek promptlarla ölçer — geleneksel SEO araçlarının hiçbiri bunu göstermez."
+        body="Kullanıcılar artık sadece Google'a değil, ChatGPT'ye, Claude'a ve Gemini'ye de soruyor. Epicsem'in GEO/AEO Visibility testi, markanızın bu motorlarda gerçekten anılıp anılmadığını, rakiplerinize karşı nerede durduğunuzu ve hangi kaynakların referans gösterildiğini gerçek promptlarla ölçer — geleneksel SEO araçlarının hiçbiri bunu göstermez."
         primaryCta={{ href: "/geo", label: "Ücretsiz test et" }}
         secondaryCta={{ href: "/features/seo-axo-audit", label: "SEO + AXO Audit'i incele" }}
         image={{ src: "/screenshots/geo-visibility-stats.png", alt: "Epicsem GEO/AEO Visibility sonuç ekranı — gerçek görünürlük skoru", path: "epicsem.app/geo", width: 1400, height: 171 }}
@@ -115,7 +116,7 @@ export default function GeoVisibilityLandingPage() {
       <FeatureGrid items={FEATURES} />
 
       <section className="flex flex-wrap justify-center gap-2">
-        {[["chatgpt", "ChatGPT"], ["claude", "Claude"], ["gemini", "Gemini"], ["perplexity", "Perplexity"], ["grok", "Grok"], ["deepseek", "DeepSeek"]].map(([s, n]) => (
+        {TRACKER_ENGINES.map(({ slug: s, name: n }) => (
           <a key={s} href={`/ai-tracker/${s}`} className="rounded-full border border-border bg-panel px-4 py-2 text-sm font-semibold text-ink/70 hover:border-accent hover:text-accent">{n} görünürlük takibi →</a>
         ))}
       </section>

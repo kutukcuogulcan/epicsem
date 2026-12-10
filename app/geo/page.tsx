@@ -502,7 +502,7 @@ export default function GeoPage() {
                 const missing = (["openai", "anthropic", "google"] as const).filter((e) => !runs.some((r) => r.engine === e)).map((e) => ({ openai: "ChatGPT", anthropic: "Claude", google: "Gemini" })[e]);
                 return missing.length ? ` · bu testte ${missing.join(", ")} ölçülemedi` : "";
               })()}${restoredAt ? ` · son test ${new Date(restoredAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}`
-            : "Markanın ChatGPT, Claude, Gemini ve Perplexity cevaplarında ne sıklıkla, kaçıncı sırada ve hangi kaynaklarla geçtiği."
+            : "Markanın ChatGPT, Claude ve Gemini cevaplarında ne sıklıkla, kaçıncı sırada ve hangi kaynaklarla geçtiği."
         }
         actions={
           <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { TRACKER_ENGINES } from "@/lib/ai-tracker-engines";
 
 // All of these are reachable with no login (open-access/demo mode — see lib/auth.ts's
 // isOpenAccessEnabled), so they're all real, crawlable pages worth listing. /login is
@@ -25,7 +26,7 @@ const FEATURE_PAGES = [
   "/features/content-studio",
   "/features/clients",
   "/features/claude-code-prompts",
-  ...["chatgpt", "claude", "gemini", "perplexity", "grok", "deepseek"].map((e) => `/ai-tracker/${e}`),
+  ...TRACKER_ENGINES.map((e) => `/ai-tracker/${e.slug}`),
 ];
 
 const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms"];
