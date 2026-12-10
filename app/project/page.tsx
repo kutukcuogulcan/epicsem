@@ -166,7 +166,7 @@ export default function ProjectSettingsPage() {
       <div className="space-y-6">
         <PageHeader title="Proje ayarları" description="Marka bilgilerin tüm yazma ve öneri araçlarında kullanılır." />
         <Card>
-          <EmptyBlock title="Henüz proje yok" description="Sol alttaki proje seçiciden bir proje oluştur, sonra ayarlarını burada doldur." />
+          <EmptyBlock title="Henüz proje yok" description="Siteni ekle; marka, rakip ve soruları biz çıkaralım, ayarları sonra burada düzenlersin." action={<Link href="/onboarding" className="text-sm font-medium text-accent hover:underline">Kuruluma başla →</Link>} />
         </Card>
       </div>
     );

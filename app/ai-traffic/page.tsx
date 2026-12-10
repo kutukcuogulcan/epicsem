@@ -61,7 +61,7 @@ export default function AiTrafficPage() {
       <div className="space-y-6">
         {header}
         <Card>
-          <EmptyBlock title="Google bağlantısı henüz açılmadı" description="Bu özellik için uygulamanın Google servis hesabı tanımlanmalı. Yönetici tanımladığında buradan bağlanabilirsin." />
+          <EmptyBlock title="Bu özellik henüz açılmadı" description="AI trafiği raporu hazırlanıyor. Açıldığında Google Analytics hesabını buradan iki adımda bağlayabileceksin." />
         </Card>
       </div>
     );
