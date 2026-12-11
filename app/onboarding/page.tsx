@@ -270,7 +270,7 @@ export default function OnboardingPage() {
         const gd = await gr.json().catch(() => ({}));
         const n = Array.isArray(gd.runs) ? gd.runs.length : 0;
         setGeoOk(gr.ok && n > 0);
-        mark("geo", gr.ok && n ? "ready" : "error", gr.ok && n ? `${n} AI cevabı alındı ve kaydedildi` : gd.error ?? "Test çalıştırılamadı");
+        mark("geo", gr.ok && n ? "ready" : "error", gr.ok && n ? [`${n} AI cevabı alındı ve kaydedildi.`, ...(gd.engineNotes ?? [])].join(" ") : gd.error ?? "Test çalıştırılamadı");
         // İlk rapor "ne yapmalı" ile hazır açılsın (1 AI sorgusu); olmazsa raporda butonla yazılır, kurulum bozulmaz.
         if (gr.ok && n) {
           mark("summary", "running", "AI analisti cevapları okuyup öncelikli işleri çıkarıyor…");

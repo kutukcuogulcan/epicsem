@@ -94,6 +94,11 @@ export async function POST(req: NextRequest) {
     ? []
     : [
         ...live.filter((e) => !answered.has(e)).map((e) => `${ENGINE_NAMES[e] ?? e} cevap vermedi (API kredisi bitmiş ya da limit aşılmış olabilir).`),
+        ...live
+          .filter((e) => answered.has(e))
+          .map((e) => [e, allRuns.filter((r) => r.engine === e).length] as const)
+          .filter(([, n]) => n < prompts.length)
+          .map(([e, n]) => `${ENGINE_NAMES[e] ?? e} ${prompts.length} sorudan ${n} tanesine cevap verdi (o an yoğundu); eksik sorular bir sonraki testte yeniden sorulur.`),
         ...(engines as EngineId[]).filter((e) => !live.includes(e)).map((e) => `${ENGINE_NAMES[e] ?? e} için API anahtarı tanımlı değil, atlandı.`),
       ];
   if (!demoMode && allRuns.length === 0) {
