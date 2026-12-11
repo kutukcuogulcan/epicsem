@@ -427,7 +427,7 @@ export async function runArticleAudit(rawUrl: string): Promise<ArticleAuditResul
   let text: string;
   let model: string;
   try {
-    const response = await provider.run(prompt, { json: true, maxTokens: 8000, temperature: 0.2 });
+    const response = await provider.run(prompt, { json: true, maxTokens: 12000, temperature: 0.2 });
     text = response.text;
     model = response.model;
   } catch (err) {
@@ -441,7 +441,7 @@ export async function runArticleAudit(rawUrl: string): Promise<ArticleAuditResul
     parsed = extractJson(text);
   } catch {
     // Bir kez daha, daha sıkı talimatla dene (çoğu zaman ikinci yanıt temiz gelir).
-    const retry = await provider.run(prompt + "\n\nIMPORTANT: Your previous reply was not valid JSON. Reply with ONE valid JSON object only — no markdown, no comments, all quotes inside strings escaped.", { json: true, maxTokens: 8000, temperature: 0 });
+    const retry = await provider.run(prompt + "\n\nIMPORTANT: Your previous reply was not valid JSON. Reply with ONE valid JSON object only — no markdown, no comments, all quotes inside strings escaped.", { json: true, maxTokens: 12000, temperature: 0 });
     model = retry.model;
     parsed = extractJson(retry.text);
   }

@@ -30,7 +30,7 @@ export interface ContentCheck {
 
 export function contentChecksPrompt(): string {
   return `## 11. Content checks
-For each key below return { "key", "ok": true | false | null, "evidence": "short quote from the page (exact words) or a one-line observation", "fix": "one concrete sentence; empty if ok" }. Judge ONLY from the extracted content. ok=null when not applicable or the truncated text is not enough to judge — never guess.
+For each key below return { "key", "ok": true | false | null, "evidence": "short quote from the page (exact words) or a one-line observation", "fix": "one concrete sentence; empty if ok" }. Write "evidence" (apart from exact quotes) and "fix" in Turkish, each under 160 characters. Judge ONLY from the extracted content. ok=null when not applicable or the truncated text is not enough to judge — never guess.
 ${CONTENT_CHECKS.map(([k, , q]) => `- ${k}: ${q}`).join("\n")}`;
 }
 
