@@ -107,7 +107,26 @@ export default function SiteAuditReport({
   const [pageFilter, setPageFilter] = useState<string | null>(null);
   const [openUrl, setOpenUrl] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [sortBy, setSortBy] = useState<"priority" | "cites" | "issues" | "slow">("priority");
+  const [sortBy, setSortBy] = useState<"priority" | "cites" | "clicks" | "issues" | "slow">("priority");
+  // Sayfa başına arama trafiği (Search Console / Bing, bağlıysa) ve gerçek kullanıcı hızı (CrUX, istenince).
+  const [traffic, setTraffic] = useState<{ sources: string[]; notes: string[]; pages: Record<string, { gsc?: { clicks: number }; bing?: { clicks: number } }> } | null>(null);
+  const [speed, setSpeed] = useState<Record<string, { lcpMs: number | null; inpMs: number | null } | null> | null>(null);
+  const [speedNote, setSpeedNote] = useState("");
+  const [speedBusy, setSpeedBusy] = useState(false);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/import/page-data?site=${encodeURIComponent(host)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => !off && setTraffic(j))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [host]);
+  const clicksOf = (url: string) => {
+    const t = traffic?.pages[normalizeUrl(url)];
+    return t ? (t.gsc?.clicks ?? 0) + (t.bing?.clicks ?? 0) : 0;
+  };
   // Sayfa → son 30 günde AI cevaplarında kaynak gösterilme (GEO testlerinden); test yoksa null ve sütun gizli.
   const [cites, setCites] = useState<Map<string, number> | null>(null);
   useEffect(() => {
@@ -207,9 +226,20 @@ export default function SiteAuditReport({
     const rank = new Map(priorities.map((p, i) => [p.url, i]));
     const byPriority = (x: BulkImportRow, y: BulkImportRow) => (rank.get(x.url) ?? 1e9) - (rank.get(y.url) ?? 1e9);
     const c = (r: BulkImportRow) => cites?.get(normalizeUrl(r.url)) ?? 0;
-    const key: Record<typeof sortBy, (r: BulkImportRow) => number> = { priority: () => 0, cites: c, issues: (r) => r.issues.length, slow: (r) => r.metrics?.responseMs ?? -1 };
+    const key: Record<typeof sortBy, (r: BulkImportRow) => number> = { priority: () => 0, cites: c, clicks: (r) => clicksOf(r.url), issues: (r) => r.issues.length, slow: (r) => r.metrics?.responseMs ?? -1 };
     return [...list].sort((x, y) => key[sortBy](y) - key[sortBy](x) || byPriority(x, y));
-  }, [rows, pageFilter, q, priorities, sortBy, cites]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, pageFilter, q, priorities, sortBy, cites, traffic]);
+  const hasClicks = !!traffic?.sources.length;
+  async function loadSpeed() {
+    setSpeedBusy(true);
+    const r = await fetch("/api/import/page-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: host, urls: pageRows.slice(0, 25).map((x) => x.url) }) });
+    const j = await r.json().catch(() => null);
+    setSpeedBusy(false);
+    if (!r.ok || !j) return setSpeedNote(j?.error ?? "Hız verisi alınamadı.");
+    setSpeedNote((j.notes ?? []).join(" "));
+    if (Object.keys(j.speed ?? {}).length || !(j.notes ?? []).length) setSpeed((s) => ({ ...(s ?? {}), ...j.speed }));
+  }
 
   const total = rows.length || 1;
 
@@ -648,9 +678,13 @@ export default function SiteAuditReport({
             >
               <option value="priority">Önce düzeltilecekler</option>
               {cites && <option value="cites">En çok AI alıntısı</option>}
+              {hasClicks && <option value="clicks">En çok arama tıklaması</option>}
               <option value="issues">En çok sorun</option>
               <option value="slow">En yavaş</option>
             </select>
+            <button type="button" onClick={loadSpeed} disabled={speedBusy} aria-busy={speedBusy} className="rounded-lg border border-border bg-panel px-2.5 py-1.5 text-xs font-medium text-ink/70 hover:border-ink/30" title="Listedeki ilk 25 sayfa için Chrome kullanıcılarının ölçtüğü hız (son 28 gün)">
+              {speedBusy ? "Hız alınıyor…" : "Gerçek kullanıcı hızı"}
+            </button>
             <span className="ml-auto text-xs text-ink/60">{pageRows.length} sayfa</span>
           </div>
           <div className="overflow-x-auto">
@@ -664,12 +698,14 @@ export default function SiteAuditReport({
                   <th className="py-2.5 pr-3 font-medium" title="Gelen iç link">İç link</th>
                   <th className="py-2.5 pr-3 font-medium" title="Ana sayfadan tık sayısı">Derinlik</th>
                   {cites && <th className="py-2.5 pr-3 font-medium" title="Son 30 günde GEO testlerindeki AI cevaplarında kaynak gösterilme sayısı">AI alıntı</th>}
+                  {hasClicks && <th className="py-2.5 pr-3 font-medium" title={`Son 28 gün arama tıklaması: ${traffic!.sources.map((s) => (s === "gsc" ? "Google" : "Bing")).join(" + ")}`}>Tıklama</th>}
+                  {speed && <th className="py-2.5 pr-3 font-medium" title="Gerçek kullanıcı hızı: LCP · INP (mobil, son 28 gün)">LCP · INP</th>}
                   <th className="py-2.5 pr-5 font-medium">Sorun</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.slice(0, 300).map((row) => (
-                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} cites={cites ? cites.get(normalizeUrl(row.url)) ?? 0 : undefined} />
+                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} cites={cites ? cites.get(normalizeUrl(row.url)) ?? 0 : undefined} extra={{ showClicks: hasClicks, clicks: clicksOf(row.url), showSpeed: !!speed, speed: speed ? (normalizeUrl(row.url) in speed ? speed[normalizeUrl(row.url)] ?? "none" : undefined) : undefined }} />
                 ))}
               </tbody>
             </table>

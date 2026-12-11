@@ -79,3 +79,20 @@ export async function bingSubmitUrls(apiKey: string, siteUrl: string, urls: stri
   await call(apiKey, "SubmitUrlBatch", {}, { siteUrl, urlList: list });
   return list.length;
 }
+
+/** Sayfa başına tıklama/gösterim, son `days` gün (GetPageStats; "Query" alanı sayfa adresidir). */
+export async function bingPages(apiKey: string, siteUrl: string, days = 28): Promise<{ url: string; clicks: number; impressions: number }[]> {
+  const d = (await call(apiKey, "GetPageStats", { siteUrl })) ?? [];
+  const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const agg = new Map<string, { clicks: number; impressions: number }>();
+  for (const x of d) {
+    const url = String(x.Query ?? "").trim();
+    const date = msDate(x.Date);
+    if (!/^https?:\/\//i.test(url) || (date && date < since)) continue;
+    const a = agg.get(url) ?? { clicks: 0, impressions: 0 };
+    a.clicks += Number(x.Clicks ?? 0);
+    a.impressions += Number(x.Impressions ?? 0);
+    agg.set(url, a);
+  }
+  return [...agg.entries()].map(([url, a]) => ({ url, ...a }));
+}
