@@ -18,7 +18,8 @@ function Stat({ label, value, bad = false }: { label: string; value: React.React
 }
 
 /** Tablo satırı + tıklayınca açılan Screaming Frog tarzı sayfa ayrıntısı. */
-export default function PageRow({ row, open, onToggle }: { row: BulkImportRow; open: boolean; onToggle: () => void }) {
+/** cites: son 30 günde AI cevaplarında kaynak gösterilme sayısı; undefined ise sütun gösterilmez. */
+export default function PageRow({ row, open, onToggle, cites }: { row: BulkImportRow; open: boolean; onToggle: () => void; cites?: number }) {
   const m = row.metrics;
   const sc = row.statusCode;
   return (
@@ -37,6 +38,7 @@ export default function PageRow({ row, open, onToggle }: { row: BulkImportRow; o
         <td className="py-2.5 pr-3 tabular-nums text-ink/60">{row.wordCount ?? "—"}</td>
         <td className="py-2.5 pr-3 tabular-nums text-ink/60">{m ? m.inlinks : "—"}</td>
         <td className="py-2.5 pr-3 tabular-nums text-ink/60">{m?.depth ?? "—"}</td>
+        {cites !== undefined && <td className={`py-2.5 pr-3 tabular-nums ${cites ? "font-medium text-ink" : "text-ink/45"}`}>{cites || "—"}</td>}
         <td className="py-2.5 pr-5">
           {row.issues.length === 0 ? (
             <span className="text-xs font-medium text-seo-ink">✓</span>
@@ -47,7 +49,7 @@ export default function PageRow({ row, open, onToggle }: { row: BulkImportRow; o
       </tr>
       {open && (
         <tr className="bg-muted/20">
-          <td colSpan={7} className="px-5 pb-5 pt-2">
+          <td colSpan={cites !== undefined ? 8 : 7} className="px-5 pb-5 pt-2">
             {sc !== null && sc >= 200 && sc < 300 && (
               <div className="mb-2 flex justify-end">
                 <a href={`/editor?url=${encodeURIComponent(row.url)}`} onClick={(e) => e.stopPropagation()} className="rounded-lg border border-accent/40 px-3 py-1 text-xs font-medium text-accent hover:bg-accent/5">✎ AI SEO Editör'de aç</a>

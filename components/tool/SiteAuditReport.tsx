@@ -13,6 +13,7 @@ import ProposalButton from "./ProposalButton";
 import { UnderlineTabs } from "@/components/ui";
 import { issueFixPrompt, issueView, type IssueState, type IssueView } from "@/lib/issue-state";
 import { PAGE_LOCAL_ISSUES } from "@/lib/bulk-analysis";
+import { normalizeUrl } from "@/lib/own-citations";
 
 export interface RunSummary {
   id: number;
@@ -106,6 +107,19 @@ export default function SiteAuditReport({
   const [pageFilter, setPageFilter] = useState<string | null>(null);
   const [openUrl, setOpenUrl] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [sortBy, setSortBy] = useState<"priority" | "cites" | "issues" | "slow">("priority");
+  // Sayfa → son 30 günde AI cevaplarında kaynak gösterilme (GEO testlerinden); test yoksa null ve sütun gizli.
+  const [cites, setCites] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    let off = false;
+    fetch(`/api/geo/own-citations?domain=${encodeURIComponent(host)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => !off && setCites(j?.hasRuns ? new Map(j.pages.map((p: { url: string; last30: number }) => [normalizeUrl(p.url), p.last30])) : null))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [host]);
 
   const s = result.summary;
   const rows = result.rows;
@@ -191,8 +205,11 @@ export default function SiteAuditReport({
     if (q.trim()) list = list.filter((r) => r.url.toLowerCase().includes(q.trim().toLowerCase()));
     // Varsayılan sıra: önce düzeltilmesi gereken sayfalar (sorun yükü × sayfanın önemi).
     const rank = new Map(priorities.map((p, i) => [p.url, i]));
-    return [...list].sort((x, y) => (rank.get(x.url) ?? 1e9) - (rank.get(y.url) ?? 1e9));
-  }, [rows, pageFilter, q, priorities]);
+    const byPriority = (x: BulkImportRow, y: BulkImportRow) => (rank.get(x.url) ?? 1e9) - (rank.get(y.url) ?? 1e9);
+    const c = (r: BulkImportRow) => cites?.get(normalizeUrl(r.url)) ?? 0;
+    const key: Record<typeof sortBy, (r: BulkImportRow) => number> = { priority: () => 0, cites: c, issues: (r) => r.issues.length, slow: (r) => r.metrics?.responseMs ?? -1 };
+    return [...list].sort((x, y) => key[sortBy](y) - key[sortBy](x) || byPriority(x, y));
+  }, [rows, pageFilter, q, priorities, sortBy, cites]);
 
   const total = rows.length || 1;
 
@@ -623,6 +640,17 @@ export default function SiteAuditReport({
                 </option>
               ))}
             </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              aria-label="Sıralama"
+              className="rounded-lg border border-border bg-panel px-2 py-1.5 text-xs font-medium text-ink/70 outline-none"
+            >
+              <option value="priority">Önce düzeltilecekler</option>
+              {cites && <option value="cites">En çok AI alıntısı</option>}
+              <option value="issues">En çok sorun</option>
+              <option value="slow">En yavaş</option>
+            </select>
             <span className="ml-auto text-xs text-ink/60">{pageRows.length} sayfa</span>
           </div>
           <div className="overflow-x-auto">
@@ -635,12 +663,13 @@ export default function SiteAuditReport({
                   <th className="py-2.5 pr-3 font-medium">Kelime</th>
                   <th className="py-2.5 pr-3 font-medium" title="Gelen iç link">İç link</th>
                   <th className="py-2.5 pr-3 font-medium" title="Ana sayfadan tık sayısı">Derinlik</th>
+                  {cites && <th className="py-2.5 pr-3 font-medium" title="Son 30 günde GEO testlerindeki AI cevaplarında kaynak gösterilme sayısı">AI alıntı</th>}
                   <th className="py-2.5 pr-5 font-medium">Sorun</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.slice(0, 300).map((row) => (
-                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} />
+                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} cites={cites ? cites.get(normalizeUrl(row.url)) ?? 0 : undefined} />
                 ))}
               </tbody>
             </table>
