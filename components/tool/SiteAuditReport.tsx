@@ -687,6 +687,9 @@ export default function SiteAuditReport({
             </button>
             <span className="ml-auto text-xs text-ink/60">{pageRows.length} sayfa</span>
           </div>
+          {(speedNote || (traffic?.notes.length ?? 0) > 0) && (
+            <p role="status" className="mb-3 text-xs text-ink/60">{[...(traffic?.notes ?? []), speedNote].filter(Boolean).join(" ")}</p>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
