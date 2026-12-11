@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNTRIES, countryOf } from "@/lib/country";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
@@ -225,8 +226,12 @@ export default function ProjectSettingsPage() {
                   <option value="de">Deutsch</option>
                 </select>
               </Field>
-              <Field label="Ülke / pazar">
-                <input value={s.country ?? ""} onChange={(e) => set("country", e.target.value)} placeholder="Türkiye" className={input} />
+              <Field label="Ülke / pazar" hint="AI testleri bu ülkeden yapılır">
+                <select value={countryOf(s.country).name} onChange={(e) => set("country", e.target.value)} className={input}>
+                  {COUNTRIES.map((c) => (
+                    <option key={c.iso} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
               </Field>
               <div className="sm:col-span-2">
                 <Field label="Marka açıklaması" hint="Ne yapıyorsunuz? 1-3 cümle">

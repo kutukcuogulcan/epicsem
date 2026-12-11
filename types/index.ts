@@ -87,6 +87,8 @@ export type EngineId =
 
 export interface GeoRunResult {
   engine: EngineId;
+  /** Ölçümün yapıldığı ülke (ISO, ör. "TR"); eski kayıtlarda yok = Türkiye. */
+  country?: string;
   model: string;
   promptText: string;
   /** User-assigned category for this prompt (e.g. "Fiyat", "Karşılaştırma") — "Genel" when none was given. Powers the per-topic visibility breakdown. */

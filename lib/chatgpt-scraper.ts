@@ -53,13 +53,13 @@ export function parseScraperResult(r: any): ScrapedAnswer {
 let offUntil = 0;
 export const scraperAvailable = () => !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD) && Date.now() > offUntil;
 
-/** Türkiye + Türkçe; web araması zorlanır (kaynak ve ürün kartı gelsin). */
-export async function scrapeChatGpt(prompt: string): Promise<ScrapedAnswer> {
+/** Proje ülkesi + dili (varsayılan Türkiye/Türkçe); web araması zorlanır (kaynak ve ürün kartı gelsin). */
+export async function scrapeChatGpt(prompt: string, country?: { location: number; language: string }): Promise<ScrapedAnswer> {
   const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
   const r = await fetch("https://api.dataforseo.com/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced", {
     method: "POST",
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify([{ keyword: prompt.slice(0, 2000), location_code: 2792, language_code: "tr", force_web_search: true }]),
+    body: JSON.stringify([{ keyword: prompt.slice(0, 2000), location_code: country?.location ?? 2792, language_code: country?.language ?? "tr", force_web_search: true }]),
     signal: AbortSignal.timeout(130_000),
   });
   const j = await r.json().catch(() => ({}));

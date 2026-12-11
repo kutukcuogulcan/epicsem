@@ -5,6 +5,7 @@
  * bilgi bankasına düşer.
  */
 import { cookies } from "next/headers";
+import { countryOf, type Country } from "@/lib/country";
 import { getBrandKnowledge, getClient, getClientSettings, listClients, type ProjectSettings } from "@/lib/db";
 
 export interface ActiveProject {
@@ -67,4 +68,9 @@ export async function projectContextBlock(userId: number, domain?: string | null
   if (p.competitors.length) lines.push(`Rakipler (övme, karşılaştırmada adil ol): ${p.competitors.map((c) => c.name).join(", ")}`);
   const k = (s.knowledge ?? "").trim() || legacy.trim();
   return `\n\nMARKA BAĞLAMI (marka sahibinin verdiği, doğru kabul edilecek bilgiler — ürün, fiyat, adres, avantaj vb. için YALNIZCA bunları ve sayfadaki bilgileri kullan; burada olmayanı uydurma; ton ve hitaba uy):\n"""\n${lines.join("\n")}${k ? `\n\nBilgi bankası:\n${k.slice(0, 6000)}` : ""}\n"""\n`;
+}
+
+/** GEO/AIO ölçümünün yapılacağı ülke: bu siteye ait projenin "Pazar" ayarı (proje yoksa Türkiye). */
+export async function projectCountry(userId: number, domain: string): Promise<Country> {
+  return countryOf((await getActiveProject(userId, domain).catch(() => null))?.settings.country);
 }

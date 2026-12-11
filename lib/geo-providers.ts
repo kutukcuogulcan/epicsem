@@ -1,3 +1,4 @@
+import type { Country } from "./country";
 import type { EngineId } from "@/types";
 import { scrapeChatGpt, scraperAvailable } from "./chatgpt-scraper";
 import { geminiGenerate } from "@/lib/gemini";
@@ -35,12 +36,12 @@ export interface RunOptions {
   /**
    * GEO ölçümü: motoru kullanıcının gördüğü gibi web araması AÇIK çalıştır (ChatGPT/Gemini/Claude
    * arayüzleri güncel bilgi için arar ve kaynak gösterir). Desteklemeyen sağlayıcı yok sayar.
-   * shortcut: konum her zaman TR; proje ülkesine göre ayarlanmalı (çok ülkeli müşteri gelince).
    */
   search?: boolean;
+  /** Web aramasının yapılacağı ülke (proje pazarı); yoksa Türkiye. */
+  country?: Country;
 }
 
-const SEARCH_COUNTRY = "TR";
 /** Uygulamalar (ChatGPT/Gemini/Claude arayüzleri) öneri ve ürün sorularında arar; API'de model bazen aramadan cevaplıyor. */
 const SEARCH_HINT =
   "You are a helpful assistant like the consumer chat app. When a question asks for recommendations, products, companies, prices or anything that may have changed, search the web first and ground your answer in current sources.";
@@ -103,7 +104,7 @@ class OpenAiProvider implements LlmProvider {
     // GEO ölçümü: önce ChatGPT'nin gerçek arayüz cevabı (ürün kartlarıyla); DataForSEO yoksa ya da hata verirse OpenAI API.
     if (options?.search && scraperAvailable()) {
       try {
-        return await scrapeChatGpt(prompt);
+        return await scrapeChatGpt(prompt, options.country);
       } catch (e) {
         console.warn("[chatgpt] arayüz cevabı alınamadı, OpenAI API deneniyor:", e instanceof Error ? e.message : e);
         if (!process.env.OPENAI_API_KEY) throw e;
@@ -116,7 +117,7 @@ class OpenAiProvider implements LlmProvider {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
         // ChatGPT uygulamasına yakın: arama bağlamı varsayılan (medium), uzun listeler kesilmesin diye 3000 token (düşünme payı dahil).
-        body: JSON.stringify({ model, instructions: SEARCH_HINT, input: prompt, max_output_tokens: 3000, tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate", country: SEARCH_COUNTRY } }], include: ["web_search_call.action.sources"] }),
+        body: JSON.stringify({ model, instructions: SEARCH_HINT, input: prompt, max_output_tokens: 3000, tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate", country: options.country?.iso ?? "TR" } }], include: ["web_search_call.action.sources"] }),
       });
       if (!r.ok) throw new Error(friendlyApiError("ChatGPT (OpenAI)", r.status, await r.text()));
       const d = await r.json();
@@ -230,7 +231,7 @@ class AnthropicProvider implements LlmProvider {
           ...(withTemp && options?.temperature != null ? { temperature: options.temperature } : {}),
           messages: [{ role: "user", content: prompt }],
           // Claude arayüzü gibi web araması açık; temel sürüm bütün güncel modellerde çalışır. Arama başı ücretli.
-          ...(options?.search ? { system: SEARCH_HINT, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: SEARCH_COUNTRY } }] } : {}),
+          ...(options?.search ? { system: SEARCH_HINT, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: options.country?.iso ?? "TR" } }] } : {}),
         }),
       });
     let res = await send(!noTemperatureModels.has(model));

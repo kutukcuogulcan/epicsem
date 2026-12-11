@@ -23,7 +23,7 @@ export async function loadReportData(userId: number, domain?: string): Promise<R
   if (!geo) return null;
   const own = { name: geo.brand.name, domain: geo.brand.domain, aliases: p?.aliases ?? [] };
   const rivals = p?.competitors.length ? p.competitors : geo.competitors;
-  const prev = await getGeoRunForCompare(userId, geo.brand.domain, geo.createdAt);
+  const prev = await getGeoRunForCompare(userId, geo.brand.domain, geo.createdAt, geo.runs[0]?.country ?? "TR");
   const diff = prev ? diffRuns(toCells(prev.runs, own, rivals), toCells(geo.runs, own, rivals)) : null;
   const report = buildGeoReport(geo.runs, own, rivals);
   const excerpts = report.lost

@@ -2,6 +2,8 @@ import type { EngineId } from "@/types";
 import { computeShareOfVoice, computeSourceDistribution, computeUrlStats, lastEngineError, runPromptAcrossEngines, summarizeByTopic, summarizeVisibility } from "@/lib/geo-engine";
 import { isDemoMode, configuredEngines } from "@/lib/geo-providers";
 import { saveGeoRun, setEngineError } from "@/lib/db";
+import { projectCountry } from "@/lib/project-context";
+import type { Country } from "@/lib/country";
 import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 export interface GeoRunInput {
@@ -9,6 +11,8 @@ export interface GeoRunInput {
   competitors: { name: string; domain: string }[];
   prompts: { text: string; topic: string }[];
   engines: EngineId[];
+  /** Ölçüm ülkesi; yoksa projenin "Pazar" ayarı. */
+  country?: Country;
 }
 
 /**
@@ -17,6 +21,7 @@ export interface GeoRunInput {
  */
 export async function executeGeoRun(userId: number, input: GeoRunInput) {
   const { brand, competitors, prompts, engines } = input;
+  const country = input.country ?? (await projectCountry(userId, brand.domain));
   const demoMode = isDemoMode();
   const planned = prompts.length * configuredEngines(engines).length;
   if (!demoMode) {
@@ -32,7 +37,7 @@ export async function executeGeoRun(userId: number, input: GeoRunInput) {
     // 10'arlı gruplar: 150-300 soruluk izleme setinde sağlayıcı hız sınırına takılmasın.
     allRuns = [];
     for (let i = 0; i < prompts.length; i += 10)
-      allRuns.push(...(await Promise.all(prompts.slice(i, i + 10).map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines, p.topic)))).flat());
+      allRuns.push(...(await Promise.all(prompts.slice(i, i + 10).map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines, p.topic, country)))).flat());
   } catch (e) {
     if (!demoMode) await refundQuota(userId, "engineQueries", planned);
     throw e;

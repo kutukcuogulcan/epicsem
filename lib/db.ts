@@ -226,6 +226,7 @@ async function initSchema(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_geo_runs_user_domain ON geo_runs(user_id, brand_domain);
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS runs_json TEXT;
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS competitors_json TEXT;
+    ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS country TEXT;
 
     CREATE TABLE IF NOT EXISTS gap_runs (
       id SERIAL PRIMARY KEY,
@@ -843,8 +844,8 @@ export async function saveGeoRun(userId: number, params: {
     ? JSON.stringify(params.runs.map((r) => ({ ...r, responseText: r.responseText.slice(0, 2500), citations: r.citations.slice(0, 15) })))
     : null;
   await exec(
-    `INSERT INTO geo_runs (user_id, brand_name, brand_domain, demo_mode, summaries_json, source_distribution_json, topic_breakdown_json, runs_json, competitors_json)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    `INSERT INTO geo_runs (user_id, brand_name, brand_domain, demo_mode, summaries_json, source_distribution_json, topic_breakdown_json, runs_json, competitors_json, country)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
     [
       userId,
       params.brandName,
@@ -855,6 +856,7 @@ export async function saveGeoRun(userId: number, params: {
       JSON.stringify(params.topicBreakdown),
       runsJson,
       params.competitors ? JSON.stringify(params.competitors) : null,
+      params.runs?.[0]?.country ?? null,
     ]
   );
 }
@@ -905,6 +907,8 @@ export interface GeoRunRow {
   summaries: GeoVisibilitySummary[];
   topicBreakdown: TopicVisibility[];
   createdAt: string;
+  /** Ölçüm ülkesi (ISO); eski kayıtlar Türkiye. */
+  country: string;
 }
 
 export async function getPreviousGeoRun(userId: number, brandDomain: string): Promise<GeoRunRow | null> {
@@ -923,6 +927,7 @@ export async function getPreviousGeoRun(userId: number, brandDomain: string): Pr
     summaries: JSON.parse(row.summaries_json),
     topicBreakdown: row.topic_breakdown_json ? JSON.parse(row.topic_breakdown_json) : [],
     createdAt: toIso(row.created_at),
+    country: row.country ?? "TR",
   };
 }
 
@@ -947,6 +952,7 @@ export async function listGeoRunHistory(userId: number, brandDomain: string, lim
     summaries: JSON.parse(row.summaries_json),
     topicBreakdown: row.topic_breakdown_json ? JSON.parse(row.topic_breakdown_json) : [],
     createdAt: toIso(row.created_at),
+    country: row.country ?? "TR",
   }));
 }
 
@@ -959,6 +965,7 @@ export interface OverviewRun {
   demoMode: boolean;
   summaries: GeoVisibilitySummary[];
   sourceDistribution: SourceDomainStat[];
+  country: string;
 }
 
 export async function listGeoBrands(userId: number): Promise<{ brandName: string; brandDomain: string; lastRunAt: string; runs: number }[]> {
@@ -974,7 +981,7 @@ export async function listGeoBrands(userId: number): Promise<{ brandName: string
 export async function listGeoRunsForOverview(userId: number, brandDomain: string, days = 90): Promise<OverviewRun[]> {
   await ensureSchema();
   const rows = await many<any>(
-    `SELECT id, created_at, demo_mode, summaries_json, source_distribution_json FROM geo_runs
+    `SELECT id, created_at, demo_mode, summaries_json, source_distribution_json, country FROM geo_runs
       WHERE user_id = $1 AND brand_domain = $2 AND created_at >= now() - ($3 || ' days')::interval
       ORDER BY id ASC LIMIT 500`,
     [userId, brandDomain, String(days)]
@@ -985,6 +992,7 @@ export async function listGeoRunsForOverview(userId: number, brandDomain: string
     demoMode: !!r.demo_mode,
     summaries: JSON.parse(r.summaries_json),
     sourceDistribution: r.source_distribution_json ? JSON.parse(r.source_distribution_json) : [],
+    country: r.country ?? "TR",
   }));
 }
 
@@ -3338,13 +3346,14 @@ export async function saveGeoOpportunities(userId: number, brandDomain: string, 
 }
 
 /** "Ne değişti" için kıyas testi: en az 6 gün önceki en yeni test; yoksa bundan önceki son test. */
-export async function getGeoRunForCompare(userId: number, brandDomain: string, beforeIso: string): Promise<{ createdAt: string; runs: GeoRunResult[] } | null> {
+export async function getGeoRunForCompare(userId: number, brandDomain: string, beforeIso: string, country = "TR"): Promise<{ createdAt: string; runs: GeoRunResult[] } | null> {
   await ensureSchema();
+  // Aynı ülkede ölçülmüş test ile karşılaştırılır (eski kayıtlar = TR).
   const row = await one<any>(
     `SELECT created_at, runs_json FROM geo_runs
-      WHERE user_id = $1 AND brand_domain = $2 AND runs_json IS NOT NULL AND created_at < $3::timestamptz
+      WHERE user_id = $1 AND brand_domain = $2 AND runs_json IS NOT NULL AND created_at < $3::timestamptz AND COALESCE(country, 'TR') = $4
       ORDER BY (created_at <= $3::timestamptz - interval '6 days') DESC, created_at DESC LIMIT 1`,
-    [userId, brandDomain, beforeIso]
+    [userId, brandDomain, beforeIso, country]
   );
   return row ? { createdAt: toIso(row.created_at), runs: withTopics(JSON.parse(row.runs_json || "[]")) } : null;
 }

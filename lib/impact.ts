@@ -1,4 +1,5 @@
 import type { EngineId } from "@/types";
+import { projectCountry } from "@/lib/project-context";
 import { runPromptAcrossEngines } from "@/lib/geo-engine";
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
 import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
@@ -105,9 +106,10 @@ export async function measureImpact(
     e.status = 402;
     throw e;
   }
+  const country = await projectCountry(userId, t.brand.domain);
   let runs: Awaited<ReturnType<typeof runPromptAcrossEngines>>;
   try {
-    runs = (await Promise.all(t.prompts.map((p) => runPromptAcrossEngines(p.text, t.brand, t.competitors, engines)))).flat();
+    runs = (await Promise.all(t.prompts.map((p) => runPromptAcrossEngines(p.text, t.brand, t.competitors, engines, "Genel", country)))).flat();
   } catch (e) {
     await refundQuota(userId, "engineQueries", planned);
     throw e;

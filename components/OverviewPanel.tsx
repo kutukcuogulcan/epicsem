@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import KpiCard from "@/components/tool/KpiCard";
 import GhostChart from "@/components/tool/GhostChart";
+import { COUNTRIES } from "@/lib/country";
 import type { GeoVisibilitySummary, SourceDomainStat, SourceDomainType } from "@/types";
 
 /**
@@ -24,6 +25,8 @@ export interface OverviewRunData {
   demoMode: boolean;
   summaries: GeoVisibilitySummary[];
   sourceDistribution: SourceDomainStat[];
+  /** Ölçüm ülkesi (ISO); eski kayıtlar "TR". */
+  country?: string;
 }
 
 interface Props {
@@ -155,11 +158,14 @@ export default function OverviewPanel({ brands, selectedDomain, runs, onBrandCha
   const [granularity, setGranularity] = useState<Granularity>("D");
   const [sourceTab, setSourceTab] = useState<"top" | "new" | "losing">("top");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  // Farklı ülkelerde ölçülen testler aynı grafikte karışmasın: ülke seçilir (varsayılan son testin ülkesi).
+  const countries = useMemo(() => [...new Set(runs.map((r) => r.country ?? "TR"))], [runs]);
+  const [country, setCountry] = useState(() => runs[runs.length - 1]?.country ?? "TR");
 
   const inRange = useMemo(() => {
     const since = Date.now() - days * 24 * 60 * 60 * 1000;
-    return runs.filter((r) => new Date(r.createdAt).getTime() >= since);
-  }, [runs, days]);
+    return runs.filter((r) => new Date(r.createdAt).getTime() >= since && (r.country ?? "TR") === country);
+  }, [runs, days, country]);
 
   const first = inRange[0];
   const last = inRange[inRange.length - 1];
@@ -276,6 +282,9 @@ export default function OverviewPanel({ brands, selectedDomain, runs, onBrandCha
           options={brandOptions}
           onChange={(v) => (onBrandChange ? onBrandChange(String(v)) : router.push(`/dashboard?brand=${encodeURIComponent(String(v))}`))}
         />
+        {countries.length > 1 && (
+          <Dropdown icon={<span aria-hidden>🌐</span>} value={country} options={countries.map((c) => ({ value: c, label: COUNTRIES.find((x) => x.iso === c)?.name ?? c }))} onChange={(v) => setCountry(String(v))} />
+        )}
         <Dropdown icon={<span>📅</span>} value={days} options={RANGES.map((r) => ({ value: r.days, label: r.label }))} onChange={(v) => setDays(Number(v))} />
         {hidden.size > 0 && (
           <button type="button" onClick={() => setHidden(new Set())} className="rounded-lg border border-border bg-panel px-3 py-1.5 text-sm hover:border-ink/30">

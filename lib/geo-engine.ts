@@ -1,3 +1,4 @@
+import type { Country } from "@/lib/country";
 import type {
   EngineId,
   GeoRunResult,
@@ -44,7 +45,8 @@ export async function runPromptAcrossEngines(
   brand: BrandInput,
   competitors: BrandInput[],
   engines: EngineId[] = ALL_ENGINES,
-  topic: string = "Genel"
+  topic: string = "Genel",
+  country?: Country
 ): Promise<GeoRunResult[]> {
   const demo = isDemoMode();
   const branded = isBrandedPrompt(promptText, brand.name);
@@ -68,7 +70,7 @@ export async function runPromptAcrossEngines(
         model = sim.model;
       } else {
         try {
-          const res = await provider.run(promptText, { search: true });
+          const res = await provider.run(promptText, { search: true, country });
           text = res.text;
           model = res.model;
           sources = res.sources ?? [];
@@ -102,6 +104,7 @@ export async function runPromptAcrossEngines(
         ...(queries.length ? { searchQueries: queries } : {}),
         ...(retrieved.length ? { retrieved } : {}),
         ...(products.length ? { shoppingProducts: products } : {}),
+        ...(country ? { country: country.iso } : {}),
       };
     })
   );

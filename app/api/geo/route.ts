@@ -14,6 +14,8 @@ import {
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
 import { getPreviousGeoRun, listGeoRunHistory, saveGeoRun } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { projectCountry } from "@/lib/project-context";
+import { COUNTRIES, countryOf } from "@/lib/country";
 import { readableZodError } from "@/lib/zod-error";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
@@ -37,6 +39,8 @@ const bodySchema = z.object({
     .min(1)
     .max(20),
   engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft"])).default(ALL_ENGINES),
+  /** Ölçüm ülkesi (ISO); verilmezse projenin "Pazar" ayarı. */
+  country: z.enum(COUNTRIES.map((c) => c.iso) as [string, ...string[]]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -61,6 +65,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { brand, competitors, prompts, engines } = parsed;
+  const country = parsed.country ? countryOf(parsed.country) : await projectCountry(user.id, brand.domain);
   const demoMode = isDemoMode();
 
   // Only gate/count when a real (billable) call is about to happen — demo mode costs
@@ -77,7 +82,7 @@ export async function POST(req: NextRequest) {
   try {
     allRuns = (
       await Promise.all(
-        prompts.map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines as EngineId[], p.topic))
+        prompts.map((p) => runPromptAcrossEngines(p.text, brand, competitors, engines as EngineId[], p.topic, country))
       )
     ).flat();
   } catch (e) {
@@ -124,8 +129,10 @@ export async function POST(req: NextRequest) {
     // Save first, then look up history — getPreviousGeoRun/listGeoRunHistory both read
     // from the table this just wrote to, so they must run after the insert.
     await saveGeoRun(user.id, { brandName: brand.name, brandDomain: brand.domain, demoMode, summaries, sourceDistribution, topicBreakdown, runs: allRuns, competitors });
-    previousRun = await getPreviousGeoRun(user.id, brand.domain);
-    history = await listGeoRunHistory(user.id, brand.domain, 20);
+    // Karşılaştırma ve trend yalnızca aynı ülkede yapılan testlerle (DE testi TR trendine karışmasın).
+    const prev = await getPreviousGeoRun(user.id, brand.domain);
+    previousRun = prev?.country === country.iso ? prev : null;
+    history = (await listGeoRunHistory(user.id, brand.domain, 40)).filter((h) => h.country === country.iso).slice(-20);
   } catch (dbErr) {
     console.error("geo history write failed:", dbErr);
   }
@@ -144,6 +151,7 @@ export async function POST(req: NextRequest) {
     chatCount: allRuns.length,
     engineNotes,
     insufficientData: allRuns.length < MIN_CHATS_FOR_RELIABLE_METRIC,
+    country: country.iso,
   });
 }
 

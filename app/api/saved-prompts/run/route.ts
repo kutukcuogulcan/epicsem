@@ -5,6 +5,7 @@ import { ALL_ENGINES, runPromptAcrossEngines } from "@/lib/geo-engine";
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
 import { getSavedPrompt, updateSavedPromptResult } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { projectCountry } from "@/lib/project-context";
 import { readableZodError } from "@/lib/zod-error";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-guard";
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
   const planned = configuredEngines(engines).length;
   let runs: Awaited<ReturnType<typeof runPromptAcrossEngines>>;
   try {
-    runs = await runPromptAcrossEngines(prompt.promptText, { name: prompt.brandName, domain: prompt.brandDomain }, prompt.competitors, engines, prompt.topic);
+    runs = await runPromptAcrossEngines(prompt.promptText, { name: prompt.brandName, domain: prompt.brandDomain }, prompt.competitors, engines, prompt.topic, await projectCountry(user.id, prompt.brandDomain));
   } catch (e) {
     if (!demoMode) await refundQuota(user.id, "engineQueries", planned);
     throw e;

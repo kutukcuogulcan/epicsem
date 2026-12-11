@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNTRIES } from "@/lib/country";
 import { RetrievedVsCited } from "@/components/tool/RetrievedVsCited";
 import { YouTubeVisibility } from "@/components/tool/YouTubeVisibility";
 import { WatchUrlButton } from "@/components/tool/WatchUrlButton";
@@ -153,6 +154,7 @@ export default function GeoPage() {
     "best tools for [your category]\nhow to choose a [your category] tool\n[brand] vs [competitor]"
   );
   const [engines, setEngines] = useState<EngineId[]>(DEFAULT_ENGINES);
+  const [country, setCountry] = useState(""); // boş = projenin "Pazar" ayarı
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [runs, setRuns] = useState<GeoRunResult[] | null>(null);
@@ -376,6 +378,7 @@ export default function GeoPage() {
           competitors: competitors.filter((c) => c.name && c.domain),
           prompts,
           engines,
+          ...(country ? { country } : {}),
         }),
       });
       if (res.status === 401) {
@@ -659,6 +662,16 @@ export default function GeoPage() {
               </label>
             ))}
           </div>
+          <label className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-ink/70">Hangi ülkeden sorulsun</span>
+            <select value={country} onChange={(e) => setCountry(e.target.value)} className="rounded-lg border border-border bg-panel px-2 py-1 text-sm">
+              <option value="">Proje ayarındaki pazar</option>
+              {COUNTRIES.map((c) => (
+                <option key={c.iso} value={c.iso}>{c.name}</option>
+              ))}
+            </select>
+            <span className="text-xs text-ink/60">AI web aramasını bu ülkeden yapar; trend ve karşılaştırma aynı ülkenin testleriyle yapılır.</span>
+          </label>
         </div>
 
         <div className="flex items-center justify-between gap-4 bg-muted/50 px-6 py-4">

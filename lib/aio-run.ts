@@ -1,6 +1,7 @@
 import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, setEngineError, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, serpRequest, TR_LOCATION, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { countryOf, type Country } from "@/lib/country";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 /** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
@@ -16,18 +17,18 @@ function isoWeek(d = new Date()): string {
 }
 
 /**
- * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + Türkiye); yoksa DataForSEO.
+ * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + ülke); yoksa DataForSEO.
  * shortcut: canlı mod ($0,002 + AI özeti $0,002 / sorgu); hacim büyüyünce sıralı kuyruk (task_post/task_get, $0,0006) ile ucuzlat.
  */
-async function fetchSerp(keyword: string): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
-  const key = `${keyword.toLocaleLowerCase("tr").trim()}|${TR_LOCATION}|tr|desktop|${isoWeek()}`;
+async function fetchSerp(keyword: string, c: Country): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
+  const key = `${keyword.toLocaleLowerCase("tr").trim()}|${c.location}|${c.language}|desktop|${isoWeek()}`;
   const hit = await getAioCache<ParsedSerp>(key, 8 * 24);
   if (hit) return { parsed: hit, fresh: false };
   const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
   const r = await fetch("https://api.dataforseo.com/v3/serp/google/organic/live/advanced", {
     method: "POST",
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify(serpRequest(keyword)),
+    body: JSON.stringify(serpRequest(keyword, { location: c.location, language: c.language })),
     signal: AbortSignal.timeout(90_000),
   });
   const j = await r.json().catch(() => ({}));
@@ -46,6 +47,7 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
   const p = await getActiveProject(userId, domain);
   if (!p) throw new Error("Önce bir proje seç.");
   const keywords = (p.settings?.aioKeywords ?? []).slice(0, 1000);
+  const country = countryOf(p.settings?.country);
   const own = { names: [p.name, ...(p.aliases ?? [])], domain: p.domain };
   const rivals = p.competitors.map((c) => ({ name: c.name, domain: c.domain }));
   const results: AioResult[] = [];
@@ -65,7 +67,7 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
             break;
           }
           reserved = true;
-          const { parsed, fresh } = await fetchSerp(kw);
+          const { parsed, fresh } = await fetchSerp(kw, country);
           if (!fresh) {
             await refundQuota(userId, "serpQueries", 1);
             reserved = false;
