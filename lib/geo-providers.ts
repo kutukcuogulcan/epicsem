@@ -1,4 +1,5 @@
 import type { EngineId } from "@/types";
+import { scrapeChatGpt, scraperAvailable } from "./chatgpt-scraper";
 import { geminiGenerate } from "@/lib/gemini";
 import { extractSearchQueries } from "@/lib/search-queries";
 import { resolveRedirect } from "@/lib/community-search";
@@ -14,6 +15,8 @@ export interface ProviderResponse {
   queries?: string[];
   /** Aramada AI'ın baktığı (okuduğu) bütün sayfalar; kaynak gösterilmeyenler dahil (Peec "retrieved"). */
   retrieved?: string[];
+  /** ChatGPT arayüzünün alışveriş kartları (DataForSEO kaynağında). */
+  products?: import("@/types").ShoppingProduct[];
 }
 
 
@@ -97,6 +100,15 @@ class OpenAiProvider implements LlmProvider {
     return Boolean(process.env.OPENAI_API_KEY);
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
+    // GEO ölçümü: önce ChatGPT'nin gerçek arayüz cevabı (ürün kartlarıyla); DataForSEO yoksa ya da hata verirse OpenAI API.
+    if (options?.search && scraperAvailable()) {
+      try {
+        return await scrapeChatGpt(prompt);
+      } catch (e) {
+        console.warn("[chatgpt] arayüz cevabı alınamadı, OpenAI API deneniyor:", e instanceof Error ? e.message : e);
+        if (!process.env.OPENAI_API_KEY) throw e;
+      }
+    }
     const model = !options?.model || options.model === this.defaultModel ? await resolveOpenAiModel() : options.model;
     if (options?.search) {
       // ChatGPT arayüzü gibi: Responses API + web_search aracı (eski *-search-preview modelleri kapatıldı).

@@ -60,6 +60,7 @@ export async function runPromptAcrossEngines(
       let sources: string[] = [];
       let queries: string[] = [];
       let retrieved: string[] = [];
+      let products: import("@/types").ShoppingProduct[] = [];
 
       if (demo || !provider.isConfigured()) {
         const sim = simulateResponse(promptText, engineId, brand.name, brand.domain, competitors);
@@ -73,6 +74,7 @@ export async function runPromptAcrossEngines(
           sources = res.sources ?? [];
           queries = res.queries ?? [];
           retrieved = (res.retrieved ?? []).filter((u) => /^https?:\/\//i.test(u)).slice(0, 40);
+          products = res.products ?? [];
           lastEngineError.set(engineId, null);
         } catch (err) {
           lastEngineError.set(engineId, err instanceof Error ? err.message : String(err));
@@ -99,6 +101,7 @@ export async function runPromptAcrossEngines(
         citations: analyzed.citations,
         ...(queries.length ? { searchQueries: queries } : {}),
         ...(retrieved.length ? { retrieved } : {}),
+        ...(products.length ? { shoppingProducts: products } : {}),
       };
     })
   );

@@ -151,3 +151,45 @@ export function enrichProducts(rows: ProductRow[], runs: GeoRunResult[], isStore
     };
   });
 }
+
+export interface ShoppingCardRow {
+  title: string;
+  /** Kartın çıktığı cevap sayısı. */
+  answers: number;
+  prices: string[];
+  merchants: string | null;
+  domain: string | null;
+  url: string | null;
+  image: string | null;
+  rating: { value: number; max: number; votes: number } | null;
+  own: boolean;
+}
+
+/**
+ * ChatGPT arayüzünün alışveriş kartları (yalnızca DataForSEO ChatGPT kaynağıyla ölçülen cevaplarda var).
+ * measured: kart verisi taşıyabilen cevap sayısı (ChatGPT arayüz cevapları); null ise bu testte kaynak yoktu.
+ */
+export function shoppingCards(runs: GeoRunResult[], ownNames: string[], ownDomain: string): { measured: number | null; withCards: number; cards: ShoppingCardRow[] } {
+  const scraped = runs.filter((r) => r.engine === "openai" && /arayüz/.test(r.model));
+  if (!scraped.length) return { measured: null, withCards: 0, cards: [] };
+  const own = ownNames.map(trLower).filter(Boolean);
+  const dom = ownDomain.toLowerCase().replace(/^www\./, "");
+  const by = new Map<string, ShoppingCardRow>();
+  let withCards = 0;
+  for (const r of scraped) {
+    const ps = r.shoppingProducts ?? [];
+    if (ps.length) withCards++;
+    const seen = new Set<string>();
+    for (const p of ps) {
+      const k = trLower(p.title);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const row = by.get(k) ?? { title: p.title, answers: 0, prices: [], merchants: p.merchants, domain: p.domain, url: p.url, image: p.image, rating: p.rating, own: own.some((n) => trLower(p.title).includes(n)) || (!!p.domain && p.domain.replace(/^www\./, "") === dom) };
+      row.answers++;
+      const price = p.price != null ? `${p.price.toLocaleString("tr-TR")} ${p.currency ?? ""}`.trim() : null;
+      if (price && !row.prices.includes(price)) row.prices.push(price);
+      by.set(k, row);
+    }
+  }
+  return { measured: scraped.length, withCards, cards: [...by.values()].sort((a, b) => b.answers - a.answers).slice(0, 30) };
+}

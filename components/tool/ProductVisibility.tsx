@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ProductDetail as ProductRow, ProductSharePoint } from "@/lib/product-visibility";
+import type { ProductDetail as ProductRow, ProductSharePoint, ShoppingCardRow } from "@/lib/product-visibility";
 import { Card, CardHeader } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
@@ -13,6 +13,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
   const [state, setState] = useState<"loading" | "writing" | "ready" | "error" | "none">("loading");
   const [msg, setMsg] = useState("");
   const [trend, setTrend] = useState<ProductSharePoint[]>([]);
+  const [shop, setShop] = useState<{ measured: number | null; withCards: number; cards: ShoppingCardRow[] } | null>(null);
   const [scope, setScope] = useState("all"); // all | unbranded | topic:<ad>
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
       setAnswers(g.answers);
       setBrand(g.brand ?? "");
       setTrend(g.trend ?? []);
+      setShop(g.shopping ?? null);
       if (g.products) return setRows(g.products), setState("ready");
       setState("writing");
       const r = await fetch("/api/geo/products", { method: "POST" });
@@ -32,6 +34,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
       if (r.ok) {
         setRows(d.products ?? []);
         setTrend(d.trend ?? []);
+        setShop(d.shopping ?? null);
         setState("ready");
         window.dispatchEvent(new Event("epicsem:usage-changed"));
       } else {
@@ -136,9 +139,40 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
             </table>
           </div>
           )}
-          <p className="mt-2 text-xs text-sub">Fiyatlar AI&apos;ın cevapta söylediği rakamlardır, güncel mağaza fiyatı değildir; yanlış ya da eskiyse ürün sayfanda ve mağazalarda fiyatın açık ve güncel olduğunu kontrol et. Alışveriş kartındaki görsel, puan ve satıcı bilgisi: [NEEDS: ChatGPT alışveriş kartı verisi veren bir kaynak]</p>
+          <p className="mt-2 text-xs text-sub">Fiyatlar AI&apos;ın cevapta söylediği rakamlardır, güncel mağaza fiyatı değildir; yanlış ya da eskiyse ürün sayfanda ve mağazalarda fiyatın açık ve güncel olduğunu kontrol et.</p>
         </>
       )}
+      {state !== "loading" && <div className="mt-5 border-t border-border pt-4">
+        <h3 className="text-sm font-semibold text-ink">ChatGPT alışveriş kartları</h3>
+        {!shop || shop.measured == null ? (
+          <p className="mt-1 text-xs text-sub">
+            ChatGPT arayüzünde çıkan ürün kartları (görsel, fiyat, puan, satıcı) bu testte ölçülmedi. ChatGPT cevapları arayüzden (DataForSEO) alınınca burada görünür; OpenAI API bu kartları vermez.
+          </p>
+        ) : !shop.cards.length ? (
+          <p className="mt-1 text-xs text-sub">ChatGPT&apos;nin {shop.measured} cevabının hiçbirinde ürün kartı çıkmadı.</p>
+        ) : (
+          <>
+            <p className="mt-1 text-xs text-sub">
+              ChatGPT&apos;nin {shop.measured} cevabının {shop.withCards} tanesinde (%{Math.round((shop.withCards / shop.measured) * 100)}) ürün kartı çıktı. Fiyat ve puan kartta gösterilen haliyle.
+            </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {shop.cards.slice(0, 12).map((c) => (
+                <li key={c.title} className={`flex gap-3 rounded-lg border p-2.5 ${c.own ? "border-accent/40 bg-accent/5" : "border-border"}`}>
+                  {c.image ? <img src={c.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded object-contain bg-white" /> : <div className="h-14 w-14 shrink-0 rounded bg-muted" />}
+                  <div className="min-w-0 text-xs">
+                    <div className="truncate text-sm font-medium text-ink" title={c.title}>{c.title}{c.own ? " (sen)" : ""}</div>
+                    <div className="text-sub">{c.answers} cevapta{c.prices.length ? ` · ${c.prices.join(" / ")}` : ""}</div>
+                    <div className="truncate text-sub">
+                      {c.rating ? `★ ${c.rating.value.toLocaleString("tr-TR")}/${c.rating.max}${c.rating.votes ? ` (${c.rating.votes})` : ""} · ` : ""}
+                      {c.merchants ?? c.domain ?? ""}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>}
     </Card>
   );
 }

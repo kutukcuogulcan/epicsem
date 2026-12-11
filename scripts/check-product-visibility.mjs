@@ -57,3 +57,26 @@ console.log("check-product-visibility (enrich): ok");
   assert.deepEqual(d.topics, { Kedi: 2 });
 }
 console.log("check-product-visibility (share): ok");
+
+// ChatGPT alışveriş kartları: yalnız arayüz cevaplarından, cevap başına bir kez, fiyatlar tekrarsız.
+{
+  const { shoppingCards } = await import("../lib/product-visibility.ts");
+  const card = (title, price, domain) => ({ title, price, currency: "TRY", merchants: null, domain, url: null, image: null, rating: null });
+  const r = (engine, model, products) => ({ engine, model, promptText: "q", topic: "", branded: false, responseText: "", mentioned: false, position: null, sentiment: null, citations: [], shoppingProducts: products });
+  assert.deepEqual(shoppingCards([r("openai", "gpt-5", [])], ["Purina"], "purina.com.tr"), { measured: null, withCards: 0, cards: [] }, "API cevabında kart verisi yok → ölçülmedi");
+  const out = shoppingCards([
+    r("openai", "ChatGPT arayüzü (gpt-4o)", [card("Pro Plan Kitten", 100, "trendyol.com"), card("Pro Plan Kitten", 100, "x.com"), card("Whiskas", 50, "whiskas.com")]),
+    r("openai", "ChatGPT arayüzü (gpt-4o)", [card("pro plan kitten", 120, "purina.com.tr")]),
+    r("openai", "ChatGPT arayüzü (gpt-4o)", []),
+    r("google", "gemini", [card("Gemini ürünü", 1, null)]),
+  ], ["Pro Plan"], "purina.com.tr");
+  assert.equal(out.measured, 3);
+  assert.equal(out.withCards, 2);
+  assert.equal(out.cards[0].title, "Pro Plan Kitten");
+  assert.equal(out.cards[0].answers, 2);
+  assert.equal(out.cards[0].own, true);
+  assert.equal(out.cards[0].prices.length, 2);
+  assert.equal(out.cards[1].own, false);
+  assert.ok(!out.cards.some((c) => c.title === "Gemini ürünü"));
+}
+console.log("check-product-visibility (cards): ok");

@@ -102,6 +102,19 @@ export interface GeoRunResult {
   searchQueries?: string[];
   /** Aramada baktığı (okuduğu) sayfalar, kaynak gösterilmeyenler dahil. Eski kayıtlarda yok. */
   retrieved?: string[];
+  /** ChatGPT arayüzünün gösterdiği alışveriş kartları (yalnızca DataForSEO ChatGPT kaynağında). */
+  shoppingProducts?: ShoppingProduct[];
+}
+
+export interface ShoppingProduct {
+  title: string;
+  price: number | null;
+  currency: string | null;
+  merchants: string | null;
+  domain: string | null;
+  url: string | null;
+  image: string | null;
+  rating: { value: number; max: number; votes: number } | null;
 }
 
 export interface GeoVisibilitySummary {
