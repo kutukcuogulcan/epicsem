@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
@@ -12,6 +12,7 @@ import { writeSummary } from "@/lib/geo-summary-write";
 import { dataForSeoReady, runAio } from "@/lib/aio-run";
 import { aioKeywordLimit } from "@/lib/plans";
 import { parsePromptLine } from "@/lib/prompt-line";
+import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
 import type { EngineId } from "@/types";
 
 export const maxDuration = 300;
@@ -40,6 +41,9 @@ async function rerun(userId: number, domain: string, fixed?: { text: string; top
   const res = await executeGeoRun(userId, { brand, competitors, prompts: prompts.slice(0, aioKeywordLimit(await getUserPlan(userId))), engines }); // paketteki soru sayısı
   return { domain, prompts: prompts.length, engines: engines.length, demoMode: res.demoMode };
 }
+
+// Erişilemeyen siteler 24 saat atlanır: kuyruğun başını tıkamasınlar.
+const crawlFailedAt = new Map<string, number>();
 
 // Aynı anda tek tarama: önceki tarama sürerken gelen cron yeni tarama başlatmaz.
 let sweeping = false;
@@ -83,7 +87,19 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
       impacts.push({ ok: false, id: t.id });
     }
   }
-  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü`);
+  // Site denetimi haftada bir kendiliğinden yenilensin: "Tekrar çıktı" ve karşılaştırma elle tarama beklemesin. AI harcamaz.
+  let crawls = 0;
+  const due3 = (await listDueSiteCrawls(20).catch(() => [])).filter((c) => (crawlFailedAt.get(c.host) ?? 0) < Date.now() - 864e5).slice(0, 3);
+  for (const c of due3) {
+    try {
+      await saveImportRun(c.userId, await crawlSiteBulk(c.host, c.pages));
+      crawls++;
+    } catch (e) {
+      crawlFailedAt.set(c.host, Date.now()); // shortcut: bellekte; sunucu yeniden başlarsa erişilemeyen site bir kez daha denenir
+      console.error(`[brand-monitors/run] site taraması ${c.host}:`, e instanceof Error ? e.message : e);
+    }
+  }
+  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması`);
 }
 
 /**

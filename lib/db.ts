@@ -3639,3 +3639,24 @@ export async function listGeoRunsJson(userId: number, brandDomain: string, days 
   }
   return out;
 }
+
+/**
+ * Haftalık otomatik site taraması: kullanıcının daha önce taradığı (CSV değil, Epicsem taraması) ve son taraması
+ * 7-60 gün önce olan siteler. 60 günden eski taramalar terk edilmiş sayılır. Misafir hesaplar hariç.
+ */
+export async function listDueSiteCrawls(limit = 3): Promise<{ userId: number; host: string; pages: number }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT * FROM (
+       SELECT DISTINCT ON (r.user_id, h) r.user_id, h, r.row_count, r.created_at
+         FROM (SELECT *, replace(filename, ' (kısmi)', '') AS h FROM import_runs) r
+         JOIN users u ON u.id = r.user_id AND u.email NOT LIKE '%@guest.epicsem.local'
+        WHERE h ~ '^[a-z0-9.-]+\\.[a-z]{2,}$' AND h !~ '\\.(csv|xlsx?)$'
+        ORDER BY r.user_id, h, r.id DESC
+     ) last
+     WHERE created_at < now() - interval '7 days' AND created_at > now() - interval '60 days'
+     ORDER BY created_at LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({ userId: Number(r.user_id), host: String(r.h), pages: Math.min(150, Math.max(50, Number(r.row_count) || 50)) }));
+}
