@@ -782,8 +782,8 @@ function IssueRow({
       </tr>
       {open && (
         <tr className="bg-muted/20">
-          <td colSpan={6} className="max-w-0 px-5 pb-5 pt-1">
-            <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+          <td colSpan={6} className="px-5 pb-5 pt-1">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
               <div className="space-y-3 text-sm">
                 {info ? (
                   <>
