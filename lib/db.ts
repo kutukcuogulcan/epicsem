@@ -867,7 +867,8 @@ function withTopics(runs: GeoRunResult[]): GeoRunResult[] {
   return runs.map((r) => (r.topic && r.topic !== "Genel" ? r : { ...r, topic: parsePromptLine(r.promptText).topic }));
 }
 
-export async function getLatestGeoRunFull(userId: number, brandDomain?: string): Promise<{
+/** country: yalnızca o ülkede ölçülmüş testler (eski kayıtlar TR). */
+export async function getLatestGeoRunFull(userId: number, brandDomain?: string, country?: string): Promise<{
   createdAt: string;
   brand: { name: string; domain: string };
   competitors: { name: string; domain: string }[];
@@ -879,8 +880,8 @@ export async function getLatestGeoRunFull(userId: number, brandDomain?: string):
 } | null> {
   await ensureSchema();
   const row = await one<any>(
-    `SELECT * FROM geo_runs WHERE user_id = $1 AND runs_json IS NOT NULL ${brandDomain ? "AND brand_domain = $2" : ""} ORDER BY id DESC LIMIT 1`,
-    brandDomain ? [userId, brandDomain] : [userId]
+    `SELECT * FROM geo_runs WHERE user_id = $1 AND runs_json IS NOT NULL ${brandDomain ? "AND brand_domain = $2" : ""} ${brandDomain && country ? "AND COALESCE(country, 'TR') = $3" : ""} ORDER BY id DESC LIMIT 1`,
+    brandDomain ? (country ? [userId, brandDomain, country] : [userId, brandDomain]) : [userId]
   );
   if (!row) return null;
   const summaries: GeoVisibilitySummary[] = JSON.parse(row.summaries_json || "[]");

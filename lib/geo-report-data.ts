@@ -1,4 +1,5 @@
 import { getGeoRunForCompare, getLatestGeoRunFull } from "@/lib/db";
+import { countryOf } from "@/lib/country";
 import { diffRuns, type RunDiff } from "@/lib/geo-diff";
 import { toCells } from "@/lib/geo-change";
 import { getActiveProject } from "@/lib/project-context";
@@ -19,7 +20,10 @@ export interface ReportData {
 /** Aktif projenin son GEO testi: kodla rapor + önceki testle fark (rakipler/alt markalar proje ayarından). */
 export async function loadReportData(userId: number, domain?: string): Promise<ReportData | null> {
   const p = await getActiveProject(userId, domain);
-  const geo = p ? ((await getLatestGeoRunFull(userId, p.domain)) ?? (await getLatestGeoRunFull(userId, `www.${p.domain}`))) : await getLatestGeoRunFull(userId);
+  // Rapor projenin pazarındaki son test (elle başka ülkede yapılan test raporu ele geçirmesin); o ülkede test yoksa son test.
+  const iso = p ? countryOf(p.settings.country).iso : undefined;
+  const latest = async (d: string) => (await getLatestGeoRunFull(userId, d, iso)) ?? (await getLatestGeoRunFull(userId, d));
+  const geo = p ? ((await latest(p.domain)) ?? (await latest(`www.${p.domain}`))) : await getLatestGeoRunFull(userId);
   if (!geo) return null;
   const own = { name: geo.brand.name, domain: geo.brand.domain, aliases: p?.aliases ?? [] };
   const rivals = p?.competitors.length ? p.competitors : geo.competitors;
