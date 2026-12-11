@@ -43,6 +43,7 @@ const norm = (s: string) => s.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim(
  */
 export function normalizeContentChecks(raw: unknown, pageText: string): ContentCheck[] {
   const list = Array.isArray(raw) ? raw : [];
+  if (!list.length) return []; // model alanı döndürmediyse bölüm hiç gösterilmez
   const text = norm(pageText);
   return CONTENT_CHECKS.map(([key, label]) => {
     const r = list.find((x: any) => x?.key === key) as any;

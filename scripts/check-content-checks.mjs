@@ -18,6 +18,7 @@ assert.equal(by.tldr.ok, true);
 assert.equal(by.tldr.fix, "", "ok iken düzeltme gösterilmez");
 assert.equal(by.faq.ok, null, "geçersiz değer → null");
 assert.equal(by.local.ok, null, "eksik anahtar → null");
-assert.equal(normalizeContentChecks("x", page).length, CONTENT_CHECKS.length);
+assert.deepEqual(normalizeContentChecks("x", page), [], "alan yoksa boş");
+assert.deepEqual(normalizeContentChecks([], page), []);
 assert.ok(contentChecksPrompt().includes("- local:"));
 console.log("ok: content-checks");

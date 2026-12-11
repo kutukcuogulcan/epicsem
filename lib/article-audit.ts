@@ -292,6 +292,7 @@ function buildPrompt(page: ExtractedPage): string {
   lines.push(
     `Respond with ONLY a single JSON object, no markdown fences, no commentary, matching EXACTLY this shape:
 {
+  "contentChecks": [ { "key": "string (one per section 11 key)", "ok": true, "evidence": "string", "fix": "string" } ],
   "pageType": "string, e.g. 'blog article', 'product page', 'category page', 'homepage'",
   "searchIntent": "string, e.g. 'informational'",
   "targetKeyword": "string",
@@ -308,8 +309,7 @@ function buildPrompt(page: ExtractedPage): string {
   "citabilityScore": 0,
   "citabilityWeaknesses": [ { "issue": "string", "why": "string" } ],
   "geoRewrite": "string (markdown, 300-600 words, [NEEDS: ...] placeholders for anything not grounded in the real content)",
-  "citationSuggestions": ["string", "string"],
-  "contentChecks": [ { "key": "string", "ok": true, "evidence": "string", "fix": "string" } ]
+  "citationSuggestions": ["string", "string"]
 }
 Only include real problems — if imageAlts, linkIssues, or missingLinks have nothing to flag, return an empty array rather than inventing one.
 Keep it compact: at most 12 imageAlts, 8 linkIssues, 7 missingLinks. The output must be strictly valid JSON: escape double quotes inside strings as \\" and line breaks inside strings as \\n.`
