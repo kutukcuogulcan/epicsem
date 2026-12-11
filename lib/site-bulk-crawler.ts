@@ -746,3 +746,10 @@ async function collectAssets(rows: RawBulkRow[], sigs: Map<string, number[]>, or
     site: { https, hsts, httpRedirectsToHttps, robotsFound, aiBlockedCitation, aiBlockedTraining, sitemapInRobots, securityMissing, compressed },
   };
 }
+
+/** "Düzelttim" doğrulaması: verilen sayfaları site grafiği olmadan yeniden tarar (sırayla değil, 6 paralel; en çok 50 sn). */
+export async function recrawlPages(urls: string[], host: string): Promise<RawBulkRow[]> {
+  const out: RawBulkRow[] = [];
+  await pool(urls, 6, async (u) => void out.push((await crawlOne(u, host)).row), Date.now() + 50_000);
+  return out;
+}

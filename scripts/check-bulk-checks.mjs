@@ -10,7 +10,7 @@ register("data:text/javascript," + encodeURIComponent(`export async function res
   return next(s, c);
 }`));
 const { pageTypeOf } = await import("../lib/site-bulk-crawler.ts");
-const { buildBulkResult } = await import("../lib/bulk-analysis.ts");
+const { buildBulkResult, stillHas, PAGE_LOCAL_ISSUES } = await import("../lib/bulk-analysis.ts");
 const { ISSUE_LABEL, ISSUE_SEVERITY, ISSUE_INFO } = await import("../lib/bulk-labels.ts");
 
 const t = (url, html, art = false) => pageTypeOf(url, cheerio.load(html), html.toLowerCase(), art);
@@ -36,4 +36,11 @@ for (const c of ["missing-expected-schema", "missing-og-description", "duplicate
 }
 assert.ok(!p.includes("missing-schema"));
 assert.ok(rr.includes("missing-schema") && !rr.includes("missing-expected-schema"));
+// "Düzelttim" doğrulaması: yalnızca sorunu hâlâ taşıyan adresler döner; yerel kodlar gerçekten sayfa tek başına taranınca çıkar.
+const fixed = row("https://a.com/q", metrics({ schemaTypes: ["Product"], tech: { pageType: "product", ogDescription: true, dupMeta: [], deprecated: [], textRatio: 30 } }));
+const broken = row("https://a.com/p", metrics({ schemaTypes: [], tech: { pageType: "product", ogDescription: true, dupMeta: ["title"], deprecated: [], textRatio: 30 } }));
+assert.deepEqual(stillHas("missing-expected-schema", [fixed, broken]), ["https://a.com/p"]);
+assert.deepEqual(stillHas("duplicate-meta-tags", [fixed]), []);
+for (const c of p) if (!PAGE_LOCAL_ISSUES.has(c)) assert.fail("yerel olmayan kod tek sayfada çıktı: " + c);
+assert.ok(!PAGE_LOCAL_ISSUES.has("orphan-page") && !PAGE_LOCAL_ISSUES.has("duplicate-title") && !PAGE_LOCAL_ISSUES.has("broken-images"));
 console.log("ok: bulk-checks");

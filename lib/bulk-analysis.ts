@@ -29,6 +29,26 @@ export const EXPECTED_SCHEMA: Record<string, [RegExp, string]> = {
 const GENERIC_ANCHORS = /^(tıkla(yın|yınız)?|buraya tıkla(yın)?|burada|buraya|devamı|devamını oku|daha fazla|detay(lar)?|incele|click here|here|read more|more|learn more|link)$/i;
 const LANG_CODE = /^(x-default|[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?)$/i;
 
+/**
+ * Yalnızca sayfanın kendisine bakılarak (site grafiği, varlık kontrolü ya da başka sayfa olmadan) bulunan sorunlar:
+ * "düzelttim" denince bu sayfaları yeniden tarayıp doğrulayabiliriz. Diğerleri tam tarama ister.
+ */
+export const PAGE_LOCAL_ISSUES = new Set([
+  "broken", "redirect", "redirect-chain", "missing-title", "title-too-long", "title-too-short", "missing-meta-description",
+  "meta-description-too-long", "meta-description-too-short", "missing-h1", "multiple-h1", "thin-content", "slow-response",
+  "large-page", "mixed-content", "images-missing-alt", "missing-canonical", "missing-expected-schema", "missing-schema",
+  "missing-viewport", "missing-lang", "missing-open-graph", "missing-og-image", "missing-og-description", "missing-twitter-card",
+  "bad-charset", "placeholder-text", "dev-leakage", "heading-skip", "empty-heading", "unsafe-target-blank", "meta-refresh",
+  "unrendered-markdown", "dead-end-page", "duplicate-meta-tags", "deprecated-html", "low-text-ratio", "url-uppercase",
+  "url-underscore", "url-too-long", "missing-h2", "snippet-blocked", "nosnippet-heavy", "no-author", "no-date", "future-date",
+  "schema-name-hidden", "low-citability", "non-indexable", "noindex-tag",
+]);
+
+/** Yeniden taranan sayfalarda sorun hâlâ var mı: sorunu taşıyan adresler. */
+export function stillHas(code: string, rows: RawBulkRow[]): string[] {
+  return buildBulkResult(rows, "recheck", []).rows.filter((r) => r.issues.includes(code)).map((r) => r.url);
+}
+
 export function buildBulkResult(raw: RawBulkRow[], filename: string, columns: string[], assets?: BulkCrawlAssets): BulkImportResult {
   const byUrl = new Map(raw.map((r) => [r.url, r]));
   const sitemapNoindex = (r: RawBulkRow) => !!r.metrics?.inSitemap && !!r.metaRobots && /noindex/i.test(r.metaRobots);

@@ -12,6 +12,7 @@ import SiteSignals from "./SiteSignals";
 import ProposalButton from "./ProposalButton";
 import { UnderlineTabs } from "@/components/ui";
 import { issueFixPrompt, issueView, type IssueState, type IssueView } from "@/lib/issue-state";
+import { PAGE_LOCAL_ISSUES } from "@/lib/bulk-analysis";
 
 export interface RunSummary {
   id: number;
@@ -89,6 +90,16 @@ export default function SiteAuditReport({
     const r = await fetch("/api/import/issue-state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: host, code, status, days }) });
     const j = await r.json().catch(() => null);
     if (r.ok && j) setStates(j.states);
+  }
+  /** Sorunu taşıyan sayfaları yeniden tarar; sonucu kullanıcıya gösterilecek cümle olarak döndürür. */
+  async function verifyIssue(code: string, urls: string[]): Promise<string> {
+    const r = await fetch("/api/import/issue-state", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: host, code, urls: urls.slice(0, 50) }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) return j?.error ?? "Kontrol edilemedi, tekrar dene.";
+    if (j.remaining.length) return `${j.total} sayfanın ${j.remaining.length} tanesinde sorun sürüyor: ${j.remaining.slice(0, 3).map(short).join(", ")}${j.remaining.length > 3 ? "…" : ""}`;
+    if (j.checked < j.total) return `${j.total} sayfanın ${j.checked} tanesi tarandı, hepsinde düzelmiş; kalanlar süre içinde taranamadı, tekrar dene.`;
+    setStates(j.states);
+    return "";
   }
   const viewOf = (code: string) => issueView(states.find((x) => x.code === code), result.importedAt);
   const [sevFilter, setSevFilter] = useState<Severity | "all">("all");
@@ -543,6 +554,7 @@ export default function SiteAuditReport({
                       onShowAll={() => showPages(i.code)}
                       view={viewOf(i.code)}
                       onMark={(st, days) => markIssue(i.code, st, days)}
+                      onVerify={PAGE_LOCAL_ISSUES.has(i.code) ? () => verifyIssue(i.code, affected.map((r) => r.url)) : undefined}
                       host={host}
                     />
                   );
@@ -641,8 +653,10 @@ export default function SiteAuditReport({
   );
 }
 
-function IssueActions({ view, onMark, prompt }: { view: IssueView; onMark: (status: "resolved" | "paused" | null, days?: number) => void; prompt: string }) {
+function IssueActions({ view, onMark, onVerify, pages, prompt }: { view: IssueView; onMark: (status: "resolved" | "paused" | null, days?: number) => void; onVerify?: () => Promise<string>; pages: number; prompt: string }) {
   const [copied, setCopied] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [note, setNote] = useState("");
   const btn = "rounded-lg border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink/75 hover:border-ink/30";
   return (
     <div className="flex flex-wrap gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
@@ -659,10 +673,29 @@ function IssueActions({ view, onMark, prompt }: { view: IssueView; onMark: (stat
       >
         {copied ? "Kopyalandı" : "Kodlama asistanı için kopyala"}
       </button>
-      <button type="button" className={btn} onClick={() => onMark("resolved")}>
-        {view === "reopened" ? "Yine çözüldü işaretle" : "Çözüldü olarak işaretle"}
-      </button>
+      {onVerify ? (
+        <button
+          type="button"
+          className={btn}
+          disabled={checking}
+          aria-busy={checking}
+          title={`Etkilenen ${Math.min(pages, 50)} sayfa yeniden taranır; hepsinde düzelmişse sorun çözüldü işaretlenir`}
+          onClick={async () => {
+            setChecking(true);
+            setNote("");
+            setNote(await onVerify().catch(() => "Kontrol edilemedi, tekrar dene."));
+            setChecking(false);
+          }}
+        >
+          {checking ? "Sayfalar taranıyor…" : "Düzelttim, kontrol et"}
+        </button>
+      ) : (
+        <button type="button" className={btn} onClick={() => onMark("resolved")}>
+          {view === "reopened" ? "Yine çözüldü işaretle" : "Çözüldü olarak işaretle"}
+        </button>
+      )}
       <button type="button" className={btn} onClick={() => onMark("paused", 30)}>30 gün ertele</button>
+      {note && <p className="w-full text-xs text-ink/70" role="status">{note}</p>}
     </div>
   );
 }
@@ -704,6 +737,7 @@ function IssueRow({
   site,
   view,
   onMark,
+  onVerify,
   host,
 }: {
   code: string;
@@ -719,6 +753,7 @@ function IssueRow({
   onShowAll: () => void;
   view: IssueView;
   onMark: (status: "resolved" | "paused" | null, days?: number) => void;
+  onVerify?: () => Promise<string>;
   host: string;
   site?: { aiBlockedCitation?: string[]; aiBlockedTraining?: string[]; securityMissing?: string[] };
 }) {
@@ -786,6 +821,8 @@ function IssueRow({
                 <IssueActions
                   view={view}
                   onMark={onMark}
+                  onVerify={onVerify}
+                  pages={affected.length}
                   prompt={issueFixPrompt({ site: host, label, what: info?.what, steps: info?.steps, pages: affected.map((r) => ({ url: r.url, note: pageAdvice(code, r as any, site) })) })}
                 />
               </div>
