@@ -136,7 +136,8 @@ export function UnderlineTabs({ tabs, value, onChange, className = "" }: { tabs:
   const set = (i: number) => (onChange ? onChange(i) : setInner(i));
   const content = tabs[active]?.content;
   return (
-    <div className={className}>
+    // min-w-0/max-w-full: esnek satırın içinde içerik kadar genişleyip kesilmesin, sekmeler kaydırılsın.
+    <div className={`min-w-0 max-w-full ${className}`}>
       <div role="tablist" className="flex gap-8 overflow-x-auto border-b border-border">
         {tabs.map((tab, idx) => (
           <button
