@@ -365,7 +365,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         title={`${d.brand}: AI görünürlük raporu`}
         description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : " En üstte AI analistinin yorumu, altında cevaplardan kodla sayılan veriler."}${d.demo ? " Demo verisi içerir." : ""}`}
         actions={
-          <div className="flex flex-wrap gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 md:justify-end print:hidden">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />
             <Link href="/geo" className={BTN2}>GEO'ya dön</Link>
             <Link href="/geo/aylik" className={BTN2}>Aylık rapor</Link>

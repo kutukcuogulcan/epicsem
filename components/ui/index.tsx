@@ -266,7 +266,7 @@ export function Drawer({
 export function PageHeader({ title, description, actions, back, badge }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: ReactNode; badge?: string }) {
   return (
     <div className="mb-8 flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-center">
-      <div className="min-w-0">
+      <div className="min-w-0 md:min-w-[16rem] md:flex-1">
         {back && <div className="mb-1 text-xs text-sub">{back}</div>}
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-medium text-ink">{title}</h1>
@@ -274,7 +274,7 @@ export function PageHeader({ title, description, actions, back, badge }: { title
         </div>
         {description && <div className="mt-1 max-w-3xl text-sm text-sub">{description}</div>}
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
     </div>
   );
 }
