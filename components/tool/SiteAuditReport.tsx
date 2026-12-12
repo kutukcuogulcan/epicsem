@@ -280,7 +280,7 @@ export default function SiteAuditReport({
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
         <ProposalButton runId={currentId} domain={site(result.filename)} />
         {(() => {
           const T = [
