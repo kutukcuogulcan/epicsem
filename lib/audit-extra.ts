@@ -424,7 +424,7 @@ export async function auditLlmsTxt(origin: string): Promise<{ issues: SeoIssueRe
 /* E-E-A-T sinyalleri                                                  */
 /* ------------------------------------------------------------------ */
 
-export function auditEeat($: CheerioAPI, nodes: Json[], wordCount: number, outboundCitations: number): { issues: SeoIssueResult[]; signals: { author: boolean; date: boolean; citations: number; about: boolean } } {
+export function auditEeat($: CheerioAPI, nodes: Json[], wordCount: number, outboundCitations: number, isHome = false): { issues: SeoIssueResult[]; signals: { author: boolean; date: boolean; citations: number; about: boolean } } {
   const issues: SeoIssueResult[] = [];
   const schemaAuthor = nodes.some((n) => has(n, "author"));
   const schemaDate = nodes.some((n) => has(n, "datePublished") || has(n, "dateModified"));
@@ -439,7 +439,8 @@ export function auditEeat($: CheerioAPI, nodes: Json[], wordCount: number, outbo
   const about = $("a[href]")
     .toArray()
     .some((el) => /\/(hakkimizda|hakkinda|about|kurumsal|iletisim|contact)/i.test($(el).attr("href") ?? ""));
-  const isArticle = nodes.some((n) => /Article|BlogPosting/.test(String(n["@type"]))) || $("article").length > 0 || wordCount >= 600;
+  // Ana sayfa uzun olsa da makale değildir (yazar/tarih/kaynak beklenmez); Article şeması varsa yine makale sayılır.
+  const isArticle = nodes.some((n) => /Article|BlogPosting/.test(String(n["@type"]))) || (!isHome && ($("article").length > 0 || wordCount >= 600));
 
   if (isArticle) {
     if (!author)

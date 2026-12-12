@@ -297,7 +297,7 @@ export async function runSeoAudit(rawUrl: string): Promise<SeoAuditResult> {
   const sitemapFound = sm.found;
   const schemaCheck = validateSchema($);
   const imgs = auditImages($, parsed.origin);
-  const eeat = auditEeat($, schemaCheck.nodes, wordCount, links.stats.outboundCitations);
+  const eeat = auditEeat($, schemaCheck.nodes, wordCount, links.stats.outboundCitations, parsed.pathname === "/");
   for (const i of [...sm.issues, ...llms.issues, ...aiSignals, ...schemaCheck.issues, ...imgs.issues, ...links.issues, ...eeat.issues]) pushIssue(issues, i);
 
   // ---- 7. AI bot accessibility (AXO) ----
