@@ -1,6 +1,6 @@
 // Paylaşım linki geçerliliği (girişsiz erişim). Çalıştır: node --experimental-strip-types scripts/check-share-link.mjs
 import assert from "node:assert/strict";
-import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue } from "../lib/share-link.ts";
+import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue, isValidShareLogo, shareColorOk, hexToRgbVar } from "../lib/share-link.ts";
 
 const now = new Date("2026-11-29T12:00:00Z");
 assert.equal(isShareLinkValid({ revokedAt: null, expiresAt: "2026-12-06T12:00:00Z" }, now), true);
@@ -19,4 +19,17 @@ assert.equal(shareCookieOk("tok", h, undefined), false);
 assert.equal(shareCookieOk("tok", h, shareCookieValue("tok", h)), true);
 assert.equal(shareCookieOk("tok2", h, shareCookieValue("tok", h)), false, "başka linkin çerezi geçmez");
 assert.equal(shareCookieOk("tok", hashSharePassword("gizli-123"), shareCookieValue("tok", h)), false, "şifre yenilenince eski çerez geçmez");
+assert.equal(shareColorOk("#4f00ff"), true, "varsayılan mor");
+assert.equal(shareColorOk("#000000"), true);
+assert.equal(shareColorOk("#ffff00"), false, "sarı beyazda okunmaz");
+assert.equal(shareColorOk("#767676"), true, "4.54:1 sınırın üstü");
+assert.equal(shareColorOk("#777777"), false, "4.48:1 sınırın altı");
+assert.equal(shareColorOk("red"), false);
+assert.equal(shareColorOk("#4f00ff;x"), false);
+assert.equal(hexToRgbVar("#4f00ff"), "79 0 255");
+assert.equal(isValidShareLogo("data:image/png;base64,iVBORw0KGgo="), true);
+assert.equal(isValidShareLogo("data:image/svg+xml;base64,PHN2Zz4="), false, "SVG yok");
+assert.equal(isValidShareLogo("https://x.com/a.png"), false, "dış adres yok");
+assert.equal(isValidShareLogo("data:image/png;base64,AAA\"><script>"), false);
+assert.equal(isValidShareLogo("data:image/png;base64," + "A".repeat(150_000)), false, "boyut sınırı");
 console.log("check-share-link: ok");

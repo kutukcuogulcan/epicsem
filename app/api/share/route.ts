@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createShareLink, listShareLinks, revokeShareLink } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { hashSharePassword } from "@/lib/share-link";
+import { hashSharePassword, isValidShareLogo, shareColorOk } from "@/lib/share-link";
 
 /** GET ?kind= — aktif projenin geçerli paylaşım linkleri (rapor | aylik). POST {days, kind, password?, agency?, whiteLabel?} — yeni link (şifre hash'lenir). DELETE {token} — iptal. */
 const kindOf = (v: unknown) => (v === "aylik" ? "aylik" : "rapor");
@@ -25,13 +25,15 @@ export async function POST(req: NextRequest) {
       password: z.string().max(100).optional().transform((v) => v?.trim() || undefined).refine((v) => !v || v.length >= 6, "Şifre en az 6 karakter olmalı"),
       agency: z.string().trim().max(80).optional(),
       whiteLabel: z.boolean().optional(),
+      logo: z.string().refine(isValidShareLogo, "Logo PNG, JPG ya da WebP olmalı ve 110 KB'ı geçmemeli").optional(),
+      color: z.string().refine(shareColorOk, "Bu renk beyaz zeminde okunmuyor; daha koyu bir renk seç").optional(),
     })
     .safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: b.error.issues[0]?.message ?? "Geçersiz istek" }, { status: 400 });
   const p = await getActiveProject(user.id);
   if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
-  const { days, kind, password, agency, whiteLabel } = b.data;
-  return NextResponse.json({ link: await createShareLink(user.id, p.domain, days, kind, { passwordHash: password ? hashSharePassword(password) : null, agency: agency || null, whiteLabel }) });
+  const { days, kind, password, agency, whiteLabel, logo, color } = b.data;
+  return NextResponse.json({ link: await createShareLink(user.id, p.domain, days, kind, { passwordHash: password ? hashSharePassword(password) : null, agency: agency || null, whiteLabel, logo: logo ?? null, color: color?.toLowerCase() ?? null }) });
 }
 
 export async function DELETE(req: NextRequest) {

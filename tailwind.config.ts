@@ -18,7 +18,8 @@ const config: Config = {
         sub: "#535862",
         border: "#e9eaeb",
         ink: "#0a0d12",
-        accent: "#4f00ff",
+        // CSS değişkeni: paylaşılan rapor ajansın rengine boyanabilsin (app/globals.css :root).
+        accent: "rgb(var(--accent) / <alpha-value>)",
         // DEFAULT dolgu/çizgi içindir; yazı için -ink tonu (beyaz zeminde ≥4.5:1).
         seo: { DEFAULT: "#10b981", ink: "#047857" },
         geo: "#a78bfa",

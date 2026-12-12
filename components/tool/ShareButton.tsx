@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { BTN1, BTN2, INPUT } from "@/components/ui";
-import { useAgencyName } from "@/lib/use-agency-name";
+import { useAgencyName, useStoredString } from "@/lib/use-agency-name";
+import { LOGO_MAX_CHARS, isValidShareLogo, shareColorOk } from "@/lib/share-link";
 
 interface Link {
   token: string;
@@ -24,6 +25,22 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   const [password, setPassword] = useState("");
   const [agency, setAgency] = useAgencyName();
   const [whiteLabel, setWhiteLabel] = useState(false);
+  const [logo, setLogo] = useStoredString("epicsem-agency-logo");
+  const [color, setColor] = useStoredString("epicsem-agency-color");
+  const colorBad = !!color && !shareColorOk(color);
+
+  function pickLogo(f: File | undefined) {
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const v = String(rd.result);
+      if (v.length > LOGO_MAX_CHARS) return setErr("Logo 110 KB'ı geçmemeli.");
+      if (!isValidShareLogo(v)) return setErr("Logo PNG, JPG ya da WebP olmalı.");
+      setErr(null);
+      setLogo(v);
+    };
+    rd.readAsDataURL(f);
+  }
 
   async function toggle() {
     setOpen(!open);
@@ -36,7 +53,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind, password: password || undefined, agency: agency.trim() || undefined, whiteLabel }) });
+      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind, password: password || undefined, agency: agency.trim() || undefined, whiteLabel, logo: logo || undefined, color: color || undefined }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Link oluşturulamadı");
       setLinks((l) => [j.link, ...(l ?? [])]);
@@ -73,6 +90,20 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
               <input type="checkbox" checked={whiteLabel} onChange={(e) => setWhiteLabel(e.target.checked)} />
               Epicsem adını gizle (beyaz etiket)
             </label>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-sub">
+              <label className="flex cursor-pointer items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element -- yerel önizleme */}
+                {logo ? <img src={logo} alt="Seçilen logo" className="h-6 max-w-[80px] object-contain" /> : <span className="font-medium text-accent">Logo seç</span>}
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pickLogo(e.target.files?.[0])} aria-label="Ajans logosu (PNG, JPG ya da WebP, en fazla 110 KB)" className="sr-only" />
+              </label>
+              {logo && <button type="button" onClick={() => setLogo("")} className="hover:underline">Logoyu kaldır</button>}
+              <label className="flex items-center gap-1.5">
+                <input type="color" value={color || "#4f00ff"} onChange={(e) => setColor(e.target.value)} aria-label="Marka rengi" className="h-6 w-8 cursor-pointer rounded border border-border bg-panel" />
+                Marka rengi
+              </label>
+              {color && <button type="button" onClick={() => setColor("")} className="hover:underline">Varsayılan renk</button>}
+            </div>
+            {colorBad && <p className="text-xs text-danger-ink">Bu renk beyaz zeminde okunmuyor; daha koyu bir ton seç.</p>}
           </div>
           <div className="mt-3 flex items-center gap-2">
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Geçerlilik süresi" className="h-8 rounded-[10px] border border-border bg-panel px-2 text-sm outline-none">
@@ -80,7 +111,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
               <option value={30}>30 gün</option>
               <option value={90}>90 gün</option>
             </select>
-            <button type="button" onClick={create} disabled={busy} className={BTN1}>
+            <button type="button" onClick={create} disabled={busy || colorBad} className={BTN1}>
               {busy ? "Oluşturuluyor…" : "Link oluştur ve kopyala"}
             </button>
           </div>

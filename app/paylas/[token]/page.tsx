@@ -4,7 +4,7 @@ import { GeoReportView } from "@/components/tool/GeoReportView";
 import { MonthlyReportView } from "@/components/tool/MonthlyReportView";
 import { SharePasswordGate } from "@/components/tool/SharePasswordGate";
 import { getShareLink } from "@/lib/db";
-import { shareCookieName, shareCookieOk } from "@/lib/share-link";
+import { hexToRgbVar, shareColorOk, shareCookieName, shareCookieOk } from "@/lib/share-link";
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -20,7 +20,14 @@ export default async function SharedReport({ params }: Props) {
   const link = await getShareLink(token).catch(() => null);
   const open = !link || shareCookieOk(token, link.passwordHash, (await cookies()).get(shareCookieName(token))?.value);
   return (
-    <main className="min-h-screen px-4 py-8">
+    <main className="min-h-screen px-4 py-8" style={link?.color && shareColorOk(link.color) ? ({ "--accent": hexToRgbVar(link.color) } as React.CSSProperties) : undefined}>
+      {link && open && (link.logo || link.agency) && (
+        <header className="mx-auto mb-6 flex max-w-4xl items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- data URL, optimize edilecek bir şey yok */}
+          {link.logo && <img src={link.logo} alt={link.agency ? `${link.agency} logosu` : "Ajans logosu"} className="h-10 max-w-[180px] object-contain" />}
+          {link.agency && <span className="text-sm font-semibold">{link.agency}</span>}
+        </header>
+      )}
       {!open ? <SharePasswordGate token={token} /> : link?.kind === "aylik" ? <MonthlyReportView shareToken={token} /> : <GeoReportView shareToken={token} />}
       {link && !link.whiteLabel && (
         <p className="mx-auto mt-10 max-w-4xl text-center text-xs text-sub">

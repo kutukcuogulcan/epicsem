@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   const link = await getShareLink(token);
   if (!link) return NextResponse.json({ error: "Bu link geçersiz, süresi dolmuş ya da iptal edilmiş." }, { status: 404 });
   if (!shareCookieOk(token, link.passwordHash, req.cookies.get(shareCookieName(token))?.value)) return NextResponse.json({ error: "Bu rapor şifreli.", needsPassword: true }, { status: 401 });
-  const brand = { agency: link.agency, whiteLabel: link.whiteLabel };
+  const brand = { agency: link.agency, whiteLabel: link.whiteLabel }; // logo/renk sayfada sunucu tarafında basılır
   if (link.kind === "aylik") {
     const days = [30, 60, 90].includes(Number(req.nextUrl.searchParams.get("days"))) ? Number(req.nextUrl.searchParams.get("days")) : 30;
     const m = await loadMonthlyData(link.userId, days, link.domain);

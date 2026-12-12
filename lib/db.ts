@@ -252,6 +252,8 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS password_hash TEXT;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS agency TEXT;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS white_label BOOLEAN NOT NULL DEFAULT false;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS logo TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS color TEXT;
 
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
@@ -3439,15 +3441,17 @@ export interface ShareLink {
   locked: boolean;
   agency: string | null;
   whiteLabel: boolean;
+  logo: string | null;
+  color: string | null;
 }
-const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label });
+const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label, logo: r.logo ?? null, color: r.color ?? null });
 
-export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean } = {}): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
   const row = await one<any>(
-    `INSERT INTO share_links (token, user_id, domain, kind, expires_at, password_hash, agency, white_label) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval, $6, $7, $8) RETURNING *`,
-    [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel],
+    `INSERT INTO share_links (token, user_id, domain, kind, expires_at, password_hash, agency, white_label, logo, color) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval, $6, $7, $8, $9, $10) RETURNING *`,
+    [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel, opts.logo ?? null, opts.color ?? null],
   );
   return rowToShare(row);
 }
@@ -3461,7 +3465,7 @@ export async function getShareLink(token: string): Promise<(ShareLink & { userId
 
 export async function listShareLinks(userId: number, domain: string, kind: string): Promise<ShareLink[]> {
   await ensureSchema();
-  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map(rowToShare);
+  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map((r) => ({ ...rowToShare(r), logo: null }));
 }
 
 export async function revokeShareLink(userId: number, token: string): Promise<void> {

@@ -16,12 +16,15 @@ import { useEffect, useState } from "react";
  */
 const STORAGE_KEY = "epicsem-agency-name";
 
-export function useAgencyName(): [string, (value: string) => void] {
-  const [agencyName, setAgencyNameState] = useState("");
+export const useAgencyName = () => useStoredString(STORAGE_KEY);
+
+/** Aynı tarayıcı-başına saklama, başka marka alanları için (logo, renk). */
+export function useStoredString(key: string, initial = ""): [string, (value: string) => void] {
+  const [agencyName, setAgencyNameState] = useState(initial);
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const stored = window.localStorage.getItem(key);
       if (stored) setAgencyNameState(stored);
     } catch {
       // localStorage can throw in some private-browsing contexts — safe to ignore,
@@ -32,7 +35,7 @@ export function useAgencyName(): [string, (value: string) => void] {
   function setAgencyName(value: string) {
     setAgencyNameState(value);
     try {
-      window.localStorage.setItem(STORAGE_KEY, value);
+      window.localStorage.setItem(key, value);
     } catch {
       // best-effort — see above
     }
