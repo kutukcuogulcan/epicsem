@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit -p .
+      - name: Logic checks (scripts/check-*.mjs)
+        # Canlı servis/anahtar isteyen betikler (Claude anahtarı, cron sırrı) burada çalışmaz.
+        run: |
+          fail=0
+          for f in scripts/check-*.mjs; do
+            case "$f" in scripts/check-claude.mjs|scripts/check-monitors.mjs|scripts/check-rankings.mjs) continue ;; esac
+            if node --experimental-strip-types "$f" > /tmp/out.txt 2>&1; then echo "ok   $f"; else echo "FAIL $f"; cat /tmp/out.txt; fail=1; fi
+          done
+          exit $fail
