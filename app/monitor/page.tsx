@@ -336,7 +336,7 @@ export default function MonitorPage() {
                 </button>
               ))}
             </div>
-            <table className="w-full text-[13px]">
+            <div className="overflow-x-auto"><table className="w-full text-[13px]">
               <thead>
                 <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                   <th className="py-2 pl-5 font-medium">Sayfa</th>
@@ -387,7 +387,7 @@ export default function MonitorPage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </>
       )}

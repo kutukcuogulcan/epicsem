@@ -352,7 +352,7 @@ export default function RankingsPage() {
               {shown.length === 0 ? (
                 <div className="border-t border-border px-5 py-8 text-center text-sm text-sub">Bu filtrede kelime yok.</div>
               ) : (
-                <table className="w-full text-[13px]">
+                <div className="overflow-x-auto"><table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                       <th className="py-2 pl-5 font-medium">Kelime</th>
@@ -402,7 +402,7 @@ export default function RankingsPage() {
                       );
                     })}
                   </tbody>
-                </table>
+                </table></div>
               )}
             </div>
 

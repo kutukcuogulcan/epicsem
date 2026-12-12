@@ -527,7 +527,7 @@ export default function KeywordsPage() {
                   )}
                 </div>
               )}
-              <table className="w-full text-[13px]">
+              <div className="overflow-x-auto"><table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                     <th className="w-10 py-2 pl-5">
@@ -587,7 +587,7 @@ export default function KeywordsPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
               {shown.length > 300 && <div className="border-t border-border px-5 py-2.5 text-xs text-sub">İlk 300 gösteriliyor; aramayla daralt.</div>}
             </div>
 

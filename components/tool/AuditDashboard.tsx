@@ -393,7 +393,7 @@ export default function AuditDashboard({ result, history }: { result: SeoAuditRe
           {shown.length === 0 ? (
             <div className="border-t border-border px-5 py-10 text-center text-sm text-sub">{issues.length ? "Bu filtrede sorun yok." : "Sorun bulunmadı — sayfa temiz görünüyor. 🎉"}</div>
           ) : (
-            <table className="w-full text-[13px]">
+            <div className="overflow-x-auto"><table className="w-full text-[13px]">
               <thead>
                 <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                   <th className="py-2 pl-5 font-medium">Önem</th>
@@ -424,7 +424,7 @@ export default function AuditDashboard({ result, history }: { result: SeoAuditRe
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </Card>
 

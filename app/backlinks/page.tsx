@@ -383,7 +383,7 @@ export default function BacklinksPage() {
                 </div>
               )
             ) : (
-              <table className="w-full text-[13px]">
+              <div className="overflow-x-auto"><table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                     <th className="py-2 pl-5 font-medium">Site</th>
@@ -421,7 +421,7 @@ export default function BacklinksPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
 
@@ -530,7 +530,7 @@ export default function BacklinksPage() {
       {mode === "analysis" && data?.site && tab === "pages" && (
         <div className={`${card} overflow-hidden`}>
           {data.pages?.length ? (
-            <table className="w-full text-[13px]">
+            <div className="overflow-x-auto"><table className="w-full text-[13px]">
               <thead>
                 <tr className="border-b border-border bg-[#fafafa] text-left text-xs text-sub">
                   <th className="px-5 py-2 font-medium">Sayfa</th>
@@ -549,7 +549,7 @@ export default function BacklinksPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           ) : (
             <EmptyBlock compact title="Sayfa bazlı veri yok" description="Hangi sayfanın kaç link aldığı Bing Webmaster bağlantısıyla gelir." action={<Link href="/integrations" className={BTN2}>Bing'i bağla</Link>} />
           )}

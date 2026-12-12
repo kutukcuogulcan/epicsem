@@ -259,7 +259,7 @@ export default function ContentStudioPage() {
           {sent.length === 0 ? (
             <div className="border-t border-border px-5 py-8 text-center text-[13px] text-sub">Henüz siteye gönderilen yazı yok. Editörde &quot;Yayınla&quot; ile gönder.</div>
           ) : (
-            <table className="w-full text-[13px]">
+            <div className="overflow-x-auto"><table className="w-full text-[13px]">
               <tbody className="divide-y divide-border border-t border-border">
                 {sent.slice(0, 12).map((d) => {
                   const st = publishLabel(d);
@@ -288,7 +288,7 @@ export default function ContentStudioPage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       </div>

@@ -520,7 +520,7 @@ export default function CampaignsPage() {
               <span className="text-sm font-semibold">Autoblog&apos;ların</span>
               <UsageMeter metric="contentGenerations" />
             </div>
-            <table className="w-full text-[13px]">
+            <div className="overflow-x-auto"><table className="w-full text-[13px]">
               <thead>
                 <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                   <th className="py-2 pl-5 font-medium">Autoblog</th>
@@ -561,7 +561,7 @@ export default function CampaignsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </div>
         </>
       )}

@@ -280,7 +280,7 @@ export default function EditorHome({
                   <EmptyBlock compact title="Bu filtrede yazı yok" description="Filtreyi ya da aramayı değiştir." />
                 </div>
               ) : (
-                <table className="w-full text-[13px]">
+                <div className="overflow-x-auto"><table className="w-full text-[13px]">
                   <thead>
                     <tr className="border-y border-border bg-[#fafafa] text-left text-xs text-sub">
                       <th className="py-2 pl-5 font-medium">Başlık</th>
@@ -316,7 +316,7 @@ export default function EditorHome({
                       );
                     })}
                   </tbody>
-                </table>
+                </table></div>
               )}
               {shown.length > limit && (
                 <button type="button" onClick={() => setLimit((l) => l + 24)} className="w-full border-t border-border py-2.5 text-xs font-medium text-accent hover:bg-[#fafafa]">
