@@ -1,4 +1,4 @@
-/** Blok blok rapor: son test raporunun bölümleri sıralanabilir/çıkarılabilir bloklar, artı serbest metin notları. */
+/** Blok blok rapor: son test raporunun ve aylık raporun bölümleri sıralanabilir/çıkarılabilir bloklar, artı serbest metin notları. */
 
 export const REPORT_BLOCKS = {
   skor: "Göstergeler (görünürlük, pay, sıra, duygu)",
@@ -18,11 +18,22 @@ export const REPORT_BLOCKS = {
   degisim: "Kazanımlar ve kayıplar (önceki teste göre)",
   analist: "AI analisti (yalnızca sende görünür)",
 } as const;
-export type BlockId = keyof typeof REPORT_BLOCKS;
+export const MONTHLY_BLOCKS = {
+  puan: "Puan (dönem başı → şimdi)",
+  gostergeler: "Göstergeler (pay, sıra, duygu)",
+  sonuclar: "Sonuçlar (kazanılan / kaybedilen sorular)",
+  yapilan: "Bu dönemde ne yapıldı",
+  sirada: "Sırada ne var",
+  kaynakturu: "Kaynak türleri",
+} as const;
+export type ReportBlockId = keyof typeof REPORT_BLOCKS;
+export type MonthlyBlockId = keyof typeof MONTHLY_BLOCKS;
+export type BlockId = ReportBlockId | MonthlyBlockId;
+export type LayoutKind = "rapor" | "aylik";
 export type LayoutItem = { id: BlockId } | { id: "not"; key: string; title: string; text: string };
 export type ReportLayout = LayoutItem[];
 
-const FULL: BlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "konular", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
+const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "konular", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
 
 export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
   tam: { label: "Tam rapor", layout: FULL.map((id) => ({ id })) },
@@ -44,9 +55,24 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
   },
 };
 
-/** Kayıttan/istekten gelen düzeni temizler: bilinmeyen ve tekrarlanan blok atılır, not metni sınırlanır. Boş/bozuksa tam rapor. */
-export function sanitizeLayout(v: unknown): ReportLayout {
-  if (!Array.isArray(v)) return TEMPLATES.tam.layout;
+export const MONTHLY_TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
+  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "sonuclar", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
+  kisa: {
+    label: "Kısa özet",
+    layout: [{ id: "puan" }, { id: "yapilan" }, { id: "sirada" }, { id: "not", key: "gelecek", title: "Önümüzdeki ay", text: "" }],
+  },
+};
+
+/** Rapor türüne göre blok adları, şablonlar ve kayıt anahtarı. */
+export const KINDS: Record<LayoutKind, { blocks: Record<string, string>; templates: Record<string, { label: string; layout: ReportLayout }>; key: string }> = {
+  rapor: { blocks: REPORT_BLOCKS, templates: TEMPLATES, key: "report-layout" },
+  aylik: { blocks: MONTHLY_BLOCKS, templates: MONTHLY_TEMPLATES, key: "monthly-layout" },
+};
+
+/** Kayıttan/istekten gelen düzeni temizler: bilinmeyen (o türde olmayan) ve tekrarlanan blok atılır, not metni sınırlanır. Boş/bozuksa tam rapor. */
+export function sanitizeLayout(v: unknown, kind: LayoutKind = "rapor"): ReportLayout {
+  const { blocks, templates } = KINDS[kind];
+  if (!Array.isArray(v)) return templates.tam.layout;
   const seen = new Set<string>();
   const out: ReportLayout = [];
   for (const x of v.slice(0, 40)) {
@@ -58,12 +84,12 @@ export function sanitizeLayout(v: unknown): ReportLayout {
       if (!key || seen.has(`not:${key}`)) continue;
       seen.add(`not:${key}`);
       out.push({ id: "not", key, title: String(n.title ?? "").slice(0, 120), text: String(n.text ?? "").slice(0, 4000) });
-    } else if (typeof id === "string" && Object.hasOwn(REPORT_BLOCKS, id) && !seen.has(id)) {
+    } else if (typeof id === "string" && Object.hasOwn(blocks, id) && !seen.has(id)) {
       seen.add(id);
       out.push({ id: id as BlockId });
     }
   }
-  return out.length ? out : TEMPLATES.tam.layout;
+  return out.length ? out : templates.tam.layout;
 }
 
 export const itemKey = (x: LayoutItem) => (x.id === "not" ? `not:${x.key}` : x.id);
@@ -78,6 +104,6 @@ export function move(layout: ReportLayout, i: number, dir: -1 | 1): ReportLayout
 }
 
 /** Düzende olmayan bloklar ("Blok ekle" listesi). */
-export const missingBlocks = (layout: ReportLayout) => (Object.keys(REPORT_BLOCKS) as BlockId[]).filter((id) => !layout.some((x) => x.id === id));
+export const missingBlocks = (layout: ReportLayout, kind: LayoutKind = "rapor") => (Object.keys(KINDS[kind].blocks) as BlockId[]).filter((id) => !layout.some((x) => x.id === id));
 
-export const LAYOUT_KEY = "report-layout";
+export const LAYOUT_KEY = KINDS.rapor.key;

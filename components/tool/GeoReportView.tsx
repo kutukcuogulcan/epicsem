@@ -14,10 +14,9 @@ import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
 import { ReportBlocks } from "@/components/tool/ReportBuilder";
-import { SourceMix, TrendChart } from "@/components/tool/ReportCharts";
-import KpiCard from "@/components/tool/KpiCard";
+import { KpiCards, SourceMix, TrendChart } from "@/components/tool/ReportCharts";
 import type { ReportExtras } from "@/lib/report-extras";
-import { sanitizeLayout, TEMPLATES, type BlockId, type ReportLayout } from "@/lib/report-layout";
+import { sanitizeLayout, TEMPLATES, type ReportBlockId, type ReportLayout } from "@/lib/report-layout";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -58,18 +57,13 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const own = { name: d.brand ?? "", domain: "" };
   const by = (shared ? d.agency : agency)?.trim();
 
-  const x = d.extras, k = x?.kpi, pk = x?.prevKpi;
-  const blocks: Record<BlockId, React.ReactNode> = {
+  const x = d.extras, pk = x?.prevKpi;
+  const blocks: Record<ReportBlockId, React.ReactNode> = {
     trend: x && <TrendChart trend={x.trend} />,
     kaynakturu: x && <SourceMix mix={x.sourceMix} />,
     skor: (
       <div className="space-y-5">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <KpiCard label="Görünürlük" value={pct(r.visibility)} hint={r.confidence ? `±${r.confidence.margin} puan` : undefined} delta={k && pk ? Math.round((k.visibility - pk.visibility) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />
-          {k && <KpiCard label="Pay (SoV)" value={pct(k.shareOfVoice)} delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
-          {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} />}
-          {k?.avgSentiment != null && <KpiCard label="Duygu" value={`${k.avgSentiment}/100`} hint="50 nötr" delta={pk?.avgSentiment != null ? k.avgSentiment - pk.avgSentiment : null} />}
-        </div>
+        <KpiCards visibility={r.visibility} margin={r.confidence?.margin} extras={x} />
         <Card>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Stat label="İlk sırada" value={pct(r.winRate)} hint="cevapların" />

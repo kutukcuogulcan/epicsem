@@ -3,6 +3,7 @@ import { actionKey } from "@/lib/action-items";
 import { loadReportData } from "@/lib/geo-report-data";
 import { buildMonthly } from "@/lib/monthly-report";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
+import { KINDS, sanitizeLayout } from "@/lib/report-layout";
 
 const norm = (d: string) => d.toLowerCase().replace(/^www\./, "");
 
@@ -10,11 +11,12 @@ const norm = (d: string) => d.toLowerCase().replace(/^www\./, "");
 export async function loadMonthlyData(userId: number, days: number, domain?: string) {
   const d = await loadReportData(userId, domain);
   if (!d) return null;
-  const [history, actions, drafts, summary] = await Promise.all([
+  const [history, actions, drafts, summary, savedLayout] = await Promise.all([
     listGeoRunHistory(userId, d.domain, 60),
     listActionItems(userId, d.domain),
     listContentDrafts(userId, 300),
     getGeoOpportunities<GeoSummary>(userId, d.domain, summaryKey(d.createdAt)),
+    getGeoOpportunities(userId, d.domain, KINDS.aylik.key).catch(() => null),
   ]);
   const own = norm(d.domain);
   const latestKeys = new Set((summary?.actions ?? []).map((x) => actionKey(x.action)));
@@ -28,5 +30,5 @@ export async function loadMonthlyData(userId: number, days: number, domain?: str
       .filter((x) => x.site && norm(x.site) === own)
       .map((x) => ({ title: x.article.title, url: x.publishedPostUrl, publishedAt: x.publishState === "published" || x.publishedPostUrl ? (x.publishedAt ?? null) : null })),
   });
-  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo }, summary };
+  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo }, summary, extras: d.extras, layout: sanitizeLayout(savedLayout, "aylik") };
 }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getGeoOpportunities, listActionItems, saveGeoOpportunities } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { LAYOUT_KEY, sanitizeLayout } from "@/lib/report-layout";
+import { KINDS, LAYOUT_KEY, sanitizeLayout } from "@/lib/report-layout";
 import { loadReportData } from "@/lib/geo-report-data";
 import { aioReport } from "@/lib/aio-run";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
@@ -25,13 +25,15 @@ export async function GET() {
   return NextResponse.json({ ...d, summary, siteItems: await siteItemsOf(user.id, d.domain), aio: await aioReport(user.id, d.domain), layout });
 }
 
-/** PUT {layout} — aktif projenin rapor düzenini (blok sırası, notlar) kaydeder; sabitlenmemiş paylaşım linkleri de bunu izler. */
+/** PUT {layout, kind?: "rapor"|"aylik"} — aktif projenin rapor düzenini (blok sırası, notlar) kaydeder; sabitlenmemiş paylaşım linkleri de bunu izler. */
 export async function PUT(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const p = await getActiveProject(user.id);
   if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
-  const layout = sanitizeLayout((await req.json().catch(() => null))?.layout);
-  await saveGeoOpportunities(user.id, p.domain, LAYOUT_KEY, layout);
+  const b = await req.json().catch(() => null);
+  const kind = b?.kind === "aylik" ? "aylik" : "rapor";
+  const layout = sanitizeLayout(b?.layout, kind);
+  await saveGeoOpportunities(user.id, p.domain, KINDS[kind].key, layout);
   return NextResponse.json({ layout });
 }

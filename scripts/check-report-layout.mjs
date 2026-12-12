@@ -1,6 +1,6 @@
 // Blok blok rapor düzeni. Çalıştır: node --experimental-strip-types scripts/check-report-layout.mjs
 import assert from "node:assert/strict";
-import { sanitizeLayout, move, missingBlocks, TEMPLATES, REPORT_BLOCKS, itemKey } from "../lib/report-layout.ts";
+import { sanitizeLayout, move, missingBlocks, TEMPLATES, REPORT_BLOCKS, MONTHLY_TEMPLATES, MONTHLY_BLOCKS, itemKey } from "../lib/report-layout.ts";
 
 assert.deepEqual(sanitizeLayout(null), TEMPLATES.tam.layout, "bozuk → tam rapor");
 assert.deepEqual(sanitizeLayout([]), TEMPLATES.tam.layout, "boş → tam rapor");
@@ -16,4 +16,10 @@ assert.ok(missingBlocks(TEMPLATES.yonetici.layout).includes("ozet"));
 assert.equal(Object.keys(REPORT_BLOCKS).length, TEMPLATES.tam.layout.length);
 for (const t of Object.values(TEMPLATES)) assert.deepEqual(sanitizeLayout(t.layout), t.layout, "şablonlar geçerli");
 assert.equal(itemKey({ id: "not", key: "ilk", title: "", text: "" }), "not:ilk");
+assert.deepEqual(sanitizeLayout([{ id: "puan" }, { id: "skor" }], "aylik"), [{ id: "puan" }], "aylıkta son test bloğu atılır");
+assert.deepEqual(sanitizeLayout([{ id: "puan" }], "rapor"), TEMPLATES.tam.layout, "raporda aylık bloğu atılır");
+assert.deepEqual(sanitizeLayout(null, "aylik"), MONTHLY_TEMPLATES.tam.layout);
+assert.equal(missingBlocks(MONTHLY_TEMPLATES.tam.layout, "aylik").length, 0, "tam aylık tüm blokları içerir");
+assert.equal(Object.keys(MONTHLY_BLOCKS).length, MONTHLY_TEMPLATES.tam.layout.length);
+for (const t of Object.values(MONTHLY_TEMPLATES)) assert.deepEqual(sanitizeLayout(t.layout, "aylik"), t.layout, "aylık şablonlar geçerli");
 console.log("check-report-layout: ok");

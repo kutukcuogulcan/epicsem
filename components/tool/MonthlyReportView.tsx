@@ -8,6 +8,10 @@ import type { MonthlyReport } from "@/lib/monthly-report";
 import type { GeoSummary } from "@/lib/geo-summary";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
+import { ReportBlocks } from "@/components/tool/ReportBuilder";
+import { KpiCards, SourceMix } from "@/components/tool/ReportCharts";
+import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
+import type { ReportExtras } from "@/lib/report-extras";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
@@ -23,15 +27,20 @@ interface Data {
   monthly?: MonthlyReport;
   latest?: { report: GeoReport; createdAt: string; demo: boolean };
   summary?: GeoSummary | null;
+  extras?: ReportExtras;
+  layout?: unknown;
 }
 
-/** Aylık müşteri raporu: puan, sonuçlar, bu dönemde ne yapıldı, sırada ne var — tarayıcıdan PDF olarak kaydedilir. */
+/** Aylık müşteri raporu: bloklar (puan, göstergeler, sonuçlar, yapılanlar, sıradakiler, kaynak türleri, notlar) düzenlenebilir — tarayıcıdan PDF olarak kaydedilir. */
 export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
   const [days, setDays] = useState(30);
   const [d, setD] = useState<Data | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
+  // Dönem değişince yeniden yüklenir; düzen yalnız ilk yüklemede alınır (düzenlenmekte olan değişiklikler kaybolmasın).
+  const [layout, setLayout] = useState<ReportLayout | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const load = () => {
     setErr(null);
@@ -41,6 +50,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? "Rapor alınamadı");
         setD(j);
+        setLayout((l) => l ?? sanitizeLayout(j.layout, "aylik"));
       })
       .catch((e) => setErr(e.message));
   };
@@ -55,6 +65,96 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
   const change = m.start && m.end ? Math.round((m.end.visibility - m.start.visibility) * 100) : null;
   const max = Math.max(...m.tests.map((t) => t.visibility), 0.01);
   const by = (shared ? d.agency : agency)?.trim();
+  const lay = layout ?? MONTHLY_TEMPLATES.tam.layout;
+
+  const blocks: Record<MonthlyBlockId, React.ReactNode> = {
+    gostergeler: d.extras?.kpi && (
+      <div className="space-y-2">
+        <KpiCards extras={d.extras} />
+        {d.extras.prevKpi && <p className="text-xs text-sub">Son test, bir önceki teste göre (puan). Pay: markanın tüm marka anılmaları içindeki payı; ortalama sıra düşük daha iyi.</p>}
+      </div>
+    ),
+    kaynakturu: d.extras && <SourceMix mix={d.extras.sourceMix} />,
+    puan: (
+    <Card>
+      <CardHeader title="Puan" subtitle="Markanın AI cevaplarında anılma oranı (görünürlük)." />
+      <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Stat label="Dönem başı" value={m.start ? pct(m.start.visibility) : "—"} hint={m.start ? day(m.start.at) : "önceki test yok"} />
+        <Stat label="Şimdi" value={m.end ? pct(m.end.visibility) : "—"} hint={m.end ? day(m.end.at) : "bu dönemde test yok"} />
+        <Stat label="Değişim" value={change == null ? "—" : `${change > 0 ? "+" : ""}${change} puan`} />
+        <Stat label="İlk sırada" value={pct(r.winRate)} hint="son testte, cevapların" />
+      </div>
+      {m.tests.length > 1 && (
+        <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
+          {m.tests.map((t) => (
+            <div key={t.at} className="flex flex-1 flex-col items-center gap-1">
+              <span className="text-xs tabular-nums text-sub">{pct(t.visibility)}</span>
+              <div className="w-full max-w-10 rounded-t bg-accent" style={{ height: `${Math.max(4, (t.visibility / max) * 56)}px` }} />
+              <span className="text-xs text-sub">{day(t.at)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {r.confidence && r.confidence.level !== "yeterli" && <p className="mt-3 text-sm text-sub">{r.confidence.text}</p>}
+    </Card>
+    ),
+    sonuclar: (
+    <Card>
+      <CardHeader title="Sonuçlar" subtitle="Son testte nerede kazanılıyor, nerede kaybediliyor." />
+      {d.summary?.headline && <p className="mt-3 text-sm text-ink">{d.summary.headline}</p>}
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <List title={`Kazanılan sorular (${r.wonQuestions.length})`} items={r.wonQuestions} cls="text-seo-ink" />
+        <List title={`Kaybedilen sorular (${r.lost.length})`} items={r.lost.map((q) => q.question)} cls="text-danger-ink" />
+      </div>
+    </Card>
+    ),
+    yapilan: (
+    <Card>
+      <CardHeader title="Bu dönemde ne yapıldı" subtitle="İş listesinde “yapıldı” işaretlenenler ve yayımlanan yazılar." />
+      {!m.done.length && !m.published.length ? (
+        <p className="mt-3 text-sm text-sub">Bu dönemde “yapıldı” işaretlenen iş ya da yayımlanan yazı yok. İşleri GEO sayfasındaki öncelikli işler listesinden işaretleyebilirsin.</p>
+      ) : (
+        <ul className="mt-3 space-y-2 text-sm">
+          {m.done.map((x) => (
+            <li key={x.title + x.at} className="flex justify-between gap-4">
+              <span className="text-ink">{x.title}</span>
+              <span className="shrink-0 text-xs text-sub">{day(x.at)}{x.visibilityThen != null ? ` · o gün ${pct(x.visibilityThen)}` : ""}</span>
+            </li>
+          ))}
+          {m.published.map((x) => (
+            <li key={x.title + x.at} className="flex justify-between gap-4">
+              <span className="text-ink">
+                Yazı yayımlandı: {x.url ? <a href={x.url} className="text-accent hover:underline">{x.title}</a> : x.title}
+              </span>
+              <span className="shrink-0 text-xs text-sub">{day(x.at)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+    ),
+    sirada: (
+    <Card>
+      <CardHeader title="Sırada ne var" subtitle="Açık işler: önce üzerinde çalışılanlar, sonra etkisi yüksek olanlar." />
+      {!m.next.length ? (
+        <p className="mt-3 text-sm text-sub">Açık iş yok. Son test raporunda AI analistine öncelikli işleri çıkartabilirsin.</p>
+      ) : (
+        <ol className="mt-3 space-y-3">
+          {m.next.map((x, i) => (
+            <li key={x.title} className="flex gap-3">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{i + 1}</span>
+              <div>
+                <p className="text-sm font-medium text-ink">{x.title}</p>
+                <p className="text-sm text-sub">{[STATUS[x.status], `etki: ${x.impact}`, x.why].filter(Boolean).join(" · ")}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Card>
+    ),
+  };
+
 
   return (
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
@@ -70,6 +170,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
               <option value={90}>Son 90 gün</option>
             </select>
             <Link href="/geo/rapor" className={BTN2}>Son test raporu</Link>
+            <button type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={BTN2}>{editing ? "Düzenlemeyi kapat" : "Raporu düzenle"}</button>
             <ShareButton kind="aylik" />
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
           </div>
@@ -81,79 +182,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 
-      <Card>
-        <CardHeader title="1. Puan" subtitle="Markanın AI cevaplarında anılma oranı (görünürlük)." />
-        <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Stat label="Dönem başı" value={m.start ? pct(m.start.visibility) : "—"} hint={m.start ? day(m.start.at) : "önceki test yok"} />
-          <Stat label="Şimdi" value={m.end ? pct(m.end.visibility) : "—"} hint={m.end ? day(m.end.at) : "bu dönemde test yok"} />
-          <Stat label="Değişim" value={change == null ? "—" : `${change > 0 ? "+" : ""}${change} puan`} />
-          <Stat label="İlk sırada" value={pct(r.winRate)} hint="son testte, cevapların" />
-        </div>
-        {m.tests.length > 1 && (
-          <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
-            {m.tests.map((t) => (
-              <div key={t.at} className="flex flex-1 flex-col items-center gap-1">
-                <span className="text-xs tabular-nums text-sub">{pct(t.visibility)}</span>
-                <div className="w-full max-w-10 rounded-t bg-accent" style={{ height: `${Math.max(4, (t.visibility / max) * 56)}px` }} />
-                <span className="text-xs text-sub">{day(t.at)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {r.confidence && r.confidence.level !== "yeterli" && <p className="mt-3 text-sm text-sub">{r.confidence.text}</p>}
-      </Card>
-
-      <Card>
-        <CardHeader title="2. Sonuçlar" subtitle="Son testte nerede kazanılıyor, nerede kaybediliyor." />
-        {d.summary?.headline && <p className="mt-3 text-sm text-ink">{d.summary.headline}</p>}
-        <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          <List title={`Kazanılan sorular (${r.wonQuestions.length})`} items={r.wonQuestions} cls="text-seo-ink" />
-          <List title={`Kaybedilen sorular (${r.lost.length})`} items={r.lost.map((q) => q.question)} cls="text-danger-ink" />
-        </div>
-      </Card>
-
-      <Card>
-        <CardHeader title="3. Bu dönemde ne yapıldı" subtitle="İş listesinde “yapıldı” işaretlenenler ve yayımlanan yazılar." />
-        {!m.done.length && !m.published.length ? (
-          <p className="mt-3 text-sm text-sub">Bu dönemde “yapıldı” işaretlenen iş ya da yayımlanan yazı yok. İşleri GEO sayfasındaki öncelikli işler listesinden işaretleyebilirsin.</p>
-        ) : (
-          <ul className="mt-3 space-y-2 text-sm">
-            {m.done.map((x) => (
-              <li key={x.title + x.at} className="flex justify-between gap-4">
-                <span className="text-ink">{x.title}</span>
-                <span className="shrink-0 text-xs text-sub">{day(x.at)}{x.visibilityThen != null ? ` · o gün ${pct(x.visibilityThen)}` : ""}</span>
-              </li>
-            ))}
-            {m.published.map((x) => (
-              <li key={x.title + x.at} className="flex justify-between gap-4">
-                <span className="text-ink">
-                  Yazı yayımlandı: {x.url ? <a href={x.url} className="text-accent hover:underline">{x.title}</a> : x.title}
-                </span>
-                <span className="shrink-0 text-xs text-sub">{day(x.at)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      <Card>
-        <CardHeader title="4. Sırada ne var" subtitle="Açık işler: önce üzerinde çalışılanlar, sonra etkisi yüksek olanlar." />
-        {!m.next.length ? (
-          <p className="mt-3 text-sm text-sub">Açık iş yok. Son test raporunda AI analistine öncelikli işleri çıkartabilirsin.</p>
-        ) : (
-          <ol className="mt-3 space-y-3">
-            {m.next.map((x, i) => (
-              <li key={x.title} className="flex gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">{i + 1}</span>
-                <div>
-                  <p className="text-sm font-medium text-ink">{x.title}</p>
-                  <p className="text-sm text-sub">{[STATUS[x.status], `etki: ${x.impact}`, x.why].filter(Boolean).join(" · ")}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Card>
+      <ReportBlocks kind="aylik" layout={lay} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} />
     </div>
   );
 }
