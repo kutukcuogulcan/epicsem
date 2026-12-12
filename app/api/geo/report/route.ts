@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { getGeoOpportunities, listActionItems } from "@/lib/db";
+import { getGeoOpportunities, listActionItems, saveGeoOpportunities } from "@/lib/db";
+import { getActiveProject } from "@/lib/project-context";
+import { LAYOUT_KEY, sanitizeLayout } from "@/lib/report-layout";
 import { loadReportData } from "@/lib/geo-report-data";
 import { aioReport } from "@/lib/aio-run";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
@@ -19,5 +21,17 @@ export async function GET() {
   const d = await loadReportData(user.id);
   if (!d) return NextResponse.json({ report: null });
   const summary = await getGeoOpportunities<GeoSummary>(user.id, d.domain, summaryKey(d.createdAt)).catch(() => null);
-  return NextResponse.json({ ...d, summary, siteItems: await siteItemsOf(user.id, d.domain), aio: await aioReport(user.id, d.domain) });
+  const layout = sanitizeLayout(await getGeoOpportunities(user.id, d.domain, LAYOUT_KEY).catch(() => null));
+  return NextResponse.json({ ...d, summary, siteItems: await siteItemsOf(user.id, d.domain), aio: await aioReport(user.id, d.domain), layout });
+}
+
+/** PUT {layout} — aktif projenin rapor düzenini (blok sırası, notlar) kaydeder; sabitlenmemiş paylaşım linkleri de bunu izler. */
+export async function PUT(req: NextRequest) {
+  const user = await requireUser();
+  if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
+  const p = await getActiveProject(user.id);
+  if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
+  const layout = sanitizeLayout((await req.json().catch(() => null))?.layout);
+  await saveGeoOpportunities(user.id, p.domain, LAYOUT_KEY, layout);
+  return NextResponse.json({ layout });
 }

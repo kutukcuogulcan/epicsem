@@ -3,6 +3,7 @@ import { loadReportData } from "@/lib/geo-report-data";
 import { aioReport } from "@/lib/aio-run";
 import { loadMonthlyData } from "@/lib/monthly-data";
 import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
+import { LAYOUT_KEY, sanitizeLayout } from "@/lib/report-layout";
 
 export const MONTHLY_DAYS = [30, 60, 90] as const;
 
@@ -17,7 +18,8 @@ export async function buildSharePayload(link: { userId: number; domain: string; 
     .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key))
     .slice(0, 12)
     .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
-  return { ...rest, summary, siteItems, aio: await aioReport(link.userId, d.domain) };
+  const layout = sanitizeLayout(await getGeoOpportunities(link.userId, d.domain, LAYOUT_KEY).catch(() => null));
+  return { ...rest, summary, siteItems, aio: await aioReport(link.userId, d.domain), layout };
 }
 
 /** Sabit sürüm: aylıkta seçilebilen her dönem ayrı saklanır ("30"/"60"/"90"), son test raporunda tek anahtar ("0"). */
