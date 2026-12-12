@@ -370,7 +370,7 @@ export default function AuditDashboard({ result, history }: { result: SeoAuditRe
               <h2 className="text-sm font-semibold">Sorunlar</h2>
               <p className="text-xs text-sub">Satıra tıkla → ne anlama geldiği ve nasıl düzeltileceği</p>
             </div>
-            <select value={cat} onChange={(e) => setCat(e.target.value as typeof cat)} className="h-8 rounded-[9px] border border-border bg-panel px-2.5 text-[13px] outline-none">
+            <select aria-label="Kategori" value={cat} onChange={(e) => setCat(e.target.value as typeof cat)} className="h-8 rounded-[9px] border border-border bg-panel px-2.5 text-[13px] outline-none">
               <option value="all">Tüm kategoriler</option>
               {cats.map((c) => (
                 <option key={c} value={c}>
