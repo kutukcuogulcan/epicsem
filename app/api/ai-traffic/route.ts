@@ -1,27 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getIntegration } from "@/lib/db";
-import { googleAccessToken, serviceAccount } from "@/lib/google-sa";
+import { ga4, googleAccessToken, serviceAccount } from "@/lib/google-sa";
 import { ga4AiReportBody, ga4TotalBody, parseGa4Rows, summarizeAiTraffic, type AiTrafficReport } from "@/lib/ai-traffic";
 
-const GA = "https://www.googleapis.com/auth/analytics.readonly";
 const GSC = "https://www.googleapis.com/auth/webmasters.readonly";
 // shortcut: süreç içi 1 saatlik önbellek (GA4 kotası korunsun); çok sunuculu olunca veritabanına taşı.
 const cache = new Map<string, { at: number; body: unknown }>();
 
-async function ga4(propertyId: string, body: unknown) {
-  const token = await googleAccessToken([GA]);
-  const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(30_000),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 403) throw new Error("Servis hesabı bu GA4 mülküne eklenmemiş (GA4 → Yönetici → Mülk erişim yönetimi → Görüntüleyici).");
-  if (!r.ok) throw new Error(`GA4: ${j.error?.message ?? `HTTP ${r.status}`}`);
-  return j;
-}
 
 async function gscDaily(site: string, days: number) {
   const token = await googleAccessToken([GSC]);

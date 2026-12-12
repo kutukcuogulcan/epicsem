@@ -99,3 +99,14 @@ export function parseGa4Rows(j: { rows?: { dimensionValues?: { value?: string }[
     keyEvents: Number(r.metricValues?.[1]?.value ?? 0),
   }));
 }
+
+/** Sayfa başına AI oturumu (Site Denetimi "Sayfalar" sütunu): GA4 açılış yolu → site adresi; sorgu dizesi atılır. */
+export function aiSessionsByPage(rows: AiTrafficRow[], site: string): { url: string; sessions: number }[] {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    if (!engineOf(r.source) || !r.page.startsWith("/")) continue;
+    const url = `https://${site}${r.page.replace(/[?#].*$/, "")}`;
+    m.set(url, (m.get(url) ?? 0) + r.sessions);
+  }
+  return [...m.entries()].map(([url, sessions]) => ({ url, sessions }));
+}

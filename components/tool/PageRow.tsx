@@ -23,10 +23,11 @@ function Stat({ label, value, bad = false }: { label: string; value: React.React
 export interface PageExtra {
   cites?: number;
   clicks?: number | null;
+  aiVisits?: number;
   speed?: { lcpMs: number | null; inpMs: number | null } | null | "none";
 }
 
-export default function PageRow({ row, open, onToggle, cites, extra }: { row: BulkImportRow; open: boolean; onToggle: () => void; cites?: number; extra?: { showClicks: boolean; showSpeed: boolean } & PageExtra }) {
+export default function PageRow({ row, open, onToggle, cites, extra }: { row: BulkImportRow; open: boolean; onToggle: () => void; cites?: number; extra?: { showClicks: boolean; showAi?: boolean; showSpeed: boolean } & PageExtra }) {
   const m = row.metrics;
   const sc = row.statusCode;
   return (
@@ -47,6 +48,7 @@ export default function PageRow({ row, open, onToggle, cites, extra }: { row: Bu
         <td className="py-2.5 pr-3 tabular-nums text-ink/60">{m?.depth ?? "—"}</td>
         {cites !== undefined && <td className={`py-2.5 pr-3 tabular-nums ${cites ? "font-medium text-ink" : "text-ink/45"}`}>{cites || "—"}</td>}
         {extra?.showClicks && <td className={`py-2.5 pr-3 tabular-nums ${extra.clicks ? "text-ink" : "text-ink/45"}`}>{extra.clicks ? extra.clicks.toLocaleString("tr-TR") : "—"}</td>}
+        {extra?.showAi && <td className={`py-2.5 pr-3 tabular-nums ${extra.aiVisits ? "font-medium text-ink" : "text-ink/45"}`}>{extra.aiVisits ? extra.aiVisits.toLocaleString("tr-TR") : "—"}</td>}
         {extra?.showSpeed && (
           <td className="py-2.5 pr-3 whitespace-nowrap tabular-nums text-xs" title="Chrome kullanıcılarının son 28 günde ölçtüğü değer (mobil, %75'lik dilim). İyi: LCP ≤ 2,5 sn, INP ≤ 200 ms">
             {extra.speed === undefined ? <span className="text-ink/45">…</span> : extra.speed === "none" || !extra.speed ? <span className="text-ink/45" title="Bu sayfada yeterli Chrome kullanıcı verisi yok">veri yok</span> : (
@@ -68,7 +70,7 @@ export default function PageRow({ row, open, onToggle, cites, extra }: { row: Bu
       </tr>
       {open && (
         <tr className="bg-muted/20">
-          <td colSpan={7 + (cites !== undefined ? 1 : 0) + (extra?.showClicks ? 1 : 0) + (extra?.showSpeed ? 1 : 0)} className="px-5 pb-5 pt-2">
+          <td colSpan={7 + (cites !== undefined ? 1 : 0) + (extra?.showClicks ? 1 : 0) + (extra?.showAi ? 1 : 0) + (extra?.showSpeed ? 1 : 0)} className="px-5 pb-5 pt-2">
             {sc !== null && sc >= 200 && sc < 300 && (
               <div className="mb-2 flex justify-end">
                 <a href={`/editor?url=${encodeURIComponent(row.url)}`} onClick={(e) => e.stopPropagation()} className="rounded-lg border border-accent/40 px-3 py-1 text-xs font-medium text-accent hover:bg-accent/5">✎ AI SEO Editör'de aç</a>

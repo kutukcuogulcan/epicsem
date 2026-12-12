@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { getIntegration } from "@/lib/db";
 import { bingPages, bingSites } from "@/lib/bing";
-import { googleAccessToken, serviceAccount } from "@/lib/google-sa";
+import { ga4, googleAccessToken, serviceAccount } from "@/lib/google-sa";
+import { aiSessionsByPage, ga4AiReportBody, parseGa4Rows } from "@/lib/ai-traffic";
 import { cruxForUrl, type FieldSpeed } from "@/lib/page-speed-field";
 import { normalizeUrl } from "@/lib/own-citations";
 import { rateLimit } from "@/lib/rate-limit";
@@ -30,6 +31,12 @@ async function gscPages(site: string, days = 28) {
 
 type Traffic = { clicks: number; impressions: number };
 
+/** GA4 mülkü birden çok siteyi kapsayabilir: yalnızca bu alan adındaki (www dahil) oturumlar. */
+const onlyHost = (body: ReturnType<typeof ga4AiReportBody>, site: string) => ({
+  ...body,
+  dimensionFilter: { andGroup: { expressions: [body.dimensionFilter, { filter: { fieldName: "hostName", stringFilter: { matchType: "FULL_REGEXP", value: `(www\\.)?${site.replace(/\./g, "\\.")}` } } }] } },
+});
+
 /**
  * GET ?site=a.com → sayfa başına son 28 gün arama trafiği: Google (Search Console, servis hesabıyla) ve Bing (kullanıcının anahtarıyla).
  * Bağlı olmayan kaynak atlanır; notes kullanıcıya neyin eksik olduğunu söyler.
@@ -43,7 +50,7 @@ export async function GET(req: NextRequest) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < 6 * 3600_000) return NextResponse.json(hit.body);
 
-  const pages: Record<string, { gsc?: Traffic; bing?: Traffic }> = {};
+  const pages: Record<string, { gsc?: Traffic; bing?: Traffic; ai?: number }> = {};
   const add = (src: "gsc" | "bing", rows: ({ url: string } & Traffic)[]) => {
     for (const r of rows) {
       if (host(r.url) !== site) continue;
@@ -67,6 +74,20 @@ export async function GET(req: NextRequest) {
       notes.push(e instanceof Error ? e.message : "Search Console okunamadı.");
     }
   }
+
+  // AI'dan gelen ziyaret (GA4: ChatGPT, Perplexity, Gemini… kaynaklı oturumlar, açılış sayfasına göre).
+  const propertyId = (ga?.config.propertyId ?? "").trim();
+  if (serviceAccount() && propertyId && ga?.config._status === "ok") {
+    try {
+      for (const r of aiSessionsByPage(parseGa4Rows(await ga4(propertyId, onlyHost(ga4AiReportBody(28), site))), site)) {
+        const k = normalizeUrl(r.url);
+        (pages[k] ??= {}).ai = (pages[k].ai ?? 0) + r.sessions;
+      }
+      sources.push("ga4");
+    } catch (e) {
+      notes.push(e instanceof Error ? e.message : "GA4 okunamadı.");
+    }
+  } else if (serviceAccount()) notes.push("AI'dan gelen ziyaretler için Bağlantılar'dan Google Analytics (GA4) mülkünü bağla.");
 
   const bingKey = (await getIntegration(user.id, "bing").catch(() => null))?.secrets.apiKey;
   if (!bingKey) notes.push("Bing tıklamaları için Bağlantılar'dan Bing Webmaster anahtarını ekle.");

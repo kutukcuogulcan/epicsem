@@ -107,9 +107,9 @@ export default function SiteAuditReport({
   const [pageFilter, setPageFilter] = useState<string | null>(null);
   const [openUrl, setOpenUrl] = useState<string | null>(null);
   const [q, setQ] = useState("");
-  const [sortBy, setSortBy] = useState<"priority" | "cites" | "clicks" | "issues" | "slow">("priority");
+  const [sortBy, setSortBy] = useState<"priority" | "cites" | "clicks" | "ai" | "issues" | "slow">("priority");
   // Sayfa başına arama trafiği (Search Console / Bing, bağlıysa) ve gerçek kullanıcı hızı (CrUX, istenince).
-  const [traffic, setTraffic] = useState<{ sources: string[]; notes: string[]; pages: Record<string, { gsc?: { clicks: number }; bing?: { clicks: number } }> } | null>(null);
+  const [traffic, setTraffic] = useState<{ sources: string[]; notes: string[]; pages: Record<string, { gsc?: { clicks: number }; bing?: { clicks: number }; ai?: number }> } | null>(null);
   const [speed, setSpeed] = useState<Record<string, { lcpMs: number | null; inpMs: number | null } | null> | null>(null);
   const [speedNote, setSpeedNote] = useState("");
   const [speedBusy, setSpeedBusy] = useState(false);
@@ -226,11 +226,12 @@ export default function SiteAuditReport({
     const rank = new Map(priorities.map((p, i) => [p.url, i]));
     const byPriority = (x: BulkImportRow, y: BulkImportRow) => (rank.get(x.url) ?? 1e9) - (rank.get(y.url) ?? 1e9);
     const c = (r: BulkImportRow) => cites?.get(normalizeUrl(r.url)) ?? 0;
-    const key: Record<typeof sortBy, (r: BulkImportRow) => number> = { priority: () => 0, cites: c, clicks: (r) => clicksOf(r.url), issues: (r) => r.issues.length, slow: (r) => r.metrics?.responseMs ?? -1 };
+    const key: Record<typeof sortBy, (r: BulkImportRow) => number> = { priority: () => 0, cites: c, clicks: (r) => clicksOf(r.url), ai: (r) => traffic?.pages[normalizeUrl(r.url)]?.ai ?? 0, issues: (r) => r.issues.length, slow: (r) => r.metrics?.responseMs ?? -1 };
     return [...list].sort((x, y) => key[sortBy](y) - key[sortBy](x) || byPriority(x, y));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, pageFilter, q, priorities, sortBy, cites, traffic]);
-  const hasClicks = !!traffic?.sources.length;
+  const hasClicks = !!traffic?.sources.some((s) => s !== "ga4");
+  const hasAi = !!traffic?.sources.includes("ga4");
   async function loadSpeed() {
     setSpeedBusy(true);
     const r = await fetch("/api/import/page-data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: host, urls: pageRows.slice(0, 25).map((x) => x.url) }) });
@@ -679,6 +680,7 @@ export default function SiteAuditReport({
               <option value="priority">Önce düzeltilecekler</option>
               {cites && <option value="cites">En çok AI alıntısı</option>}
               {hasClicks && <option value="clicks">En çok arama tıklaması</option>}
+              {hasAi && <option value="ai">En çok AI ziyareti</option>}
               <option value="issues">En çok sorun</option>
               <option value="slow">En yavaş</option>
             </select>
@@ -701,14 +703,15 @@ export default function SiteAuditReport({
                   <th className="py-2.5 pr-3 font-medium" title="Gelen iç link">İç link</th>
                   <th className="py-2.5 pr-3 font-medium" title="Ana sayfadan tık sayısı">Derinlik</th>
                   {cites && <th className="py-2.5 pr-3 font-medium" title="Son 30 günde GEO testlerindeki AI cevaplarında kaynak gösterilme sayısı">AI alıntı</th>}
-                  {hasClicks && <th className="py-2.5 pr-3 font-medium" title={`Son 28 gün arama tıklaması: ${traffic!.sources.map((s) => (s === "gsc" ? "Google" : "Bing")).join(" + ")}`}>Tıklama</th>}
+                  {hasClicks && <th className="py-2.5 pr-3 font-medium" title={`Son 28 gün arama tıklaması: ${traffic!.sources.filter((s) => s !== "ga4").map((s) => (s === "gsc" ? "Google" : "Bing")).join(" + ")}`}>Tıklama</th>}
+                  {hasAi && <th className="py-2.5 pr-3 font-medium" title="Son 28 günde ChatGPT, Perplexity, Gemini, Copilot, Claude… üzerinden bu sayfaya gelen oturum (GA4)">AI ziyaret</th>}
                   {speed && <th className="py-2.5 pr-3 font-medium" title="Gerçek kullanıcı hızı: LCP · INP (mobil, son 28 gün)">LCP · INP</th>}
                   <th className="py-2.5 pr-5 font-medium">Sorun</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.slice(0, 300).map((row) => (
-                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} cites={cites ? cites.get(normalizeUrl(row.url)) ?? 0 : undefined} extra={{ showClicks: hasClicks, clicks: clicksOf(row.url), showSpeed: !!speed, speed: speed ? (normalizeUrl(row.url) in speed ? speed[normalizeUrl(row.url)] ?? "none" : undefined) : undefined }} />
+                  <PageRow key={row.url} row={row} open={openUrl === row.url} onToggle={() => setOpenUrl(openUrl === row.url ? null : row.url)} cites={cites ? cites.get(normalizeUrl(row.url)) ?? 0 : undefined} extra={{ showClicks: hasClicks, clicks: clicksOf(row.url), showAi: hasAi, aiVisits: traffic?.pages[normalizeUrl(row.url)]?.ai, showSpeed: !!speed, speed: speed ? (normalizeUrl(row.url) in speed ? speed[normalizeUrl(row.url)] ?? "none" : undefined) : undefined }} />
                 ))}
               </tbody>
             </table>

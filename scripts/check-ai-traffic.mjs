@@ -1,7 +1,7 @@
 // AI trafiği (GA4). Çalıştır: node --experimental-strip-types scripts/check-ai-traffic.mjs
 import assert from "node:assert/strict";
 import { generateKeyPairSync, createVerify } from "node:crypto";
-import { engineOf, summarizeAiTraffic, parseGa4Rows } from "../lib/ai-traffic.ts";
+import { engineOf, summarizeAiTraffic, parseGa4Rows, aiSessionsByPage } from "../lib/ai-traffic.ts";
 import { signJwt } from "../lib/google-sa.ts";
 
 assert.equal(engineOf("chatgpt.com"), "ChatGPT");
@@ -17,6 +17,11 @@ const rows = parseGa4Rows({ rows: [
   { dimensionValues: [{ value: "openai-ads.example" }, { value: "/x" }, { value: "20261202" }], metricValues: [{ value: "99" }, { value: "9" }] },
 ] });
 const s = summarizeAiTraffic(rows, 300);
+assert.deepEqual(
+  aiSessionsByPage([...rows, { source: "chatgpt.com", page: "/kart?utm_source=chatgpt.com", date: "20261203", sessions: 3, keyEvents: 0 }, { source: "chatgpt.com", page: "(not set)", date: "20261203", sessions: 7, keyEvents: 0 }], "a.com"),
+  [{ url: "https://a.com/kart", sessions: 18 }],
+  "sorgu dizesi atılır, AI dışı ve (not set) sayılmaz"
+);
 assert.equal(s.sessions, 15, "süzgeçten kaçan AI dışı kaynak sayılmaz");
 assert.equal(s.keyEvents, 2);
 assert.equal(s.share, 0.05);

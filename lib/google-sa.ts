@@ -51,3 +51,18 @@ export async function googleAccessToken(scopes: string[]): Promise<string> {
   cache.set(key, { token: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 });
   return j.access_token;
 }
+
+/** GA4 Data API runReport (servis hesabıyla). */
+export async function ga4(propertyId: string, body: unknown) {
+  const token = await googleAccessToken(["https://www.googleapis.com/auth/analytics.readonly"]);
+  const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error("Servis hesabı bu GA4 mülküne eklenmemiş (GA4 → Yönetici → Mülk erişim yönetimi → Görüntüleyici).");
+  if (!r.ok) throw new Error(`GA4: ${j.error?.message ?? `HTTP ${r.status}`}`);
+  return j;
+}
