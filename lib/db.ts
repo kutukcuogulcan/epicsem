@@ -249,6 +249,9 @@ async function initSchema(): Promise<void> {
       expires_at TIMESTAMPTZ NOT NULL,
       revoked_at TIMESTAMPTZ
     );
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS password_hash TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS agency TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS white_label BOOLEAN NOT NULL DEFAULT false;
 
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
@@ -3432,21 +3435,28 @@ export interface ShareLink {
   kind: string;
   createdAt: string;
   expiresAt: string;
+  /** Şifreli mi (hash dışarı verilmez). */
+  locked: boolean;
+  agency: string | null;
+  whiteLabel: boolean;
 }
-const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at) });
+const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label });
 
-export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor"): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
-  const row = await one<any>(`INSERT INTO share_links (token, user_id, domain, kind, expires_at) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval) RETURNING *`, [token, userId, domain, kind, String(days)]);
+  const row = await one<any>(
+    `INSERT INTO share_links (token, user_id, domain, kind, expires_at, password_hash, agency, white_label) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval, $6, $7, $8) RETURNING *`,
+    [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel],
+  );
   return rowToShare(row);
 }
 
 /** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. Geçerlilik kuralı lib/share-link.ts'te (testli). */
-export async function getShareLink(token: string): Promise<(ShareLink & { userId: number }) | null> {
+export async function getShareLink(token: string): Promise<(ShareLink & { userId: number; passwordHash: string | null }) | null> {
   await ensureSchema();
   const row = await one<any>(`SELECT * FROM share_links WHERE token = $1`, [token]);
-  return row && isShareLinkValid({ revokedAt: row.revoked_at ? toIso(row.revoked_at) : null, expiresAt: toIso(row.expires_at) }) ? { ...rowToShare(row), userId: row.user_id } : null;
+  return row && isShareLinkValid({ revokedAt: row.revoked_at ? toIso(row.revoked_at) : null, expiresAt: toIso(row.expires_at) }) ? { ...rowToShare(row), userId: row.user_id, passwordHash: row.password_hash ?? null } : null;
 }
 
 export async function listShareLinks(userId: number, domain: string, kind: string): Promise<ShareLink[]> {

@@ -15,6 +15,7 @@ const STATUS: Record<string, string> = { doing: "Yapılıyor", open: "Sırada" }
 
 interface Data {
   sharedUntil?: string;
+  agency?: string | null;
   brand?: string;
   domain?: string;
   days?: number;
@@ -52,6 +53,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
     return <EmptyBlock title="Henüz GEO testi yok" description="Aylık rapor, dönem içindeki AI görünürlük testlerinden hazırlanır." action={shared ? undefined : <Link href="/geo" className={BTN1}>GEO testi yap</Link>} />;
   const change = m.start && m.end ? Math.round((m.end.visibility - m.start.visibility) * 100) : null;
   const max = Math.max(...m.tests.map((t) => t.visibility), 0.01);
+  const by = (shared ? d.agency : agency)?.trim();
 
   return (
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
@@ -73,8 +75,8 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         }
       />
 
-      <p className="hidden text-sm text-sub print:block">
-        {agency.trim() ? `Hazırlayan: ${agency.trim()} · ` : ""}
+      <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>
+        {by ? `Hazırlayan: ${by} · ` : ""}
         {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 

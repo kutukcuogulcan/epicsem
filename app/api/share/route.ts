@@ -3,8 +3,9 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createShareLink, listShareLinks, revokeShareLink } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
+import { hashSharePassword } from "@/lib/share-link";
 
-/** GET ?kind= — aktif projenin geçerli paylaşım linkleri (rapor | aylik). POST {days, kind} — yeni link. DELETE {token} — iptal. */
+/** GET ?kind= — aktif projenin geçerli paylaşım linkleri (rapor | aylik). POST {days, kind, password?, agency?, whiteLabel?} — yeni link (şifre hash'lenir). DELETE {token} — iptal. */
 const kindOf = (v: unknown) => (v === "aylik" ? "aylik" : "rapor");
 
 export async function GET(req: NextRequest) {
@@ -17,11 +18,20 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
-  const b = z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]), kind: z.enum(["rapor", "aylik"]).default("rapor") }).safeParse(await req.json().catch(() => null));
-  if (!b.success) return NextResponse.json({ error: "Süre 7, 30 ya da 90 gün olmalı" }, { status: 400 });
+  const b = z
+    .object({
+      days: z.union([z.literal(7), z.literal(30), z.literal(90)], { message: "Süre 7, 30 ya da 90 gün olmalı" }),
+      kind: z.enum(["rapor", "aylik"]).default("rapor"),
+      password: z.string().max(100).optional().transform((v) => v?.trim() || undefined).refine((v) => !v || v.length >= 6, "Şifre en az 6 karakter olmalı"),
+      agency: z.string().trim().max(80).optional(),
+      whiteLabel: z.boolean().optional(),
+    })
+    .safeParse(await req.json().catch(() => null));
+  if (!b.success) return NextResponse.json({ error: b.error.issues[0]?.message ?? "Geçersiz istek" }, { status: 400 });
   const p = await getActiveProject(user.id);
   if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
-  return NextResponse.json({ link: await createShareLink(user.id, p.domain, b.data.days, b.data.kind) });
+  const { days, kind, password, agency, whiteLabel } = b.data;
+  return NextResponse.json({ link: await createShareLink(user.id, p.domain, days, kind, { passwordHash: password ? hashSharePassword(password) : null, agency: agency || null, whiteLabel }) });
 }
 
 export async function DELETE(req: NextRequest) {

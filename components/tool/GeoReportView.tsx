@@ -25,7 +25,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
 
@@ -48,6 +48,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
   if (!r || !r.answers)
     return <EmptyBlock title="Henüz GEO testi yok" description="Rapor, son AI görünürlük testinin cevaplarından hazırlanır." action={shared ? undefined : <Link href="/geo" className={BTN1}>GEO testi yap</Link>} />;
   const own = { name: d.brand ?? "", domain: "" };
+  const by = (shared ? d.agency : agency)?.trim();
 
   return (
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
@@ -79,8 +80,8 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         }
       />
 
-      <p className="hidden text-sm text-sub print:block">
-        {agency.trim() ? `Hazırlayan: ${agency.trim()} · ` : ""}
+      <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>
+        {by ? `Hazırlayan: ${by} · ` : ""}
         {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 

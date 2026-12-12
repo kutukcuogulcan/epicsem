@@ -55,7 +55,8 @@ export function middleware(req: NextRequest) {
   // Giriş yapmış kullanıcı ana sayfada satış sayfası değil, kendi paneliyle karşılaşır.
   if (pathname === "/" && req.cookies.has(SESSION_COOKIE)) return NextResponse.redirect(new URL("/dashboard", req.url));
   const isAppShell = APP_SHELL_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  requestHeaders.set("x-shell", isAppShell ? "app" : "marketing");
+  // Paylaşılan rapor kendi sade çerçevesiyle gelir (beyaz etiket: site menüsü/altbilgisi yok).
+  requestHeaders.set("x-shell", isAppShell ? "app" : pathname.startsWith("/paylas/") ? "bare" : "marketing");
   // Açık erişim: oturumu olmayan her tarayıcıya kendi çalışma alanı kimliği (lib/auth.ts misafir hesabına bağlar).
   // Botlara verilmez: her istekte çerezsiz gelen tarayıcılar sınırsız hesap açtırmasın.
   let newGuest: string | null = null;

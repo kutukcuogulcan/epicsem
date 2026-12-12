@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { BTN1, BTN2 } from "@/components/ui";
+import { BTN1, BTN2, INPUT } from "@/components/ui";
+import { useAgencyName } from "@/lib/use-agency-name";
 
 interface Link {
   token: string;
   expiresAt: string;
+  locked?: boolean;
+  whiteLabel?: boolean;
 }
 const url = (t: string) => `${window.location.origin}/paylas/${t}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
@@ -18,6 +21,9 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
+  const [agency, setAgency] = useAgencyName();
+  const [whiteLabel, setWhiteLabel] = useState(false);
 
   async function toggle() {
     setOpen(!open);
@@ -30,10 +36,11 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind }) });
+      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind, password: password || undefined, agency: agency.trim() || undefined, whiteLabel }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Link oluşturulamadı");
       setLinks((l) => [j.link, ...(l ?? [])]);
+      setPassword("");
       await copy(j.link.token);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Link oluşturulamadı");
@@ -58,7 +65,15 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
       {open && (
         <div role="dialog" aria-label="Raporu linkle paylaş" className="fixed inset-x-4 top-20 z-30 rounded-2xl border border-border bg-panel p-4 text-left shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]">
           <div className="text-sm font-semibold">{kind === "aylik" ? "Aylık raporu" : "Raporu"} linkle paylaş</div>
-          <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur, her açılışta güncel). Süresi dolunca ya da iptal edince çalışmaz.</p>
+          <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur, her açılışta güncel); şifre koyarsan önce şifre sorulur. Süresi dolunca ya da iptal edince çalışmaz.</p>
+          <div className="mt-3 space-y-2">
+            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Hazırlayan (ajans adın, isteğe bağlı)" aria-label="Hazırlayan ajans adı" maxLength={80} className={`${INPUT} h-8`} />
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Şifre (isteğe bağlı, en az 6 karakter)" aria-label="Link şifresi" autoComplete="new-password" maxLength={100} className={`${INPUT} h-8`} />
+            <label className="flex items-center gap-2 text-xs text-sub">
+              <input type="checkbox" checked={whiteLabel} onChange={(e) => setWhiteLabel(e.target.checked)} />
+              Epicsem adını gizle (beyaz etiket)
+            </label>
+          </div>
           <div className="mt-3 flex items-center gap-2">
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Geçerlilik süresi" className="h-8 rounded-[10px] border border-border bg-panel px-2 text-sm outline-none">
               <option value={7}>7 gün</option>
@@ -74,7 +89,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
               {links.map((l) => (
                 <li key={l.token} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar</span>
+                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar{l.locked ? " · 🔒" : ""}{l.whiteLabel ? " · etiketsiz" : ""}</span>
                   <span className="flex shrink-0 gap-2">
                     <button type="button" onClick={() => copy(l.token)} className="font-medium text-accent hover:underline">{copied === l.token ? "Kopyalandı ✓" : "Kopyala"}</button>
                     <button type="button" onClick={() => revoke(l.token)} className="font-medium text-danger-ink hover:underline">İptal et</button>

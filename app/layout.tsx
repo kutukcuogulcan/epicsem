@@ -80,7 +80,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
         />
-        {isAppShell ? (
+        {headersList.get("x-shell") === "bare" ? (
+          children
+        ) : isAppShell ? (
           <ProjectProvider>
             <div className="app-shell min-h-screen flex flex-col md:flex-row">
               <Sidebar />
