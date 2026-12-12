@@ -381,7 +381,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
               className={BTN2}
               title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
               onClick={() => {
-                const md = reportMarkdown({ brand: d.brand ?? "", createdAt: d.createdAt!, report: r, summary: d.summary, siteItems: d.siteItems, aio: d.aio });
+                const md = reportMarkdown({ brand: d.brand ?? "", createdAt: d.createdAt!, report: r, summary: d.summary, siteItems: d.siteItems, aio: d.aio, extras: d.extras, layout });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
                 a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-ai-gorunurluk-${d.createdAt!.slice(0, 10)}.md`;
@@ -401,7 +401,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 
-      <ReportBlocks layout={layout} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} />
+      <ReportBlocks layout={layout} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} suggest={(d.summary?.actions.length ? d.summary.actions.map((a) => a.action) : r.actions.map((a) => a.title)).slice(0, 5)} />
     </div>
   );
 }

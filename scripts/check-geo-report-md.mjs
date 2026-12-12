@@ -9,4 +9,13 @@ assert.ok(!md.includes("Kendi siten kaynak"), "kaynak yoksa satır yok");
 assert.ok(!md.includes("Google AI özeti"), "ölçüm yoksa bölüm yok");
 const md2 = reportMarkdown({ brand: "Alfa", createdAt: "2026-12-01T00:00:00Z", report, aio: { summary: { keywords: 2, aioShare: 0.5, citedShare: 0, topSources: [] }, rows: [{ keyword: "kart", hasAio: true, ownRef: null, ownRank: 4, rivalRefs: ["beta.com"] }] } });
 assert.ok(md2.includes("| kart | var | değilsin | beta.com | 4 |"));
+const md3 = reportMarkdown({ brand: "Alfa", createdAt: "2026-12-01T00:00:00Z", report,
+  extras: { trend: [], kpi: { visibility: 0.5, shareOfVoice: 0.25, avgPosition: 2, avgSentiment: 60 }, prevKpi: { visibility: 0.4, shareOfVoice: 0.3, avgPosition: 3, avgSentiment: 50 }, sourceMix: [{ type: "Editorial", count: 3, share: 0.75 }] },
+  layout: [{ id: "kaynak" }, { id: "not", key: "a", title: "İlk işler", text: "Şunu yap" }, { id: "not", key: "b", title: "Boş", text: " " }, { id: "skor" }, { id: "kaynakturu" }] });
+assert.ok(md3.indexOf("liste.com") < md3.indexOf("## İlk işler") && md3.indexOf("## İlk işler") < md3.indexOf("**Görünürlük:**"), "düzen sırası izlenir");
+assert.ok(!md3.includes("## Markalar"), "düzende olmayan blok yok");
+assert.ok(!md3.includes("## Boş"), "boş not yazılmaz");
+assert.ok(md3.includes("**Pay (SoV):** %25 (önceki teste göre -5)"));
+assert.ok(md3.includes("**Ortalama sıra:** 2 (önceki teste göre -1)"));
+assert.ok(md3.includes("- Editoryal: %75 (3 atıf)"));
 console.log("check-geo-report-md: ok");

@@ -7,7 +7,7 @@ import { KINDS, itemKey, missingBlocks, move, sanitizeLayout, type BlockId, type
 
 
 /** Rapor blokları düzene göre basılır; düzenleme modunda her blokta taşı/kaldır, üstte şablon / blok ekle / not ekle / kaydet. */
-export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind = "rapor" }: { layout: ReportLayout; setLayout: (l: ReportLayout) => void; editing: boolean; blocks: Partial<Record<BlockId, React.ReactNode>>; shared: boolean; kind?: LayoutKind }) {
+export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind = "rapor", suggest = [] }: { layout: ReportLayout; setLayout: (l: ReportLayout) => void; editing: boolean; blocks: Partial<Record<BlockId, React.ReactNode>>; shared: boolean; kind?: LayoutKind; /** Not için öneri satırları (kayıtlı AI önerileri / açık işler; yeni sorgu yok). */ suggest?: string[] }) {
   const { blocks: LABELS, templates: TEMPLATES } = KINDS[kind];
   const [mine, setMine] = useStoredString(kind === "aylik" ? "epicsem-monthly-template" : "epicsem-report-template");
   const [saved, setSaved] = useState<"idle" | "busy" | "ok" | string>("idle");
@@ -54,7 +54,7 @@ export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind 
   const missing = missingBlocks(layout, kind);
   return (
     <>
-      <div role="region" aria-label="Rapor düzenleyici" className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-accent/30 bg-panel p-3 shadow-sm print:hidden">
+      <div role="region" aria-label="Rapor düzenleyici" className="z-20 flex flex-wrap md:sticky md:top-2 items-center gap-2 rounded-2xl border border-accent/30 bg-panel p-3 shadow-sm print:hidden">
         <select value="" onChange={(e) => applyTemplate(e.target.value)} aria-label="Şablon uygula" className={`${INPUT.replace("w-full", "")} h-8 w-40`}>
           <option value="">Şablon uygula…</option>
           {Object.entries(TEMPLATES).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}
@@ -87,6 +87,11 @@ export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind 
             <Card>
               <input value={x.title} onChange={(e) => edit(layout.map((y, j) => (j === i ? { ...x, title: e.target.value.slice(0, 120) } : y)))} aria-label="Not başlığı" className={`${INPUT} font-semibold`} />
               <textarea value={x.text} onChange={(e) => edit(layout.map((y, j) => (j === i ? { ...x, text: e.target.value.slice(0, 4000) } : y)))} aria-label="Not metni" rows={4} placeholder="Ör. ilk ay yapacağımız üç iş…" className={`${INPUT} mt-2 h-auto py-2`} />
+              {suggest.length > 0 && (
+                <button type="button" onClick={() => edit(layout.map((y, j) => (j === i ? { ...x, text: suggest.map((t, n) => `${n + 1}. ${t}`).join("\n").slice(0, 4000) } : y)))} title="Kayıtlı AI önerilerinden ve açık işlerden doldurur; sonra düzenleyebilirsin" className="mt-2 text-xs font-medium text-accent hover:underline">
+                  Öneriden doldur ({suggest.length} iş)
+                </button>
+              )}
             </Card>
           ) : (
             blocks[x.id] ?? null

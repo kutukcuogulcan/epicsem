@@ -182,7 +182,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 
-      <ReportBlocks kind="aylik" layout={lay} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} />
+      <ReportBlocks kind="aylik" layout={lay} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} suggest={m.next.map((x) => x.title).slice(0, 5)} />
     </div>
   );
 }
