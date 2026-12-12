@@ -12,12 +12,18 @@ const tone = (s: number) => (s >= 70 ? { bar: "bg-seo", text: "text-seo-ink" } :
 export default function SearchLayersCard({ pillars, geoVisibility, siteUrl }: { pillars: Pillar[] | null; geoVisibility: number | null; siteUrl: string }) {
   const [sxo, setSxo] = useState<number | null>(null);
   const [sxoState, setSxoState] = useState<"loading" | "done" | "failed">("loading");
+  const [sxoError, setSxoError] = useState("");
 
   useEffect(() => {
     let off = false;
     fetch(`/api/pagespeed?url=${encodeURIComponent(siteUrl)}&strategy=mobile`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => !off && (setSxo(typeof d.labScore === "number" ? Math.round(d.labScore) : null), setSxoState("done")))
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (off) return;
+        if (!r.ok) return setSxoError(d.error ?? ""), setSxoState("failed");
+        setSxo(typeof d.labScore === "number" ? Math.round(d.labScore) : null);
+        setSxoState("done");
+      })
       .catch(() => !off && setSxoState("failed"));
     return () => {
       off = true;
@@ -50,7 +56,7 @@ export default function SearchLayersCard({ pillars, geoVisibility, siteUrl }: { 
                 </Link>
               ) : (
                 <Link href={l.href} className="text-right text-xs font-medium text-accent hover:underline">
-                  {pending ? "Ölçülüyor…" : l.key === "sxo" && sxoState === "failed" ? "Hız şu an ölçülemedi" : l.missing}
+                  {pending ? "Ölçülüyor…" : l.key === "sxo" && sxoState === "failed" ? sxoError || "Hız şu an ölçülemedi" : l.missing}
                 </Link>
               )}
             </li>

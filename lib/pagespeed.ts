@@ -4,6 +4,7 @@
  * Kaynak fikir: claude-seo (AgriciDaniel, MIT) Google API katmanı.
  */
 
+export const PSI_QUOTA_MSG = "PageSpeed kotası doldu — Entegrasyonlar'dan kendi ücretsiz Google API anahtarını ekle.";
 export type CwvCategory = "FAST" | "AVERAGE" | "SLOW" | null;
 
 export interface CwvMetric {
@@ -46,7 +47,7 @@ export async function runPageSpeed(url: string, opts: { strategy?: "mobile" | "d
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = j?.error?.message ?? `HTTP ${r.status}`;
-    if (r.status === 429) throw new Error("PageSpeed kotası doldu — Entegrasyonlar'dan kendi ücretsiz Google API anahtarını ekle.");
+    if (r.status === 429) throw new Error(PSI_QUOTA_MSG);
     throw new Error(`PageSpeed: ${String(msg).slice(0, 200)}`);
   }
   const le = j.loadingExperience?.metrics ? j.loadingExperience : null;

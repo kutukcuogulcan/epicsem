@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { getIntegration } from "@/lib/db";
-import { runPageSpeed } from "@/lib/pagespeed";
+import { PSI_QUOTA_MSG, runPageSpeed } from "@/lib/pagespeed";
 
 // shortcut: süreç içi 24 saatlik önbellek (hız günde bir değişmez, Google kotası korunur); çok sunuculu olunca veritabanına taşı.
 const cache = new Map<string, { at: number; body: unknown }>();
+// Ortak (kullanıcı anahtarsız) kota dolunca 1 saat Google'a gidilmez: her panel açılışı dolu kotayı yeniden zorlamasın.
+let sharedQuotaUntil = 0;
 
 /** GET /api/pagespeed?url=&strategy=mobile|desktop — gerçek kullanıcı (CrUX) + laboratuvar hız verisi. */
 export async function GET(req: NextRequest) {
@@ -21,12 +23,17 @@ export async function GET(req: NextRequest) {
   const key = `${strategy}|${url}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < 864e5) return NextResponse.json(hit.body);
+  const ownKey = !!i?.secrets.apiKey;
+  if (!ownKey && Date.now() < sharedQuotaUntil) return NextResponse.json({ error: PSI_QUOTA_MSG }, { status: 429 });
   try {
     const body = await runPageSpeed(url, { strategy, apiKey: i?.secrets.apiKey });
     if (cache.size > 2000) cache.clear();
     cache.set(key, { at: Date.now(), body });
     return NextResponse.json(body);
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Ölçüm başarısız" }, { status: 502 });
+    const msg = e instanceof Error ? e.message : "Ölçüm başarısız";
+    const quota = msg === PSI_QUOTA_MSG;
+    if (quota && !ownKey) sharedQuotaUntil = Date.now() + 3600_000;
+    return NextResponse.json({ error: msg }, { status: quota ? 429 : 502 });
   }
 }
