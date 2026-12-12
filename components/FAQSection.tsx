@@ -13,8 +13,11 @@ export interface FAQItem {
 export default function FAQSection({ items, title, lang = "tr" }: { items: FAQItem[]; title?: string; lang?: "tr" | "en" }) {
   if (items.length === 0) return null;
   const en = lang === "en";
+  // Görünen SSS ile birebir aynı FAQPage şeması (AI motorları ve Google soru-cevabı buradan okur).
+  const schema = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) };
   return (
     <section className="mx-auto w-full max-w-3xl space-y-8 py-4">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <Reveal className="space-y-2 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent/5 px-3 py-1 text-xs font-medium uppercase tracking-wide text-accent">{en ? "FAQ" : "SSS"}</span>
         <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">{title ?? (en ? "Frequently asked questions" : "Sık sorulan sorular")}</h2>

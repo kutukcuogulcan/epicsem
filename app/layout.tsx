@@ -37,6 +37,7 @@ const ORG_SCHEMA = {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
       description: "SEO, GEO/AEO ve AXO görünürlüğünü tek panelde ölçen bir denetim ve izleme aracı.",
     },
     {

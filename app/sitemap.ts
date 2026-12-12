@@ -32,7 +32,6 @@ const FEATURE_PAGES = [
 const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const entries = [
     ...OTHER_PAGES.map((path) => ({ path, priority: path === "/" ? 1 : 0.5 })),
     ...TOOL_PAGES.map((path) => ({ path, priority: 0.9 })),
@@ -40,8 +39,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   return entries.map(({ path, priority }) => ({
+    // lastModified yok: her derlemede "bugün" yazmak yanlış sinyal (gerçek değişiklik tarihi tutulmuyor).
     url: `${SITE_URL}${path}`,
-    lastModified: now,
     priority,
   }));
 }
