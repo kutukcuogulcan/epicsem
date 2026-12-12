@@ -1,5 +1,6 @@
 "use client";
 
+import { COUNTRIES, countryOf } from "@/lib/country";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProject } from "@/components/ProjectProvider";
@@ -320,11 +321,12 @@ export default function OnboardingPage() {
       <div className="mb-6 flex items-center justify-center gap-1.5">
         {STEPS.map((l, i) => (
           <div key={l} className="flex items-center gap-1.5">
-            <span className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${i === step ? "bg-accent text-white" : i < step ? "bg-accent/10 text-accent" : "bg-muted text-sub"}`}>
+            <span aria-current={i === step ? "step" : undefined} className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${i === step ? "bg-accent text-white" : i < step ? "bg-accent/10 text-accent" : "bg-muted text-sub"}`}>
               <span className="tabular-nums">{i < step ? "✓" : i + 1}</span>
-              {l}
+              {/* Telefonda yalnız aktif adımın adı yazılır; çubuk ekrana sığar. */}
+              <span className={i === step ? "" : "hidden sm:inline"}>{l}</span>
             </span>
-            {i < STEPS.length - 1 && <span className="h-px w-4 bg-border" />}
+            {i < STEPS.length - 1 && <span className="h-px w-2 bg-border sm:w-4" />}
           </div>
         ))}
       </div>
@@ -348,7 +350,11 @@ export default function OnboardingPage() {
                 </div>
                 <div>
                   <label className={LABEL}>Pazar</label>
-                  <input value={country} onChange={(e) => setCountry(e.target.value)} disabled={!!sid && !hardFail} className={INPUT} />
+                  <select value={countryOf(country).name} onChange={(e) => setCountry(e.target.value)} disabled={!!sid && !hardFail} className={INPUT}>
+                    {COUNTRIES.map((c) => (
+                      <option key={c.iso} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
               {(!sid || hardFail) && (
