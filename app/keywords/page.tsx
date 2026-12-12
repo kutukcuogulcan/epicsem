@@ -379,7 +379,7 @@ export default function KeywordsPage() {
           <path d="M13 13l3.5 3.5" />
         </svg>
         <input value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="Bir kelime yaz, ör. abiye elbise" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none" />
-        <select value={market} onChange={(e) => setMarket(e.target.value)} className="h-9 rounded-[10px] border border-border bg-panel px-2 text-[13px] outline-none">
+        <select aria-label="Ülke ve dil" value={market} onChange={(e) => setMarket(e.target.value)} className="h-9 rounded-[10px] border border-border bg-panel px-2 text-[13px] outline-none">
           {MARKETS.map((m) => (
             <option key={m.v} value={m.v}>
               {m.l}

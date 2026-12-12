@@ -168,14 +168,14 @@ export default function PromptResults({ prompts, brandName, runAt, domain, empty
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Prompt ara…" className="h-8 w-64 rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-accent" />
-        <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className="h-8 rounded-[10px] border border-border bg-panel px-2.5 text-sm outline-none">
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Prompt ara" placeholder="Prompt ara…" className="h-8 w-64 rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-accent" />
+        <select aria-label="Soru türü" value={type} onChange={(e) => setType(e.target.value as typeof type)} className="h-8 rounded-[10px] border border-border bg-panel px-2.5 text-sm outline-none">
           <option value="all">Tüm türler</option>
           <option value="discovery">Keşif (marka adı geçmeyen)</option>
           <option value="branded">Markalı</option>
         </select>
         {engines.length > 1 && (
-          <select value={engine} onChange={(e) => setEngine(e.target.value)} className="h-8 rounded-[10px] border border-border bg-panel px-2.5 text-sm outline-none">
+          <select aria-label="Motor" value={engine} onChange={(e) => setEngine(e.target.value)} className="h-8 rounded-[10px] border border-border bg-panel px-2.5 text-sm outline-none">
             <option value="all">Tüm motorlar</option>
             {engines.map((e) => (
               <option key={e} value={e}>

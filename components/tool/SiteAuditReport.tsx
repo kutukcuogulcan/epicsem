@@ -265,6 +265,7 @@ export default function SiteAuditReport({
             <span>·</span>
             {runs.length > 1 ? (
               <select
+                aria-label="Tarama"
                 value={currentId ?? ""}
                 onChange={(e) => onSelectRun(Number(e.target.value))}
                 className="rounded-lg border border-border bg-panel px-2 py-1 text-xs font-medium text-ink/70 outline-none"

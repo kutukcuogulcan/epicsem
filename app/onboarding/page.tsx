@@ -338,19 +338,19 @@ export default function OnboardingPage() {
             <form onSubmit={start} className="space-y-3">
               <div>
                 <label className={LABEL}>Site adresi</label>
-                <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="siten.com" autoFocus disabled={!!sid && !hardFail} className={`${INPUT} h-11 text-base`} />
+                <input aria-label="Site adresi" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="siten.com" autoFocus disabled={!!sid && !hardFail} className={`${INPUT} h-11 text-base`} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className={LABEL}>İçerik dili</label>
-                  <select value={language} onChange={(e) => setLanguage(e.target.value as "tr" | "en")} disabled={!!sid && !hardFail} className={INPUT}>
+                  <select aria-label="İçerik dili" value={language} onChange={(e) => setLanguage(e.target.value as "tr" | "en")} disabled={!!sid && !hardFail} className={INPUT}>
                     <option value="tr">Türkçe</option>
                     <option value="en">İngilizce</option>
                   </select>
                 </div>
                 <div>
                   <label className={LABEL}>Pazar</label>
-                  <select value={countryOf(country).name} onChange={(e) => setCountry(e.target.value)} disabled={!!sid && !hardFail} className={INPUT}>
+                  <select aria-label="Pazar" value={countryOf(country).name} onChange={(e) => setCountry(e.target.value)} disabled={!!sid && !hardFail} className={INPUT}>
                     {COUNTRIES.map((c) => (
                       <option key={c.iso} value={c.name}>{c.name}</option>
                     ))}
@@ -387,25 +387,25 @@ export default function OnboardingPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={LABEL}>Marka adı</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
+                <input aria-label="Marka adı" value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
               </div>
               <div>
                 <label className={LABEL}>Site</label>
-                <input value={domain} onChange={(e) => setDomain(e.target.value)} className={INPUT} />
+                <input aria-label="Site" value={domain} onChange={(e) => setDomain(e.target.value)} className={INPUT} />
               </div>
             </div>
             <div>
               <label className={LABEL}>Ne yapıyor?</label>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="w-full rounded-[10px] border border-border bg-panel px-3 py-2 text-sm outline-none focus:border-[#BDB4FF]" />
+              <textarea aria-label="Ne yapıyor?" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="w-full rounded-[10px] border border-border bg-panel px-3 py-2 text-sm outline-none focus:border-[#BDB4FF]" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={LABEL}>Sektör</label>
-                <input value={industry} onChange={(e) => setIndustry(e.target.value)} className={INPUT} />
+                <input aria-label="Sektör" value={industry} onChange={(e) => setIndustry(e.target.value)} className={INPUT} />
               </div>
               <div>
                 <label className={LABEL}>Ürün / hizmetler (virgülle)</label>
-                <input value={products} onChange={(e) => setProducts(e.target.value)} className={INPUT} />
+                <input aria-label="Ürün / hizmetler (virgülle)" value={products} onChange={(e) => setProducts(e.target.value)} className={INPUT} />
               </div>
             </div>
           </div>
@@ -435,8 +435,8 @@ export default function OnboardingPage() {
                       {c.domain && <img src={`https://www.google.com/s2/favicons?domain=${host(c.domain)}&sz=32`} alt="" className="mt-2 h-4 w-4 rounded" />}
                       <div className="min-w-0 flex-1">
                         <div className="grid grid-cols-2 gap-2">
-                          <input value={c.name} onChange={(e) => setComps((xs) => xs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="h-8 rounded-[8px] border border-transparent bg-transparent px-1 font-medium outline-none hover:border-border focus:border-[#BDB4FF]" />
-                          <input value={c.domain} placeholder="alan adı" onChange={(e) => setComps((xs) => xs.map((x, j) => (j === i ? { ...x, domain: e.target.value } : x)))} className="h-8 rounded-[8px] border border-transparent bg-transparent px-1 text-sub outline-none hover:border-border focus:border-[#BDB4FF]" />
+                          <input aria-label="Rakip adı" value={c.name} onChange={(e) => setComps((xs) => xs.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} className="h-8 rounded-[8px] border border-transparent bg-transparent px-1 font-medium outline-none hover:border-border focus:border-[#BDB4FF]" />
+                          <input aria-label="Rakip alan adı" value={c.domain} placeholder="alan adı" onChange={(e) => setComps((xs) => xs.map((x, j) => (j === i ? { ...x, domain: e.target.value } : x)))} className="h-8 rounded-[8px] border border-transparent bg-transparent px-1 text-sub outline-none hover:border-border focus:border-[#BDB4FF]" />
                         </div>
                         {c.reason && <div className="px-1 text-xs text-sub">{c.reason}</div>}
                       </div>
@@ -445,8 +445,8 @@ export default function OnboardingPage() {
                   {!comps.length && <li className="px-3 py-4 text-center text-sm text-sub">Henüz rakip yok.</li>}
                 </ul>
                 <div className="flex gap-2">
-                  <input value={newComp.name} onChange={(e) => setNewComp({ ...newComp, name: e.target.value })} placeholder="Rakip adı" className={INPUT} />
-                  <input value={newComp.domain} onChange={(e) => setNewComp({ ...newComp, domain: e.target.value })} placeholder="rakip.com" className={INPUT} />
+                  <input aria-label="Yeni rakip adı" value={newComp.name} onChange={(e) => setNewComp({ ...newComp, name: e.target.value })} placeholder="Rakip adı" className={INPUT} />
+                  <input aria-label="Yeni rakip alan adı" value={newComp.domain} onChange={(e) => setNewComp({ ...newComp, domain: e.target.value })} placeholder="rakip.com" className={INPUT} />
                   <button
                     type="button"
                     disabled={!newComp.name.trim() || !newComp.domain.trim()}

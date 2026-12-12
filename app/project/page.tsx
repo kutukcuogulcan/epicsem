@@ -379,8 +379,8 @@ export default function ProjectSettingsPage() {
                 <div key={i} className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`https://www.google.com/s2/favicons?domain=${c.domain || "example.com"}&sz=32`} alt="" className="h-4 w-4 shrink-0 rounded" />
-                  <input value={c.name} onChange={(e) => setComps((x) => x.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} placeholder="Ad" className={`${input} mt-0`} />
-                  <input value={c.domain} onChange={(e) => setComps((x) => x.map((y, j) => (j === i ? { ...y, domain: e.target.value } : y)))} placeholder="rakip.com" className={`${input} mt-0`} />
+                  <input value={c.name} onChange={(e) => setComps((x) => x.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} placeholder="Ad" aria-label="Rakip adı" className={`${input} mt-0`} />
+                  <input value={c.domain} onChange={(e) => setComps((x) => x.map((y, j) => (j === i ? { ...y, domain: e.target.value } : y)))} placeholder="rakip.com" aria-label="Rakip alan adı" className={`${input} mt-0`} />
                   <button type="button" onClick={() => setComps((x) => x.filter((_, j) => j !== i))} className="shrink-0 rounded-lg px-2 py-1 text-sub hover:bg-muted hover:text-danger-ink" aria-label="Kaldır">
                     ✕
                   </button>
@@ -396,7 +396,7 @@ export default function ProjectSettingsPage() {
               subtitle="Fiyatlar, politikalar, SSS, kurucu hikâyesi — AI sadece burada yazanı gerçek kabul eder."
             />
             <div className="mt-4">
-              <textarea rows={8} value={s.knowledge ?? ""} onChange={(e) => set("knowledge", e.target.value)} className={`${input} font-mono text-[13px]`} />
+              <textarea aria-label="Bilgi bankası" rows={8} value={s.knowledge ?? ""} onChange={(e) => set("knowledge", e.target.value)} className={`${input} font-mono text-[13px]`} />
               <div className="mt-1 text-right text-xs text-sub">{(s.knowledge ?? "").length.toLocaleString("tr")} / 20.000</div>
             </div>
           </Card>
