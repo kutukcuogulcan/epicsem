@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BTN1, BTN2, INPUT } from "@/components/ui";
 import { useAgencyName, useStoredString } from "@/lib/use-agency-name";
-import { LOGO_MAX_CHARS, isValidShareLogo, shareColorOk } from "@/lib/share-link";
+import { LOGO_MAX_CHARS, isValidShareLogo, shareColorOk } from "@/lib/share-brand";
 
 interface Link {
   token: string;

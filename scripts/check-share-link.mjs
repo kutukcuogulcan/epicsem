@@ -1,6 +1,7 @@
 // Paylaşım linki geçerliliği (girişsiz erişim). Çalıştır: node --experimental-strip-types scripts/check-share-link.mjs
 import assert from "node:assert/strict";
-import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue, isValidShareLogo, shareColorOk, hexToRgbVar } from "../lib/share-link.ts";
+import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue } from "../lib/share-link.ts";
+import { isValidShareLogo, shareColorOk, hexToRgbVar } from "../lib/share-brand.ts";
 
 const now = new Date("2026-11-29T12:00:00Z");
 assert.equal(isShareLinkValid({ revokedAt: null, expiresAt: "2026-12-06T12:00:00Z" }, now), true);

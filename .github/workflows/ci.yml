@@ -18,6 +18,9 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npx tsc --noEmit -p .
+      - name: Build
+        # tsc istemci paketine sızan sunucu modüllerini (node:crypto vb.) yakalamaz; derleme yakalar.
+        run: npx next build
       - name: Logic checks (scripts/check-*.mjs)
         # Canlı servis/anahtar isteyen betikler (Claude anahtarı, cron sırrı) burada çalışmaz.
         run: |

@@ -4,7 +4,8 @@ import { GeoReportView } from "@/components/tool/GeoReportView";
 import { MonthlyReportView } from "@/components/tool/MonthlyReportView";
 import { SharePasswordGate } from "@/components/tool/SharePasswordGate";
 import { getShareLink } from "@/lib/db";
-import { hexToRgbVar, shareColorOk, shareCookieName, shareCookieOk } from "@/lib/share-link";
+import { shareCookieName, shareCookieOk } from "@/lib/share-link";
+import { hexToRgbVar, shareColorOk } from "@/lib/share-brand";
 
 type Props = { params: Promise<{ token: string }> };
 

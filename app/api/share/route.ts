@@ -3,7 +3,8 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createShareLink, listShareLinks, revokeShareLink } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { hashSharePassword, isValidShareLogo, shareColorOk } from "@/lib/share-link";
+import { hashSharePassword } from "@/lib/share-link";
+import { isValidShareLogo, shareColorOk } from "@/lib/share-brand";
 
 /** GET ?kind= — aktif projenin geçerli paylaşım linkleri (rapor | aylik). POST {days, kind, password?, agency?, whiteLabel?} — yeni link (şifre hash'lenir). DELETE {token} — iptal. */
 const kindOf = (v: unknown) => (v === "aylik" ? "aylik" : "rapor");
