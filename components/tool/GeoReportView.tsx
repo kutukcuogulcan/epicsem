@@ -65,9 +65,9 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
     skor: (
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <KpiCard label="Görünürlük" value={pct(r.visibility)} hint={r.confidence ? `±${r.confidence.margin} puan` : undefined} delta={d.diff ? Math.round((d.diff.visibilityAfter - d.diff.visibilityBefore) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />
-          {k && <KpiCard label="Pay (share of voice)" value={pct(k.shareOfVoice)} hint="tüm marka anılmaları içinde" delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
-          {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} hint="anıldığın cevaplarda" deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} />}
+          <KpiCard label="Görünürlük" value={pct(r.visibility)} hint={r.confidence ? `±${r.confidence.margin} puan` : undefined} delta={k && pk ? Math.round((k.visibility - pk.visibility) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />
+          {k && <KpiCard label="Pay (SoV)" value={pct(k.shareOfVoice)} delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
+          {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} />}
           {k?.avgSentiment != null && <KpiCard label="Duygu" value={`${k.avgSentiment}/100`} hint="50 nötr" delta={pk?.avgSentiment != null ? k.avgSentiment - pk.avgSentiment : null} />}
         </div>
         <Card>
@@ -76,7 +76,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
             <Stat label="Kaybedilen soru" value={`${r.lost.length}/${r.questions}`} />
             <Stat label="Kendi siten kaynak" value={r.sourcedAnswers ? `${r.ownCitedIn}/${r.sourcedAnswers}` : "—"} hint={r.sourcedAnswers ? "kaynaklı cevapta" : "motorlar kaynak göstermedi"} />
           </div>
-          {d.diff && <p className="mt-3 text-xs text-sub">Değişimler {new Date(d.prevAt!).toLocaleDateString("tr-TR")} tarihli önceki teste göre (puan).</p>}
+          {pk && <p className="mt-3 text-xs text-sub">Kartlardaki değişim önceki teste göre (puan). Pay: markanın tüm marka anılmaları içindeki payı. Ortalama sıra: anıldığın cevaplarda kaçıncı geçtiğin (düşük daha iyi).</p>}
           {r.confidence && r.confidence.level !== "yeterli" && <p className="mt-3 text-sm text-sub">{r.confidence.text}</p>}
           {!r.sourcedAnswers && <p className="mt-1 text-sm text-sub">Bu testte hiçbir cevap kaynak göstermedi (motorlar web'de arama yapmadan cevapladı); kaynak ve rakip sayfası bulguları bu yüzden boş. Web aramalı motorlarla (ChatGPT, Gemini, Perplexity) yeni test kaynakları da gösterir.</p>}
         </Card>

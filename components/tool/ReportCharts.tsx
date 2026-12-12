@@ -11,7 +11,9 @@ const pct = (x: number) => `%${Math.round(x * 100)}`;
 /** Tek seri: testten teste görünürlük. Renk --accent (paylaşılan raporda ajans rengi). */
 export function TrendChart({ trend }: { trend: ReportExtras["trend"] }) {
   if (trend.length < 2) return null;
-  const data = trend.map((t) => ({ at: day(t.at), v: Math.round(t.visibility * 100), sov: Math.round(t.shareOfVoice * 100) }));
+  // Aynı gün iki test varsa saat de yazılır (eksende aynı etiket iki kez çıkmasın).
+  const label = (iso: string, i: number) => (trend.some((u, j) => j !== i && day(u.at) === day(iso)) ? `${day(iso)} ${new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : day(iso));
+  const data = trend.map((t, i) => ({ at: label(t.at, i), v: Math.round(t.visibility * 100), sov: Math.round(t.shareOfVoice * 100) }));
   const first = data[0].v, last = data[data.length - 1].v;
   return (
     <Card>
