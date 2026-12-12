@@ -9,7 +9,8 @@ export default function KpiCard({
   delta,
   deltaGoodWhen = "up",
   spark,
-  color = "#4f00ff",
+  // currentColor + text-accent: paylaşılan raporda ajansın marka rengini (--accent) izler.
+  color = "currentColor",
   hint,
 }: {
   label: string;
@@ -38,7 +39,7 @@ export default function KpiCard({
           </span>
         )}
       </div>
-      <div className="mt-2 h-10 -mx-1">
+      <div className="mt-2 h-10 -mx-1 text-accent">
         {data.length > 1 ? (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>

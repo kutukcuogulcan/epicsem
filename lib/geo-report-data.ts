@@ -1,4 +1,5 @@
-import { getGeoRunForCompare, getLatestGeoRunFull } from "@/lib/db";
+import { getGeoRunForCompare, getLatestGeoRunFull, listGeoRunsForOverview } from "@/lib/db";
+import { reportExtras, type ReportExtras } from "@/lib/report-extras";
 import { countryOf } from "@/lib/country";
 import { diffRuns, type RunDiff } from "@/lib/geo-diff";
 import { toCells } from "@/lib/geo-change";
@@ -15,6 +16,8 @@ export interface ReportData {
   diff: RunDiff | null;
   /** Kaybedilen ilk sorulardan, markanın anılmadığı cevap alıntıları (AI özeti için). */
   excerpts: string[];
+  /** Trend, pay/sıra/duygu kartları ve kaynak türleri (kayıtlı test özetlerinden). */
+  extras: ReportExtras;
 }
 
 /** Aktif projenin son GEO testi: kodla rapor + önceki testle fark (rakipler/alt markalar proje ayarından). */
@@ -35,5 +38,7 @@ export async function loadReportData(userId: number, domain?: string): Promise<R
     .map((q) => geo.runs.find((r) => r.promptText === q.question && !r.mentioned)?.responseText ?? "")
     .filter(Boolean)
     .map((t) => t.replace(/\s+/g, " ").slice(0, 300));
-  return { report, brand: own.name, domain: geo.brand.domain, createdAt: geo.createdAt, demo: geo.demoMode, prevAt: prev?.createdAt ?? null, diff, excerpts };
+  const country = geo.runs[0]?.country ?? "TR";
+  const extras = reportExtras(await listGeoRunsForOverview(userId, geo.brand.domain, 365).catch(() => []), geo.brand.domain, geo.createdAt, country);
+  return { report, brand: own.name, domain: geo.brand.domain, createdAt: geo.createdAt, demo: geo.demoMode, prevAt: prev?.createdAt ?? null, diff, excerpts, extras };
 }

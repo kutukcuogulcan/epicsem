@@ -14,6 +14,9 @@ import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
 import { ReportBlocks } from "@/components/tool/ReportBuilder";
+import { SourceMix, TrendChart } from "@/components/tool/ReportCharts";
+import KpiCard from "@/components/tool/KpiCard";
+import type { ReportExtras } from "@/lib/report-extras";
 import { sanitizeLayout, TEMPLATES, type BlockId, type ReportLayout } from "@/lib/report-layout";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
@@ -27,7 +30,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null; frozenAt?: string | null; layout?: unknown } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null; frozenAt?: string | null; layout?: unknown; extras?: ReportExtras } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
   const [layout, setLayout] = useState<ReportLayout>(TEMPLATES.tam.layout);
@@ -55,20 +58,29 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const own = { name: d.brand ?? "", domain: "" };
   const by = (shared ? d.agency : agency)?.trim();
 
+  const x = d.extras, k = x?.kpi, pk = x?.prevKpi;
   const blocks: Record<BlockId, React.ReactNode> = {
+    trend: x && <TrendChart trend={x.trend} />,
+    kaynakturu: x && <SourceMix mix={x.sourceMix} />,
     skor: (
-      <>
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <KpiCard label="Görünürlük" value={pct(r.visibility)} hint={r.confidence ? `±${r.confidence.margin} puan` : undefined} delta={d.diff ? Math.round((d.diff.visibilityAfter - d.diff.visibilityBefore) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />
+          {k && <KpiCard label="Pay (share of voice)" value={pct(k.shareOfVoice)} hint="tüm marka anılmaları içinde" delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
+          {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} hint="anıldığın cevaplarda" deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} />}
+          {k?.avgSentiment != null && <KpiCard label="Duygu" value={`${k.avgSentiment}/100`} hint="50 nötr" delta={pk?.avgSentiment != null ? k.avgSentiment - pk.avgSentiment : null} />}
+        </div>
         <Card>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Stat label="Görünürlük" value={pct(r.visibility)} hint={r.confidence ? `±${r.confidence.margin} puan` : undefined} />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Stat label="İlk sırada" value={pct(r.winRate)} hint="cevapların" />
             <Stat label="Kaybedilen soru" value={`${r.lost.length}/${r.questions}`} />
             <Stat label="Kendi siten kaynak" value={r.sourcedAnswers ? `${r.ownCitedIn}/${r.sourcedAnswers}` : "—"} hint={r.sourcedAnswers ? "kaynaklı cevapta" : "motorlar kaynak göstermedi"} />
           </div>
+          {d.diff && <p className="mt-3 text-xs text-sub">Değişimler {new Date(d.prevAt!).toLocaleDateString("tr-TR")} tarihli önceki teste göre (puan).</p>}
           {r.confidence && r.confidence.level !== "yeterli" && <p className="mt-3 text-sm text-sub">{r.confidence.text}</p>}
           {!r.sourcedAnswers && <p className="mt-1 text-sm text-sub">Bu testte hiçbir cevap kaynak göstermedi (motorlar web'de arama yapmadan cevapladı); kaynak ve rakip sayfası bulguları bu yüzden boş. Web aramalı motorlarla (ChatGPT, Gemini, Perplexity) yeni test kaynakları da gösterir.</p>}
         </Card>
-      </>
+      </div>
     ),
     ozet: (
       <>

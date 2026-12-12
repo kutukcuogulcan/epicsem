@@ -50,7 +50,7 @@ const RANGES = [
 // Peec'teki gibi her markaya ayırt edilebilir bir çizgi rengi; kendi markamız her zaman ilk renk.
 const LINE_COLORS = ["#4f00ff", "#16a34a", "#dc2626", "#334155", "#94a3b8", "#ef4444", "#84cc16", "#0ea5e9", "#f59e0b", "#a855f7"];
 
-const DOMAIN_TYPE_LABEL: Record<SourceDomainType, string> = {
+export const DOMAIN_TYPE_LABEL: Record<SourceDomainType, string> = {
   You: "Siz",
   Competitor: "Rakip",
   Corporate: "Kurumsal",

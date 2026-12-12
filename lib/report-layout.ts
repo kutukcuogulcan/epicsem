@@ -1,7 +1,8 @@
 /** Blok blok rapor: son test raporunun bölümleri sıralanabilir/çıkarılabilir bloklar, artı serbest metin notları. */
 
 export const REPORT_BLOCKS = {
-  skor: "Puanlar (görünürlük, ilk sıra)",
+  skor: "Göstergeler (görünürlük, pay, sıra, duygu)",
+  trend: "Görünürlük trendi",
   ozet: "Özet: ne yapmalı?",
   markalar: "Markalar ve rakip sıralaması",
   lider: "Önündeki rakip",
@@ -10,17 +11,18 @@ export const REPORT_BLOCKS = {
   kazanilan: "Kazandığın sorular",
   algi: "AI seni nasıl anlatıyor?",
   kaynak: "Seni anmayan kaynaklar",
+  kaynakturu: "Kaynak türleri",
   aio: "Google AI Overviews",
   site: "Sayfa, site ve dış kaynak işleri",
   isler: "Veriden çıkan işler",
-  degisim: "Önceki teste göre değişim",
+  degisim: "Kazanımlar ve kayıplar (önceki teste göre)",
   analist: "AI analisti (yalnızca sende görünür)",
 } as const;
 export type BlockId = keyof typeof REPORT_BLOCKS;
 export type LayoutItem = { id: BlockId } | { id: "not"; key: string; title: string; text: string };
 export type ReportLayout = LayoutItem[];
 
-const FULL: BlockId[] = ["skor", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "konular", "lider", "kayip", "kaynak", "algi", "kazanilan"];
+const FULL: BlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "konular", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
 
 export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
   tam: { label: "Tam rapor", layout: FULL.map((id) => ({ id })) },
@@ -29,12 +31,14 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
     // Searchable'ın Executive sırası: görünürlük + rakip sıralaması → konular/kayıplar → algı → kaynaklar → ilk yapılacaklar.
     layout: [
       { id: "skor" },
+      { id: "trend" },
       { id: "markalar" },
       { id: "lider" },
       { id: "konular" },
       { id: "kayip" },
       { id: "algi" },
       { id: "kaynak" },
+      { id: "kaynakturu" },
       { id: "not", key: "ilk", title: "İlk yapacağımız işler", text: "" },
     ],
   },
