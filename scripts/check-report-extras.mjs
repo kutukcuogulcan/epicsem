@@ -11,6 +11,7 @@ const runs = [
     { domain: "a.com", count: 3, type: "Editorial", citationShare: 0, citationRate: 0, chatsCited: 0 },
     { domain: "b.com", count: 1, type: "Editorial", citationShare: 0, citationRate: 0, chatsCited: 0 },
     { domain: "biz.com", count: 4, type: "You", citationShare: 0, citationRate: 0, chatsCited: 0 },
+    { domain: "c.gov", count: 0, type: "Government", citationShare: 0, citationRate: 0, chatsCited: 0 },
   ] },
   { createdAt: "2026-11-25T00:00:00.000Z", country: "TR", summaries: s(0.1, 0.1), sourceDistribution: [] },
 ];
@@ -19,6 +20,7 @@ assert.deepEqual(x.trend.map((t) => t.visibility), [0.4, 0.5, 0.6], "başka ülk
 assert.deepEqual(x.kpi, { visibility: 0.6, shareOfVoice: 0.3, avgPosition: 1.5, avgSentiment: 65 }, "www'li alan adı eşleşir, rakip değil");
 assert.equal(x.prevKpi.avgPosition, 3, "önceki test aynı ülkeden");
 assert.deepEqual(x.sourceMix.map((m) => [m.type, m.count]), [["Editorial", 4], ["You", 4]].sort((a, b) => b[1] - a[1]));
+assert.ok(!x.sourceMix.some((m) => m.type === "Government"), "0 atıflı tür listelenmez");
 assert.equal(x.sourceMix.reduce((a, m) => a + m.share, 0), 1);
 const e = reportExtras([], "biz.com", "2026-11-20T00:00:00.000Z");
 assert.deepEqual(e, { trend: [], kpi: null, prevKpi: null, sourceMix: [] }, "test yoksa boş");

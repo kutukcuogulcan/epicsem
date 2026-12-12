@@ -31,6 +31,6 @@ export function reportExtras(runs: Run[], domain: string, createdAt: string, cou
     trend: recent.map((r) => ({ at: r.createdAt, ...(({ visibility, shareOfVoice }) => ({ visibility, shareOfVoice }))(kpiOf(r, domain) ?? { visibility: 0, shareOfVoice: 0 }) })),
     kpi: kpiOf(cur, domain),
     prevKpi: kpiOf(before[before.length - 1], domain),
-    sourceMix: [...byType.entries()].map(([type, count]) => ({ type, count, share: total ? count / total : 0 })).sort((a, b) => b.count - a.count),
+    sourceMix: [...byType.entries()].filter(([, count]) => count > 0).map(([type, count]) => ({ type, count, share: total ? count / total : 0 })).sort((a, b) => b.count - a.count),
   };
 }
