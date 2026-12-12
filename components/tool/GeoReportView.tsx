@@ -25,7 +25,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null; frozenAt?: string | null } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
 
@@ -54,7 +54,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
       <PageHeader
         title={`${d.brand}: AI görünürlük raporu`}
-        description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.` : " En üstte AI analistinin yorumu, altında cevaplardan kodla sayılan veriler."}${d.demo ? " Demo verisi içerir." : ""}`}
+        description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : " En üstte AI analistinin yorumu, altında cevaplardan kodla sayılan veriler."}${d.demo ? " Demo verisi içerir." : ""}`}
         actions={
           <div className="flex flex-wrap gap-2 print:hidden">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />

@@ -1,35 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getGeoOpportunities, getShareLink, listActionItems } from "@/lib/db";
-import { loadReportData } from "@/lib/geo-report-data";
-import { aioReport } from "@/lib/aio-run";
-import { loadMonthlyData } from "@/lib/monthly-data";
-import { summaryKey, type GeoSummary } from "@/lib/geo-summary-write";
+import { getShareLink, getShareSnapshot } from "@/lib/db";
+import { buildSharePayload, MONTHLY_DAYS } from "@/lib/share-payload";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { shareCookieName, shareCookieOk, shareCookieValue, verifySharePassword } from "@/lib/share-link";
 
-/** GET /api/share/:token — girişsiz, salt okunur rapor (link geçerliyse). AI çağrısı yapmaz; kayıtlı özet varsa ekler. */
+/** GET /api/share/:token — girişsiz, salt okunur rapor (link geçerliyse). Sabitlenmişse kayıtlı sürüm, değilse güncel veri. */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ token: string }> }) {
   if (!rateLimit(`share-view:${getClientIp(req)}`, 120, 60 * 60 * 1000).allowed) return NextResponse.json({ error: "Çok fazla istek." }, { status: 429 });
   const { token } = await ctx.params;
   const link = await getShareLink(token);
   if (!link) return NextResponse.json({ error: "Bu link geçersiz, süresi dolmuş ya da iptal edilmiş." }, { status: 404 });
   if (!shareCookieOk(token, link.passwordHash, req.cookies.get(shareCookieName(token))?.value)) return NextResponse.json({ error: "Bu rapor şifreli.", needsPassword: true }, { status: 401 });
-  const brand = { agency: link.agency, whiteLabel: link.whiteLabel }; // logo/renk sayfada sunucu tarafında basılır
-  if (link.kind === "aylik") {
-    const days = [30, 60, 90].includes(Number(req.nextUrl.searchParams.get("days"))) ? Number(req.nextUrl.searchParams.get("days")) : 30;
-    const m = await loadMonthlyData(link.userId, days, link.domain);
-    return NextResponse.json({ ...(m ?? { report: null }), kind: "aylik", sharedUntil: link.expiresAt, ...brand });
-  }
-  const d = await loadReportData(link.userId, link.domain);
-  if (!d) return NextResponse.json({ report: null, sharedUntil: link.expiresAt, ...brand });
-  const summary = await getGeoOpportunities<GeoSummary>(link.userId, d.domain, summaryKey(d.createdAt)).catch(() => null);
-  // Cevap alıntıları (excerpts) paylaşılmaz: yalnızca raporun kendisi.
-  const { excerpts: _e, ...rest } = d;
-  const siteItems = (await listActionItems(link.userId, d.domain).catch(() => []))
-    .filter((x) => x.status === "open" && /^(sayfa|teknik|kaynak|aio) /.test(x.key))
-    .slice(0, 12)
-    .map((x) => ({ title: x.title, why: x.why, impact: x.impact }));
-  return NextResponse.json({ ...rest, summary, siteItems, aio: await aioReport(link.userId, d.domain), sharedUntil: link.expiresAt, ...brand });
+  const brand = { agency: link.agency, whiteLabel: link.whiteLabel, frozenAt: link.frozenAt }; // logo/renk sayfada sunucu tarafında basılır
+  const q = Number(req.nextUrl.searchParams.get("days"));
+  const days = link.kind === "aylik" ? ((MONTHLY_DAYS as readonly number[]).includes(q) ? q : 30) : 0;
+  const snap = link.frozenAt ? await getShareSnapshot(token) : null;
+  const data = (snap?.[String(days)] as Record<string, unknown> | undefined) ?? (await buildSharePayload(link, days || 30));
+  return NextResponse.json({ ...data, sharedUntil: link.expiresAt, ...brand });
 }
 
 /** POST {password} — şifreli linki açar: doğruysa bu linke özel httpOnly çerez verir. Deneme sınırı IP+link başına. */

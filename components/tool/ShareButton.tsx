@@ -10,6 +10,7 @@ interface Link {
   expiresAt: string;
   locked?: boolean;
   whiteLabel?: boolean;
+  frozenAt?: string | null;
 }
 const url = (t: string) => `${window.location.origin}/paylas/${t}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
@@ -25,6 +26,8 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   const [password, setPassword] = useState("");
   const [agency, setAgency] = useAgencyName();
   const [whiteLabel, setWhiteLabel] = useState(false);
+  const [frozen, setFrozen] = useState(true);
+  const [refreshing, setRefreshing] = useState<string | null>(null);
   const [logo, setLogo] = useStoredString("epicsem-agency-logo");
   const [color, setColor] = useStoredString("epicsem-agency-color");
   const colorBad = !!color && !shareColorOk(color);
@@ -53,7 +56,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
     setBusy(true);
     setErr(null);
     try {
-      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind, password: password || undefined, agency: agency.trim() || undefined, whiteLabel, logo: logo || undefined, color: color || undefined }) });
+      const r = await fetch("/api/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ days, kind, password: password || undefined, agency: agency.trim() || undefined, whiteLabel, logo: logo || undefined, color: color || undefined, frozen }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? "Link oluşturulamadı");
       setLinks((l) => [j.link, ...(l ?? [])]);
@@ -69,6 +72,14 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
     await navigator.clipboard.writeText(url(t)).catch(() => undefined);
     setCopied(t);
   }
+  async function setFrozenFor(t: string, f: boolean) {
+    setRefreshing(t);
+    const r = await fetch("/api/share", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: t, frozen: f }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setRefreshing(null);
+    if (!r?.ok) return setErr(j.error ?? "Güncellenemedi");
+    setLinks((l) => (l ?? []).map((x) => (x.token === t ? { ...x, frozenAt: j.frozenAt } : x)));
+  }
   async function revoke(t: string) {
     await fetch("/api/share", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: t }) });
     setLinks((l) => (l ?? []).filter((x) => x.token !== t));
@@ -82,13 +93,17 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
       {open && (
         <div role="dialog" aria-label="Raporu linkle paylaş" className="fixed inset-x-4 top-20 z-30 rounded-2xl border border-border bg-panel p-4 text-left shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]">
           <div className="text-sm font-semibold">{kind === "aylik" ? "Aylık raporu" : "Raporu"} linkle paylaş</div>
-          <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur, her açılışta güncel); şifre koyarsan önce şifre sorulur. Süresi dolunca ya da iptal edince çalışmaz.</p>
+          <p className="mt-0.5 text-xs text-sub">Linki açan herkes giriş yapmadan raporu görür (salt okunur). Sabitlenmemiş link her açılışta günceldir; şifre koyarsan önce şifre sorulur. Süresi dolunca ya da iptal edince çalışmaz.</p>
           <div className="mt-3 space-y-2">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Hazırlayan (ajans adın, isteğe bağlı)" aria-label="Hazırlayan ajans adı" maxLength={80} className={`${INPUT} h-8`} />
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Şifre (isteğe bağlı, en az 6 karakter)" aria-label="Link şifresi" autoComplete="new-password" maxLength={100} className={`${INPUT} h-8`} />
             <label className="flex items-center gap-2 text-xs text-sub">
               <input type="checkbox" checked={whiteLabel} onChange={(e) => setWhiteLabel(e.target.checked)} />
               Epicsem adını gizle (beyaz etiket)
+            </label>
+            <label className="flex items-center gap-2 text-xs text-sub">
+              <input type="checkbox" checked={frozen} onChange={(e) => setFrozen(e.target.checked)} />
+              Bu anki hâliyle sabitle (yeni testler, sen &quot;Güncelle&quot;ye basana kadar görünmez)
             </label>
             <div className="flex flex-wrap items-center gap-3 text-xs text-sub">
               <label className="flex cursor-pointer items-center gap-2">
@@ -120,8 +135,13 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
               {links.map((l) => (
                 <li key={l.token} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar{l.locked ? " · 🔒" : ""}{l.whiteLabel ? " · etiketsiz" : ""}</span>
+                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar{l.locked ? " · 🔒" : ""}{l.whiteLabel ? " · etiketsiz" : ""}{l.frozenAt ? ` · ${day(l.frozenAt)} sürümü` : " · canlı"}</span>
                   <span className="flex shrink-0 gap-2">
+                    {l.frozenAt && (
+                      <button type="button" onClick={() => setFrozenFor(l.token, true)} disabled={refreshing === l.token} title="Paylaşılan sürümü şimdiki verilerle yenile" className="font-medium text-accent hover:underline disabled:opacity-60">
+                        {refreshing === l.token ? "…" : "Güncelle"}
+                      </button>
+                    )}
                     <button type="button" onClick={() => copy(l.token)} className="font-medium text-accent hover:underline">{copied === l.token ? "Kopyalandı ✓" : "Kopyala"}</button>
                     <button type="button" onClick={() => revoke(l.token)} className="font-medium text-danger-ink hover:underline">İptal et</button>
                   </span>

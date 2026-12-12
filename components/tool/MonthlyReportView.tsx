@@ -16,6 +16,7 @@ const STATUS: Record<string, string> = { doing: "Yapılıyor", open: "Sırada" }
 interface Data {
   sharedUntil?: string;
   agency?: string | null;
+  frozenAt?: string | null;
   brand?: string;
   domain?: string;
   days?: number;
@@ -59,7 +60,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
       <PageHeader
         title={`${d.brand}: aylık AI görünürlük raporu`}
-        description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${shared && d.sharedUntil ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.` : ""}${d.latest?.demo ? " Demo verisi içerir." : ""}`}
+        description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${shared && d.sharedUntil ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.latest?.demo ? " Demo verisi içerir." : ""}`}
         actions={
           <div className="flex flex-wrap gap-2 print:hidden">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />

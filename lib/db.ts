@@ -254,6 +254,8 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS white_label BOOLEAN NOT NULL DEFAULT false;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS logo TEXT;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS color TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS snapshot JSONB;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS snapshot_at TIMESTAMPTZ;
 
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
@@ -3443,14 +3445,18 @@ export interface ShareLink {
   whiteLabel: boolean;
   logo: string | null;
   color: string | null;
+  /** Sabitlenmiş sürümün tarihi; null = canlı (her açılışta güncel). */
+  frozenAt: string | null;
 }
-const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label, logo: r.logo ?? null, color: r.color ?? null });
+const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label, logo: r.logo ?? null, color: r.color ?? null, frozenAt: r.snapshot_at ? toIso(r.snapshot_at) : null });
+// snapshot büyük olabilir: yalnızca getShareSnapshot okur.
+const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at";
 
 export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
   const row = await one<any>(
-    `INSERT INTO share_links (token, user_id, domain, kind, expires_at, password_hash, agency, white_label, logo, color) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval, $6, $7, $8, $9, $10) RETURNING *`,
+    `INSERT INTO share_links (token, user_id, domain, kind, expires_at, password_hash, agency, white_label, logo, color) VALUES ($1, $2, $3, $4, now() + ($5 || ' days')::interval, $6, $7, $8, $9, $10) RETURNING ${SHARE_COLS}`,
     [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel, opts.logo ?? null, opts.color ?? null],
   );
   return rowToShare(row);
@@ -3459,13 +3465,28 @@ export async function createShareLink(userId: number, domain: string, days: numb
 /** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. Geçerlilik kuralı lib/share-link.ts'te (testli). */
 export async function getShareLink(token: string): Promise<(ShareLink & { userId: number; passwordHash: string | null }) | null> {
   await ensureSchema();
-  const row = await one<any>(`SELECT * FROM share_links WHERE token = $1`, [token]);
+  const row = await one<any>(`SELECT ${SHARE_COLS} FROM share_links WHERE token = $1`, [token]);
   return row && isShareLinkValid({ revokedAt: row.revoked_at ? toIso(row.revoked_at) : null, expiresAt: toIso(row.expires_at) }) ? { ...rowToShare(row), userId: row.user_id, passwordHash: row.password_hash ?? null } : null;
 }
 
 export async function listShareLinks(userId: number, domain: string, kind: string): Promise<ShareLink[]> {
   await ensureSchema();
-  return (await many<any>(`SELECT * FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map((r) => ({ ...rowToShare(r), logo: null }));
+  return (await many<any>(`SELECT ${SHARE_COLS} FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map((r) => ({ ...rowToShare(r), logo: null }));
+}
+
+/** Sabit sürümü yazar (null = canlıya döner). Sahibi dışında kimse yazamaz. */
+export async function setShareSnapshot(userId: number, token: string, snapshot: Record<string, unknown> | null): Promise<boolean> {
+  await ensureSchema();
+  const r = await one<any>(
+    `UPDATE share_links SET snapshot = $3::jsonb, snapshot_at = CASE WHEN $3::jsonb IS NULL THEN NULL ELSE now() END WHERE token = $1 AND user_id = $2 AND revoked_at IS NULL RETURNING token`,
+    [token, userId, snapshot === null ? null : JSON.stringify(snapshot)],
+  );
+  return !!r;
+}
+
+export async function getShareSnapshot(token: string): Promise<Record<string, unknown> | null> {
+  await ensureSchema();
+  return (await one<any>(`SELECT snapshot FROM share_links WHERE token = $1`, [token]))?.snapshot ?? null;
 }
 
 export async function revokeShareLink(userId: number, token: string): Promise<void> {
