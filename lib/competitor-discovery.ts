@@ -1,5 +1,5 @@
 import { geminiGenerate } from "@/lib/gemini";
-import { PROVIDERS, isDemoMode, resolveAnthropicModel } from "@/lib/geo-providers";
+import { PROVIDERS, isDemoMode, parsePerplexityAgent, resolveAnthropicModel } from "@/lib/geo-providers";
 import { extractJsonObject } from "@/lib/llm-json";
 import { safeFetch } from "@/lib/safe-fetch";
 
@@ -105,13 +105,13 @@ const WEB_SEARCH_CALLERS: WebSearchCaller[] = [
     id: "perplexity",
     configured: () => Boolean(process.env.PERPLEXITY_API_KEY),
     run: async (prompt) => {
-      const model = "sonar";
-      const data = await fetchJson("https://api.perplexity.ai/chat/completions", {
+      // Agent API (Sonar Chat Completions 27 Eylül 2026'da kapandı).
+      const data = await fetchJson("https://api.perplexity.ai/v1/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.PERPLEXITY_API_KEY}` },
-        body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.2 }),
+        body: JSON.stringify({ model: "perplexity/sonar", input: prompt, tools: [{ type: "web_search" }] }),
       });
-      return { text: data.choices?.[0]?.message?.content ?? "", model: `perplexity:${model}` };
+      return { text: parsePerplexityAgent(data).text, model: "perplexity:sonar" };
     },
   },
   {

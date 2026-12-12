@@ -299,14 +299,29 @@ class GoogleProvider implements LlmProvider {
 }
 
 /** Perplexity — natively cites sources, closest analog to real AEO citation behavior. */
+/** Perplexity Agent API cevabı → metin, kaynaklar, arama sorguları (output[] içindeki message ve search_results öğeleri). */
+export function parsePerplexityAgent(j: any): { text: string; sources: string[]; queries: string[] } {
+  const out: any[] = Array.isArray(j?.output) ? j.output : [];
+  const parts = out.filter((o) => o?.type === "message").flatMap((o) => (Array.isArray(o.content) ? o.content : []));
+  const text = parts.filter((c: any) => c?.type === "output_text" || typeof c?.text === "string").map((c: any) => String(c.text ?? "")).join("");
+  const search = out.filter((o) => o?.type === "search_results");
+  const sources = uniq([
+    ...parts.flatMap((c: any) => (Array.isArray(c?.annotations) ? c.annotations : [])).map((a: any) => String(a?.url ?? "")),
+    ...search.flatMap((o) => (Array.isArray(o.results) ? o.results : [])).map((r: any) => String(r?.url ?? "")),
+  ]);
+  const queries = [...new Set(search.flatMap((o) => (Array.isArray(o.queries) ? o.queries : [])).map(String).filter(Boolean))];
+  return { text, sources, queries };
+}
+
 class PerplexityProvider implements LlmProvider {
   engine: EngineId = "perplexity";
-  defaultModel = "sonar";
+  // Sonar Chat Completions 27 Eylül 2026'da kapandı; Agent API'de aynı model "perplexity/sonar" + web_search aracı.
+  defaultModel = "perplexity/sonar";
   isConfigured() {
     return Boolean(process.env.PERPLEXITY_API_KEY);
   }
-  async run(prompt: string): Promise<ProviderResponse> {
-    const res = await fetch("https://api.perplexity.ai/chat/completions", {
+  async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
+    const res = await fetch("https://api.perplexity.ai/v1/agent", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -314,17 +329,15 @@ class PerplexityProvider implements LlmProvider {
       },
       body: JSON.stringify({
         model: this.defaultModel,
-        messages: [{ role: "user", content: prompt }],
+        input: prompt,
+        // Arama proje ülkesinden yapılır.
+        tools: [{ type: "web_search", ...(options?.country ? { user_location: { country: options.country.iso } } : {}) }],
       }),
     });
     if (!res.ok) throw new Error(friendlyApiError("Perplexity", res.status, await res.text()));
-    const data = await res.json();
-    let text = data.choices?.[0]?.message?.content ?? "";
-    const citations: string[] | undefined = data.citations;
-    if (citations?.length) {
-      text += "\n\nSources:\n" + citations.map((c) => `- ${c}`).join("\n");
-    }
-    return { text, model: this.defaultModel };
+    const { text, sources, queries } = parsePerplexityAgent(await res.json());
+    if (!text) throw new Error("Perplexity: boş cevap");
+    return { text, model: "sonar", sources, queries };
   }
 }
 

@@ -241,10 +241,10 @@ export async function testIntegration(provider: ProviderId, config: Record<strin
     case "perplexity": {
       if (!secrets.apiKey) throw new Error("API anahtarı boş.");
       // Perplexity'nin model listesi uç noktası yok; 1 token'lık küçük bir istek atılır.
-      const r = await fetch("https://api.perplexity.ai/chat/completions", {
+      const r = await fetch("https://api.perplexity.ai/v1/agent", {
         method: "POST",
         headers: { Authorization: `Bearer ${secrets.apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "sonar", messages: [{ role: "user", content: "ping" }], max_tokens: 1 }),
+        body: JSON.stringify({ model: "perplexity/sonar", input: "ping" }),
         signal: T(20_000),
       });
       if (r.status === 401) throw new Error("Anahtar geçersiz.");

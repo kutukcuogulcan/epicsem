@@ -131,6 +131,7 @@ export async function POST(req: NextRequest) {
       if (hit && Date.now() - hit.at < 24 * 3600_000) return void (speed[normalizeUrl(u)] = hit.body as FieldSpeed | null);
       try {
         const v = await cruxForUrl(u, apiKey);
+        if (cache.size > 5000) cache.clear();
         cache.set(k, { at: Date.now(), body: v });
         speed[normalizeUrl(u)] = v;
       } catch (e) {
