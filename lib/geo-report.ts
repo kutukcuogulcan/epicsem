@@ -232,6 +232,9 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
 export function sentenceWith(text: string, names: string[]): string | null {
   const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_#`>|]+/g, " ");
   const low = names.map(trLower).filter(Boolean);
-  const s = plain.split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/\s+/g, " ").replace(/\s+([:;,.!?])/g, "$1").replace(/^[\s\-–•\d.)]+/, "").trim()).find((x) => low.some((n) => trLower(x).includes(n)));
+  const parts = plain.split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/\s+/g, " ").replace(/\s+([:;,.!?])/g, "$1").replace(/^[\s\-–•\d.)]+/, "").trim()).filter(Boolean);
+  const i = parts.findIndex((x) => low.some((n) => trLower(x).includes(n)));
+  // Başlık gibi kısa satırsa (ör. "Reflex Plus (Adult Maxi)") arkasındaki açıklama da alınır.
+  const s = i < 0 ? null : parts[i].length < 60 && !/[.!?…]$/.test(parts[i]) && parts[i + 1] ? `${parts[i].replace(/:$/, "")}: ${parts[i + 1]}` : parts[i];
   return s ? (s.length > 260 ? `${s.slice(0, 257).trimEnd()}…` : s) : null;
 }

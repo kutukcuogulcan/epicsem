@@ -34,6 +34,7 @@ assert.deepEqual(r.quotes.map((q) => [q.question, q.engine, q.won, q.text]), [["
 import("../lib/geo-report.ts").then(({ sentenceWith }) => {
   assert.equal(sentenceWith("Giriş.\n\n1. **Royal Canin**: [site](https://x) çok iyi! Son.", ["royal canin"]), "Royal Canin: site çok iyi!");
   assert.equal(sentenceWith("Yok burada.", ["Purina"]), null);
+  assert.equal(sentenceWith("### Reflex Plus (Adult)\n- Fiyatı uygun.", ["Reflex"]), "Reflex Plus (Adult): Fiyatı uygun.", "başlık satırına açıklama eklenir");
 });
 assert.equal(r.leader.name, "Royal Canin");
 assert.equal(r.leader.aheadIn, 3, "Purina'nın önünde ya da Purina yokken anıldığı cevaplar");
