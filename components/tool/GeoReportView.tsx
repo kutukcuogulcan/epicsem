@@ -297,12 +297,18 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
               </>
             )}
             <p className="mt-3 text-xs font-medium text-sub">Senden önce geldiği cevaplar</p>
-            <ul className="mt-1 space-y-1">
-              {r.leader.ahead.map((x, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  <span className="mt-0.5"><EngineDot engine={x.engine} size={16} /></span>
-                  <span className="text-ink">{x.question}</span>
-                  <span className="ml-auto shrink-0 text-sub">{x.ownRank ? `sen ${x.ownRank}.` : "sen yoksun"}</span>
+            <ul className="mt-1 divide-y divide-border">
+              {[...r.leader.ahead.reduce((m, x) => m.set(x.question, [...(m.get(x.question) ?? []), x]), new Map<string, typeof r.leader.ahead>())].map(([question, xs]) => (
+                <li key={question} className="py-2 text-sm">
+                  <p className="text-ink">{question}</p>
+                  <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-sub">
+                    {xs.map((x) => (
+                      <span key={x.engine} className="inline-flex items-center gap-1.5">
+                        <EngineDot engine={x.engine} size={14} />
+                        {ENGINE_META[x.engine]?.name ?? x.engine}: {x.ownRank ? `sen ${x.ownRank}.` : "sen yoksun"}
+                      </span>
+                    ))}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -415,8 +421,9 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
   return (
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
       <PageHeader
+        back={shared ? undefined : <span className="flex gap-3 print:hidden"><Link href="/geo" className="hover:text-ink hover:underline">← GEO Görünürlük</Link><Link href="/geo/aylik" className="hover:text-ink hover:underline">Aylık rapor</Link></span>}
         title={`${d.brand}: AI görünürlük raporu`}
-        description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : " En üstte AI analistinin yorumu, altında cevaplardan kodla sayılan veriler."}${d.demo ? " Demo verisi içerir." : ""}`}
+        description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.demo ? " Demo verisi içerir." : ""}`}
         actions={
           shared ? (
             <div className="share-tools flex gap-2">
@@ -424,9 +431,6 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
             </div>
           ) : (
           <div className="flex flex-wrap gap-2 md:justify-end print:hidden">
-            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />
-            <Link href="/geo" className={BTN2}>GEO'ya dön</Link>
-            <Link href="/geo/aylik" className={BTN2}>Aylık rapor</Link>
             <button type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={BTN2}>{editing ? "Düzenlemeyi kapat" : "Raporu düzenle"}</button>
             <ShareButton />
             <button
@@ -449,6 +453,12 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         }
       />
 
+      {!shared && (
+        <label className="flex flex-wrap items-center gap-2 text-sm text-sub print:hidden">
+          Hazırlayan
+          <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te ve paylaşımda görünür)" className={`${INPUT.replace("w-full", "")} h-8 w-72 max-w-full`} />
+        </label>
+      )}
       <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>
         {by ? `Hazırlayan: ${by} · ` : ""}
         {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
@@ -494,15 +504,14 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "n
 function Changes({ diff, prevAt }: { diff: RunDiff; prevAt: string }) {
   const delta = Math.round((diff.visibilityAfter - diff.visibilityBefore) * 100);
   const none = !diff.gained.length && !diff.lost.length;
+  if (!diff.compared) return null; // ortak soru yoksa kıyas yok; göstergelerdeki değişim yeterli
   return (
     <Card>
       <CardHeader
         title={`${fmt(prevAt)} testine göre ne değişti?`}
         subtitle={`İki testte de sorulan ${diff.compared} soru × motor karşılaştırıldı; yeni eklenen ya da çıkarılan sorular sayılmadı. AI cevapları testten teste oynar: tek cevaplık değişim eğilim değildir.`}
       />
-      {!diff.compared ? (
-        <p className="mt-3 text-sm text-sub">İki testte ortak soru yok; karşılaştırılamadı.</p>
-      ) : (
+      {(
         <>
           <p className="mt-3 text-sm text-ink">
             Görünürlük {pct(diff.visibilityBefore)} → <b>{pct(diff.visibilityAfter)}</b>{" "}

@@ -217,6 +217,7 @@ export function Opportunities({ domain, brand }: { domain: string; brand: string
     return (
       <Card>
         <EmptyBlock
+          compact
           title="Son testi analiste okut"
           description={`Hızlı analiz: test verisinden öncelikli işler (1 AI sorgusu). Agent ile derin analiz: AI'ın gösterdiği kaynak sayfaları agent kendisi açıp okur (${brand} orada geçiyor mu, kaçıncı), sitende ilgili sayfa var mı bakar, sonra raporu yazar (1-3 dk, 5 AI sorgusu).`}
           action={buttons(true)}

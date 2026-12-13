@@ -4,7 +4,7 @@ type Run = { createdAt: string; country?: string; summaries: GeoVisibilitySummar
 export type Kpi = { visibility: number; shareOfVoice: number; avgPosition: number | null; avgSentiment: number | null };
 export interface ReportExtras {
   /** Aynı ülkedeki son testler (eskiden yeniye, en fazla 12): kendi markanın görünürlüğü ve payı. */
-  trend: { at: string; visibility: number; shareOfVoice: number }[];
+  trend: { at: string; visibility: number; shareOfVoice: number; avgPosition?: number | null; avgSentiment?: number | null }[];
   kpi: Kpi | null;
   /** Bir önceki testin aynı göstergeleri (kartlardaki ↑/↓ için). */
   prevKpi: Kpi | null;
@@ -36,7 +36,7 @@ export function reportExtras(runs: Run[], domain: string, createdAt: string, cou
   const picked = [...curRows.filter((s) => idOf(s) === ownId), ...curRows.filter((s) => idOf(s) !== ownId).slice(0, 4)];
   return {
     sov: picked.length > 1 ? { at: last.map((r) => r.createdAt), rows: picked.map((p) => ({ brand: p.brand, own: idOf(p) === ownId, values: last.map((r) => r.summaries.find((s) => idOf(s) === idOf(p))?.shareOfVoice ?? null) })) } : undefined,
-    trend: recent.map((r) => ({ at: r.createdAt, ...(({ visibility, shareOfVoice }) => ({ visibility, shareOfVoice }))(kpiOf(r, domain) ?? { visibility: 0, shareOfVoice: 0 }) })),
+    trend: recent.map((r) => ({ at: r.createdAt, ...(kpiOf(r, domain) ?? { visibility: 0, shareOfVoice: 0, avgPosition: null, avgSentiment: null }) })),
     kpi: kpiOf(cur, domain),
     prevKpi: kpiOf(before[before.length - 1], domain),
     sourceMix: [...byType.entries()].filter(([, count]) => count > 0).map(([type, count]) => ({ type, count, share: total ? count / total : 0 })).sort((a, b) => b.count - a.count),
