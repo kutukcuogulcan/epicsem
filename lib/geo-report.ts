@@ -28,6 +28,8 @@ export interface GeoReport {
   brands: { name: string; own: boolean; visibility: number; firsts: number }[];
   /** Konu bazında (en zayıftan güçlüye): senin görünürlüğün, ilk sıra oranın ve konuda en çok anılan rakip. */
   topics: { topic: string; answers: number; visibility: number; winRate: number; leader: { name: string; visibility: number } | null }[];
+  /** AI motoruna göre (en zayıftan güçlüye): senin görünürlüğün ve ilk sıra oranın. Eski kayıtlarda yok. */
+  byEngine?: { engine: string; answers: number; visibility: number; winRate: number }[];
   lost: LostQuestion[];
   wonQuestions: string[];
   gapSources: { domain: string; count: number; rivals: string[] }[];
@@ -90,6 +92,12 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
         leader: top ? { name: top[0], visibility: top[1] / xs.length } : null,
       };
     })
+    .sort((a, b) => a.visibility - b.visibility || a.winRate - b.winRate);
+
+  const byE = new Map<string, typeof analyzed>();
+  for (const x of analyzed) byE.set(x.r.engine, [...(byE.get(x.r.engine) ?? []), x]);
+  const byEngine = [...byE.entries()]
+    .map(([engine, xs]) => ({ engine, answers: xs.length, visibility: xs.filter((x) => x.a.ownRank).length / xs.length, winRate: xs.filter((x) => x.a.ownRank === 1).length / xs.length }))
     .sort((a, b) => a.visibility - b.visibility || a.winRate - b.winRate);
 
   // Soru bazında
@@ -194,6 +202,7 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
     confidence: confidenceOf(hits, analyzed.length),
     brands,
     topics,
+    byEngine,
     lost,
     wonQuestions,
     gapSources,

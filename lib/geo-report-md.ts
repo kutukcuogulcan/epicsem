@@ -1,8 +1,9 @@
 import type { GeoReport } from "./geo-report.ts";
 import type { GeoSummary } from "./geo-summary.ts";
 import type { ReportExtras } from "./report-extras.ts";
+import { ENGINE_META } from "./engine-meta.ts";
 
-const DEFAULT_ORDER = ["skor", "ozet", "aio", "site", "markalar", "konular", "kayip", "kaynak", "kazanilan"];
+const DEFAULT_ORDER = ["skor", "ozet", "aio", "site", "markalar", "konular", "motorlar", "kayip", "kaynak", "kazanilan"];
 export const SOURCE_LABEL: Record<string, string> = { You: "Siz", Competitor: "Rakip", Corporate: "Kurumsal", Retail: "E-ticaret", Editorial: "Editoryal", Government: "Kamu/Kurum", Reference: "Referans", UGC: "Kullanıcı içeriği", Other: "Diğer" };
 
 /**
@@ -54,6 +55,7 @@ export function reportMarkdown(d: {
     site: () => (d.siteItems?.length ? [``, `## Sayfa, site ve dış kaynak işleri`, ``, ...d.siteItems.map((x) => `- ${x.title} _(etki: ${x.impact})_ — ${x.why}`)] : []),
     markalar: () => (r.brands.length ? [``, `## Markalar`, ``, `| Marka | Görünürlük | İlk sırada (cevap) |`, `|---|---|---|`, ...r.brands.map((b) => `| ${b.name}${b.own ? " (sen)" : ""} | ${pct(b.visibility)} | ${b.firsts} |`)] : []),
     konular: () => (r.topics.length > 1 ? [``, `## Konulara göre`, ``, `| Konu | Görünürlük | İlk sıra | Lider rakip |`, `|---|---|---|---|`, ...r.topics.map((t) => `| ${t.topic} | ${pct(t.visibility)} | ${pct(t.winRate)} | ${t.leader ? t.leader.name : "—"} |`)] : []),
+    motorlar: () => ((r.byEngine?.length ?? 0) > 1 ? [``, `## AI motorlarına göre`, ``, `| Motor | Cevap | Görünürlük | İlk sıra |`, `|---|---|---|---|`, ...r.byEngine!.map((e) => `| ${ENGINE_META[e.engine]?.name ?? e.engine} | ${e.answers} | ${pct(e.visibility)} | ${pct(e.winRate)} |`)] : []),
     kayip: () => (r.lost.length ? [``, `## Kaybettiğin sorular`, ``, ...r.lost.map((q) => `- ${q.question} — ${q.lost}/${q.total} motorda anılmadın`)] : []),
     kaynak: () => (r.gapSources.length ? [``, `## AI'ın baktığı ama seni anmayan kaynaklar`, ``, ...r.gapSources.map((g) => `- ${g.domain} (${g.count} cevap)`)] : []),
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((m) => `- ${SOURCE_LABEL[m.type] ?? m.type}: ${pct(m.share)} (${m.count} atıf)`)] : []),

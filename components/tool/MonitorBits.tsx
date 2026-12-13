@@ -1,15 +1,7 @@
 /** LLM Marka Monitörleri için küçük görsel parçalar: puan halkası, duygu çubuğu, motor rozeti. */
 
-export const ENGINE_META: Record<string, { name: string; color: string }> = {
-  openai: { name: "ChatGPT", color: "#10a37f" },
-  anthropic: { name: "Claude", color: "#d97757" },
-  google: { name: "Gemini", color: "#4285f4" },
-  perplexity: { name: "Perplexity", color: "#20b8cd" },
-  xai: { name: "Grok", color: "#0f172a" },
-  deepseek: { name: "DeepSeek", color: "#4d6bfe" },
-  meta: { name: "Meta AI", color: "#0866ff" },
-  microsoft: { name: "Copilot", color: "#7b61ff" },
-};
+export { ENGINE_META } from "@/lib/engine-meta";
+import { ENGINE_META } from "@/lib/engine-meta";
 
 export const ringColor = (n: number) => (n >= 65 ? "#16a34a" : n >= 40 ? "#f59e0b" : "#ef4444");
 
