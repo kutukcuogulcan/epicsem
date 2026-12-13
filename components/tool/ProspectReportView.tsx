@@ -17,7 +17,8 @@ const engineName = (e: string) => ENGINE_META[e]?.name ?? e;
 export function ProspectReportView({ data }: { data: ProspectSnapshot | null }) {
   if (!data?.report) return <Card className="mx-auto max-w-3xl text-sm text-sub">Bu rapor bulunamadı ya da süresi dolmuş.</Card>;
   const { report: r, agency, contact } = data;
-  const engines = r.byEngine.map((e) => engineName(e.engine)).join(", ");
+  const names = r.byEngine.map((e) => engineName(e.engine));
+  const engines = names.length > 1 ? `${names.slice(0, -1).join(", ")} ve ${names.at(-1)}` : names.join("");
   const date = new Date(data.measuredAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
   const pct = r.answers ? Math.round((r.mentioned / r.answers) * 100) : 0;
   const leader = r.rivals[0];
