@@ -1,4 +1,5 @@
 import type { GeoVisibilitySummary, SourceDomainStat, SourceDomainType } from "../types";
+import { refineStoredType } from "./source-type.ts";
 
 type Run = { createdAt: string; country?: string; summaries: GeoVisibilitySummary[]; sourceDistribution: SourceDomainStat[] };
 export type Kpi = { visibility: number; shareOfVoice: number; avgPosition: number | null; avgSentiment: number | null };
@@ -23,13 +24,14 @@ const kpiOf = (r: Run | undefined, domain: string): Kpi | null => {
 };
 
 /** Rapordaki test (createdAt) ve ondan öncekiler; başka ülkelerin testleri karışmaz. */
-export function reportExtras(runs: Run[], domain: string, createdAt: string, country = "TR"): ReportExtras {
+export function reportExtras(runs: Run[], domain: string, createdAt: string, country = "TR", manual: Record<string, SourceDomainType> = {}): ReportExtras {
   const same = runs.filter((r) => (r.country ?? "TR") === country && r.createdAt <= createdAt);
   const cur = same.find((r) => r.createdAt === createdAt) ?? same[same.length - 1];
   const before = same.filter((r) => r.createdAt < (cur?.createdAt ?? ""));
   const recent = same.slice(-12);
   const byType = new Map<SourceDomainType, number>();
-  for (const d of cur?.sourceDistribution ?? []) byType.set(d.type, (byType.get(d.type) ?? 0) + d.count);
+  const dist = (cur?.sourceDistribution ?? []).map((d) => ({ ...d, type: manual[clean(d.domain)] ? d.type : refineStoredType(d.domain, d.type) })); // elle verilen tür korunur
+  for (const d of dist) byType.set(d.type, (byType.get(d.type) ?? 0) + d.count);
   const total = [...byType.values()].reduce((a, b) => a + b, 0);
   const idOf = (s: GeoVisibilitySummary) => clean(s.domain || "") || s.brand.toLowerCase();
   const last = same.slice(-4);
@@ -37,7 +39,7 @@ export function reportExtras(runs: Run[], domain: string, createdAt: string, cou
   const ownId = clean(domain);
   const picked = [...curRows.filter((s) => idOf(s) === ownId), ...curRows.filter((s) => idOf(s) !== ownId).slice(0, 4)];
   return {
-    topSources: (cur?.sourceDistribution ?? []).filter((d) => d.count > 0).sort((a, b) => b.count - a.count).slice(0, 8).map((d) => ({ domain: d.domain, type: d.type, count: d.count, chats: d.chatsCited ?? null, share: total ? d.count / total : 0 })),
+    topSources: dist.filter((d) => d.count > 0).sort((a, b) => b.count - a.count).slice(0, 8).map((d) => ({ domain: d.domain, type: d.type, count: d.count, chats: d.chatsCited ?? null, share: total ? d.count / total : 0 })),
     sov: picked.length > 1 ? { at: last.map((r) => r.createdAt), rows: picked.map((p) => ({ brand: p.brand, own: idOf(p) === ownId, values: last.map((r) => r.summaries.find((s) => idOf(s) === idOf(p))?.shareOfVoice ?? null) })) } : undefined,
     trend: recent.map((r) => ({ at: r.createdAt, ...(kpiOf(r, domain) ?? { visibility: 0, shareOfVoice: 0, avgPosition: null, avgSentiment: null }) })),
     kpi: kpiOf(cur, domain),

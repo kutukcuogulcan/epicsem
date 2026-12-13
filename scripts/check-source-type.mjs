@@ -21,4 +21,10 @@ assert.equal(classifyDomain("otobanhaber.com.tr", "x.com", []), "Editorial", "ad
 assert.equal(classifyDomain("experix.com.tr", "x.com", []), "Corporate");
 assert.equal(classifyDomain("vetcenter.purina.com.tr", "purina.com.tr", []), "You", "alt alan adı sahibine ait");
 assert.equal(classifyDomain("www.sahibinden.com", "arabam.com", ["sahibinden.com"]), "Competitor");
+assert.equal(classifyDomain("onedio.com", "x.com", []), "Editorial");
+assert.equal(classifyDomain("petblog.com.tr", "x.com", []), "Editorial", "adında blog geçen site");
+const { refineStoredType } = await import("../lib/source-type.ts");
+assert.equal(refineStoredType("onedio.com", "Corporate"), "Editorial", "eski kayıttaki Kurumsal güncellenir");
+assert.equal(refineStoredType("onedio.com", "Competitor"), "Competitor", "rakip kararı korunur");
+assert.equal(refineStoredType("experix.com.tr", "Corporate"), "Corporate");
 console.log("check-source-type (classifyDomain): ok");

@@ -28,6 +28,10 @@ const GOVERNMENT_HINTS = [".gov", ".gov.tr", ".edu", ".edu.tr", ".mil", ".mil.tr
 const EDITORIAL_HINTS = [
   "hurriyet.com.tr", "milliyet.com.tr", "sabah.com.tr", "ntv.com.tr", "cnnturk.com", "sozcu.com.tr",
   "haberturk.com", "cumhuriyet.com.tr", "webtekno.com", "donanimhaber.com", "shiftdelete.net",
+  "onedio.com", "mynet.com", "aa.com.tr", "dha.com.tr", "iha.com.tr", "t24.com.tr", "bianet.org", "dunya.com",
+  "ekonomim.com", "bloomberght.com", "posta.com.tr", "star.com.tr", "takvim.com.tr", "yenisafak.com", "aksam.com.tr",
+  "odatv.com", "indyturk.com", "euronews.com", "reuters.com", "theguardian.com", "cnn.com", "wsj.com", "ft.com",
+  "businessinsider.com", "huffpost.com",
   "forbes.com", "techcrunch.com", "nytimes.com", "bbc.com", "theverge.com", "wired.com", "bloomberg.com",
 ];
 
@@ -49,7 +53,15 @@ export function classifyDomain(domain: string, brandDomain: string, competitorDo
   if (REFERENCE_HINTS.some((r) => clean.endsWith(r))) return "Reference";
   if (UGC_DOMAINS.some((u) => clean.endsWith(u))) return "UGC";
   if (EDITORIAL_HINTS.some((e) => clean.endsWith(e))) return "Editorial";
-  if (/(haber|gazete|news)/.test(clean.split(".")[0])) return "Editorial"; // listede olmayan haber siteleri (otobanhaber.com.tr)
+  if (/(haber|gazete|news|dergi|magazin|blog)/.test(clean.split(".")[0])) return "Editorial"; // listede olmayan haber/dergi/blog siteleri (otobanhaber.com.tr)
   if (!clean || clean.length < 3) return "Other";
   return "Corporate";
+}
+
+/** Kayıtlı (eski testte hesaplanmış) türü, sınıflandırma listesi büyüdükçe günceller: yalnızca Kurumsal → Editoryal/Kamu/Referans/UGC.
+ * Sen/Rakip/E-ticaret kararlarına dokunmaz (onlar test anındaki marka ve rakip listesine bağlı). */
+export function refineStoredType(domain: string, stored: SourceDomainType): SourceDomainType {
+  if (stored !== "Corporate") return stored;
+  const t = classifyDomain(domain, "", []);
+  return t === "Corporate" || t === "Other" ? stored : t;
 }

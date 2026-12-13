@@ -39,6 +39,6 @@ export async function loadReportData(userId: number, domain?: string): Promise<R
     .filter(Boolean)
     .map((t) => t.replace(/\s+/g, " ").slice(0, 300));
   const country = geo.runs[0]?.country ?? "TR";
-  const extras = reportExtras(await listGeoRunsForOverview(userId, geo.brand.domain, 365).catch(() => []), geo.brand.domain, geo.createdAt, country);
+  const extras = reportExtras(await listGeoRunsForOverview(userId, geo.brand.domain, 365).catch(() => []), geo.brand.domain, geo.createdAt, country, p?.settings.sourceTypes);
   return { report, brand: own.name, domain: geo.brand.domain, createdAt: geo.createdAt, demo: geo.demoMode, prevAt: prev?.createdAt ?? null, diff, excerpts, extras };
 }
