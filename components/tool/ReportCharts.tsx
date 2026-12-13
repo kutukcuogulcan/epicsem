@@ -91,13 +91,13 @@ export function SovTable({ sov }: { sov: ReportExtras["sov"] }) {
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-sub">
-            <tr><th className="py-1.5 font-medium">Marka</th>{sov.at.map((a, i) => <th key={a} className="font-medium tabular-nums">{testLabel(sov.at, i)}</th>)}{sov.at.length > 1 && <th className="font-medium">Değişim</th>}</tr>
+            <tr><th className="py-1.5 font-medium">Marka</th>{sov.at.map((a, i) => <th key={a} className="pr-3 font-medium tabular-nums">{testLabel(sov.at, i)}</th>)}{sov.at.length > 1 && <th className="font-medium">Değişim</th>}</tr>
           </thead>
           <tbody>
             {sov.rows.map((r) => (
               <tr key={r.brand} className={`border-t border-border ${r.own ? "font-semibold text-ink" : ""}`}>
                 <td className="py-2 pr-2 text-ink">{r.brand}{r.own && <span className="ml-1 text-xs font-normal text-sub">(sen)</span>}</td>
-                {r.values.map((v, i) => <td key={i} className="tabular-nums">{v == null ? "—" : pct(v)}</td>)}
+                {r.values.map((v, i) => <td key={i} className="pr-3 tabular-nums">{v == null ? "—" : pct(v)}</td>)}
                 {sov.at.length > 1 && <td className="tabular-nums text-sub">{change(r.values)}</td>}
               </tr>
             ))}
