@@ -18,7 +18,7 @@ export default function LoginPage() {
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
     const next = qs.get("next");
-    if (next) setNextPath(next);
+    if (next && /^\/(?![\/\\])/.test(next)) setNextPath(next); // açık yönlendirme yok
     if (qs.get("mode") === "signup") setMode("signup");
   }, []);
 

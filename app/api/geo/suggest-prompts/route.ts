@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   const limitResult = rateLimit(`geo-suggest:${user.id}`, 20, 60 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
-      { error: "Rate limit reached — up to 20 prompt-suggestion calls per hour. Try again shortly." },
+      { error: "Çok fazla istek: saatte en fazla 20 işlem. Biraz sonra tekrar dene." },
       { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
     );
   }

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const limitResult = rateLimit(`login:${ip}`, 20, 15 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
-      { error: "Too many login attempts — please wait a few minutes and try again." },
+      { error: "Çok fazla giriş denemesi. Birkaç dakika bekleyip tekrar dene." },
       { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
     );
   }

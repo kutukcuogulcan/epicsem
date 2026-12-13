@@ -36,6 +36,15 @@ const SESSION_DAYS = 30;
 export const DEMO_EMAIL = "demo@epicsem.local";
 // Hesap ilk kez oluşturulurken rastgele şifre: şifreyle giriş kapalı, giriş yalnızca sahiplenme linkiyle.
 
+/** Cron çağrısı mı: x-cron-secret başlığı CRON_SECRET ile sabit sürede karşılaştırılır. */
+export function isCronRequest(req: Request): boolean {
+  const want = process.env.CRON_SECRET;
+  const got = req.headers.get("x-cron-secret");
+  if (!want || !got) return false;
+  const h = (v: string) => createHash("sha256").update(v).digest();
+  return timingSafeEqual(h(got), h(want));
+}
+
 export function isOpenAccessEnabled(): boolean {
   return process.env.DEMO_OPEN_ACCESS === "true";
 }

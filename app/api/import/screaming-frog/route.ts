@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   const limitResult = rateLimit(`import:${user.id}`, 10, 60 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
-      { error: "Rate limit reached — up to 10 CSV imports per hour. Try again shortly." },
+      { error: "Çok fazla istek: saatte en fazla 10 işlem. Biraz sonra tekrar dene." },
       { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
     );
   }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listAllActiveCampaigns, listCampaigns } from "@/lib/db";
 import { isCampaignDue, runCampaign } from "@/lib/campaign";
-import { requireUser } from "@/lib/auth";
+import { isCronRequest, requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 
@@ -15,8 +15,7 @@ const bodySchema = z.object({ campaignId: z.number().optional(), all: z.boolean(
  * own campaign now instead of waiting.
  */
 export async function POST(req: NextRequest) {
-  const cronSecret = req.headers.get("x-cron-secret");
-  const isCron = !!process.env.CRON_SECRET && cronSecret === process.env.CRON_SECRET;
+  const isCron = isCronRequest(req);
 
   let parsed;
   try {
@@ -36,7 +35,7 @@ export async function POST(req: NextRequest) {
     const limitResult = rateLimit(`campaign-run:${user.id}`, 20, 60 * 60 * 1000);
     if (!limitResult.allowed) {
       return NextResponse.json(
-        { error: "Rate limit reached — up to 20 manual campaign runs per hour. Try again shortly." },
+        { error: "Çok fazla istek: saatte en fazla 20 işlem. Biraz sonra tekrar dene." },
         { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
       );
     }

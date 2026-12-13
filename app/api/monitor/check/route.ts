@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listAllMonitoredPages, listMonitoredPages } from "@/lib/db";
 import { checkMonitoredPage } from "@/lib/monitor";
-import { requireUser } from "@/lib/auth";
+import { isCronRequest, requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 
@@ -15,8 +15,7 @@ const bodySchema = z.object({ pageId: z.number().optional(), all: z.boolean().op
  * is the only caller allowed to sweep every user's pages in one pass).
  */
 export async function POST(req: NextRequest) {
-  const cronSecret = req.headers.get("x-cron-secret");
-  const isCron = !!process.env.CRON_SECRET && cronSecret === process.env.CRON_SECRET;
+  const isCron = isCronRequest(req);
 
   let parsed;
   try {
@@ -38,7 +37,7 @@ export async function POST(req: NextRequest) {
     const limitResult = rateLimit(`monitor-check:${user.id}`, 40, 60 * 60 * 1000);
     if (!limitResult.allowed) {
       return NextResponse.json(
-        { error: "Rate limit reached — up to 40 manual checks per hour. Try again shortly." },
+        { error: "Çok fazla istek: saatte en fazla 40 işlem. Biraz sonra tekrar dene." },
         { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
       );
     }

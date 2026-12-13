@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { isCronRequest, requireUser } from "@/lib/auth";
 import { listAllRankKeywords, listRankKeywords, saveRankCheck, type RankKeyword } from "@/lib/db";
 import { rankOf } from "@/lib/serp";
 import { serpKeyFor } from "@/lib/integrations";
@@ -13,7 +13,7 @@ import { rateLimit } from "@/lib/rate-limit";
  * Her kelime 1 SerpApi araması harcar.
  */
 export async function POST(req: NextRequest) {
-  const isCron = !!process.env.CRON_SECRET && req.headers.get("x-cron-secret") === process.env.CRON_SECRET;
+  const isCron = isCronRequest(req);
   let list: RankKeyword[];
   if (isCron) {
     const cutoff = Date.now() - 20 * 3600e3;

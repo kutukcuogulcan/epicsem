@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   const limitResult = rateLimit(`cms-test:${user.id}`, 20, 60 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
-      { error: "Rate limit reached. Try again shortly." },
+      { error: "Çok fazla istek. Biraz sonra tekrar dene." },
       { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
     );
   }

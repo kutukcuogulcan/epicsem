@@ -77,6 +77,11 @@ async function exec(sql: string, params: any[] = []): Promise<void> {
   await getPool().query(sql, params);
 }
 
+/** Sağlık kontrolü: DB'ye ulaşılıyor mu (şema kurmaz). */
+export async function pingDb(): Promise<void> {
+  await getPool().query("SELECT 1");
+}
+
 function toIso(v: unknown): string {
   if (v instanceof Date) return v.toISOString();
   return String(v);

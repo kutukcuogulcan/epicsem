@@ -91,7 +91,8 @@ export function middleware(req: NextRequest) {
   if (!hasCookie) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
+    url.search = ""; // ?url= gibi parametreler next içinde korunur (giriş sonrası tekrar yazılmasın)
+    url.searchParams.set("next", pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
   return passthrough();

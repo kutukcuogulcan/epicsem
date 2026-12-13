@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { isCronRequest, requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
@@ -108,7 +108,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
  *  - Oturumlu kullanıcı { domain }: "Şimdi çalıştır".
  */
 export async function POST(req: NextRequest) {
-  const isCron = !!process.env.CRON_SECRET && req.headers.get("x-cron-secret") === process.env.CRON_SECRET;
+  const isCron = isCronRequest(req);
   if (isCron) {
     // shortcut: tarama sunucu belleğinde arka planda; sunucu yeniden başlarsa yarım kalan monitör bir sonraki cron'da tekrar sıraya girer.
     if (sweeping) return NextResponse.json({ started: false, running: true });

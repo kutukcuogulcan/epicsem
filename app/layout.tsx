@@ -62,8 +62,9 @@ const eudoxusSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Epicsem — SEO + GEO/AEO Visibility Tool",
-  description: "One dashboard for classic search rankings and AI-answer visibility.",
+  metadataBase: new URL(SITE_URL),
+  title: "Epicsem — SEO ve AI görünürlük (GEO) aracı",
+  description: "Google sıralamanı ve ChatGPT, Gemini, Claude gibi AI cevaplarındaki görünürlüğünü tek panelde ölç.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

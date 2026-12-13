@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const limitResult = rateLimit(`signup:${ip}`, 8, 60 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
-      { error: "Too many accounts created from this network — please try again later." },
+      { error: "Bu ağdan çok fazla hesap açıldı. Daha sonra tekrar dene." },
       { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limitResult.resetAt)) } }
     );
   }
