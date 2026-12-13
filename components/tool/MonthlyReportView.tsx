@@ -163,7 +163,11 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
       <PageHeader
         back={shared ? undefined : <span className="flex gap-3 print:hidden"><Link href="/geo" className="hover:text-ink hover:underline">← GEO Görünürlük</Link><Link href="/geo/rapor" className="hover:text-ink hover:underline">Son test raporu</Link></span>}
         title={`${d.brand}: aylık AI görünürlük raporu`}
-        description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${shared && d.sharedUntil ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.latest?.demo ? " Demo verisi içerir." : ""}`}
+        description={<>
+          {`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${d.latest?.demo ? " Demo verisi içerir." : ""}`}
+          {/* share-tools: ekranda görünür, PDF'e basılmaz */}
+          {shared && d.sharedUntil && <span className="share-tools">{` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}`}</span>}
+        </>}
         actions={
           shared ? (
             <div className="share-tools flex flex-wrap gap-2">

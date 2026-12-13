@@ -70,7 +70,7 @@ export function KpiCards({ visibility, margin, extras: x }: { visibility?: numbe
   const k = x?.kpi, pk = x?.prevKpi;
   const n = [visibility != null, !!k, k?.avgPosition != null, k?.avgSentiment != null].filter(Boolean).length;
   return (
-    <div className={`grid grid-cols-2 gap-3 ${n === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+    <div className={`grid grid-cols-2 gap-3 ${n === 3 ? "lg:grid-cols-3 print:grid-cols-3" : "lg:grid-cols-4 print:grid-cols-4"}`}>
       {visibility != null && <KpiCard label="Görünürlük" value={pct(visibility)} hint={margin ? `±${margin} puan` : undefined} delta={k && pk ? Math.round((k.visibility - pk.visibility) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />}
       {k && <KpiCard label="Pay (SoV)" value={pct(k.shareOfVoice)} delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
       {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} spark={flip(x?.trend.flatMap((t) => (t.avgPosition != null ? [t.avgPosition] : [])))} />}

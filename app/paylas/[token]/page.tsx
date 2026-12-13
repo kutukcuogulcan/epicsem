@@ -29,7 +29,8 @@ export default async function SharedReport({ params }: Props) {
   }
   return (
     <main className="min-h-screen px-4 py-8" style={link?.color && shareColorOk(link.color) ? ({ "--accent": hexToRgbVar(link.color) } as React.CSSProperties) : undefined}>
-      {link && open && (link.logo || link.agency) && (
+      {/* Logo yoksa ajans adı zaten "Hazırlayan" satırında; başlıkta tekrar edilmez. */}
+      {link && open && link.logo && (
         <header className="mx-auto mb-6 flex max-w-4xl items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL, optimize edilecek bir şey yok */}
           {link.logo && <img src={link.logo} alt={link.agency ? `${link.agency} logosu` : "Ajans logosu"} className="h-10 max-w-[180px] object-contain" />}

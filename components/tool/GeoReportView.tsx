@@ -423,7 +423,11 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
       <PageHeader
         back={shared ? undefined : <span className="flex gap-3 print:hidden"><Link href="/geo" className="hover:text-ink hover:underline">← GEO Görünürlük</Link><Link href="/geo/aylik" className="hover:text-ink hover:underline">Aylık rapor</Link></span>}
         title={`${d.brand}: AI görünürlük raporu`}
-        description={`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${shared ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.demo ? " Demo verisi içerir." : ""}`}
+        description={<>
+          {`${new Date(d.createdAt!).toLocaleDateString("tr-TR")} tarihli testin ${r.questions} sorusu ve ${r.answers} cevabından.${d.demo ? " Demo verisi içerir." : ""}`}
+          {/* share-tools: ekranda görünür, PDF'e basılmaz */}
+          {shared && <span className="share-tools">{` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil!).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}`}</span>}
+        </>}
         actions={
           shared ? (
             <div className="share-tools flex gap-2">
