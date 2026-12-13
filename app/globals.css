@@ -183,6 +183,7 @@ html, body { overflow-x: clip; }
 }
 
 /* Rapor sayfaları "PDF olarak kaydet": yan menü, üst çubuk ve uyarılar yazdırılmaz. */
+@page { margin: 14mm 12mm; }
 @media print {
   .app-shell > :not(.app-main), .app-main > :not(:last-child) { display: none !important; }
   .app-main > :last-child { max-width: none; padding: 0; }

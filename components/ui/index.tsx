@@ -16,7 +16,7 @@ export const INPUT = "h-9 w-full rounded-[10px] border border-border bg-panel px
 
 // ---------------- Card ----------------
 export function Card({ children, className = "", padded = true }: { children: ReactNode; className?: string; padded?: boolean }) {
-  return <div className={`rounded-2xl border border-border bg-panel shadow-[0_1px_2px_rgba(13,18,28,0.05)] ${padded ? "p-6" : ""} ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-border bg-panel shadow-[0_1px_2px_rgba(13,18,28,0.05)] print:break-inside-avoid ${padded ? "p-6" : ""} ${className}`}>{children}</div>;
 }
 
 /** Kart başlığı: başlık + açıklama solda, eylem sağda. */

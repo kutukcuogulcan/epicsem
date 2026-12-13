@@ -211,11 +211,11 @@ export function Opportunities({ domain, brand }: { domain: string; brand: string
     }
   }
 
-  if (report === undefined) return <Card><p className="text-sm text-sub">Yükleniyor…</p></Card>;
+  if (report === undefined) return <Card className="print:hidden"><p className="text-sm text-sub">Yükleniyor…</p></Card>;
 
   if (!report)
     return (
-      <Card>
+      <Card className="print:hidden">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <p className="text-sm font-medium text-ink">Son testi analiste okut</p>
