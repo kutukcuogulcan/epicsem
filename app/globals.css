@@ -188,6 +188,8 @@ html, body { overflow-x: clip; }
   .app-main > :last-child { max-width: none; padding: 0; }
   tr, li { break-inside: avoid; }
   thead { display: table-header-group; }
+  /* Paylaşılan rapordaki izleyici araçları (dönem, PDF): .print:hidden paylaşımda gizlendiği için ayrı sınıf. */
+  .share-tools { display: none !important; }
 }
 
 /* Paylaşılan salt okunur rapor: düzenleme/aksiyon linkleri (PDF'te de gizlenenler) gösterilmez. */

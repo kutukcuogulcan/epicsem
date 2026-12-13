@@ -163,6 +163,16 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         title={`${d.brand}: aylık AI görünürlük raporu`}
         description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${shared && d.sharedUntil ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.latest?.demo ? " Demo verisi içerir." : ""}`}
         actions={
+          shared ? (
+            <div className="share-tools flex flex-wrap gap-2">
+              <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Dönem" className={`${INPUT.replace("w-full", "")} h-8 w-32`}>
+                <option value={30}>Son 30 gün</option>
+                <option value={60}>Son 60 gün</option>
+                <option value={90}>Son 90 gün</option>
+              </select>
+              <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
+            </div>
+          ) : (
           <div className="flex flex-wrap gap-2 print:hidden">
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />
             <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Dönem" className={`${INPUT.replace("w-full", "")} h-8 w-32`}>
@@ -190,6 +200,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
             </button>
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
           </div>
+          )
         }
       />
 
