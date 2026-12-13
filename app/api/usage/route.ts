@@ -3,7 +3,8 @@ import { requireUser } from "@/lib/auth";
 import { getUsageCount, getUserCreatedAt, getUserPlan, listEngineErrors } from "@/lib/db";
 import { guestPoolLimits, limitsForPlan, planLabel, TRIAL_DAYS, TRIAL_EPOCH } from "@/lib/plans";
 import { guestPoolUserId } from "@/lib/auth";
-import { isDemoMode } from "@/lib/geo-providers";
+import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
+import { ALL_ENGINES } from "@/lib/geo-engine";
 
 /** Powers components/UsageMeter.tsx — read-only, no side effects. */
 export async function GET() {
@@ -28,6 +29,8 @@ export async function GET() {
     trialEndsAt,
     planLabel: planLabel(plan),
     demoMode: isDemoMode(),
+    // Ölçülebilen motorlar: arayüz yalnız bunları sunar (anahtarsız motor müşteriye gösterilmez).
+    engines: configuredEngines(ALL_ENGINES),
     // Platform anahtarlarının hatası (kredi bitti vb.) yalnızca sahibe gösterilir; düzeltebilecek tek kişi o.
     engineErrors: plan === "owner" ? await listEngineErrors().catch(() => []) : [],
     engineQueries: { used: engineUsed, limit: limits.engineQueries },

@@ -91,23 +91,22 @@ export async function POST(req: NextRequest) {
   }
   if (!demoMode) await refundQuota(user.id, "engineQueries", plannedQueries - allRuns.length); // sadece gerçekten cevap gelen sorgular sayılır
 
-  // Hangi motorlar çalışmadı? (anahtar yok ya da sağlayıcı hata/kredi bitti) — kullanıcıya açıkça söylenir.
+  // Hangi motorlar çalışmadı? Müşteriye altyapı ayrıntısı (anahtar/kredi) verilmez; sahibi üst çubukta görür.
   const ENGINE_NAMES: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot" };
   const answered = new Set(allRuns.map((r) => r.engine));
   const live = configuredEngines(engines as EngineId[]);
   const engineNotes = demoMode
     ? []
     : [
-        ...live.filter((e) => !answered.has(e)).map((e) => `${ENGINE_NAMES[e] ?? e} cevap vermedi (API kredisi bitmiş ya da limit aşılmış olabilir).`),
+        ...live.filter((e) => !answered.has(e)).map((e) => `${ENGINE_NAMES[e] ?? e} bu testte cevap vermedi; bu soruların kotası düşülmedi, bir sonraki testte yeniden denenir.`),
         ...live
           .filter((e) => answered.has(e))
           .map((e) => [e, allRuns.filter((r) => r.engine === e).length] as const)
           .filter(([, n]) => n < prompts.length)
           .map(([e, n]) => `${ENGINE_NAMES[e] ?? e} ${prompts.length} sorudan ${n} tanesine cevap verdi (o an yoğundu); eksik sorular bir sonraki testte yeniden sorulur.`),
-        ...(engines as EngineId[]).filter((e) => !live.includes(e)).map((e) => `${ENGINE_NAMES[e] ?? e} için API anahtarı tanımlı değil, atlandı.`),
       ];
   if (!demoMode && allRuns.length === 0) {
-    return NextResponse.json({ error: `Hiçbir AI motorundan cevap alınamadı. ${engineNotes.join(" ")}`.trim() }, { status: 502 });
+    return NextResponse.json({ error: "AI motorları şu an cevap vermiyor; kota düşülmedi. Birkaç dakika sonra tekrar dene." }, { status: 502 });
   }
 
   const allBrands = [brand, ...competitors];

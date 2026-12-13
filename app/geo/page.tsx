@@ -25,6 +25,7 @@ import {
 } from "recharts";
 import type { EngineId, GeoRunResult, GeoVisibilitySummary, SourceDomainStat, SourceDomainType, TopicVisibility, UrlStat, UrlType } from "@/types";
 import UsageMeter from "@/components/UsageMeter";
+import { fetchUsage } from "@/lib/usage-client";
 import GradientBar from "@/components/GradientBar";
 import SavedPromptsPanel from "@/components/SavedPromptsPanel";
 import ScoreBadge from "@/components/ScoreBadge";
@@ -69,8 +70,8 @@ const ENGINE_LABEL: Record<EngineId, string> = {
   perplexity: "Perplexity",
   deepseek: "DeepSeek",
   xai: "Grok (xAI)",
-  meta: "Meta AI (sadece demo)",
-  microsoft: "Copilot (sadece demo)",
+  meta: "Meta AI",
+  microsoft: "Copilot",
 };
 
 // Pre-checked by default — the four engines with a real API integration. DeepSeek/Grok
@@ -154,6 +155,10 @@ export default function GeoPage() {
     "best tools for [your category]\nhow to choose a [your category] tool\n[brand] vs [competitor]"
   );
   const [engines, setEngines] = useState<EngineId[]>(DEFAULT_ENGINES);
+  // Sunucuda ölçülebilen motorlar; anahtarı olmayan motor seçenek olarak gösterilmez.
+  const [available, setAvailable] = useState<EngineId[] | null>(null);
+  useEffect(() => { fetchUsage().then((u) => u?.engines && setAvailable(u.engines)); }, []);
+  const liveEngines = available ? engines.filter((e) => available.includes(e)) : engines;
   const [country, setCountry] = useState(""); // boş = projenin "Pazar" ayarı
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -341,15 +346,15 @@ export default function GeoPage() {
   async function runTest(e?: React.FormEvent) {
     e?.preventDefault();
     if (!brand.name || !brand.domain) {
-      setError("Enter your brand name and domain.");
+      setError("Marka adını ve alan adını gir.");
       return;
     }
     if (prompts.length === 0) {
-      setError("Enter at least one prompt.");
+      setError("En az bir soru gir.");
       return;
     }
-    if (engines.length === 0) {
-      setError("Pick at least one engine.");
+    if (liveEngines.length === 0) {
+      setError("En az bir AI motoru seç.");
       return;
     }
     setLoading(true);
@@ -377,7 +382,7 @@ export default function GeoPage() {
           brand,
           competitors: competitors.filter((c) => c.name && c.domain),
           prompts,
-          engines,
+          engines: liveEngines,
           ...(country ? { country } : {}),
         }),
       });
@@ -647,7 +652,7 @@ export default function GeoPage() {
         <div className="card space-y-3">
           <h2 className="font-medium text-sm">Motorlar</h2>
           <div className="flex flex-wrap gap-4 text-sm">
-            {(Object.keys(ENGINE_LABEL) as EngineId[]).map((eng) => (
+            {(available ?? (Object.keys(ENGINE_LABEL) as EngineId[])).map((eng) => (
               <label key={eng} className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -678,7 +683,7 @@ export default function GeoPage() {
           <span className={`text-xs ${prompts.length > 20 ? "font-medium text-danger-ink" : "text-ink/60"}`}>
             {prompts.length > 20
               ? `${prompts.length} prompt var; bir testte en fazla 20 çalışır. Fazlasını sil ya da ikinci teste bırak.`
-              : <>{prompts.length} prompt × {engines.length} motor = <b className="text-ink/70">{prompts.length * engines.length}</b> sorgu</>}
+              : <>{prompts.length} prompt × {liveEngines.length} motor = <b className="text-ink/70">{prompts.length * liveEngines.length}</b> sorgu</>}
           </span>
           <button
             type="submit"
@@ -714,7 +719,7 @@ export default function GeoPage() {
         </div>
       )}
 
-      {loading && <RunProgress prompts={prompts.map((p) => p.text)} engines={engines} />}
+      {loading && <RunProgress prompts={prompts.map((p) => p.text)} engines={liveEngines} />}
 
       {(() => {
         // 12 sekme 5 gruba indirildi (impeccable critique): grup sekmesi + gerekirse alt seçim.
