@@ -10,7 +10,7 @@ import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader
 import { useAgencyName } from "@/lib/use-agency-name";
 import { ReportBlocks } from "@/components/tool/ReportBuilder";
 import { monthlyMarkdown } from "@/lib/monthly-md";
-import { KpiCards, SourceMix } from "@/components/tool/ReportCharts";
+import { KpiCards, SourceMix, testLabel } from "@/components/tool/ReportCharts";
 import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
 import type { ReportExtras } from "@/lib/report-extras";
 
@@ -87,11 +87,11 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
       </div>
       {m.tests.length > 1 && (
         <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
-          {m.tests.map((t) => (
+          {m.tests.map((t, i) => (
             <div key={t.at} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-xs tabular-nums text-sub">{pct(t.visibility)}</span>
               <div className="w-full max-w-10 rounded-t bg-accent" style={{ height: `${Math.max(4, (t.visibility / max) * 56)}px` }} />
-              <span className="text-xs text-sub">{day(t.at)}</span>
+              <span className="text-center text-xs text-sub">{testLabel(m.tests.map((u) => u.at), i)}</span>
             </div>
           ))}
         </div>
