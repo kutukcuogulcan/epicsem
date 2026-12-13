@@ -25,6 +25,8 @@ export const MONTHLY_BLOCKS = {
   puan: "Puan (dönem başı → şimdi)",
   gostergeler: "Göstergeler (pay, sıra, duygu)",
   pay: "Rakiplerle pay (son testler)",
+  motorlar: "AI motorlarına göre (son test)",
+  alinti: "AI ne dedi? (son test)",
   sonuclar: "Sonuçlar (kazanılan / kaybedilen sorular)",
   yapilan: "Bu dönemde ne yapıldı",
   sirada: "Sırada ne var",
@@ -62,7 +64,7 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
 };
 
 export const MONTHLY_TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
-  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
+  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "motorlar", "alinti", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
   kisa: {
     label: "Kısa özet",
     layout: [{ id: "puan" }, { id: "yapilan" }, { id: "sirada" }, { id: "not", key: "gelecek", title: "Önümüzdeki ay", text: "" }],

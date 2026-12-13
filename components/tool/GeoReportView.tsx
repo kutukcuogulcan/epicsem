@@ -14,7 +14,7 @@ import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
-import { KpiCards, SourceMix, SovTable, TrendChart } from "@/components/tool/ReportCharts";
+import { EngineTable, KpiCards, Quotes, SourceMix, SovTable, TrendChart } from "@/components/tool/ReportCharts";
 import type { ReportExtras } from "@/lib/report-extras";
 import { sanitizeLayout, TEMPLATES, type ReportBlockId, type ReportLayout } from "@/lib/report-layout";
 
@@ -248,30 +248,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         )}
       </>
     ),
-    motorlar: (
-      <>
-        {(r.byEngine?.length ?? 0) > 1 && (
-          <Card>
-            <CardHeader title="AI motorlarına göre" subtitle="En zayıf motor önce. Aynı sorular her motora soruldu." />
-            <table className="mt-3 w-full text-sm">
-              <thead className="text-left text-xs text-sub">
-                <tr><th className="py-1.5 font-medium">Motor</th><th className="font-medium">Cevap</th><th className="font-medium">Görünürlük</th><th className="font-medium">İlk sırada</th></tr>
-              </thead>
-              <tbody>
-                {r.byEngine!.map((e) => (
-                  <tr key={e.engine} className="border-t border-border">
-                    <td className="py-2 text-ink"><span className="inline-flex items-center gap-2"><EngineDot engine={e.engine} size={16} />{ENGINE_META[e.engine]?.name ?? e.engine}</span></td>
-                    <td className="tabular-nums text-sub">{e.answers}</td>
-                    <td className="tabular-nums">{pct(e.visibility)}</td>
-                    <td className="tabular-nums">{pct(e.winRate)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
-        )}
-      </>
-    ),
+    motorlar: <EngineTable byEngine={r.byEngine} />,
     lider: (
       <>
         {r.leader && r.leader.aheadIn > 0 && (
@@ -382,28 +359,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         )}
       </>
     ),
-    alinti: (
-      <>
-        {(r.quotes?.length ?? 0) > 0 && (
-          <Card>
-            <CardHeader title="AI ne dedi?" subtitle="Son testteki gerçek cevaplardan, markanın geçtiği ilk cümle. AI cevapları testten teste değişir; örnek olarak okuyun." />
-            <ul className="mt-3 space-y-3">
-              {r.quotes!.map((q) => (
-                <li key={q.question + q.engine} className="border-l-2 border-border pl-3">
-                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sub">
-                    <EngineDot engine={q.engine} size={14} />
-                    <span>{ENGINE_META[q.engine]?.name ?? q.engine}</span>
-                    <span className={q.won ? STATUS.won.cls : STATUS.lost.cls}>{q.won ? "İlk sıradasın" : `${q.brand} önde, sen yoksun`}</span>
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-ink">{q.question}</p>
-                  <blockquote className="mt-1 text-sm text-sub">“{q.text}”</blockquote>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
-      </>
-    ),
+    alinti: <Quotes quotes={r.quotes} />,
     kazanilan: (
       <>
         {r.wonQuestions.length > 0 && (

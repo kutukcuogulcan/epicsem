@@ -55,12 +55,12 @@ export function reportMarkdown(d: {
     site: () => (d.siteItems?.length ? [``, `## Sayfa, site ve dış kaynak işleri`, ``, ...d.siteItems.map((x) => `- ${x.title} _(etki: ${x.impact})_ — ${x.why}`)] : []),
     markalar: () => (r.brands.length ? [``, `## Markalar`, ``, `| Marka | Görünürlük | İlk sırada (cevap) |`, `|---|---|---|`, ...r.brands.map((b) => `| ${b.name}${b.own ? " (sen)" : ""} | ${pct(b.visibility)} | ${b.firsts} |`)] : []),
     konular: () => (r.topics.length > 1 ? [``, `## Konulara göre`, ``, `| Konu | Görünürlük | İlk sıra | Lider rakip |`, `|---|---|---|---|`, ...r.topics.map((t) => `| ${t.topic} | ${pct(t.visibility)} | ${pct(t.winRate)} | ${t.leader ? t.leader.name : "—"} |`)] : []),
-    motorlar: () => ((r.byEngine?.length ?? 0) > 1 ? [``, `## AI motorlarına göre`, ``, `| Motor | Cevap | Görünürlük | İlk sıra |`, `|---|---|---|---|`, ...r.byEngine!.map((e) => `| ${ENGINE_META[e.engine]?.name ?? e.engine} | ${e.answers} | ${pct(e.visibility)} | ${pct(e.winRate)} |`)] : []),
+    motorlar: () => engineMarkdown(r.byEngine),
     kayip: () => (r.lost.length ? [``, `## Kaybettiğin sorular`, ``, ...r.lost.map((q) => `- ${q.question} — ${q.lost}/${q.total} motorda anılmadın`)] : []),
     kaynak: () => (r.gapSources.length ? [``, `## AI'ın baktığı ama seni anmayan kaynaklar`, ``, ...r.gapSources.map((g) => `- ${g.domain} (${g.count} cevap)`)] : []),
     pay: () => sovMarkdown(d.extras?.sov),
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((m) => `- ${SOURCE_LABEL[m.type] ?? m.type}: ${pct(m.share)} (${m.count} atıf)`)] : []),
-    alinti: () => (r.quotes?.length ? [``, `## AI ne dedi?`, ``, ...r.quotes.flatMap((q) => [`**${q.question}** (${ENGINE_META[q.engine]?.name ?? q.engine}, ${q.won ? "ilk sıradasın" : `${q.brand} önde, sen yoksun`})`, ``, `> ${q.text}`, ``])] : []),
+    alinti: () => quotesMarkdown(r.quotes),
     kazanilan: () => (r.wonQuestions.length ? [``, `## Kazandığın sorular`, ``, ...r.wonQuestions.map((q) => `- ${q}`)] : []),
   };
   const order = d.layout ?? DEFAULT_ORDER.map((id) => ({ id }));
@@ -70,4 +70,13 @@ export function reportMarkdown(d: {
     } else L.push(...(S[x.id]?.() ?? []));
   }
   return L.join("\n") + "\n";
+}
+
+const p100 = (x: number) => `%${Math.round(x * 100)}`;
+/** Motor tablosu ve alıntılar (Markdown; rapor ve aylık rapor ortak). */
+export function engineMarkdown(byEngine: GeoReport["byEngine"]): string[] {
+  return (byEngine?.length ?? 0) > 1 ? [``, `## AI motorlarına göre`, ``, `| Motor | Cevap | Görünürlük | İlk sıra |`, `|---|---|---|---|`, ...byEngine!.map((e) => `| ${ENGINE_META[e.engine]?.name ?? e.engine} | ${e.answers} | ${p100(e.visibility)} | ${p100(e.winRate)} |`)] : [];
+}
+export function quotesMarkdown(quotes: GeoReport["quotes"]): string[] {
+  return quotes?.length ? [``, `## AI ne dedi?`, ``, ...quotes.flatMap((q) => [`**${q.question}** (${ENGINE_META[q.engine]?.name ?? q.engine}, ${q.won ? "ilk sıradasın" : `${q.brand} önde, sen yoksun`})`, ``, `> ${q.text}`, ``])] : [];
 }

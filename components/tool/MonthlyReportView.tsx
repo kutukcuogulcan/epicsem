@@ -10,7 +10,7 @@ import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader
 import { useAgencyName } from "@/lib/use-agency-name";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
 import { monthlyMarkdown } from "@/lib/monthly-md";
-import { KpiCards, SourceMix, SovTable, testLabel } from "@/components/tool/ReportCharts";
+import { EngineTable, KpiCards, Quotes, SourceMix, SovTable, testLabel } from "@/components/tool/ReportCharts";
 import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
 import type { ReportExtras } from "@/lib/report-extras";
 
@@ -77,6 +77,8 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
     ),
     kaynakturu: d.extras && <SourceMix mix={d.extras.sourceMix} />,
     pay: d.extras?.sov && <SovTable sov={d.extras.sov} />,
+    motorlar: <EngineTable byEngine={r?.byEngine} />,
+    alinti: <Quotes quotes={r?.quotes} />,
     puan: (
     <Card>
       <CardHeader title="Puan" subtitle="Markanın AI cevaplarında anılma oranı (görünürlük)." />

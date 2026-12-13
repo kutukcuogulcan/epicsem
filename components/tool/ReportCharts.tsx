@@ -5,6 +5,9 @@ import { Card, CardHeader } from "@/components/ui";
 import KpiCard from "@/components/tool/KpiCard";
 import { DOMAIN_TYPE_LABEL } from "@/components/OverviewPanel";
 import type { ReportExtras } from "@/lib/report-extras";
+import type { GeoReport } from "@/lib/geo-report";
+import { EngineDot } from "@/components/tool/MonitorBits";
+import { ENGINE_META } from "@/lib/engine-meta";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 const pct = (x: number) => `%${Math.round(x * 100)}`;
@@ -107,6 +110,54 @@ export function SovTable({ sov }: { sov: ReportExtras["sov"] }) {
           </tbody>
         </table>
       </div>
+    </Card>
+  );
+}
+
+/** AI motorlarına göre görünürlük ve ilk sıra (son test); tek motorda gösterilmez. */
+export function EngineTable({ byEngine }: { byEngine?: GeoReport["byEngine"] }) {
+  if (!byEngine || byEngine.length < 2) return null;
+  return (
+    <Card>
+      <CardHeader title="AI motorlarına göre" subtitle="Son test; en zayıf motor önce. Aynı sorular her motora soruldu." />
+      <table className="mt-3 w-full text-sm">
+        <thead className="text-left text-xs text-sub">
+          <tr><th className="py-1.5 font-medium">Motor</th><th className="font-medium">Cevap</th><th className="font-medium">Görünürlük</th><th className="font-medium">İlk sırada</th></tr>
+        </thead>
+        <tbody>
+          {byEngine.map((e) => (
+            <tr key={e.engine} className="border-t border-border">
+              <td className="py-2 text-ink"><span className="inline-flex items-center gap-2"><EngineDot engine={e.engine} size={16} />{ENGINE_META[e.engine]?.name ?? e.engine}</span></td>
+              <td className="tabular-nums text-sub">{e.answers}</td>
+              <td className="tabular-nums">{pct(e.visibility)}</td>
+              <td className="tabular-nums">{pct(e.winRate)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
+  );
+}
+
+/** Gerçek cevaplardan alıntılar (son test). */
+export function Quotes({ quotes }: { quotes?: GeoReport["quotes"] }) {
+  if (!quotes?.length) return null;
+  return (
+    <Card>
+      <CardHeader title="AI ne dedi?" subtitle="Son testteki gerçek cevaplardan, markanın geçtiği ilk cümle. AI cevapları testten teste değişir; örnek olarak okuyun." />
+      <ul className="mt-3 space-y-3">
+        {quotes.map((q) => (
+          <li key={q.question + q.engine} className="border-l-2 border-border pl-3">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sub">
+              <EngineDot engine={q.engine} size={14} />
+              <span>{ENGINE_META[q.engine]?.name ?? q.engine}</span>
+              <span className={q.won ? "text-seo-ink" : "text-danger-ink"}>{q.won ? "İlk sıradasın" : `${q.brand} önde, sen yoksun`}</span>
+            </p>
+            <p className="mt-1 text-sm font-medium text-ink">{q.question}</p>
+            <blockquote className="mt-1 text-sm text-sub">“{q.text}”</blockquote>
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }
