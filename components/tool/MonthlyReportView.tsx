@@ -8,7 +8,7 @@ import type { MonthlyReport } from "@/lib/monthly-report";
 import type { GeoSummary } from "@/lib/geo-summary";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
-import { ReportBlocks } from "@/components/tool/ReportBuilder";
+import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
 import { monthlyMarkdown } from "@/lib/monthly-md";
 import { KpiCards, SourceMix, SovTable, testLabel } from "@/components/tool/ReportCharts";
 import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
@@ -161,6 +161,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
   return (
     <div className={`mx-auto max-w-4xl space-y-5 ${shared ? "shared-view" : ""}`}>
       <PageHeader
+        back={shared ? undefined : <span className="flex gap-3 print:hidden"><Link href="/geo" className="hover:text-ink hover:underline">← GEO Görünürlük</Link><Link href="/geo/rapor" className="hover:text-ink hover:underline">Son test raporu</Link></span>}
         title={`${d.brand}: aylık AI görünürlük raporu`}
         description={`${day(m.from)} – ${day(m.to)} · dönemdeki ${m.tests.length} test, yapılan işler ve sıradakiler.${shared && d.sharedUntil ? ` Paylaşılan salt okunur rapor; link ${new Date(d.sharedUntil).toLocaleDateString("tr-TR")} tarihine kadar geçerli.${d.frozenAt ? ` ${new Date(d.frozenAt).toLocaleDateString("tr-TR")} tarihinde sabitlenmiş sürüm.` : ""}` : ""}${d.latest?.demo ? " Demo verisi içerir." : ""}`}
         actions={
@@ -174,14 +175,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
               <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
             </div>
           ) : (
-          <div className="flex flex-wrap gap-2 print:hidden">
-            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te görünür)" aria-label="Ajans adı" className={`${INPUT.replace("w-full", "")} h-8 w-52`} />
-            <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Dönem" className={`${INPUT.replace("w-full", "")} h-8 w-32`}>
-              <option value={30}>Son 30 gün</option>
-              <option value={60}>Son 60 gün</option>
-              <option value={90}>Son 90 gün</option>
-            </select>
-            <Link href="/geo/rapor" className={BTN2}>Son test raporu</Link>
+          <div className="flex flex-wrap gap-2 md:justify-end print:hidden">
             <button type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={BTN2}>{editing ? "Düzenlemeyi kapat" : "Raporu düzenle"}</button>
             <ShareButton kind="aylik" />
             <button
@@ -205,6 +199,18 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         }
       />
 
+      {!shared && (
+        <AgencyField value={agency} onChange={setAgency}>
+          <label className="flex items-center gap-2">
+            Dönem
+            <select value={days} onChange={(e) => setDays(Number(e.target.value))} className={`${INPUT.replace("w-full", "")} h-8 w-32`}>
+              <option value={30}>Son 30 gün</option>
+              <option value={60}>Son 60 gün</option>
+              <option value={90}>Son 90 gün</option>
+            </select>
+          </label>
+        </AgencyField>
+      )}
       <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>
         {by ? `Hazırlayan: ${by} · ` : ""}
         {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}

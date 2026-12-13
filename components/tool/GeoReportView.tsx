@@ -6,14 +6,14 @@ import { actionLabel, type GeoReport } from "@/lib/geo-report";
 import { rivalOvertakes, type RunDiff } from "@/lib/geo-diff";
 import { ENGINE_META, EngineDot } from "@/components/tool/MonitorBits";
 import { Opportunities } from "@/components/tool/AnalystTab";
-import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
+import { BTN1, BTN2, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { writeGapHref } from "@/lib/geo-loss";
 import { useAgencyName } from "@/lib/use-agency-name";
 import type { GeoSummary } from "@/lib/geo-summary";
 import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
-import { ReportBlocks } from "@/components/tool/ReportBuilder";
+import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
 import { KpiCards, SourceMix, SovTable, TrendChart } from "@/components/tool/ReportCharts";
 import type { ReportExtras } from "@/lib/report-extras";
 import { sanitizeLayout, TEMPLATES, type ReportBlockId, type ReportLayout } from "@/lib/report-layout";
@@ -453,12 +453,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         }
       />
 
-      {!shared && (
-        <label className="flex flex-wrap items-center gap-2 text-sm text-sub print:hidden">
-          Hazırlayan
-          <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (isteğe bağlı)" className={`${INPUT.replace("w-full", "")} h-8 w-72 max-w-full`} />
-        </label>
-      )}
+      {!shared && <AgencyField value={agency} onChange={setAgency} />}
       <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>
         {by ? `Hazırlayan: ${by} · ` : ""}
         {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}

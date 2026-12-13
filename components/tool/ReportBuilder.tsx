@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { BTN1, BTN2, Card, INPUT } from "@/components/ui";
 import { useStoredString } from "@/lib/use-agency-name";
 import { KINDS, itemKey, missingBlocks, move, sanitizeLayout, type BlockId, type LayoutKind, type ReportLayout } from "@/lib/report-layout";
@@ -99,5 +99,18 @@ export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind 
         </section>
       ))}
     </>
+  );
+}
+
+/** Raporun "Hazırlayan" alanı (ajans adı; PDF'te ve paylaşımda görünür). Sahip görünümünde, yazdırırken gizli. */
+export function AgencyField({ value, onChange, children }: { value: string; onChange: (v: string) => void; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sub print:hidden">
+      {children}
+      <label className="flex flex-wrap items-center gap-2">
+        Hazırlayan
+        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Ajans adın (isteğe bağlı)" className={`${INPUT.replace("w-full", "")} h-8 w-72 max-w-full`} />
+      </label>
+    </div>
   );
 }
