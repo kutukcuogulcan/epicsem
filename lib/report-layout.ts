@@ -15,6 +15,7 @@ export const REPORT_BLOCKS = {
   alinti: "AI ne dedi? (gerçek cevaplardan)",
   kaynak: "Seni anmayan kaynaklar",
   kaynakturu: "Kaynak türleri",
+  siteler: "En çok kaynak gösterilen siteler",
   aio: "Google AI Overviews",
   site: "Sayfa, site ve dış kaynak işleri",
   isler: "Veriden çıkan işler",
@@ -31,6 +32,7 @@ export const MONTHLY_BLOCKS = {
   yapilan: "Bu dönemde ne yapıldı",
   sirada: "Sırada ne var",
   kaynakturu: "Kaynak türleri",
+  siteler: "En çok kaynak gösterilen siteler",
 } as const;
 export type ReportBlockId = keyof typeof REPORT_BLOCKS;
 export type MonthlyBlockId = keyof typeof MONTHLY_BLOCKS;
@@ -39,7 +41,7 @@ export type LayoutKind = "rapor" | "aylik";
 export type LayoutItem = { id: BlockId } | { id: "not"; key: string; title: string; text: string };
 export type ReportLayout = LayoutItem[];
 
-const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "pay", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "algi", "alinti", "kazanilan"];
+const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "pay", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "siteler", "algi", "alinti", "kazanilan"];
 
 export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
   tam: { label: "Tam rapor", layout: FULL.map((id) => ({ id })) },
@@ -58,13 +60,14 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
       { id: "alinti" },
       { id: "kaynak" },
       { id: "kaynakturu" },
+      { id: "siteler" },
       { id: "not", key: "ilk", title: "İlk yapacağımız işler", text: "" },
     ],
   },
 };
 
 export const MONTHLY_TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
-  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "motorlar", "alinti", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
+  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "motorlar", "alinti", "yapilan", "sirada", "kaynakturu", "siteler"] as const).map((id) => ({ id })) },
   kisa: {
     label: "Kısa özet",
     layout: [{ id: "puan" }, { id: "yapilan" }, { id: "sirada" }, { id: "not", key: "gelecek", title: "Önümüzdeki ay", text: "" }],

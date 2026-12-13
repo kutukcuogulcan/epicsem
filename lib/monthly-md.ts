@@ -1,6 +1,6 @@
 import type { GeoReport } from "./geo-report.ts";
 import type { MonthlyReport } from "./monthly-report.ts";
-import { sovMarkdown, type ReportExtras } from "./report-extras.ts";
+import { sovMarkdown, topSourcesMarkdown, type ReportExtras } from "./report-extras.ts";
 import { engineMarkdown, quotesMarkdown, SOURCE_LABEL } from "./geo-report-md.ts";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
@@ -33,6 +33,7 @@ export function monthlyMarkdown(d: {
     yapilan: () => [``, `## Bu dönemde ne yapıldı`, ``, ...(m.done.length || m.published.length ? [...m.done.map((x) => `- ${x.title} (${day(x.at)}${x.visibilityThen != null ? `, o gün ${pct(x.visibilityThen)}` : ""})`), ...m.published.map((x) => `- Yazı yayımlandı: ${x.url ? `[${x.title}](${x.url})` : x.title} (${day(x.at)})`)] : ["Bu dönemde “yapıldı” işaretlenen iş ya da yayımlanan yazı yok."])],
     sirada: () => [``, `## Sırada ne var`, ``, ...(m.next.length ? m.next.map((x, i) => `${i + 1}. **${x.title}** — ${[STATUS[x.status], `etki: ${x.impact}`, x.why].filter(Boolean).join(" · ")}`) : ["Açık iş yok."])],
     pay: () => sovMarkdown(d.extras?.sov),
+    siteler: () => topSourcesMarkdown(d.extras?.topSources, SOURCE_LABEL),
     motorlar: () => engineMarkdown(d.report?.byEngine),
     alinti: () => quotesMarkdown(d.report?.quotes),
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((x) => `- ${SOURCE_LABEL[x.type] ?? x.type}: ${pct(x.share)} (${x.count} atıf)`)] : []),

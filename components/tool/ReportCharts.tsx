@@ -161,3 +161,31 @@ export function Quotes({ quotes }: { quotes?: GeoReport["quotes"] }) {
     </Card>
   );
 }
+
+/** Son testte en çok kaynak gösterilen siteler; kendi siten kalın. Atıf: cevaplardaki kaynak sayısı; Cevap: kaç cevapta geçtiği. */
+export function TopSources({ rows }: { rows?: ReportExtras["topSources"] }) {
+  if (!rows?.length) return null;
+  return (
+    <Card>
+      <CardHeader title="En çok kaynak gösterilen siteler" subtitle="Son testte AI cevaplarının dayandığı siteler. Atıf: toplam kaynak gösterimi; Cevap: kaç cevapta geçtiği; Pay: tüm atıflar içinde." />
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-sub">
+            <tr><th className="py-1.5 font-medium">Site</th><th className="pr-3 font-medium">Tür</th><th className="pr-3 font-medium">Atıf</th><th className="pr-3 font-medium">Cevap</th><th className="font-medium">Pay</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.domain} className={`border-t border-border ${r.type === "You" ? "font-semibold" : ""}`}>
+                <td className="max-w-[12rem] truncate py-2 pr-3 text-ink">{r.domain}</td>
+                <td className="pr-3 text-sub">{DOMAIN_TYPE_LABEL[r.type]}</td>
+                <td className="pr-3 tabular-nums">{r.count}</td>
+                <td className="pr-3 tabular-nums text-sub">{r.chats ?? "—"}</td>
+                <td className="tabular-nums">{pct(r.share)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}

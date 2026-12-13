@@ -8,11 +8,12 @@ const md = monthlyMarkdown({ brand: "Alfa", monthly, report });
 for (const s of ["# Alfa: aylık AI görünürlük raporu", "**Değişim:** +15 puan", "| 20.11.2026 | %50 |", "- A?", "- B?", "- Şema eklendi (25.11.2026, o gün %50)", "[Rehber](https://x.com/r)", "1. **Kaynak sitelere ulaş** — Yapılıyor · etki: yüksek · w"]) assert.ok(md.includes(s), s);
 assert.ok(!md.includes("## Göstergeler"), "varsayılan sırada göstergeler yok (veri de yok)");
 const md2 = monthlyMarkdown({ brand: "Alfa", monthly, report: { ...report, byEngine: [{ engine: "google", answers: 3, visibility: 0.5, winRate: 0 }, { engine: "openai", answers: 3, visibility: 1, winRate: 0.5 }] },
-  extras: { trend: [], kpi: { visibility: 0.55, shareOfVoice: 0.3, avgPosition: 2, avgSentiment: 61 }, prevKpi: null, sourceMix: [{ type: "Retail", count: 2, share: 1 }], sov: { at: ["2026-11-20T00:00:00Z", "2026-12-10T00:00:00Z"], rows: [{ brand: "Alfa", own: true, values: [0.2, 0.3] }, { brand: "Beta", own: false, values: [null, 0.4] }] } },
-  layout: [{ id: "sirada" }, { id: "not", key: "g", title: "Önümüzdeki ay", text: "İki sayfa" }, { id: "gostergeler" }, { id: "pay" }, { id: "motorlar" }, { id: "kaynakturu" }] });
+  extras: { trend: [], kpi: { visibility: 0.55, shareOfVoice: 0.3, avgPosition: 2, avgSentiment: 61 }, prevKpi: null, sourceMix: [{ type: "Retail", count: 2, share: 1 }], topSources: [{ domain: "shop.com", type: "Retail", count: 2, chats: 1, share: 1 }], sov: { at: ["2026-11-20T00:00:00Z", "2026-12-10T00:00:00Z"], rows: [{ brand: "Alfa", own: true, values: [0.2, 0.3] }, { brand: "Beta", own: false, values: [null, 0.4] }] } },
+  layout: [{ id: "sirada" }, { id: "not", key: "g", title: "Önümüzdeki ay", text: "İki sayfa" }, { id: "gostergeler" }, { id: "pay" }, { id: "motorlar" }, { id: "kaynakturu" }, { id: "siteler" }] });
 assert.ok(md2.indexOf("## Sırada ne var") < md2.indexOf("## Önümüzdeki ay"), "düzen sırası");
 assert.ok(!md2.includes("## Puan") && !md2.includes("## Sonuçlar"), "düzende olmayan blok yok");
 assert.ok(md2.includes("**Pay (SoV):** %30") && md2.includes("- E-ticaret: %100 (2 atıf)"));
 assert.ok(md2.includes("| Alfa (sen) | %20 | %30 |") && md2.includes("| Beta | — | %40 |"), "pay tablosu");
 assert.ok(md2.includes("| Gemini | 3 | %50 | %0 |"), "motor tablosu aylıkta");
+assert.ok(md2.includes("| shop.com | E-ticaret | 2 | 1 | %100 |"), "site tablosu");
 console.log("check-monthly-md: ok");
