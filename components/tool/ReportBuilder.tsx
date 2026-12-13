@@ -88,8 +88,8 @@ export function ReportBlocks({ layout, setLayout, editing, blocks, shared, kind 
               <input value={x.title} onChange={(e) => edit(layout.map((y, j) => (j === i ? { ...x, title: e.target.value.slice(0, 120) } : y)))} aria-label="Not başlığı" className={`${INPUT} font-semibold`} />
               <textarea value={x.text} onChange={(e) => edit(layout.map((y, j) => (j === i ? { ...x, text: e.target.value.slice(0, 4000) } : y)))} aria-label="Not metni" rows={4} placeholder="Ör. ilk ay yapacağımız üç iş…" className={`${INPUT} mt-2 h-auto py-2`} />
               {suggest.length > 0 && (
-                <button type="button" onClick={() => edit(layout.map((y, j) => (j === i ? { ...x, text: suggest.map((t, n) => `${n + 1}. ${t}`).join("\n").slice(0, 4000) } : y)))} title="Kayıtlı AI önerilerinden ve açık işlerden doldurur; sonra düzenleyebilirsin" className="mt-2 text-xs font-medium text-accent hover:underline">
-                  Öneriden doldur ({suggest.length} iş)
+                <button type="button" onClick={() => edit(layout.map((y, j) => (j === i ? { ...x, text: [x.text.trim(), suggest.map((t, n) => `${n + 1}. ${t}`).join("\n")].filter(Boolean).join("\n\n").slice(0, 4000) } : y)))} title="Kayıtlı AI önerilerini ve açık işleri notun sonuna ekler; sonra düzenleyebilirsin" className="mt-2 text-xs font-medium text-accent hover:underline">
+                  {x.text.trim() ? "Önerileri ekle" : "Öneriden doldur"} ({suggest.length} iş)
                 </button>
               )}
             </Card>

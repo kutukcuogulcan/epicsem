@@ -9,6 +9,7 @@ import type { GeoSummary } from "@/lib/geo-summary";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { ReportBlocks } from "@/components/tool/ReportBuilder";
+import { monthlyMarkdown } from "@/lib/monthly-md";
 import { KpiCards, SourceMix } from "@/components/tool/ReportCharts";
 import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
 import type { ReportExtras } from "@/lib/report-extras";
@@ -172,6 +173,21 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
             <Link href="/geo/rapor" className={BTN2}>Son test raporu</Link>
             <button type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={BTN2}>{editing ? "Düzenlemeyi kapat" : "Raporu düzenle"}</button>
             <ShareButton kind="aylik" />
+            <button
+              type="button"
+              className={BTN2}
+              title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
+              onClick={() => {
+                const md = monthlyMarkdown({ brand: d.brand ?? "", monthly: m, report: r, headline: d.summary?.headline, extras: d.extras, layout: lay });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+                a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-aylik-ai-gorunurluk-${m.to.slice(0, 10)}.md`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+              }}
+            >
+              Markdown indir
+            </button>
             <button className={BTN1} onClick={() => window.print()}>PDF olarak kaydet</button>
           </div>
         }

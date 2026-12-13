@@ -3,7 +3,7 @@ import type { GeoSummary } from "./geo-summary.ts";
 import type { ReportExtras } from "./report-extras.ts";
 
 const DEFAULT_ORDER = ["skor", "ozet", "aio", "site", "markalar", "konular", "kayip", "kaynak", "kazanilan"];
-const SOURCE_LABEL: Record<string, string> = { You: "Siz", Competitor: "Rakip", Corporate: "Kurumsal", Retail: "E-ticaret", Editorial: "Editoryal", Government: "Kamu/Kurum", Reference: "Referans", UGC: "Kullanıcı içeriği", Other: "Diğer" };
+export const SOURCE_LABEL: Record<string, string> = { You: "Siz", Competitor: "Rakip", Corporate: "Kurumsal", Retail: "E-ticaret", Editorial: "Editoryal", Government: "Kamu/Kurum", Reference: "Referans", UGC: "Kullanıcı içeriği", Other: "Diğer" };
 
 /**
  * Raporun Markdown hali (Notion, Slack, AI asistanına yapıştırmak için): rapor sayfasında görünenle aynı veriler.

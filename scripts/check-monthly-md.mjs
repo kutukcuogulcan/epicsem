@@ -1,0 +1,16 @@
+// Aylık rapor Markdown. Çalıştır: node --experimental-strip-types scripts/check-monthly-md.mjs
+import assert from "node:assert/strict";
+import { monthlyMarkdown } from "../lib/monthly-md.ts";
+
+const monthly = { from: "2026-11-12T00:00:00Z", to: "2026-12-12T00:00:00Z", start: { at: "2026-11-10T00:00:00Z", visibility: 0.4 }, end: { at: "2026-12-10T00:00:00Z", visibility: 0.55 }, tests: [{ at: "2026-11-20T00:00:00Z", visibility: 0.5 }, { at: "2026-12-10T00:00:00Z", visibility: 0.55 }], done: [{ title: "Şema eklendi", at: "2026-11-25T00:00:00Z", visibilityThen: 0.5 }], published: [{ title: "Rehber", url: "https://x.com/r", at: "2026-12-01T00:00:00Z" }], next: [{ title: "Kaynak sitelere ulaş", why: "w", impact: "yüksek", status: "doing" }] };
+const report = { winRate: 0.25, wonQuestions: ["A?"], lost: [{ question: "B?" }] };
+const md = monthlyMarkdown({ brand: "Alfa", monthly, report });
+for (const s of ["# Alfa: aylık AI görünürlük raporu", "**Değişim:** +15 puan", "| 20.11.2026 | %50 |", "- A?", "- B?", "- Şema eklendi (25.11.2026, o gün %50)", "[Rehber](https://x.com/r)", "1. **Kaynak sitelere ulaş** — Yapılıyor · etki: yüksek · w"]) assert.ok(md.includes(s), s);
+assert.ok(!md.includes("## Göstergeler"), "varsayılan sırada göstergeler yok (veri de yok)");
+const md2 = monthlyMarkdown({ brand: "Alfa", monthly, report,
+  extras: { trend: [], kpi: { visibility: 0.55, shareOfVoice: 0.3, avgPosition: 2, avgSentiment: 61 }, prevKpi: null, sourceMix: [{ type: "Retail", count: 2, share: 1 }] },
+  layout: [{ id: "sirada" }, { id: "not", key: "g", title: "Önümüzdeki ay", text: "İki sayfa" }, { id: "gostergeler" }, { id: "kaynakturu" }] });
+assert.ok(md2.indexOf("## Sırada ne var") < md2.indexOf("## Önümüzdeki ay"), "düzen sırası");
+assert.ok(!md2.includes("## Puan") && !md2.includes("## Sonuçlar"), "düzende olmayan blok yok");
+assert.ok(md2.includes("**Pay (SoV):** %30") && md2.includes("- E-ticaret: %100 (2 atıf)"));
+console.log("check-monthly-md: ok");
