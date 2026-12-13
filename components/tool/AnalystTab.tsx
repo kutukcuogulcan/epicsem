@@ -216,12 +216,13 @@ export function Opportunities({ domain, brand }: { domain: string; brand: string
   if (!report)
     return (
       <Card>
-        <EmptyBlock
-          compact
-          title="Son testi analiste okut"
-          description={`Hızlı analiz: test verisinden öncelikli işler (1 AI sorgusu). Agent ile derin analiz: AI'ın gösterdiği kaynak sayfaları agent kendisi açıp okur (${brand} orada geçiyor mu, kaçıncı), sitende ilgili sayfa var mı bakar, sonra raporu yazar (1-3 dk, 5 AI sorgusu).`}
-          action={buttons(true)}
-        />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-ink">Son testi analiste okut</p>
+            <p className="mt-0.5 max-w-xl text-sm text-sub">{`Hızlı analiz: test verisinden öncelikli işler (1 AI sorgusu). Derin analiz: agent AI'ın gösterdiği kaynak sayfaları açıp okur (${brand} orada geçiyor mu, kaçıncı), sitendeki ilgili sayfaya bakar ve raporu yazar (1-3 dk, 5 AI sorgusu).`}</p>
+          </div>
+          <div className="shrink-0">{buttons(true)}</div>
+        </div>
         <ErrorBlock message={error} />
       </Card>
     );

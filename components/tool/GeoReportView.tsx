@@ -456,7 +456,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
       {!shared && (
         <label className="flex flex-wrap items-center gap-2 text-sm text-sub print:hidden">
           Hazırlayan
-          <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (PDF'te ve paylaşımda görünür)" className={`${INPUT.replace("w-full", "")} h-8 w-72 max-w-full`} />
+          <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adın (isteğe bağlı)" className={`${INPUT.replace("w-full", "")} h-8 w-72 max-w-full`} />
         </label>
       )}
       <p className={`text-sm text-sub ${shared && d.agency ? "" : "hidden print:block"}`}>

@@ -63,6 +63,9 @@ export function SourceMix({ mix }: { mix: ReportExtras["sourceMix"] }) {
 }
 
 /** Görünürlük + pay (SoV), ortalama sıra, duygu kartları; değişim önceki teste göre (test özetlerinden, puan). */
+/** Sıra: küçük daha iyi; çizgi iyileşince yükselsin diye en kötü değerden çıkarılır (dolgu alta kalsın, değerler ≥0). */
+const flip = (xs?: number[]) => xs && xs.map((v) => Math.max(...xs) - v);
+
 export function KpiCards({ visibility, margin, extras: x }: { visibility?: number; margin?: number; extras?: ReportExtras }) {
   const k = x?.kpi, pk = x?.prevKpi;
   const n = [visibility != null, !!k, k?.avgPosition != null, k?.avgSentiment != null].filter(Boolean).length;
@@ -70,7 +73,7 @@ export function KpiCards({ visibility, margin, extras: x }: { visibility?: numbe
     <div className={`grid grid-cols-2 gap-3 ${n === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
       {visibility != null && <KpiCard label="Görünürlük" value={pct(visibility)} hint={margin ? `±${margin} puan` : undefined} delta={k && pk ? Math.round((k.visibility - pk.visibility) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />}
       {k && <KpiCard label="Pay (SoV)" value={pct(k.shareOfVoice)} delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
-      {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} spark={x?.trend.flatMap((t) => (t.avgPosition != null ? [-t.avgPosition] : []))} /* eksi: sıra düştükçe (iyileştikçe) çizgi yükselsin */ />}
+      {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} spark={flip(x?.trend.flatMap((t) => (t.avgPosition != null ? [t.avgPosition] : [])))} />}
       {k?.avgSentiment != null && <KpiCard label="Duygu" value={`${k.avgSentiment}/100`} hint="50 nötr" delta={pk?.avgSentiment != null ? k.avgSentiment - pk.avgSentiment : null} spark={x?.trend.flatMap((t) => (t.avgSentiment != null ? [t.avgSentiment] : []))} />}
     </div>
   );
