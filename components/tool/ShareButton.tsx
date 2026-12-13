@@ -11,6 +11,8 @@ interface Link {
   locked?: boolean;
   whiteLabel?: boolean;
   frozenAt?: string | null;
+  views?: number;
+  lastViewedAt?: string | null;
 }
 const url = (t: string) => `${window.location.origin}/paylas/${t}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" });
@@ -135,7 +137,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
             <ul className="mt-3 space-y-2 border-t border-border pt-3">
               {links.map((l) => (
                 <li key={l.token} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar{l.locked ? " · 🔒" : ""}{l.whiteLabel ? " · etiketsiz" : ""}{l.frozenAt ? ` · ${day(l.frozenAt)} sürümü` : " · canlı"}</span>
+                  <span className="truncate text-sub">…/paylas/{l.token.slice(0, 8)}… · {day(l.expiresAt)}&apos;e kadar{l.locked ? " · 🔒" : ""}{l.whiteLabel ? " · etiketsiz" : ""}{l.frozenAt ? ` · ${day(l.frozenAt)} sürümü` : " · canlı"} · {l.views ? `${l.views} kez açıldı, son ${day(l.lastViewedAt!)}` : "henüz açılmadı"}</span>
                   <span className="flex shrink-0 gap-2">
                     {l.frozenAt && (
                       <button type="button" onClick={() => setFrozenFor(l.token, true)} disabled={refreshing === l.token} title="Paylaşılan sürümü şimdiki verilerle yenile" className="font-medium text-accent hover:underline disabled:opacity-60">

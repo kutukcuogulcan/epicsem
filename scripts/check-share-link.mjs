@@ -1,6 +1,6 @@
 // Paylaşım linki geçerliliği (girişsiz erişim). Çalıştır: node --experimental-strip-types scripts/check-share-link.mjs
 import assert from "node:assert/strict";
-import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue } from "../lib/share-link.ts";
+import { isShareLinkValid, hashSharePassword, verifySharePassword, shareCookieOk, shareCookieValue, isPreviewBot } from "../lib/share-link.ts";
 import { isValidShareLogo, shareColorOk, hexToRgbVar } from "../lib/share-brand.ts";
 
 const now = new Date("2026-11-29T12:00:00Z");
@@ -33,4 +33,6 @@ assert.equal(isValidShareLogo("data:image/svg+xml;base64,PHN2Zz4="), false, "SVG
 assert.equal(isValidShareLogo("https://x.com/a.png"), false, "dış adres yok");
 assert.equal(isValidShareLogo("data:image/png;base64,AAA\"><script>"), false);
 assert.equal(isValidShareLogo("data:image/png;base64," + "A".repeat(150_000)), false, "boyut sınırı");
+assert.ok(isPreviewBot("Slackbot-LinkExpanding 1.0") && isPreviewBot("WhatsApp/2.23") && isPreviewBot(null), "önizleme botu sayılmaz");
+assert.ok(!isPreviewBot("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"), "telefon tarayıcısı sayılır");
 console.log("check-share-link: ok");

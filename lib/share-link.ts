@@ -29,3 +29,6 @@ export function shareCookieOk(token: string, stored: string | null, cookie: stri
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+
+/** Link önizlemesi/tarayıcı botu mu (Slack, WhatsApp, e-posta güvenlik taraması…): açılış sayılmaz. */
+export const isPreviewBot = (ua: string | null) => !ua || /bot|crawl|spider|preview|slack|whatsapp|facebookexternalhit|telegram|discord|skype|headless|curl|wget|python|go-http/i.test(ua);

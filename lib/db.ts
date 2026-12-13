@@ -256,6 +256,8 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS color TEXT;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS snapshot JSONB;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS snapshot_at TIMESTAMPTZ;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS views INT NOT NULL DEFAULT 0;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
 
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
@@ -3447,10 +3449,13 @@ export interface ShareLink {
   color: string | null;
   /** Sabitlenmiş sürümün tarihi; null = canlı (her açılışta güncel). */
   frozenAt: string | null;
+  /** Kaç kez açıldı (link sahibi ve önizleme botları sayılmaz) ve en son ne zaman. */
+  views: number;
+  lastViewedAt: string | null;
 }
-const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label, logo: r.logo ?? null, color: r.color ?? null, frozenAt: r.snapshot_at ? toIso(r.snapshot_at) : null });
+const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, kind: r.kind, createdAt: toIso(r.created_at), expiresAt: toIso(r.expires_at), locked: !!r.password_hash, agency: r.agency ?? null, whiteLabel: !!r.white_label, logo: r.logo ?? null, color: r.color ?? null, frozenAt: r.snapshot_at ? toIso(r.snapshot_at) : null, views: r.views ?? 0, lastViewedAt: r.last_viewed_at ? toIso(r.last_viewed_at) : null });
 // snapshot büyük olabilir: yalnızca getShareSnapshot okur.
-const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at";
+const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at, views, last_viewed_at";
 
 export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
@@ -3460,6 +3465,10 @@ export async function createShareLink(userId: number, domain: string, days: numb
     [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel, opts.logo ?? null, opts.color ?? null],
   );
   return rowToShare(row);
+}
+
+export async function recordShareView(token: string): Promise<void> {
+  await exec(`UPDATE share_links SET views = views + 1, last_viewed_at = now() WHERE token = $1`, [token]);
 }
 
 /** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. Geçerlilik kuralı lib/share-link.ts'te (testli). */
