@@ -86,7 +86,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         <Stat label="İlk sırada" value={pct(r.winRate)} hint="son testte, cevapların" />
       </div>
       {m.tests.length > 1 && (
-        <div className="mt-4 flex h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
+        <div className="mt-4 flex min-h-24 items-end gap-2" role="img" aria-label={`Dönemdeki testlerde görünürlük: ${m.tests.map((t) => `${day(t.at)} ${pct(t.visibility)}`).join(", ")}`}>
           {m.tests.map((t, i) => (
             <div key={t.at} className="flex flex-1 flex-col items-center gap-1">
               <span className="text-xs tabular-nums text-sub">{pct(t.visibility)}</span>
