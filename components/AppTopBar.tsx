@@ -68,7 +68,7 @@ export default function AppTopBar() {
         const days = Math.ceil((new Date(u.trialEndsAt).getTime() - Date.now()) / 864e5);
         return (
           <Link href="/billing" className={`rounded-md px-2 py-1 text-xs font-medium ${days > 0 ? "bg-accent/10 text-accent" : "bg-danger/10 text-danger-ink"}`}>
-            {days > 0 ? `Deneme: ${days} gün kaldı` : "Deneme süresi doldu · paket seç"}
+            {days > 0 ? <>Deneme<span className="hidden sm:inline">:</span> {days} gün<span className="hidden sm:inline"> kaldı</span></> : <>Deneme bitti<span className="hidden sm:inline"> · paket seç</span></>}
           </Link>
         );
       })()}
@@ -76,10 +76,10 @@ export default function AppTopBar() {
         <div className="text-right leading-tight">
           <div className="hidden text-xs text-ink/60 md:block">AI motor sorgusu</div>
           <div className="text-xs font-medium text-ink/80">
-            <span className="md:hidden">AI sorgu </span>{used.toLocaleString("tr-TR")} / {limit >= 1e9 ? "sınırsız" : limit.toLocaleString("tr-TR")}
+            {used.toLocaleString("tr-TR")} / {limit >= 1e9 ? "sınırsız" : limit.toLocaleString("tr-TR")}<span className="md:hidden"> sorgu</span>
           </div>
         </div>
-        <div className="w-14 md:w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+        <div className="hidden sm:block w-14 md:w-24 h-1.5 rounded-full bg-muted overflow-hidden">
           <div className={`h-full ${barTone}`} style={{ width: `${pct}%` }} />
         </div>
       </Link>
