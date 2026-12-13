@@ -10,6 +10,8 @@ export interface ReportExtras {
   prevKpi: Kpi | null;
   /** Son testte kaynak gösterilen sitelerin türlere göre dağılımı (atıf sayısı). */
   sourceMix: { type: SourceDomainType; count: number; share: number }[];
+  /** Son en fazla 4 testte pay (share of voice): sen + son testte en yüksek paylı 4 rakip. O testte ölçülmeyen marka null. Eski kayıtlarda yok. */
+  sov?: { at: string[]; rows: { brand: string; own: boolean; values: (number | null)[] }[] };
 }
 
 const clean = (d: string) => d.replace(/^www\./i, "").toLowerCase();
@@ -27,10 +29,23 @@ export function reportExtras(runs: Run[], domain: string, createdAt: string, cou
   const byType = new Map<SourceDomainType, number>();
   for (const d of cur?.sourceDistribution ?? []) byType.set(d.type, (byType.get(d.type) ?? 0) + d.count);
   const total = [...byType.values()].reduce((a, b) => a + b, 0);
+  const idOf = (s: GeoVisibilitySummary) => clean(s.domain || "") || s.brand.toLowerCase();
+  const last = same.slice(-4);
+  const curRows = [...(cur?.summaries ?? [])].sort((a, b) => b.shareOfVoice - a.shareOfVoice);
+  const ownId = clean(domain);
+  const picked = [...curRows.filter((s) => idOf(s) === ownId), ...curRows.filter((s) => idOf(s) !== ownId).slice(0, 4)];
   return {
+    sov: picked.length > 1 ? { at: last.map((r) => r.createdAt), rows: picked.map((p) => ({ brand: p.brand, own: idOf(p) === ownId, values: last.map((r) => r.summaries.find((s) => idOf(s) === idOf(p))?.shareOfVoice ?? null) })) } : undefined,
     trend: recent.map((r) => ({ at: r.createdAt, ...(({ visibility, shareOfVoice }) => ({ visibility, shareOfVoice }))(kpiOf(r, domain) ?? { visibility: 0, shareOfVoice: 0 }) })),
     kpi: kpiOf(cur, domain),
     prevKpi: kpiOf(before[before.length - 1], domain),
     sourceMix: [...byType.entries()].filter(([, count]) => count > 0).map(([type, count]) => ({ type, count, share: total ? count / total : 0 })).sort((a, b) => b.count - a.count),
   };
+}
+
+/** Rakiplerle pay tablosu (Markdown; rapor ve aylık rapor ortak). */
+export function sovMarkdown(sov: ReportExtras["sov"]): string[] {
+  if (!sov) return [];
+  const p = (x: number | null) => (x == null ? "—" : `%${Math.round(x * 100)}`);
+  return [``, `## Rakiplerle pay`, ``, `| Marka | ${sov.at.map((a) => new Date(a).toLocaleDateString("tr-TR")).join(" | ")} |`, `|---|${sov.at.map(() => "---|").join("")}`, ...sov.rows.map((r) => `| ${r.brand}${r.own ? " (sen)" : ""} | ${r.values.map(p).join(" | ")} |`)];
 }

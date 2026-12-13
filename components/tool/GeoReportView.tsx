@@ -14,7 +14,7 @@ import type { AioReport } from "@/lib/aio-run";
 import { ShareButton } from "@/components/tool/ShareButton";
 import { reportMarkdown } from "@/lib/geo-report-md";
 import { ReportBlocks } from "@/components/tool/ReportBuilder";
-import { KpiCards, SourceMix, TrendChart } from "@/components/tool/ReportCharts";
+import { KpiCards, SourceMix, SovTable, TrendChart } from "@/components/tool/ReportCharts";
 import type { ReportExtras } from "@/lib/report-extras";
 import { sanitizeLayout, TEMPLATES, type ReportBlockId, type ReportLayout } from "@/lib/report-layout";
 
@@ -61,6 +61,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const blocks: Record<ReportBlockId, React.ReactNode> = {
     trend: x && <TrendChart trend={x.trend} />,
     kaynakturu: x && <SourceMix mix={x.sourceMix} />,
+    pay: x?.sov && <SovTable sov={x.sov} />,
     skor: (
       <div className="space-y-5">
         <KpiCards visibility={r.visibility} margin={r.confidence?.margin} extras={x} />

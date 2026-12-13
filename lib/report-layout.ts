@@ -5,6 +5,7 @@ export const REPORT_BLOCKS = {
   trend: "Görünürlük trendi",
   ozet: "Özet: ne yapmalı?",
   markalar: "Markalar ve rakip sıralaması",
+  pay: "Rakiplerle pay (son testler)",
   lider: "Önündeki rakip",
   konular: "Konulara göre",
   motorlar: "AI motorlarına göre",
@@ -22,6 +23,7 @@ export const REPORT_BLOCKS = {
 export const MONTHLY_BLOCKS = {
   puan: "Puan (dönem başı → şimdi)",
   gostergeler: "Göstergeler (pay, sıra, duygu)",
+  pay: "Rakiplerle pay (son testler)",
   sonuclar: "Sonuçlar (kazanılan / kaybedilen sorular)",
   yapilan: "Bu dönemde ne yapıldı",
   sirada: "Sırada ne var",
@@ -34,7 +36,7 @@ export type LayoutKind = "rapor" | "aylik";
 export type LayoutItem = { id: BlockId } | { id: "not"; key: string; title: string; text: string };
 export type ReportLayout = LayoutItem[];
 
-const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
+const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "pay", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
 
 export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
   tam: { label: "Tam rapor", layout: FULL.map((id) => ({ id })) },
@@ -58,7 +60,7 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
 };
 
 export const MONTHLY_TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
-  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "sonuclar", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
+  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "yapilan", "sirada", "kaynakturu"] as const).map((id) => ({ id })) },
   kisa: {
     label: "Kısa özet",
     layout: [{ id: "puan" }, { id: "yapilan" }, { id: "sirada" }, { id: "not", key: "gelecek", title: "Önümüzdeki ay", text: "" }],

@@ -75,3 +75,35 @@ export function KpiCards({ visibility, margin, extras: x }: { visibility?: numbe
     </div>
   );
 }
+
+/** Rakiplerle pay: son testlerde her markanın cevaplardaki payı; sen kalın, son sütun ilk testten bu yana değişim. */
+export function SovTable({ sov }: { sov: ReportExtras["sov"] }) {
+  if (!sov) return null;
+  const change = (v: (number | null)[]) => {
+    const xs = v.filter((x): x is number => x != null);
+    if (xs.length < 2) return "—";
+    const d = Math.round((xs[xs.length - 1] - xs[0]) * 100);
+    return `${d > 0 ? "+" : ""}${d}`;
+  };
+  return (
+    <Card>
+      <CardHeader title="Rakiplerle pay" subtitle="Markaların AI cevaplarındaki payı (share of voice), son testler. Değişim: ilk ölçümden son teste, puan. —: o testte ölçülmedi." />
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs text-sub">
+            <tr><th className="py-1.5 font-medium">Marka</th>{sov.at.map((a, i) => <th key={a} className="font-medium tabular-nums">{testLabel(sov.at, i)}</th>)}{sov.at.length > 1 && <th className="font-medium">Değişim</th>}</tr>
+          </thead>
+          <tbody>
+            {sov.rows.map((r) => (
+              <tr key={r.brand} className={`border-t border-border ${r.own ? "font-semibold text-ink" : ""}`}>
+                <td className="py-2 pr-2 text-ink">{r.brand}{r.own && <span className="ml-1 text-xs font-normal text-sub">(sen)</span>}</td>
+                {r.values.map((v, i) => <td key={i} className="tabular-nums">{v == null ? "—" : pct(v)}</td>)}
+                {sov.at.length > 1 && <td className="tabular-nums text-sub">{change(r.values)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}

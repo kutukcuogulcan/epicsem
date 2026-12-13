@@ -1,6 +1,6 @@
 import type { GeoReport } from "./geo-report.ts";
 import type { GeoSummary } from "./geo-summary.ts";
-import type { ReportExtras } from "./report-extras.ts";
+import { sovMarkdown, type ReportExtras } from "./report-extras.ts";
 import { ENGINE_META } from "./engine-meta.ts";
 
 const DEFAULT_ORDER = ["skor", "ozet", "aio", "site", "markalar", "konular", "motorlar", "kayip", "kaynak", "kazanilan"];
@@ -58,6 +58,7 @@ export function reportMarkdown(d: {
     motorlar: () => ((r.byEngine?.length ?? 0) > 1 ? [``, `## AI motorlarına göre`, ``, `| Motor | Cevap | Görünürlük | İlk sıra |`, `|---|---|---|---|`, ...r.byEngine!.map((e) => `| ${ENGINE_META[e.engine]?.name ?? e.engine} | ${e.answers} | ${pct(e.visibility)} | ${pct(e.winRate)} |`)] : []),
     kayip: () => (r.lost.length ? [``, `## Kaybettiğin sorular`, ``, ...r.lost.map((q) => `- ${q.question} — ${q.lost}/${q.total} motorda anılmadın`)] : []),
     kaynak: () => (r.gapSources.length ? [``, `## AI'ın baktığı ama seni anmayan kaynaklar`, ``, ...r.gapSources.map((g) => `- ${g.domain} (${g.count} cevap)`)] : []),
+    pay: () => sovMarkdown(d.extras?.sov),
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((m) => `- ${SOURCE_LABEL[m.type] ?? m.type}: ${pct(m.share)} (${m.count} atıf)`)] : []),
     kazanilan: () => (r.wonQuestions.length ? [``, `## Kazandığın sorular`, ``, ...r.wonQuestions.map((q) => `- ${q}`)] : []),
   };
