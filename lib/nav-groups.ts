@@ -45,6 +45,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/project", label: "Proje Ayarları", icon: "settings" },
       { href: "/clients", label: "Müşteriler", icon: "clients" },
+      { href: "/satis-taramasi", label: "Satış Taraması", icon: "geo", badge: "YENİ" },
       { href: "/integrations", label: "Bağlantılar", icon: "integrations" },
     ],
   },

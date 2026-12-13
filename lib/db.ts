@@ -264,6 +264,18 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS views INT NOT NULL DEFAULT 0;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
 
+    CREATE TABLE IF NOT EXISTS prospect_scans (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      country TEXT NOT NULL DEFAULT 'TR',
+      questions JSONB NOT NULL,
+      firms JSONB NOT NULL,
+      runs JSONB NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS idx_prospect_scans_user ON prospect_scans(user_id, created_at DESC);
+
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
@@ -3462,7 +3474,7 @@ const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, k
 // snapshot büyük olabilir: yalnızca getShareSnapshot okur.
 const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at, views, last_viewed_at";
 
-export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" | "satis" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
   const row = await one<any>(
@@ -3501,6 +3513,45 @@ export async function setShareSnapshot(userId: number, token: string, snapshot: 
 export async function getShareSnapshot(token: string): Promise<Record<string, unknown> | null> {
   await ensureSchema();
   return (await one<any>(`SELECT snapshot FROM share_links WHERE token = $1`, [token]))?.snapshot ?? null;
+}
+
+// ---- Toplu satış taraması (lib/prospect-scan.ts) ----
+export interface ProspectScan {
+  id: number;
+  title: string;
+  country: string;
+  questions: string[];
+  firms: { name: string; domain: string }[];
+  runs: GeoRunResult[];
+  createdAt: string;
+}
+
+export async function saveProspectScan(userId: number, scan: Omit<ProspectScan, "id" | "createdAt">): Promise<number> {
+  await ensureSchema();
+  const row = await one<{ id: number }>(
+    `INSERT INTO prospect_scans (user_id, title, country, questions, firms, runs) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) RETURNING id`,
+    [userId, scan.title, scan.country, JSON.stringify(scan.questions), JSON.stringify(scan.firms), JSON.stringify(scan.runs)],
+  );
+  return row!.id;
+}
+
+const rowToScan = (r: any): ProspectScan => ({ id: r.id, title: r.title, country: r.country, questions: r.questions, firms: r.firms, runs: r.runs ?? [], createdAt: toIso(r.created_at) });
+
+/** Son taramalar (cevap metinleri olmadan). */
+export async function listProspectScans(userId: number): Promise<ProspectScan[]> {
+  await ensureSchema();
+  return (await many<any>(`SELECT id, title, country, questions, firms, created_at FROM prospect_scans WHERE user_id = $1 ORDER BY created_at DESC LIMIT 30`, [userId])).map(rowToScan);
+}
+
+export async function getProspectScan(userId: number, id: number): Promise<ProspectScan | null> {
+  await ensureSchema();
+  const r = await one<any>(`SELECT * FROM prospect_scans WHERE id = $1 AND user_id = $2`, [id, userId]);
+  return r ? rowToScan(r) : null;
+}
+
+export async function deleteProspectScan(userId: number, id: number): Promise<void> {
+  await ensureSchema();
+  await exec(`DELETE FROM prospect_scans WHERE id = $1 AND user_id = $2`, [id, userId]);
 }
 
 export async function revokeShareLink(userId: number, token: string): Promise<void> {

@@ -27,7 +27,9 @@ function buildNameRegex(name: string): RegExp | null {
   // Match on the Turkish-casefolded form so İ/I fold correctly, then run the regex with "i"
   // (not "iu") since the subject string passed to .test()/.match() is pre-folded by the caller.
   const escaped = escapeRegExp(trLower(trimmed));
-  return new RegExp(`\\b${escaped}(?:['’]\\w+)?\\b`, "i");
+  // \b yalnız ASCII harf tanır: "Ağız Dünyası", "Şok" gibi Türkçe harfle başlayan/biten adlar kaçıyordu.
+  // Unicode harf/rakam sınırı kullanılır; "'nın" gibi ekler kesme işaretinden sonra geldiği için yine eşleşir.
+  return new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "u");
 }
 
 export interface BrandNames {
