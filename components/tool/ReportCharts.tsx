@@ -8,13 +8,13 @@ import type { ReportExtras } from "@/lib/report-extras";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 const pct = (x: number) => `%${Math.round(x * 100)}`;
+/** Test etiketi: gün; aynı gün başka test varsa saat de (eksende aynı etiket iki kez çıkmasın). */
+export const testLabel = (ats: string[], i: number) => (ats.some((a, j) => j !== i && day(a) === day(ats[i])) ? `${day(ats[i])} ${new Date(ats[i]).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : day(ats[i]));
 
 /** Tek seri: testten teste görünürlük. Renk --accent (paylaşılan raporda ajans rengi). */
 export function TrendChart({ trend }: { trend: ReportExtras["trend"] }) {
   if (trend.length < 2) return null;
-  // Aynı gün iki test varsa saat de yazılır (eksende aynı etiket iki kez çıkmasın).
-  const label = (iso: string, i: number) => (trend.some((u, j) => j !== i && day(u.at) === day(iso)) ? `${day(iso)} ${new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}` : day(iso));
-  const data = trend.map((t, i) => ({ at: label(t.at, i), v: Math.round(t.visibility * 100), sov: Math.round(t.shareOfVoice * 100) }));
+  const data = trend.map((t, i) => ({ at: testLabel(trend.map((u) => u.at), i), v: Math.round(t.visibility * 100), sov: Math.round(t.shareOfVoice * 100) }));
   const first = data[0].v, last = data[data.length - 1].v;
   return (
     <Card>
@@ -65,8 +65,9 @@ export function SourceMix({ mix }: { mix: ReportExtras["sourceMix"] }) {
 /** Görünürlük + pay (SoV), ortalama sıra, duygu kartları; değişim önceki teste göre (test özetlerinden, puan). */
 export function KpiCards({ visibility, margin, extras: x }: { visibility?: number; margin?: number; extras?: ReportExtras }) {
   const k = x?.kpi, pk = x?.prevKpi;
+  const n = [visibility != null, !!k, k?.avgPosition != null, k?.avgSentiment != null].filter(Boolean).length;
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-3 ${n === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
       {visibility != null && <KpiCard label="Görünürlük" value={pct(visibility)} hint={margin ? `±${margin} puan` : undefined} delta={k && pk ? Math.round((k.visibility - pk.visibility) * 100) : null} spark={x?.trend.map((t) => t.visibility * 100)} />}
       {k && <KpiCard label="Pay (SoV)" value={pct(k.shareOfVoice)} delta={pk ? Math.round((k.shareOfVoice - pk.shareOfVoice) * 100) : null} spark={x?.trend.map((t) => t.shareOfVoice * 100)} />}
       {k?.avgPosition != null && <KpiCard label="Ortalama sıra" value={k.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} deltaGoodWhen="down" delta={pk?.avgPosition != null ? Math.round((k.avgPosition - pk.avgPosition) * 10) / 10 : null} />}
