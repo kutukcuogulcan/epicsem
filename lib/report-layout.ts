@@ -12,6 +12,7 @@ export const REPORT_BLOCKS = {
   kayip: "Kaybettiğin sorular",
   kazanilan: "Kazandığın sorular",
   algi: "AI seni nasıl anlatıyor?",
+  alinti: "AI ne dedi? (gerçek cevaplardan)",
   kaynak: "Seni anmayan kaynaklar",
   kaynakturu: "Kaynak türleri",
   aio: "Google AI Overviews",
@@ -36,7 +37,7 @@ export type LayoutKind = "rapor" | "aylik";
 export type LayoutItem = { id: BlockId } | { id: "not"; key: string; title: string; text: string };
 export type ReportLayout = LayoutItem[];
 
-const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "pay", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "algi", "kazanilan"];
+const FULL: ReportBlockId[] = ["skor", "trend", "ozet", "aio", "site", "analist", "degisim", "isler", "markalar", "pay", "konular", "motorlar", "lider", "kayip", "kaynak", "kaynakturu", "algi", "alinti", "kazanilan"];
 
 export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
   tam: { label: "Tam rapor", layout: FULL.map((id) => ({ id })) },
@@ -52,6 +53,7 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
       { id: "motorlar" },
       { id: "kayip" },
       { id: "algi" },
+      { id: "alinti" },
       { id: "kaynak" },
       { id: "kaynakturu" },
       { id: "not", key: "ilk", title: "İlk yapacağımız işler", text: "" },

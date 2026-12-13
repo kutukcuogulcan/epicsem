@@ -18,4 +18,6 @@ assert.ok(!md3.includes("## Boş"), "boş not yazılmaz");
 assert.ok(md3.includes("**Pay (SoV):** %25 (önceki teste göre -5)"));
 assert.ok(md3.includes("**Ortalama sıra:** 2 (önceki teste göre -1)"));
 assert.ok(md3.includes("- Editoryal: %75 (3 atıf)"));
+const md4 = reportMarkdown({ brand: "Alfa", createdAt: "2026-12-01T00:00:00Z", report: { ...report, quotes: [{ question: "En iyi kart?", engine: "google", won: false, brand: "Beta", text: "Beta en iyisidir." }] }, layout: [{ id: "alinti" }] });
+assert.ok(md4.includes("**En iyi kart?** (Gemini, Beta önde, sen yoksun)") && md4.includes("> Beta en iyisidir."), "alıntı bloğu");
 console.log("check-geo-report-md: ok");

@@ -2,6 +2,7 @@ import type { GeoRunResult } from "../types";
 import { analyzeRun, cleanDomain, writeGapHref, type BrandRef } from "./geo-loss.ts";
 import { confidenceOf, type Confidence } from "./sample-size.ts";
 import { buildPerception, type PerceptionTerm } from "./brand-perception.ts";
+import { trLower } from "./text-match.ts";
 
 /**
  * "AI neden seni önermiyor?" raporu — son GEO testinin cevaplarından kodla üretilir (AI yok):
@@ -31,6 +32,8 @@ export interface GeoReport {
   /** AI motoruna göre (en zayıftan güçlüye): senin görünürlüğün ve ilk sıra oranın. Eski kayıtlarda yok. */
   byEngine?: { engine: string; answers: number; visibility: number; winRate: number }[];
   lost: LostQuestion[];
+  /** Gerçek cevaplardan alıntı: en fazla 1 kazanılan (sen ilk sırada) + 2 kaybedilen (rakip ilk sırada, sen yoksun). Eski kayıtlarda yok. */
+  quotes?: { question: string; engine: string; won: boolean; brand: string; text: string }[];
   wonQuestions: string[];
   gapSources: { domain: string; count: number; rivals: string[] }[];
   ownCitedIn: number;
@@ -99,6 +102,15 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
   const byEngine = [...byE.entries()]
     .map(([engine, xs]) => ({ engine, answers: xs.length, visibility: xs.filter((x) => x.a.ownRank).length / xs.length, winRate: xs.filter((x) => x.a.ownRank === 1).length / xs.length }))
     .sort((a, b) => a.visibility - b.visibility || a.winRate - b.winRate);
+
+  const quotes = [
+    ...analyzed.filter((x) => x.a.status === "won").map((x) => ({ x, b: own, won: true })),
+    ...analyzed.filter((x) => x.a.status === "lost" && x.a.rivals[0]?.rank === 1).map((x) => ({ x, b: rivals.find((v) => v.name === x.a.rivals[0].name) ?? { name: x.a.rivals[0].name }, won: false })),
+  ]
+    .map(({ x, b, won }) => ({ question: x.r.promptText, engine: x.r.engine, won, brand: b.name, text: sentenceWith(x.r.responseText, [b.name, ...(("aliases" in b && b.aliases) || [])]) }))
+    .filter((q): q is typeof q & { text: string } => !!q.text)
+    .filter((q, i, all) => all.findIndex((o) => o.question === q.question) === i);
+  const pickedQuotes = [...quotes.filter((q) => q.won).slice(0, 1), ...quotes.filter((q) => !q.won).slice(0, 2)];
 
   // Soru bazında
   const byQ = new Map<string, typeof analyzed>();
@@ -204,6 +216,7 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
     topics,
     byEngine,
     lost,
+    quotes: pickedQuotes,
     wonQuestions,
     gapSources,
     ownCitedIn,
@@ -212,4 +225,13 @@ export function buildGeoReport(runs: GeoRunResult[], own: BrandRef, rivals: Bran
     perception,
     actions: actions.slice(0, 6),
   };
+}
+
+/** Markanın ilk geçtiği cümle (markdown işaretleri atılmış, en fazla 260 karakter); bulunamazsa null.
+ * shortcut: düz metin araması (alt marka dahil); yazımı farklı geçen marka atlanır, alıntı seçimi için yeterli. */
+export function sentenceWith(text: string, names: string[]): string | null {
+  const plain = text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_#`>|]+/g, " ");
+  const low = names.map(trLower).filter(Boolean);
+  const s = plain.split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/\s+/g, " ").replace(/\s+([:;,.!?])/g, "$1").replace(/^[\s\-–•\d.)]+/, "").trim()).find((x) => low.some((n) => trLower(x).includes(n)));
+  return s ? (s.length > 260 ? `${s.slice(0, 257).trimEnd()}…` : s) : null;
 }

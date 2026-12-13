@@ -376,6 +376,28 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         )}
       </>
     ),
+    alinti: (
+      <>
+        {(r.quotes?.length ?? 0) > 0 && (
+          <Card>
+            <CardHeader title="AI ne dedi?" subtitle="Son testteki gerçek cevaplardan, markanın geçtiği ilk cümle. AI cevapları testten teste değişir; örnek olarak okuyun." />
+            <ul className="mt-3 space-y-3">
+              {r.quotes!.map((q) => (
+                <li key={q.question + q.engine} className="border-l-2 border-border pl-3">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-sub">
+                    <EngineDot engine={q.engine} size={14} />
+                    <span>{ENGINE_META[q.engine]?.name ?? q.engine}</span>
+                    <span className={q.won ? STATUS.won.cls : STATUS.lost.cls}>{q.won ? "İlk sıradasın" : `${q.brand} önde, sen yoksun`}</span>
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-ink">{q.question}</p>
+                  <blockquote className="mt-1 text-sm text-sub">“{q.text}”</blockquote>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </>
+    ),
     kazanilan: (
       <>
         {r.wonQuestions.length > 0 && (

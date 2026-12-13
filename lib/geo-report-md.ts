@@ -60,6 +60,7 @@ export function reportMarkdown(d: {
     kaynak: () => (r.gapSources.length ? [``, `## AI'ın baktığı ama seni anmayan kaynaklar`, ``, ...r.gapSources.map((g) => `- ${g.domain} (${g.count} cevap)`)] : []),
     pay: () => sovMarkdown(d.extras?.sov),
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((m) => `- ${SOURCE_LABEL[m.type] ?? m.type}: ${pct(m.share)} (${m.count} atıf)`)] : []),
+    alinti: () => (r.quotes?.length ? [``, `## AI ne dedi?`, ``, ...r.quotes.flatMap((q) => [`**${q.question}** (${ENGINE_META[q.engine]?.name ?? q.engine}, ${q.won ? "ilk sıradasın" : `${q.brand} önde, sen yoksun`})`, ``, `> ${q.text}`, ``])] : []),
     kazanilan: () => (r.wonQuestions.length ? [``, `## Kazandığın sorular`, ``, ...r.wonQuestions.map((q) => `- ${q}`)] : []),
   };
   const order = d.layout ?? DEFAULT_ORDER.map((id) => ({ id }));
