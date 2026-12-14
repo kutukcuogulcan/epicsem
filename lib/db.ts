@@ -712,6 +712,7 @@ export async function findUserById(id: number): Promise<UserRow | null> {
 export async function createSession(token: string, userId: number, expiresAt: string): Promise<void> {
   await ensureSchema();
   await exec(`INSERT INTO sessions (token, user_id, expires_at) VALUES ($1, $2, $3)`, [token, userId, expiresAt]);
+  await exec(`DELETE FROM sessions WHERE expires_at < now() - interval '1 day'`).catch(() => {}); // süresi dolanlar birikmesin
 }
 
 export async function getSession(token: string): Promise<{ userId: number; expiresAt: string } | null> {
