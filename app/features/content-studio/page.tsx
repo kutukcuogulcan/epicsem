@@ -89,7 +89,7 @@ export default function ContentStudioLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="Content Studio"
-        eyebrow="CONTENT STUDIO"
+        eyebrow="YAZILAR VE TAKVİM"
         title={<>Kaybettiğiniz her prompt, <span className="text-accent">yayına hazır bir içerik fikri</span> olabilir.</>}
         body={<>GEO testinin bulduğu &quot;bu sorularda anılmıyorsunuz&quot; sonuçları, Content Studio&apos;da gerçek verilere dayanan bir WordPress veya Shopify taslağına dönüşür — hiçbir istatistik uydurulmaz, dayanaksız bir bilgi varsa açıkça <code>[NEEDS: ...]</code> olarak işaretlenir.</>}
         primaryCta={{ href: "/geo", label: "GEO testinden başlayın" }}

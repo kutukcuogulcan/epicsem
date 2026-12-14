@@ -85,7 +85,7 @@ export default function ClientsLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="Clients"
-        eyebrow="CLIENTS"
+        eyebrow="MÜŞTERİLER"
         title={<>5-10 müşteri yönetiyorsanız, marka bilgisini <span className="text-accent">her seferinde yeniden yazmayın.</span></>}
         body="Epicsem'in Clients aracı, her müşterinizin marka adını, domainini ve rakiplerini bir kere kaydetmenizi sağlar — sonraki her site denetimi ve GEO testinde bu bilgi otomatik doldurulmuş olarak açılır."
         primaryCta={{ href: "/clients", label: "Ücretsiz müşteri ekle" }}

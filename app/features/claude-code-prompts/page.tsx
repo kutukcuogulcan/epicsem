@@ -80,7 +80,7 @@ export default function ClaudeCodePromptsLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="Claude Code Prompts"
-        eyebrow="CLAUDE CODE PROMPTS"
+        eyebrow="CLAUDE CODE KOMUTLARI"
         title={<>Ücretsiz, hesapsız: <span className="text-accent">kendi kodunuzda çalışan</span> SEO prompt kütüphanesi.</>}
         body="Teknik SEO düzeltmelerinden AI crawler erişimine, schema üretiminden içerik brief'lerine kadar — hazır Claude Code promptlarını kopyalayıp kendi sitenizin kodunda çalıştırın. Hesap açmanıza gerek yok."
         primaryCta={{ href: "/prompts", label: "Prompt kütüphanesine git" }}

@@ -20,7 +20,7 @@ const CHECK_ICON = (
 // never a fabricated dashboard mockup.
 const SHOWCASES_TR = [
   {
-    eyebrow: "SEO + AXO AUDIT",
+    eyebrow: "SİTE DENETİMİ",
     title: "Google'da neyin eksik olduğunu, AI botlarının erişip erişemediğini gör",
     points: [
       "Title/meta, başlıklar, structured data, robots.txt & sitemap kontrolü",
@@ -32,7 +32,7 @@ const SHOWCASES_TR = [
     imageSide: "left" as const,
   },
   {
-    eyebrow: "GEO/AEO VISIBILITY",
+    eyebrow: "AI GÖRÜNÜRLÜĞÜ",
     title: "Markan AI'ya soru sorulduğunda gerçekten anılıyor mu?",
     points: [
       "ChatGPT, Claude ve Gemini'ye aynı sorular her hafta kelimesi kelimesine gönderilir",

@@ -89,7 +89,7 @@ export default function SeoAxoAuditLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="SEO + AXO Denetimi"
-        eyebrow="SEO + AXO AUDIT"
+        eyebrow="SİTE DENETİMİ"
         title={<>Siteniz Google&apos;da iyi olabilir — ama <span className="text-accent">AI&apos;da hiç görünmüyor</span> olabilir.</>}
         body="Klasik SEO araçları title, meta ve başlık yapısını kontrol eder ama ChatGPT'nin, Claude'un veya Perplexity'nin crawler'ının sitenize erişip erişemediğini ölçmez. Epicsem'in SEO + AXO Audit'i ikisini birden tek taramada gösterir: teknik SEO sağlamlığı ve AI crawler erişimi."
         primaryCta={{ href: "/audit", label: "Ücretsiz denetim yap" }}

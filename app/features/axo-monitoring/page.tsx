@@ -85,7 +85,7 @@ export default function AxoMonitoringLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="AXO Monitoring"
-        eyebrow="AXO MONITORING"
+        eyebrow="SAYFA İZLEME"
         title={<>Bir robots.txt değişikliği AI görünürlüğünüzü <span className="text-accent">sessizce sıfırlayabilir.</span></>}
         body="robots.txt ve CDN bot-engelleme kuralları sessizce değişebilir — bir WAF güncellemesi, bir CDN varsayılanı. Epicsem'in AXO Monitoring'i kritik sayfalarınızı zamanla izler ve daha önce izinli olan bir AI crawler engellenirse, haftalar sonra bir görünürlük düşüşünden değil anında Slack'ten haberdar olursunuz."
         primaryCta={{ href: "/monitor", label: "Ücretsiz izlemeye başla" }}

@@ -95,7 +95,7 @@ export default function GeoVisibilityLandingPage() {
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel="GEO/AEO Görünürlük"
-        eyebrow="GEO/AEO VISIBILITY"
+        eyebrow="AI GÖRÜNÜRLÜĞÜ"
         title={<>Markanız yapay zekâya soru sorulduğunda <span className="text-accent">gerçekten görünüyor mu?</span></>}
         body="Kullanıcılar artık sadece Google'a değil, ChatGPT'ye, Claude'a ve Gemini'ye de soruyor. Epicsem'in GEO/AEO Visibility testi, markanızın bu motorlarda gerçekten anılıp anılmadığını, rakiplerinize karşı nerede durduğunuzu ve hangi kaynakların referans gösterildiğini gerçek promptlarla ölçer — geleneksel SEO araçlarının hiçbiri bunu göstermez."
         primaryCta={{ href: "/geo", label: "Ücretsiz test et" }}
