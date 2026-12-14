@@ -31,7 +31,7 @@ export default async function EngineTrackerPage({ params }: { params: Promise<{ 
     <div className="space-y-24 sm:space-y-28 pb-8">
       <FeatureHero
         breadcrumbLabel={`${e.name} takibi`}
-        eyebrow={`${e.name.toLocaleUpperCase("tr")} GÖRÜNÜRLÜK TAKİBİ`}
+        eyebrow={`${e.name.toUpperCase()} GÖRÜNÜRLÜK TAKİBİ`}
         title={<>Markanız <span style={{ color: e.color }}>{e.name}</span>&apos;te anılıyor mu, rakipleriniz mi öneriliyor?</>}
         body={`${e.angle} Epicsem, sektörünüzle ilgili gerçek soruları ${e.name}'e sorar; markanızın cevaplarda geçip geçmediğini, kaçıncı sırada önerildiğini, hangi rakiplerin öne çıktığını ve ${e.name}'in hangi kaynaklara dayandığını gösterir.`}
         primaryCta={{ href: "/geo", label: `${e.name} testini başlat` }}
