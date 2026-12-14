@@ -1,11 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clearSessionCookie, getCurrentUser, isSharedAccount } from "@/lib/auth";
-import { deleteUserData, getUserPlan } from "@/lib/db";
+import { deleteUserData, getAgencyName, getUserPlan, setAgencyName } from "@/lib/db";
 
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
-  return NextResponse.json({ user });
+  // Ortak hesapta ajans adı tutulmaz (ziyaretçiler arasında sızmasın); tarayıcıdaki değer kullanılır.
+  return NextResponse.json({ user, agencyName: isSharedAccount(user.email) ? null : await getAgencyName(user.id) });
+}
+
+/** PATCH { agencyName } — hesaba kayıtlı ajans adı. */
+export async function PATCH(req: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
+  if (isSharedAccount(user.email)) return NextResponse.json({ ok: true, stored: false });
+  const b = await req.json().catch(() => ({}));
+  if (typeof b.agencyName !== "string" || b.agencyName.length > 80) return NextResponse.json({ error: "Ajans adı en fazla 80 karakter" }, { status: 400 });
+  await setAgencyName(user.id, b.agencyName);
+  return NextResponse.json({ ok: true, stored: true });
 }
 
 /** DELETE { confirm: e-posta }: hesabı ve bütün verisini kalıcı siler. Sahip hesabı silinemez. */

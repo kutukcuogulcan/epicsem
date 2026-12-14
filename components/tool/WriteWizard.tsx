@@ -58,6 +58,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
   const [custom, setCustom] = useState("");
   const [format, setFormat] = useState<"article" | "listicle">("article");
   const [outline, setOutline] = useState<Section[]>([]);
+  const [demo, setDemo] = useState(false); // sunucu demo moddaysa öneriler şablondur; etiketlenir
   const [questions, setQuestions] = useState<string[]>([]);
   const [length, setLength] = useState<"short" | "medium" | "long">("medium");
   const [tone, setTone] = useState("professional");
@@ -100,6 +101,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
     }
     const d = await r.json();
     if (!r.ok) throw new Error(d.error ?? "İşlem başarısız");
+    if (url === "/api/editor/plan") setDemo(!!d.demo);
     return d;
   }
 
@@ -193,6 +195,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
       </div>
 
       <div className="p-5">
+        {demo && step > 0 && <p className="mb-4 rounded-lg bg-warn/10 px-3 py-2 text-xs text-ink/80"><span className="badge badge-warning mr-2">Demo</span>Bu öneriler AI'dan değil, hazır şablondan geliyor; AI motoru bağlanınca gerçek öneriler çıkar.</p>}
         {/* 1 — Anahtar kelime */}
         {step === 0 && (
           <div className="space-y-4">

@@ -3,20 +3,36 @@
 import { useEffect, useState } from "react";
 
 /**
- * Remembers the user's own agency name in their browser (localStorage) so the
- * white-label PDF report (see lib/pdf-report.ts, which already accepts an
- * `agencyName` and only ever fell back to "Epicsem" because no page sent one)
- * can be branded with it — without adding a server-side per-account setting.
- *
- * Deliberately NOT stored on the user record: the live site currently runs in
- * open-access demo mode (DEMO_OPEN_ACCESS=true), where every visitor without a
- * real login shares one database user row. A server-side "agency name" field
- * would leak between unrelated visitors testing the demo at the same time.
- * Per-browser storage means each agency's own device remembers its own name.
+ * Ajans adı (beyaz etiketli rapor, teklif PDF'i, satış linkleri). Hesaba kaydedilir (/api/auth/me),
+ * böylece her cihazda aynıdır; tarayıcıda da tutulur ki sayfa açılır açılmaz görünsün. Ortak
+ * misafir hesabında sunucu saklamaz, yalnız tarayıcıdaki değer kalır.
  */
 const STORAGE_KEY = "epicsem-agency-name";
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-export const useAgencyName = () => useStoredString(STORAGE_KEY);
+export function useAgencyName(): [string, (value: string) => void] {
+  const [name, setLocal] = useStoredString(STORAGE_KEY);
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.agencyName) return setLocal(d.agencyName);
+        // Eskiden yalnız tarayıcıda tutuluyordu: hesapta yoksa bir kez hesaba taşı.
+        const local = d?.user ? window.localStorage.getItem(STORAGE_KEY) : null;
+        if (local) fetch("/api/auth/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agencyName: local }) }).catch(() => {});
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız ilk açılışta
+  }, []);
+  function set(value: string) {
+    setLocal(value);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      fetch("/api/auth/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ agencyName: value }) }).catch(() => {});
+    }, 600); // her tuşta değil, yazma bitince kaydet
+  }
+  return [name, set];
+}
 
 /** Aynı tarayıcı-başına saklama, başka marka alanları için (logo, renk). */
 export function useStoredString(key: string, initial = ""): [string, (value: string) => void] {

@@ -51,7 +51,7 @@ export function simulateResponse(
   };
   const model = MODEL_LABEL[engine];
 
-  const text = `${openings[Math.floor(rng() * openings.length)]}\n\n${lines.join("\n\n")}\n\n[DEMO DATA — connect a real API key in .env to replace this with a live model response]`;
+  const text = `${openings[Math.floor(rng() * openings.length)]}\n\n${lines.join("\n\n")}\n\n[DEMO — bu cevap simüle edildi; gerçek AI motoru bağlanınca canlı cevap görünür]`;
 
   return { text, model };
 }

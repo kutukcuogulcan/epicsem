@@ -101,7 +101,7 @@ function demoArticle(brief: ContentBrief, brand: BrandRef): GeneratedArticle {
     .slice(0, 4)
     .map(
       (h) =>
-        `## ${h}\n\n[DEMO DATA — connect OPENAI_API_KEY or ANTHROPIC_API_KEY in .env to generate a real, grounded draft here instead of this placeholder.] ${brand.name} would answer this directly in the opening sentence, then expand with specifics. [NEEDS: real supporting detail from ${brand.domain}]`
+        `## ${h}\n\n[DEMO — bu bölüm şablon metin; gerçek AI motoru bağlanınca kaynaklı taslak üretilir.] ${brand.name} would answer this directly in the opening sentence, then expand with specifics. [NEEDS: real supporting detail from ${brand.domain}]`
     )
     .join("\n\n");
   const gapsNote = brief.contentGaps.length > 0 ? `\n\n## Gaps this closes\n\n${brief.contentGaps.map((g) => `- ${g}`).join("\n")}` : "";
@@ -388,7 +388,7 @@ export async function generateArticleFromUrlInput(
     return {
       title: `[DEMO] ${kind === "news" ? "Haber temelli yazı" : kind === "comparison" ? "Karşılaştırma" : "Alternatifler"}: ${sourcePage.title ?? sourcePage.url}`,
       metaDescription: `[DEMO DATA] Gerçek bir API anahtarı tanımlanmadığı için bu taslak simüle edildi.`,
-      bodyMarkdown: `[DEMO DATA — connect OPENAI_API_KEY or ANTHROPIC_API_KEY in .env to generate a real, grounded draft here instead of this placeholder.]\n\nKaynak: ${sourcePage.url}\n\n[NEEDS: gerçek model çağrısı olmadan bu bölüm doldurulamaz]`,
+      bodyMarkdown: `[DEMO — bu bölüm şablon metin; gerçek AI motoru bağlanınca kaynaklı taslak üretilir.]\n\nKaynak: ${sourcePage.url}\n\n[NEEDS: gerçek model çağrısı olmadan bu bölüm doldurulamaz]`,
       openPlaceholders: ["[NEEDS: gerçek model çağrısı olmadan bu bölüm doldurulamaz]"],
       demoMode: true,
       model: "demo (no API key configured)",

@@ -401,6 +401,7 @@ async function initSchema(): Promise<void> {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status TEXT`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_name TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`);
   await p.query(`CREATE INDEX IF NOT EXISTS users_stripe_customer_idx ON users (stripe_customer_id)`);
 
@@ -1882,6 +1883,17 @@ export async function getDashboardSummary(userId: number): Promise<DashboardSumm
 export function currentUsagePeriod(): string {
   const now = new Date();
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Hesaba kayıtlı ajans adı (beyaz etiketli rapor ve satış linkleri). */
+export async function getAgencyName(userId: number): Promise<string | null> {
+  await ensureSchema();
+  return (await one<{ agency_name: string | null }>(`SELECT agency_name FROM users WHERE id = $1`, [userId]))?.agency_name ?? null;
+}
+
+export async function setAgencyName(userId: number, name: string): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET agency_name = $2 WHERE id = $1`, [userId, name.trim().slice(0, 80) || null]);
 }
 
 export async function getUserPlan(userId: number): Promise<string> {
