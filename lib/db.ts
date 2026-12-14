@@ -411,6 +411,7 @@ async function initSchema(): Promise<void> {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_name TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_opens_seen_at TIMESTAMPTZ`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ref TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`);
   await p.query(`CREATE INDEX IF NOT EXISTS users_stripe_customer_idx ON users (stripe_customer_id)`);
 
@@ -3708,16 +3709,21 @@ export async function listEngineErrors(): Promise<{ engine: string; message: str
 }
 
 /** Sahip paneli: kayıtlı kullanıcılar (misafir ve sahip hesabı hariç), proje sayısı ve bu ayki AI sorgusu. */
-export async function listUsersForAdmin(): Promise<{ id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number }[]> {
+export async function setSignupRef(userId: number, ref: string): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET signup_ref = $2 WHERE id = $1 AND signup_ref IS NULL`, [userId, ref]);
+}
+
+export async function listUsersForAdmin(): Promise<{ id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number; ref: string | null }[]> {
   await ensureSchema();
   const rows = await many<any>(
-    `SELECT u.id, u.email, u.name, COALESCE(u.plan, 'free') AS plan, u.created_at,
+    `SELECT u.id, u.email, u.name, COALESCE(u.plan, 'free') AS plan, u.created_at, u.signup_ref,
        (SELECT count(*) FROM clients c WHERE c.user_id = u.id) AS projects,
        COALESCE((SELECT count FROM usage_counters x WHERE x.user_id = u.id AND x.period = $1 AND x.metric = 'engineQueries'), 0) AS queries
      FROM users u WHERE u.email NOT LIKE '%@guest.epicsem.local' AND u.email <> 'demo@epicsem.local' ORDER BY u.created_at DESC LIMIT 500`,
     [currentUsagePeriod()]
   );
-  return rows.map((r) => ({ id: r.id, email: r.email, name: r.name, plan: r.plan, createdAt: toIso(r.created_at), projects: Number(r.projects), queries: Number(r.queries) }));
+  return rows.map((r) => ({ id: r.id, email: r.email, name: r.name, plan: r.plan, createdAt: toIso(r.created_at), projects: Number(r.projects), queries: Number(r.queries), ref: r.signup_ref ?? null }));
 }
 
 /** Şifre değişir ve kullanıcının bütün oturumları kapanır. */

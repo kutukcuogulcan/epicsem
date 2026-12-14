@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GUEST_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
+import { GUEST_COOKIE, REF_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
 
 /**
  * Cheap, Edge-safe gate: redirect to /login if the session cookie is simply absent.
@@ -76,6 +76,9 @@ export function middleware(req: NextRequest) {
   const passthrough = () => {
     const res = NextResponse.next({ request: { headers: requestHeaders } });
     if (newGuest) res.cookies.set(GUEST_COOKIE, newGuest, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
+    // İlk dokunuş kazanır: sonraki ?ref= bağlantıları kaynağı değiştirmez.
+    const ref = req.nextUrl.searchParams.get("ref");
+    if (ref && /^[a-z0-9-]{1,40}$/.test(ref) && !req.cookies.has(REF_COOKIE)) res.cookies.set(REF_COOKIE, ref, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30 });
     return res;
   };
 

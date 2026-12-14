@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { BTN2, Card, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { planLabel } from "@/lib/plans";
 
-interface U { id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number }
+interface U { id: number; email: string; name: string | null; plan: string; createdAt: string; projects: number; queries: number; ref: string | null }
 
 const PLANS = ["free", "starter", "pro", "agency"] as const;
 
@@ -51,6 +51,14 @@ export default function AdminPage() {
     <div className="space-y-6">
       <PageHeader title="Müşteriler (sahip)" description={`${users.length} kayıtlı hesap. Ödeme alınca paketi buradan ata; şifresini unutana tek kullanımlık sıfırlama bağlantısı gönder.`} />
       <Card>
+        {users.some((u) => u.ref) && (
+          <p className="mb-3 text-xs text-sub">
+            Kayıt kaynakları:{" "}
+            {Object.entries(users.reduce<Record<string, number>>((m, u) => (u.ref ? { ...m, [u.ref]: (m[u.ref] ?? 0) + 1 } : m), {}))
+              .map(([r, n]) => `${r} ${n}`)
+              .join(" · ")}
+          </p>
+        )}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="E-posta ara" aria-label="E-posta ara" className="h-9 w-full max-w-xs rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]" />
         {!list.length ? (
           <EmptyBlock title="Kayıtlı hesap yok" />
@@ -75,7 +83,10 @@ export default function AdminPage() {
                       {u.name && <div className="text-xs text-sub">{u.name}</div>}
                       {msg?.id === u.id && <div className="mt-1 break-all text-xs text-accent">{msg.text}</div>}
                     </td>
-                    <td className="pr-3 text-xs text-sub">{new Date(u.createdAt).toLocaleDateString("tr-TR")}</td>
+                    <td className="pr-3 text-xs text-sub">
+                      {new Date(u.createdAt).toLocaleDateString("tr-TR")}
+                      {u.ref && <div title="Kayıttan önce geldiği bağlantı">kaynak: {u.ref}</div>}
+                    </td>
                     <td className="pr-3 tabular-nums">{u.projects}</td>
                     <td className="pr-3 tabular-nums">{u.queries}</td>
                     <td className="pr-3">

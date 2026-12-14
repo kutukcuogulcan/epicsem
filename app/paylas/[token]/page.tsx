@@ -46,7 +46,7 @@ export default async function SharedReport({ params }: Props) {
           {!link.agency && (
             <span className="share-tools">
               {" · "}
-              <a href="/ai-gorunurluk-testi" className="font-medium text-accent hover:underline">Kendi markanızı ücretsiz ölçün</a>
+              <a href="/ai-gorunurluk-testi?ref=paylasilan-rapor" className="font-medium text-accent hover:underline">Kendi markanızı ücretsiz ölçün</a>
             </span>
           )}
         </p>

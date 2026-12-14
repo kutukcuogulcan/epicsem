@@ -12,8 +12,9 @@ import {
   takeResetToken,
   setUserPassword,
   claimGuestUser,
+  setSignupRef,
 } from "@/lib/db";
-import { GUEST_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
+import { GUEST_COOKIE, REF_COOKIE, SESSION_COOKIE } from "@/lib/auth-cookie-name";
 
 /**
  * Minimal self-hosted auth — email + password, scrypt hashing (node:crypto, no extra
@@ -97,11 +98,13 @@ export async function signup(email: string, password: string, name?: string): Pr
   if (existing) throw new Error("Bu e-posta zaten kayıtlı");
   const passwordHash = hashPassword(password);
   // Bu tarayıcıda misafir olarak kurulan proje ve testler kayıtla birlikte hesaba geçer.
-  const guest = (await cookies()).get(GUEST_COOKIE)?.value;
+  const store = await cookies();
+  const guest = store.get(GUEST_COOKIE)?.value;
   const guestUser = guest && /^[a-f0-9]{32}$/.test(guest) ? await findUserByEmail(guestEmail(guest)) : null;
   const claimed = guestUser ? await claimGuestUser(guestUser.id, normalized, passwordHash, name?.trim() || null) : null;
-  if (claimed) return { id: claimed.id, email: claimed.email, name: claimed.name };
-  const user = await dbCreateUser(normalized, passwordHash, name?.trim() || null);
+  const user = claimed ?? (await dbCreateUser(normalized, passwordHash, name?.trim() || null));
+  const ref = store.get(REF_COOKIE)?.value;
+  if (ref && /^[a-z0-9-]{1,40}$/.test(ref)) await setSignupRef(user.id, ref).catch(() => {}); // kaynak yazılamazsa kayıt bozulmasın
   return { id: user.id, email: user.email, name: user.name };
 }
 
