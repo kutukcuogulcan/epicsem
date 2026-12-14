@@ -87,7 +87,7 @@ export default function ReputationPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="AI'ın genel tonu" value={<span className={tone(r.sentiment).cls}>{tone(r.sentiment).label}</span>} hint={r.sentiment == null ? "cevaplarda marka geçmedi" : `${r.sentiment}/100 · 50 nötr`} />
+            <StatCard label="AI'ın genel tonu" value={<span className={tone(r.sentiment).cls}>{tone(r.sentiment).label}</span>} hint={r.sentiment == null ? "cevaplarda marka geçmedi" : `${r.sentiment}/100 · 50 nötr · kelime tabanlı yaklaşık ölçü`} />
             <StatCard label="Yorum / şikâyet kaynağı" value={reviewSources.length} hint="AI'ın kaynak gösterdiği site" />
             <StatCard label="Olumsuz ifade" value={r.negatives.length} hint={`${r.answers} cevapta`} />
           </div>

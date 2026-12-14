@@ -14,9 +14,11 @@ const runs = [
   run("openai", "Örnek Market güvenilir mi?", "Örnek Market güvenilir ve popüler bir mağazadır.", ["sikayetvar.com", "ornekmarket.com"]),
   run("anthropic", "Örnek Market güvenilir mi?", "Örnek Market hakkında kargo gecikmesi şikayetleri var ve fiyatları pahalı bulunuyor.", ["sikayetvar.com", "eksisozluk.com"]),
   run("openai", "Örnek Market hakkında şikayetler neler?", "Bu konuda bilgim yok."),
+  run("anthropic", "Örnek Market hakkında şikayetler neler?", "Örnek Market Şikayetvar'da cevap vermiyor. Örnek Market Şikayetvar profilinde yavaş."),
 ];
 const r = reputationReport(runs, brand);
-assert.equal(r.answers, 3);
+assert.equal(r.answers, 4);
+assert.ok(r.negatives.every((n) => !/şikayetvar/i.test(n.term)), "site adı olumsuz ifade değil");
 assert.equal(r.byEngine.length, 2);
 assert.ok(r.byEngine.find((e) => e.engine === "openai").sentiment > 50, "olumlu cevap 50 üstü");
 assert.ok(r.byEngine.find((e) => e.engine === "anthropic").sentiment < 50, "şikâyetli cevap 50 altı");

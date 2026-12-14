@@ -28,7 +28,7 @@ export const REVIEW_KIND_LABEL: Record<ReviewKind, string> = {
 
 const KIND_HOSTS: [ReviewKind, string[]][] = [
   ["complaint", ["sikayetvar.com", "trustpilot.com", "sikayetim.com", "sikayethane.com"]],
-  ["community", ["eksisozluk.com", "donanimhaber.com", "reddit.com", "instagram.com", "youtube.com", "x.com", "twitter.com", "facebook.com", "quora.com", "tiktok.com", "technopat.net", "kadinlarkulubu.com"]],
+  ["community", ["eksisozluk.com", "donanimhaber.com", "reddit.com", "instagram.com", "youtube.com", "x.com", "twitter.com", "facebook.com", "quora.com", "tiktok.com", "technopat.net", "kadinlarkulubu.com", "kizlarsoruyor.com"]],
   ["marketplace", ["trendyol.com", "hepsiburada.com", "n11.com", "amazon.com.tr", "ciceksepeti.com", "pazarama.com", "akakce.com", "cimri.com"]],
   ["review", ["google.com", "maps.google.com", "tripadvisor.com", "tripadvisor.com.tr", "yelp.com", "g2.com", "capterra.com", "doktortakvimi.com", "armut.com"]],
 ];
@@ -77,7 +77,8 @@ export function reputationReport(runs: GeoRunResult[], brand: Brand): Reputation
         .filter(({ r }) => r.promptText === text)
         .map(({ r, i }) => ({ engine: r.engine, sentiment: sentiments[i], excerpt: brandMentioned(r.responseText, brand) ? sentenceWith(r.responseText, names) : null })),
     })),
-    negatives: (buildPerception(runs, [brand])[0]?.terms ?? []).filter((t) => t.negative).slice(0, 8).map((t) => ({ term: t.term, example: t.example })),
+    // Site adı ("şikayetvar") olumsuz ifade değildir; kaynak listesinde zaten görünür.
+    negatives: (buildPerception(runs, [brand])[0]?.terms ?? []).filter((t) => t.negative && !/[şs]ik[aâ]yet\s*var|sikayetvar/i.test(t.term)).slice(0, 8).map((t) => ({ term: t.term, example: t.example })),
     sources: [...counts]
       .map(([domain, count]) => ({ domain, kind: reviewKind(domain, brand.domain), count }))
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.count - a.count)
