@@ -8,7 +8,7 @@ import { parseFirms, type FirmReport } from "@/lib/prospect-scan";
 import { ENGINE_META } from "@/lib/engine-meta";
 import { SECTORS, fillSectorQuestions } from "@/lib/sector-sources";
 
-interface Opens { sent: number; opened: { token: string; domain: string; name: string | null; views: number; lastViewedAt: string }[] }
+interface Opens { sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; lastViewedAt: string; fresh: boolean }[] }
 const fmtTime = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 interface ScanRow { id: number; title: string; createdAt: string; firms: { name: string; domain: string }[]; questions: string[] }
 interface Link { token: string; createdAt: string; views: number; lastViewedAt: string | null }
@@ -44,7 +44,7 @@ export default function ProspectScanPage() {
     if (!title.trim()) setTitle(`${where.trim() ? where.trim().replace(/['’](da|de|ta|te)$/i, "") + " " : ""}${SECTORS.find((x) => x.id === id)?.label.split(" / ")[0] ?? ""}`.trim());
   };
 
-  const loadList = useCallback(() => fetch("/api/prospect-scan").then((r) => r.json()).then((d) => { setScans(d.scans ?? []); setOpens(d.opens ?? null); }).catch(() => setScans([])), []);
+  const loadList = useCallback(() => fetch("/api/prospect-scan").then((r) => r.json()).then((d) => { setScans(d.scans ?? []); setOpens(d.opens ?? null); window.dispatchEvent(new Event("epicsem:usage-changed")); }).catch(() => setScans([])), []);
   const open = useCallback(async (id: number) => {
     setErr(null);
     const d = await fetch(`/api/prospect-scan?id=${id}`).then((r) => r.json());
@@ -259,9 +259,10 @@ export default function ProspectScanPage() {
       )}
 
       {opens && opens.sent > 0 && (
+        <section id="raporu-acanlar" className="scroll-mt-20">
         <Card>
           <CardHeader title="Raporu açanlar" />
-          <p className="-mt-2 mb-2 text-xs text-sub">{opens.sent} link gönderildi, {opens.opened.length} tanesi açıldı. Son açan üstte: aramak için en sıcak firmalar bunlar.</p>
+          <p className="-mt-2 mb-2 text-xs text-sub">{opens.sent} satış/itibar linki gönderildi, {opens.opened.length} tanesi açıldı. Son açan üstte: aramak için en sıcak firmalar bunlar.</p>
           {opens.opened.length === 0 ? (
             <div className="text-sm text-sub">Henüz açılan rapor yok.</div>
           ) : (
@@ -269,7 +270,8 @@ export default function ProspectScanPage() {
               {opens.opened.map((o) => (
                 <li key={o.token} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
                   <a href={`/paylas/${o.token}`} target="_blank" rel="noreferrer" className="text-ink hover:underline">
-                    {o.name ?? o.domain} <span className="text-xs text-sub">· {o.domain}</span>
+                    {o.fresh && <span className="badge badge-pass mr-1.5">Yeni</span>}
+                    {o.name ?? o.domain} <span className="text-xs text-sub">· {o.domain}{o.kind === "itibar" ? " · itibar raporu" : ""}</span>
                   </a>
                   <span className="text-xs text-sub">{o.views} kez açıldı · son {fmtTime(o.lastViewedAt)}</span>
                 </li>
@@ -277,6 +279,7 @@ export default function ProspectScanPage() {
             </ul>
           )}
         </Card>
+        </section>
       )}
 
       <Card>

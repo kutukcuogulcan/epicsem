@@ -11,6 +11,7 @@ interface Usage {
   trialEndsAt?: string | null;
   engineQueries: { used: number; limit: number };
   engineErrors?: { engine: string; message: string; at: string }[];
+  freshOpens?: number;
 }
 
 const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", dataforseo: "Google AI Özeti" };
@@ -59,6 +60,11 @@ export default function AppTopBar() {
         </Link>
       )}
       {u.plan === "owner" && <Link href="/admin" className="hidden text-xs font-medium text-ink/60 hover:text-ink md:inline">Müşteri hesapları</Link>}
+      {!!u.freshOpens && (
+        <Link href="/satis-taramasi#raporu-acanlar" className="rounded-md bg-seo/10 px-2 py-1 text-xs font-medium text-seo-ink">
+          {u.freshOpens} rapor açıldı
+        </Link>
+      )}
       {u.engineErrors?.map((e) => (
         <span key={e.engine} role="alert" title={`${e.message} (${new Date(e.at).toLocaleString("tr-TR")})`} className="rounded-md bg-danger/10 px-2 py-1 text-xs font-medium text-danger-ink">
           {ENGINE_NAME[e.engine] ?? e.engine} ölçülmüyor: {/kredi|bakiye|verify/i.test(e.message) ? "kredi/bakiye yok" : /anahtar/i.test(e.message) ? "anahtar geçersiz" : "hata"}

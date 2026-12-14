@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { EngineId } from "@/types";
 import { requireUser } from "@/lib/auth";
-import { deleteProspectScan, getProspectScan, listProspectScans, listShareLinks, saveProspectScan, shareOpens } from "@/lib/db";
+import { deleteProspectScan, getProspectScan, listProspectScans, listShareLinks, markShareOpensSeen, saveProspectScan, shareOpens } from "@/lib/db";
 import { ALL_ENGINES, runPromptAcrossEngines } from "@/lib/geo-engine";
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
 import { COUNTRIES, countryOf } from "@/lib/country";
@@ -19,7 +19,11 @@ export async function GET(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const id = Number(req.nextUrl.searchParams.get("id"));
-  if (!id) return NextResponse.json({ scans: await listProspectScans(user.id), opens: await shareOpens(user.id, "satis") });
+  if (!id) {
+    const opens = await shareOpens(user.id);
+    if (opens.opened.some((o) => o.fresh)) await markShareOpensSeen(user.id); // listeyi gördü: üst bardaki bildirim söner
+    return NextResponse.json({ scans: await listProspectScans(user.id), opens });
+  }
   const scan = await getProspectScan(user.id, id);
   if (!scan) return NextResponse.json({ error: "Tarama bulunamadı" }, { status: 404 });
   const reports = await Promise.all(

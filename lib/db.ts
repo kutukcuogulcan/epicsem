@@ -409,6 +409,7 @@ async function initSchema(): Promise<void> {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_name TEXT`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_opens_seen_at TIMESTAMPTZ`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`);
   await p.query(`CREATE INDEX IF NOT EXISTS users_stripe_customer_idx ON users (stripe_customer_id)`);
 
@@ -3520,15 +3521,36 @@ export async function listShareLinks(userId: number, domain: string, kind: strin
   return (await many<any>(`SELECT ${SHARE_COLS} FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map((r) => ({ ...rowToShare(r), logo: null }));
 }
 
-/** Satış/itibar linklerinin açılma özeti: gönderilen link sayısı ve açılanlar (son açılan üstte, en fazla 50). İptal edilenler sayılmaz. */
-export async function shareOpens(userId: number, kind: string): Promise<{ sent: number; opened: { token: string; domain: string; name: string | null; views: number; lastViewedAt: string; createdAt: string }[] }> {
+const OPEN_KINDS = ["satis", "itibar"];
+
+/** Satış/itibar linklerinin açılma özeti: gönderilen link sayısı ve açılanlar (son açılan üstte, en fazla 50; `fresh` = en son bakıştan sonra açıldı). İptal edilenler sayılmaz. */
+export async function shareOpens(userId: number): Promise<{ sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; lastViewedAt: string; fresh: boolean }[] }> {
   await ensureSchema();
-  const sent = await one<any>(`SELECT count(*)::int AS n FROM share_links WHERE user_id = $1 AND kind = $2 AND revoked_at IS NULL`, [userId, kind]);
+  const sent = await one<any>(`SELECT count(*)::int AS n FROM share_links WHERE user_id = $1 AND kind = ANY($2) AND revoked_at IS NULL`, [userId, OPEN_KINDS]);
   const rows = await many<any>(
-    `SELECT token, domain, snapshot->'report'->'firm'->>'name' AS name, views, last_viewed_at, created_at FROM share_links WHERE user_id = $1 AND kind = $2 AND revoked_at IS NULL AND views > 0 ORDER BY last_viewed_at DESC NULLS LAST LIMIT 50`,
-    [userId, kind],
+    `SELECT s.token, s.kind, s.domain, COALESCE(s.snapshot->'report'->'firm'->>'name', s.snapshot->'brand'->>'name') AS name, s.views, s.last_viewed_at,
+            s.last_viewed_at > COALESCE(u.share_opens_seen_at, '-infinity') AS fresh
+       FROM share_links s JOIN users u ON u.id = s.user_id
+      WHERE s.user_id = $1 AND s.kind = ANY($2) AND s.revoked_at IS NULL AND s.views > 0 ORDER BY s.last_viewed_at DESC NULLS LAST LIMIT 50`,
+    [userId, OPEN_KINDS],
   );
-  return { sent: sent?.n ?? 0, opened: rows.map((r) => ({ token: r.token, domain: r.domain, name: r.name ?? null, views: r.views, lastViewedAt: toIso(r.last_viewed_at ?? r.created_at), createdAt: toIso(r.created_at) })) };
+  return { sent: sent?.n ?? 0, opened: rows.map((r) => ({ token: r.token, kind: r.kind, domain: r.domain, name: r.name ?? null, views: r.views, lastViewedAt: toIso(r.last_viewed_at), fresh: !!r.fresh })) };
+}
+
+/** Kullanıcının en son bakışından sonra açılan satış/itibar linki sayısı (üst bardaki bildirim). */
+export async function countFreshShareOpens(userId: number): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(
+    `SELECT count(*)::int AS n FROM share_links s JOIN users u ON u.id = s.user_id
+      WHERE s.user_id = $1 AND s.kind = ANY($2) AND s.revoked_at IS NULL AND s.last_viewed_at > COALESCE(u.share_opens_seen_at, '-infinity')`,
+    [userId, OPEN_KINDS],
+  );
+  return r?.n ?? 0;
+}
+
+export async function markShareOpensSeen(userId: number): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET share_opens_seen_at = now() WHERE id = $1`, [userId]);
 }
 
 /** Sabit sürümü yazar (null = canlıya döner). Sahibi dışında kimse yazamaz. */
