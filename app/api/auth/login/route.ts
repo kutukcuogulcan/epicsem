@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { login, createSessionCookie } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
-import { getClientIp, rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
+import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
+import { rateLimitShared } from "@/lib/rate-limit-db";
 
 const bodySchema = z.object({
   email: z.string().min(3),
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   // Brute-force protection: cap login attempts per IP, not per email, so an
   // attacker can't spray many emails to dodge a per-account limit.
   const ip = getClientIp(req);
-  const limitResult = rateLimit(`login:${ip}`, 20, 15 * 60 * 1000);
+  const limitResult = await rateLimitShared(`login:${ip}`, 20, 15 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
       { error: "Çok fazla giriş denemesi. Birkaç dakika bekleyip tekrar dene." },

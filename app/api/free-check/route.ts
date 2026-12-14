@@ -3,7 +3,8 @@ import { lookup } from "node:dns/promises";
 import { z } from "zod";
 import { runSeoAudit } from "@/lib/seo-audit";
 import { privateIp } from "@/lib/safe-fetch";
-import { getClientIp, rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
+import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
+import { rateLimitShared } from "@/lib/rate-limit-db";
 import { insightFor } from "@/lib/audit-insights";
 import type { SeoAuditResult } from "@/types";
 
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest) {
   const hit = cache.get(host);
   if (hit && Date.now() - hit.at < 6 * 3600_000) return NextResponse.json({ result: hit.r, cached: true });
 
-  const lim = rateLimit(`free-check:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+  const lim = await rateLimitShared(`free-check:${getClientIp(req)}`, 5, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 5 test yapılabilir. Ücretsiz hesap açarak sınırsız denetim yapabilirsin." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
 
   try {

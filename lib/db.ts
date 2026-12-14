@@ -264,6 +264,12 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS views INT NOT NULL DEFAULT 0;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
 
+    CREATE TABLE IF NOT EXISTS rate_limits (
+      key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      reset_at TIMESTAMPTZ NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS prospect_scans (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL,
@@ -3526,6 +3532,21 @@ export async function setShareSnapshot(userId: number, token: string, snapshot: 
 export async function getShareSnapshot(token: string): Promise<Record<string, unknown> | null> {
   await ensureSchema();
   return (await one<any>(`SELECT snapshot FROM share_links WHERE token = $1`, [token]))?.snapshot ?? null;
+}
+
+/** Kalıcı hız limiti sayacı (yeniden başlatmada sıfırlanmaz): pencere dolmuşsa 1'den başlar. Atomik. */
+export async function hitRateLimit(key: string, windowMs: number): Promise<{ count: number; resetAt: number }> {
+  await ensureSchema();
+  const row = await one<{ count: number; reset_at: Date }>(
+    `INSERT INTO rate_limits (key, count, reset_at) VALUES ($1, 1, now() + ($2 || ' milliseconds')::interval)
+     ON CONFLICT (key) DO UPDATE SET
+       count = CASE WHEN rate_limits.reset_at <= now() THEN 1 ELSE rate_limits.count + 1 END,
+       reset_at = CASE WHEN rate_limits.reset_at <= now() THEN EXCLUDED.reset_at ELSE rate_limits.reset_at END
+     RETURNING count, reset_at`,
+    [key, String(windowMs)],
+  );
+  if (Math.random() < 0.01) await exec(`DELETE FROM rate_limits WHERE reset_at < now()`).catch(() => {}); // ara sıra temizlik
+  return { count: row!.count, resetAt: new Date(row!.reset_at).getTime() };
 }
 
 // ---- Toplu satış taraması (lib/prospect-scan.ts) ----

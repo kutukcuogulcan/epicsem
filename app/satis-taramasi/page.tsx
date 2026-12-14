@@ -60,15 +60,53 @@ export default function ProspectScanPage() {
     }
   }
 
+  async function createLink(domain: string): Promise<string | null> {
+    if (!active) return null;
+    const r = await fetch("/api/prospect-scan/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, domain, days: 30, agency: agency || undefined, contact: contact || undefined }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error ?? "Link oluşturulamadı");
+    return d.link.token;
+  }
+
+  async function linkAll() {
+    if (!active) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      for (const r of active.reports) if (!r.links.length) await createLink(r.firm.domain);
+      await open(active.id);
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function downloadCsv() {
+    if (!active) return;
+    const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [["Firma", "Alan adı", "Anıldığı cevap", "Toplam cevap", "En çok önerilen rakip", "Rapor linki", "Açılma"]].concat(
+      active.reports.map((r) => [r.firm.name, r.firm.domain, String(r.mentioned), String(r.answers), r.rivals[0]?.name ?? "", r.links[0] ? shareUrl(r.links[0].token) : "", String(r.links[0]?.views ?? "")]),
+    );
+    const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); // BOM + ';' : Türkçe Excel doğru açsın
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${active.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   async function makeLink(domain: string) {
     if (!active) return;
     setErr(null);
-    const r = await fetch("/api/prospect-scan/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, domain, days: 30, agency: agency || undefined, contact: contact || undefined }) });
-    const d = await r.json();
-    if (!r.ok) return setErr(d.error ?? "Link oluşturulamadı");
-    await navigator.clipboard?.writeText(shareUrl(d.link.token)).catch(() => {});
-    setCopied(d.link.token);
-    await open(active.id);
+    try {
+      const token = (await createLink(domain))!;
+      await navigator.clipboard?.writeText(shareUrl(token)).catch(() => {});
+      setCopied(token);
+      await open(active.id);
+    } catch (x) {
+      setErr((x as Error).message);
+    }
   }
 
   async function remove(id: number) {
@@ -128,6 +166,8 @@ export default function ProspectScanPage() {
             <div className="flex flex-wrap gap-2">
               <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adı (raporda görünür)" className={`${INPUT} w-48`} maxLength={80} />
               <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="İletişim (tel/e-posta)" className={`${INPUT} w-48`} maxLength={120} />
+              <button type="button" onClick={linkAll} disabled={busy || active.reports.every((r) => r.links.length)} className={BTN2}>Eksik linkleri oluştur</button>
+              <button type="button" onClick={downloadCsv} className={BTN2}>CSV indir</button>
             </div>
           </div>
           <div className="overflow-x-auto">

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { signup, createSessionCookie } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
-import { getClientIp, rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
+import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
+import { rateLimitShared } from "@/lib/rate-limit-db";
 
 const bodySchema = z.object({
   email: z.string().min(3),
@@ -13,7 +14,7 @@ const bodySchema = z.object({
 export async function POST(req: NextRequest) {
   // Anti-spam: cap account creation per IP.
   const ip = getClientIp(req);
-  const limitResult = rateLimit(`signup:${ip}`, 8, 60 * 60 * 1000);
+  const limitResult = await rateLimitShared(`signup:${ip}`, 8, 60 * 60 * 1000);
   if (!limitResult.allowed) {
     return NextResponse.json(
       { error: "Bu ağdan çok fazla hesap açıldı. Daha sonra tekrar dene." },
