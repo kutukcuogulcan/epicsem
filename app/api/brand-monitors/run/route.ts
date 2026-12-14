@@ -14,6 +14,7 @@ import { aioKeywordLimit } from "@/lib/plans";
 import { parsePromptLine } from "@/lib/prompt-line";
 import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
 import type { EngineId } from "@/types";
+import { reputationScansFor, runReputationScan } from "@/lib/reputation-run";
 
 export const maxDuration = 300;
 
@@ -58,6 +59,12 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
       // Rapor açıldığında "ne değişti, ne yapmalı" hazır olsun: haftalık test başına 1 AI sorgusu. Hata testi bozmaz.
       const d = await loadReportData(s.userId, s.brandDomain).catch(() => null);
       if (d && !d.demo) await writeSummary(s.userId, d).catch((e) => console.error(`[brand-monitors/run] özet ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+      // Haftalık itibar: kullanıcı bu marka için itibar taramasını bir kez başlattıysa (isteğe bağlı), 7 günde bir yenilenir.
+      const rep = (await reputationScansFor(s.userId, s.brandDomain).catch(() => []))[0];
+      if (rep && Date.now() - new Date(rep.createdAt).getTime() > 7 * 864e5) {
+        const proj = await getActiveProject(s.userId, s.brandDomain).catch(() => null);
+        if (proj) await runReputationScan(s.userId, proj).catch((e) => console.error(`[brand-monitors/run] itibar ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+      }
       // Google AI Özeti kelimeleri de haftalık ölçülsün (kelime yoksa runAio boş döner).
       if (dataForSeoReady()) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
     } catch (e) {

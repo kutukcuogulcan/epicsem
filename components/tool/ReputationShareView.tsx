@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui";
+import { PrintButton } from "@/components/tool/PrintButton";
 import { ReputationReportBody } from "@/components/tool/ReputationReportBody";
 import type { ReputationReport } from "@/lib/reputation";
 
@@ -18,7 +19,10 @@ export function ReputationShareView({ data }: { data: ReputationSnapshot | null 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="space-y-2">
-        <div className="text-xs font-medium uppercase tracking-wide text-sub">AI itibar raporu · {data.brand.domain}</div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs font-medium uppercase tracking-wide text-sub">AI itibar raporu · {data.brand.domain}</div>
+          <PrintButton />
+        </div>
         <h1 className="text-2xl font-semibold text-ink md:text-3xl">AI asistanları {data.brand.name} hakkında ne diyor?</h1>
         <p className="text-sm text-sub">{date} tarihinde AI motorlarına şu sorular soruldu: {data.questions.map((q) => `“${q}”`).join(", ")}.</p>
       </header>

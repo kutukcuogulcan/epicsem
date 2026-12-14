@@ -6,7 +6,7 @@ import { ReputationReportBody } from "@/components/tool/ReputationReportBody";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { useProject } from "@/components/ProjectProvider";
 import { fetchUsage } from "@/lib/usage-client";
-import { reputationQuestions, type ReputationReport } from "@/lib/reputation";
+import { reputationQuestions, type ReputationChange, type ReputationReport } from "@/lib/reputation";
 
 const fmt = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -14,7 +14,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numer
 export default function ReputationPage() {
   const { project } = useProject();
   const [scans, setScans] = useState<{ id: number; createdAt: string }[] | null>(null);
-  const [active, setActive] = useState<{ id: number; createdAt: string; report: ReputationReport } | null>(null);
+  const [active, setActive] = useState<{ id: number; createdAt: string; report: ReputationReport; change: ReputationChange | null } | null>(null);
   const [engines, setEngines] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export default function ReputationPage() {
   const open = useCallback(async (id: number) => {
     const d = await fetch(`/api/reputation?id=${id}`).then((r) => r.json());
     if (d.error) return setErr(d.error);
-    setActive({ id, createdAt: d.createdAt, report: d.report });
+    setActive({ id, createdAt: d.createdAt, report: d.report, change: d.change });
     setLinks(d.links ?? []);
     setCopied(false);
   }, []);
@@ -85,7 +85,7 @@ export default function ReputationPage() {
         }
       />
       {!project && <EmptyBlock title="Önce bir proje seç" description="İtibar taraması aktif projenin markası için yapılır." />}
-      {project && <p className="-mt-3 text-xs text-sub">Sorulanlar: {qs.map((q) => `“${q}”`).join(" · ")}. Bu sorular GEO görünürlük ölçümüne karışmaz.</p>}
+      {project && <p className="-mt-3 text-xs text-sub">Sorulanlar: {qs.map((q) => `“${q}”`).join(" · ")}. Bu sorular GEO görünürlük ölçümüne karışmaz. Otomatik GEO izlemesi açık markalarda tarama haftada bir kendiliğinden yenilenir.</p>}
       {err && <ErrorBlock message={err} />}
 
       {project && scans?.length === 0 && !busy && <EmptyBlock title="Henüz itibar taraması yok" description={`${project.name} için ilk taramayı başlat.`} />}
@@ -101,6 +101,13 @@ export default function ReputationPage() {
             ))}
           </div>
 
+          {active.change && (active.change.sentimentDelta != null || active.change.newReviewSources.length > 0) && (
+            <div className={`rounded-2xl px-4 py-3 text-sm ${(active.change.sentimentDelta ?? 0) <= -10 ? "bg-danger/10 text-danger-ink" : "bg-muted text-ink/80"}`} role={(active.change.sentimentDelta ?? 0) <= -10 ? "alert" : undefined}>
+              <b>{fmt(active.change.since)} taramasına göre:</b>{" "}
+              {active.change.sentimentDelta != null && (active.change.sentimentDelta === 0 ? "ton değişmedi" : `ton ${active.change.sentimentDelta > 0 ? "yükseldi" : "düştü"} (${active.change.from} → ${active.change.to})`)}
+              {active.change.newReviewSources.length > 0 && <>{active.change.sentimentDelta != null && " · "}AI ilk kez şu yorum/şikâyet sitelerini gösterdi: {active.change.newReviewSources.join(", ")}</>}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-panel p-3 text-sm">
             <span className="font-medium text-ink">Müşteriye gönder:</span>
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adı" className={`${INPUT} w-40`} maxLength={80} />

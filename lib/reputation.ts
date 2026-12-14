@@ -85,3 +85,27 @@ export function reputationReport(runs: GeoRunResult[], brand: Brand): Reputation
       .slice(0, 15),
   };
 }
+
+export interface ReputationChange {
+  since: string;
+  /** Ton farkı (yeni − eski); iki taramada da ölçülebildiyse. */
+  sentimentDelta: number | null;
+  from: number | null;
+  to: number | null;
+  /** Bu taramada ilk kez kaynak gösterilen şikâyet/forum/yorum siteleri. */
+  newReviewSources: string[];
+}
+
+const REVIEWISH: ReviewKind[] = ["complaint", "community", "review"];
+
+/** İki itibar taraması arasındaki fark (haftalık takip uyarısı için). */
+export function reputationChange(prev: ReputationReport, cur: ReputationReport, since: string): ReputationChange {
+  const old = new Set(prev.sources.map((s) => s.domain));
+  return {
+    since,
+    sentimentDelta: prev.sentiment != null && cur.sentiment != null ? cur.sentiment - prev.sentiment : null,
+    from: prev.sentiment,
+    to: cur.sentiment,
+    newReviewSources: cur.sources.filter((s) => REVIEWISH.includes(s.kind) && !old.has(s.domain)).map((s) => s.domain),
+  };
+}

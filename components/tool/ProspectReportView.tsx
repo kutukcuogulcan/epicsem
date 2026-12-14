@@ -1,4 +1,5 @@
 import { Card, CardHeader, StatCard } from "@/components/ui";
+import { PrintButton } from "@/components/tool/PrintButton";
 import { ENGINE_META } from "@/lib/engine-meta";
 import type { FirmReport } from "@/lib/prospect-scan";
 
@@ -26,7 +27,10 @@ export function ProspectReportView({ data }: { data: ProspectSnapshot | null }) 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="space-y-2">
-        <div className="text-xs font-medium uppercase tracking-wide text-sub">AI görünürlük raporu · {data.title}</div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs font-medium uppercase tracking-wide text-sub">AI görünürlük raporu · {data.title}</div>
+          <PrintButton />
+        </div>
         <h1 className="text-2xl font-semibold text-ink md:text-3xl">
           {r.mentioned === 0
             ? `AI asistanları ${r.firm.name} firmasını önermiyor`

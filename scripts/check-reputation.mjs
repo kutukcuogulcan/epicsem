@@ -28,3 +28,11 @@ assert.match(r.questions[0].answers[1].excerpt, /şikayet/);
 assert.deepEqual(r.sources.slice(0, 2), [{ domain: "sikayetvar.com", kind: "complaint", count: 2 }, { domain: "eksisozluk.com", kind: "community", count: 1 }]);
 assert.equal(r.sources.at(-1).kind, "own");
 console.log("reputation ok");
+
+// Haftalık takip: önceki taramaya göre fark
+const { reputationChange } = await import("../lib/reputation.ts");
+const prev = { sentiment: 61, sources: [{ domain: "sikayetvar.com", kind: "complaint", count: 2 }] };
+const cur = { sentiment: 48, sources: [{ domain: "sikayetvar.com", kind: "complaint", count: 3 }, { domain: "eksisozluk.com", kind: "community", count: 1 }, { domain: "haber.com", kind: "other", count: 1 }] };
+assert.deepEqual(reputationChange(prev, cur, "2026-12-07"), { since: "2026-12-07", sentimentDelta: -13, from: 61, to: 48, newReviewSources: ["eksisozluk.com"] });
+assert.equal(reputationChange({ sentiment: null, sources: [] }, cur, "x").sentimentDelta, null);
+console.log("reputation change ok");
