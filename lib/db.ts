@@ -265,6 +265,14 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS contact_clicks INTEGER NOT NULL DEFAULT 0;
 
+    CREATE TABLE IF NOT EXISTS ref_events (
+      ref TEXT NOT NULL,
+      event TEXT NOT NULL,
+      period TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (ref, event, period)
+    );
+
     CREATE TABLE IF NOT EXISTS rate_limits (
       key TEXT PRIMARY KEY,
       count INTEGER NOT NULL,
@@ -3713,6 +3721,17 @@ export async function listEngineErrors(): Promise<{ engine: string; message: str
 }
 
 /** Sahip paneli: kayıtlı kullanıcılar (misafir ve sahip hesabı hariç), proje sayısı ve bu ayki AI sorgusu. */
+/** ?ref= kaynaklı olay sayacı (ör. ücretsiz test), aylık. */
+export async function bumpRefEvent(ref: string, event: string): Promise<void> {
+  await ensureSchema();
+  await exec(`INSERT INTO ref_events (ref, event, period, count) VALUES ($1, $2, $3, 1) ON CONFLICT (ref, event, period) DO UPDATE SET count = ref_events.count + 1`, [ref, event, currentUsagePeriod()]);
+}
+
+export async function listRefEvents(): Promise<{ ref: string; event: string; count: number }[]> {
+  await ensureSchema();
+  return (await many<any>(`SELECT ref, event, count FROM ref_events WHERE period = $1 ORDER BY count DESC LIMIT 100`, [currentUsagePeriod()])).map((r) => ({ ref: r.ref, event: r.event, count: Number(r.count) }));
+}
+
 export async function setSignupRef(userId: number, ref: string): Promise<void> {
   await ensureSchema();
   await exec(`UPDATE users SET signup_ref = $2 WHERE id = $1 AND signup_ref IS NULL`, [userId, ref]);

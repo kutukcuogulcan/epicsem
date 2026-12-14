@@ -11,6 +11,7 @@ const PLANS = ["free", "starter", "pro", "agency"] as const;
 /** Sahip paneli: müşteriler, paket atama (ödeme alındıktan sonra), şifre sıfırlama bağlantısı. */
 export default function AdminPage() {
   const [users, setUsers] = useState<U[] | null>(null);
+  const [refEvents, setRefEvents] = useState<{ ref: string; event: string; count: number }[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ id: number; text: string } | null>(null);
   const [q, setQ] = useState("");
@@ -18,7 +19,7 @@ export default function AdminPage() {
   const load = () =>
     fetch("/api/admin/users")
       .then(async (r) => ((r.ok ? r.json() : Promise.reject((await r.json().catch(() => ({}))).error ?? "Yüklenemedi"))))
-      .then((d) => setUsers(d.users))
+      .then((d) => { setUsers(d.users); setRefEvents(d.refEvents ?? []); })
       .catch((e) => setErr(String(e)));
   useEffect(() => {
     load();
@@ -51,14 +52,18 @@ export default function AdminPage() {
     <div className="space-y-6">
       <PageHeader title="Müşteriler (sahip)" description={`${users.length} kayıtlı hesap. Ödeme alınca paketi buradan ata; şifresini unutana tek kullanımlık sıfırlama bağlantısı gönder.`} />
       <Card>
-        {users.some((u) => u.ref) && (
-          <p className="mb-3 text-xs text-sub">
-            Kayıt kaynakları:{" "}
-            {Object.entries(users.reduce<Record<string, number>>((m, u) => (u.ref ? { ...m, [u.ref]: (m[u.ref] ?? 0) + 1 } : m), {}))
-              .map(([r, n]) => `${r} ${n}`)
-              .join(" · ")}
-          </p>
-        )}
+        {(() => {
+          const refs = [...new Set([...users.flatMap((u) => (u.ref ? [u.ref] : [])), ...refEvents.map((e) => e.ref)])];
+          if (!refs.length) return null;
+          return (
+            <p className="mb-3 text-xs text-sub">
+              Kaynaklar (?ref=):{" "}
+              {refs
+                .map((r) => `${r}: bu ay ${refEvents.find((e) => e.ref === r && e.event === "test")?.count ?? 0} ücretsiz test, toplam ${users.filter((u) => u.ref === r).length} kayıt`)
+                .join(" · ")}
+            </p>
+          );
+        })()}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="E-posta ara" aria-label="E-posta ara" className="h-9 w-full max-w-xs rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]" />
         {!list.length ? (
           <EmptyBlock title="Kayıtlı hesap yok" />

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPasswordResetPath, requireUser } from "@/lib/auth";
-import { deleteUserData, getUserPlan, listUsersForAdmin, setUserPlan } from "@/lib/db";
+import { deleteUserData, getUserPlan, listRefEvents, listUsersForAdmin, setUserPlan } from "@/lib/db";
 import { isPlanId } from "@/lib/plans";
 
 /** Yalnızca sahip hesabı. */
@@ -12,7 +12,7 @@ async function owner() {
 /** GET: kayıtlı kullanıcılar. */
 export async function GET() {
   if (!(await owner())) return NextResponse.json({ error: "Yetkin yok" }, { status: 403 });
-  return NextResponse.json({ users: await listUsersForAdmin() });
+  return NextResponse.json({ users: await listUsersForAdmin(), refEvents: await listRefEvents() });
 }
 
 /** PUT { userId, plan }: ödeme alındıktan sonra paketi elle ata (free = deneme/ücretsiz). */

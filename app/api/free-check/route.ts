@@ -7,6 +7,8 @@ import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
 import { rateLimitShared } from "@/lib/rate-limit-db";
 import { insightFor } from "@/lib/audit-insights";
 import type { SeoAuditResult } from "@/types";
+import { REF_COOKIE } from "@/lib/auth-cookie-name";
+import { bumpRefEvent } from "@/lib/db";
 
 export const maxDuration = 60;
 
@@ -79,7 +81,13 @@ export async function POST(req: NextRequest) {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(host) || u.port) return NextResponse.json({ error: "Yalnızca herkese açık alan adları test edilebilir." }, { status: 400 });
 
   const hit = cache.get(host);
-  if (hit && Date.now() - hit.at < 6 * 3600_000) return NextResponse.json({ result: hit.r, cached: true });
+  // Kaynaklı ziyaretçinin testi sayılır (kayıt olmadan da: hangi bağlantı ilgi çekiyor).
+  const ref = req.cookies.get(REF_COOKIE)?.value;
+  const countRef = () => (ref && /^[a-z0-9-]{1,40}$/.test(ref) ? bumpRefEvent(ref, "test").catch(() => {}) : undefined);
+  if (hit && Date.now() - hit.at < 6 * 3600_000) {
+    await countRef();
+    return NextResponse.json({ result: hit.r, cached: true });
+  }
 
   const lim = await rateLimitShared(`free-check:${getClientIp(req)}`, 5, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 5 test yapılabilir. Ücretsiz hesap açarak sınırsız denetim yapabilirsin." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
@@ -97,6 +105,7 @@ export async function POST(req: NextRequest) {
     const result = summarize(host, r);
     cache.set(host, { at: Date.now(), r: result });
     if (cache.size > 500) cache.delete(cache.keys().next().value!);
+    await countRef();
     return NextResponse.json({ result });
   } catch {
     return NextResponse.json({ error: "Test tamamlanamadı, birazdan tekrar dene." }, { status: 500 });
