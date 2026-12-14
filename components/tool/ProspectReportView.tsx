@@ -1,5 +1,6 @@
 import { Card, CardHeader, StatCard } from "@/components/ui";
 import { PrintButton } from "@/components/tool/PrintButton";
+import { ContactButtons } from "@/components/tool/ContactButtons";
 import { ENGINE_META } from "@/lib/engine-meta";
 import type { FirmReport } from "@/lib/prospect-scan";
 
@@ -104,6 +105,7 @@ export function ProspectReportView({ data }: { data: ProspectSnapshot | null }) 
           <p className="mt-1 text-sm text-sub">
             {agency ? `${agency} bu raporu sizin için hazırladı.` : "Bu rapor sizin için hazırlandı."} Nedenlerini ve yapılacakları konuşmak için{contact ? <>: <b className="text-ink">{contact}</b></> : " bize yazın."}
           </p>
+          <ContactButtons contact={contact} />
         </Card>
       )}
 

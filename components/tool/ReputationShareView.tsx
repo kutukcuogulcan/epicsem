@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui";
 import { PrintButton } from "@/components/tool/PrintButton";
+import { ContactButtons } from "@/components/tool/ContactButtons";
 import { ReputationReportBody } from "@/components/tool/ReputationReportBody";
 import type { ReputationReport } from "@/lib/reputation";
 
@@ -33,6 +34,7 @@ export function ReputationShareView({ data }: { data: ReputationSnapshot | null 
           <p className="mt-1 text-sm text-sub">
             {data.agency ? `${data.agency} bu raporu sizin için hazırladı.` : "Bu rapor sizin için hazırlandı."} Konuşmak için{data.contact ? <>: <b className="text-ink">{data.contact}</b></> : " bize yazın."}
           </p>
+          <ContactButtons contact={data.contact} />
         </Card>
       )}
       <p className="text-xs text-sub">Yöntem: sorular aynı gün tüm motorlara aynı şekilde soruldu. Ton, markanın geçtiği cümlelerdeki olumlu/olumsuz ifadelere göre kelime tabanlı yaklaşık bir ölçüdür. AI cevapları zamanla değişebilir; bu rapor {date} tarihli ölçümü gösterir.</p>
