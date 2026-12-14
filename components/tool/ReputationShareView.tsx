@@ -14,7 +14,7 @@ export interface ReputationSnapshot {
 }
 
 /** İtibar raporu, girişsiz paylaşım linki. Veriler linkin oluşturulduğu andaki taramadan. */
-export function ReputationShareView({ data }: { data: ReputationSnapshot | null }) {
+export function ReputationShareView({ data, token }: { data: ReputationSnapshot | null; token?: string }) {
   if (!data?.report) return <Card className="mx-auto max-w-3xl text-sm text-sub">Bu rapor bulunamadı ya da süresi dolmuş.</Card>;
   const date = new Date(data.measuredAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
   return (
@@ -34,7 +34,7 @@ export function ReputationShareView({ data }: { data: ReputationSnapshot | null 
           <p className="mt-1 text-sm text-sub">
             {data.agency ? `${data.agency} bu raporu sizin için hazırladı.` : "Bu rapor sizin için hazırlandı."} Konuşmak için{data.contact ? <>: <b className="text-ink">{data.contact}</b></> : " bize yazın."}
           </p>
-          <ContactButtons contact={data.contact} />
+          <ContactButtons contact={data.contact} token={token} />
         </Card>
       )}
       <p className="text-xs text-sub">Yöntem: sorular aynı gün tüm motorlara aynı şekilde soruldu. Ton, markanın geçtiği cümlelerdeki olumlu/olumsuz ifadelere göre kelime tabanlı yaklaşık bir ölçüdür. AI cevapları zamanla değişebilir; bu rapor {date} tarihli ölçümü gösterir.</p>

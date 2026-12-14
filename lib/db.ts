@@ -263,6 +263,7 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS snapshot_at TIMESTAMPTZ;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS views INT NOT NULL DEFAULT 0;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS contact_clicks INTEGER NOT NULL DEFAULT 0;
 
     CREATE TABLE IF NOT EXISTS rate_limits (
       key TEXT PRIMARY KEY,
@@ -3509,6 +3510,12 @@ export async function recordShareView(token: string): Promise<void> {
   await exec(`UPDATE share_links SET views = views + 1, last_viewed_at = now() WHERE token = $1`, [token]);
 }
 
+/** Rapordaki Ara/WhatsApp/E-posta düğmesine tıklama (yalnız geçerli linkte sayılır). */
+export async function recordShareContact(token: string): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE share_links SET contact_clicks = contact_clicks + 1, last_viewed_at = now() WHERE token = $1 AND revoked_at IS NULL AND expires_at > now()`, [token]);
+}
+
 /** Geçerli (iptal edilmemiş, süresi dolmamış) link; yoksa null. Geçerlilik kuralı lib/share-link.ts'te (testli). */
 export async function getShareLink(token: string): Promise<(ShareLink & { userId: number; passwordHash: string | null }) | null> {
   await ensureSchema();
@@ -3524,17 +3531,17 @@ export async function listShareLinks(userId: number, domain: string, kind: strin
 const OPEN_KINDS = ["satis", "itibar"];
 
 /** Satış/itibar linklerinin açılma özeti: gönderilen link sayısı ve açılanlar (son açılan üstte, en fazla 50; `fresh` = en son bakıştan sonra açıldı). İptal edilenler sayılmaz. */
-export async function shareOpens(userId: number): Promise<{ sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; lastViewedAt: string; fresh: boolean }[] }> {
+export async function shareOpens(userId: number): Promise<{ sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; contactClicks: number; lastViewedAt: string; fresh: boolean }[] }> {
   await ensureSchema();
   const sent = await one<any>(`SELECT count(*)::int AS n FROM share_links WHERE user_id = $1 AND kind = ANY($2) AND revoked_at IS NULL`, [userId, OPEN_KINDS]);
   const rows = await many<any>(
-    `SELECT s.token, s.kind, s.domain, COALESCE(s.snapshot->'report'->'firm'->>'name', s.snapshot->'brand'->>'name') AS name, s.views, s.last_viewed_at,
+    `SELECT s.token, s.kind, s.domain, COALESCE(s.snapshot->'report'->'firm'->>'name', s.snapshot->'brand'->>'name') AS name, s.views, s.contact_clicks, s.last_viewed_at,
             s.last_viewed_at > COALESCE(u.share_opens_seen_at, '-infinity') AS fresh
        FROM share_links s JOIN users u ON u.id = s.user_id
       WHERE s.user_id = $1 AND s.kind = ANY($2) AND s.revoked_at IS NULL AND s.views > 0 ORDER BY s.last_viewed_at DESC NULLS LAST LIMIT 50`,
     [userId, OPEN_KINDS],
   );
-  return { sent: sent?.n ?? 0, opened: rows.map((r) => ({ token: r.token, kind: r.kind, domain: r.domain, name: r.name ?? null, views: r.views, lastViewedAt: toIso(r.last_viewed_at), fresh: !!r.fresh })) };
+  return { sent: sent?.n ?? 0, opened: rows.map((r) => ({ token: r.token, kind: r.kind, domain: r.domain, name: r.name ?? null, views: r.views, contactClicks: r.contact_clicks ?? 0, lastViewedAt: toIso(r.last_viewed_at), fresh: !!r.fresh })) };
 }
 
 /** Kullanıcının en son bakışından sonra açılan satış/itibar linki sayısı (üst bardaki bildirim). */

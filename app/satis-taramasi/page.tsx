@@ -8,7 +8,7 @@ import { parseFirms, type FirmReport } from "@/lib/prospect-scan";
 import { ENGINE_META } from "@/lib/engine-meta";
 import { SECTORS, fillSectorQuestions } from "@/lib/sector-sources";
 
-interface Opens { sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; lastViewedAt: string; fresh: boolean }[] }
+interface Opens { sent: number; opened: { token: string; kind: string; domain: string; name: string | null; views: number; contactClicks: number; lastViewedAt: string; fresh: boolean }[] }
 const fmtTime = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 interface ScanRow { id: number; title: string; createdAt: string; firms: { name: string; domain: string }[]; questions: string[] }
 interface Link { token: string; createdAt: string; views: number; lastViewedAt: string | null }
@@ -273,7 +273,7 @@ export default function ProspectScanPage() {
                     {o.fresh && <span className="badge badge-pass mr-1.5">Yeni</span>}
                     {o.name ?? o.domain} <span className="text-xs text-sub">· {o.domain}{o.kind === "itibar" ? " · itibar raporu" : ""}</span>
                   </a>
-                  <span className="text-xs text-sub">{o.views} kez açıldı · son {fmtTime(o.lastViewedAt)}</span>
+                  <span className="text-xs text-sub">{o.views} kez açıldı{o.contactClicks > 0 && <b className="text-seo-ink"> · {o.contactClicks} kez iletişime tıkladı</b>} · son {fmtTime(o.lastViewedAt)}</span>
                 </li>
               ))}
             </ul>

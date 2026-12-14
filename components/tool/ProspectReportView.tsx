@@ -16,7 +16,7 @@ export interface ProspectSnapshot {
 const engineName = (e: string) => ENGINE_META[e]?.name ?? e;
 
 /** Satış taraması: tek firmaya giden, girişsiz okunan rapor. Veriler linkin oluşturulduğu andaki taramadan. */
-export function ProspectReportView({ data }: { data: ProspectSnapshot | null }) {
+export function ProspectReportView({ data, token }: { data: ProspectSnapshot | null; token?: string }) {
   if (!data?.report) return <Card className="mx-auto max-w-3xl text-sm text-sub">Bu rapor bulunamadı ya da süresi dolmuş.</Card>;
   const { report: r, agency, contact } = data;
   const names = r.byEngine.map((e) => engineName(e.engine));
@@ -105,7 +105,7 @@ export function ProspectReportView({ data }: { data: ProspectSnapshot | null }) 
           <p className="mt-1 text-sm text-sub">
             {agency ? `${agency} bu raporu sizin için hazırladı.` : "Bu rapor sizin için hazırlandı."} Nedenlerini ve yapılacakları konuşmak için{contact ? <>: <b className="text-ink">{contact}</b></> : " bize yazın."}
           </p>
-          <ContactButtons contact={contact} />
+          <ContactButtons contact={contact} token={token} />
         </Card>
       )}
 
