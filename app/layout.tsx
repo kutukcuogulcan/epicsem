@@ -23,6 +23,7 @@ import { ProjectProvider } from "@/components/ProjectProvider";
 import Footer from "@/components/Footer";
 import AppTopBar from "@/components/AppTopBar";
 import QuotaWatcher from "@/components/QuotaWatcher";
+import RefCapture from "@/components/RefCapture";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 // Organization + WebSite JSON-LD, site-wide. Deliberately minimal and honest — only
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={/^\/en(\/|$)/.test(headersList.get("x-pathname") ?? "") ? "en" : "tr"} className={`${eudoxusSans.variable} ${GeistSans.variable}`}>
       <body className="font-sans">
+        <RefCapture />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
