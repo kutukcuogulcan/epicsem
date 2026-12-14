@@ -5,9 +5,9 @@ import { MonthlyReportView } from "@/components/tool/MonthlyReportView";
 import { ProspectReportView, type ProspectSnapshot } from "@/components/tool/ProspectReportView";
 import { ReputationShareView, type ReputationSnapshot } from "@/components/tool/ReputationShareView";
 import { SharePasswordGate } from "@/components/tool/SharePasswordGate";
-import { getSession, getShareLink, getShareSnapshot, recordShareView } from "@/lib/db";
+import { getShareLink, getShareSnapshot, recordShareView } from "@/lib/db";
 import { isPreviewBot, shareCookieName, shareCookieOk } from "@/lib/share-link";
-import { SESSION_COOKIE } from "@/lib/auth-cookie-name";
+import { viewerUserId } from "@/lib/auth";
 import { hexToRgbVar, shareColorOk } from "@/lib/share-brand";
 
 type Props = { params: Promise<{ token: string }> };
@@ -25,8 +25,7 @@ export default async function SharedReport({ params }: Props) {
   const jar = await cookies();
   const open = !link || shareCookieOk(token, link.passwordHash, jar.get(shareCookieName(token))?.value);
   if (link && open && !isPreviewBot((await headers()).get("user-agent"))) {
-    const sid = jar.get(SESSION_COOKIE)?.value;
-    const owner = sid ? (await getSession(sid).catch(() => null))?.userId === link.userId : false;
+    const owner = (await viewerUserId()) === link.userId;
     if (!owner) await recordShareView(token).catch(() => {}); // sayaç raporu engellemesin
   }
   return (

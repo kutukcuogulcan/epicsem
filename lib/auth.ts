@@ -165,6 +165,16 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
 const guestEmail = (id: string) => `guest-${id}@guest.epicsem.local`;
 
+/** İsteği yapanın hesap kimliği (oturum ya da misafir çerezi); hesap açmaz. Paylaşılan raporda "sahibi mi bakıyor" için. */
+export async function viewerUserId(): Promise<number | null> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  const session = token ? await dbGetSession(token).catch(() => null) : null;
+  if (session && new Date(session.expiresAt).getTime() >= Date.now()) return session.userId;
+  const guest = store.get(GUEST_COOKIE)?.value;
+  return guest && /^[a-f0-9]{32}$/.test(guest) ? ((await findUserByEmail(guestEmail(guest)).catch(() => null))?.id ?? null) : null;
+}
+
 async function getOrCreateGuestUser(id: string): Promise<AuthUser> {
   const email = guestEmail(id);
   const found = await findUserByEmail(email);
