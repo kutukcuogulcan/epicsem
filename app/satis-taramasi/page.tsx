@@ -25,6 +25,7 @@ export default function ProspectScanPage() {
   const [engines, setEngines] = useState<string[]>([]);
   const [agency, setAgency] = useAgencyName();
   const [contact, setContact] = useState("");
+  const [whiteLabel, setWhiteLabel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export default function ProspectScanPage() {
 
   async function createLink(domain: string): Promise<string | null> {
     if (!active) return null;
-    const r = await fetch("/api/prospect-scan/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, domain, days: 30, agency: agency || undefined, contact: contact || undefined }) });
+    const r = await fetch("/api/prospect-scan/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, domain, days: 30, agency: agency || undefined, contact: contact || undefined, whiteLabel: whiteLabel && !!agency }) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error ?? "Link oluşturulamadı");
     return d.link.token;
@@ -204,6 +205,7 @@ export default function ProspectScanPage() {
             <div className="flex flex-wrap gap-2">
               <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adı (raporda görünür)" className={`${INPUT} w-48`} maxLength={80} />
               <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="İletişim (tel/e-posta)" className={`${INPUT} w-48`} maxLength={120} />
+              <label className="flex items-center gap-1.5 text-xs text-sub" title="Ajans adı yazılınca kullanılabilir"><input type="checkbox" checked={whiteLabel && !!agency} disabled={!agency} onChange={(e) => setWhiteLabel(e.target.checked)} />Epicsem adını gizle</label>
               <button type="button" onClick={linkAll} disabled={busy || active.reports.every((r) => r.links.length)} className={BTN2}>Eksik linkleri oluştur</button>
               <button type="button" onClick={downloadCsv} className={BTN2}>CSV indir</button>
             </div>

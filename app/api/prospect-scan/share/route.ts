@@ -15,6 +15,7 @@ export async function POST(req: NextRequest) {
       days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30),
       agency: z.string().trim().max(80).optional(),
       contact: z.string().trim().max(120).optional(),
+      whiteLabel: z.boolean().optional(),
     })
     .safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: b.error.issues[0]?.message ?? "Geçersiz istek" }, { status: 400 });
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
   const report = scan && firmReport(scan.runs, scan.firms, b.data.domain);
   if (!scan || !report) return NextResponse.json({ error: "Tarama ya da firma bulunamadı" }, { status: 404 });
   const agency = b.data.agency || null;
-  const link = await createShareLink(user.id, report.firm.domain, b.data.days, "satis", { agency });
+  const link = await createShareLink(user.id, report.firm.domain, b.data.days, "satis", { agency, whiteLabel: !!agency && !!b.data.whiteLabel });
   await setShareSnapshot(user.id, link.token, { report, title: scan.title, country: scan.country, measuredAt: scan.createdAt, agency, contact: b.data.contact || null });
   return NextResponse.json({ link });
 }

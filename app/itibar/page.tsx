@@ -20,6 +20,7 @@ export default function ReputationPage() {
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
   const [contact, setContact] = useState("");
+  const [whiteLabel, setWhiteLabel] = useState(false);
   const [links, setLinks] = useState<{ token: string; views: number; lastViewedAt: string | null }[]>([]);
   const [copied, setCopied] = useState(false);
 
@@ -60,7 +61,7 @@ export default function ReputationPage() {
   async function share() {
     if (!active) return;
     setErr(null);
-    const r = await fetch("/api/reputation/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, days: 30, agency: agency || undefined, contact: contact || undefined }) });
+    const r = await fetch("/api/reputation/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, days: 30, agency: agency || undefined, contact: contact || undefined, whiteLabel: whiteLabel && !!agency }) });
     const d = await r.json();
     if (!r.ok) return setErr(d.error ?? "Link oluşturulamadı");
     await navigator.clipboard?.writeText(`${location.origin}/paylas/${d.link.token}`).catch(() => {});
@@ -112,6 +113,7 @@ export default function ReputationPage() {
             <span className="font-medium text-ink">Müşteriye gönder:</span>
             <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adı" className={`${INPUT} w-40`} maxLength={80} />
             <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="İletişim (tel/e-posta)" className={`${INPUT} w-48`} maxLength={120} />
+            <label className="flex items-center gap-1.5 text-xs text-sub" title="Ajans adı yazılınca kullanılabilir"><input type="checkbox" checked={whiteLabel && !!agency} disabled={!agency} onChange={(e) => setWhiteLabel(e.target.checked)} />Epicsem adını gizle</label>
             <button type="button" onClick={share} className={BTN2}>{copied ? "Link kopyalandı" : "Paylaşım linki oluştur"}</button>
             {links[0] && (
               <a href={`/paylas/${links[0].token}`} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">

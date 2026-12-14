@@ -43,6 +43,13 @@ export default async function SharedReport({ params }: Props) {
       {link && !link.whiteLabel && (
         <p className="mx-auto mt-10 max-w-4xl text-center text-xs text-sub">
           <a href="/" className="hover:underline">Epicsem</a> ile hazırlandı
+          {/* Ajans adı varsa rapor ajansın satış aracı; ajansın müşterisine Epicsem'e kayıt çağrısı yapılmaz. */}
+          {!link.agency && (
+            <span className="share-tools">
+              {" · "}
+              <a href="/ai-gorunurluk-testi" className="font-medium text-accent hover:underline">Kendi markanızı ücretsiz ölçün</a>
+            </span>
+          )}
         </p>
       )}
     </main>

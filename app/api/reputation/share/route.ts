@@ -14,6 +14,7 @@ export async function POST(req: NextRequest) {
       days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30),
       agency: z.string().trim().max(80).optional(),
       contact: z.string().trim().max(120).optional(),
+      whiteLabel: z.boolean().optional(),
     })
     .safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: b.error.issues[0]?.message ?? "Geçersiz istek" }, { status: 400 });
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!scan || scan.kind !== "itibar") return NextResponse.json({ error: "Tarama bulunamadı" }, { status: 404 });
   const brand = scan.firms[0];
   const agency = b.data.agency || null;
-  const link = await createShareLink(user.id, brand.domain, b.data.days, "itibar", { agency });
+  const link = await createShareLink(user.id, brand.domain, b.data.days, "itibar", { agency, whiteLabel: !!agency && !!b.data.whiteLabel });
   await setShareSnapshot(user.id, link.token, { report: reputationReport(scan.runs, brand), brand: { name: brand.name, domain: brand.domain }, questions: scan.questions, measuredAt: scan.createdAt, agency, contact: b.data.contact || null });
   return NextResponse.json({ link });
 }
