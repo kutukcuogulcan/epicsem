@@ -224,7 +224,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
                 <circle cx="9" cy="9" r="5.5" />
                 <path d="M13 13l3.5 3.5" />
               </svg>
-              <input autoFocus value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="ör. abiye elbise" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none" />
+              <input autoFocus value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="ör. abiye elbise" aria-label="Anahtar kelime" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none" />
               <button disabled={!!busy || keyword.trim().length < 2} className="rounded-[10px] bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50">
                 {busy === "topics" ? "Konular hazırlanıyor…" : "Konu öner →"}
               </button>
@@ -232,7 +232,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="text-xs font-medium text-ink/60">Marka sitesi</span>
-                <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="markan.com" className="mt-1 w-full rounded-xl border border-border bg-panel px-3 py-2 text-sm outline-none focus:border-accent" />
+                <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="markan.com" aria-label="Marka sitesi" className="mt-1 w-full rounded-xl border border-border bg-panel px-3 py-2 text-sm outline-none focus:border-accent" />
               </label>
               <label className="block">
                 <span className="text-xs font-medium text-ink/60">Dil</span>
