@@ -167,7 +167,17 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
     });
 
   const words = { short: "~800 kelime", medium: "~1.400 kelime", long: "~2.000 kelime" };
-  const progress = ["Plan okunuyor…", "Giriş ve kısa cevap yazılıyor…", "Bölümler yazılıyor…", "SSS ve özet ekleniyor…", "Son kontroller…"];
+  // Yazı 1-2 dk sürüyor (canlı ölçüm 99-122 sn); her adım ~6 sn'lik tik sayısıyla, açık olan seçeneklere göre.
+  const progress: [number, string][] = [
+    [0, "Plan okunuyor…"],
+    ...(opts.research ? ([[2, "Kaynaklar aranıyor ve doğrulanıyor…"]] as [number, string][]) : []),
+    [opts.research ? 5 : 2, "Bölümler yazılıyor…"],
+    [opts.research ? 10 : 7, "SSS ve özet ekleniyor…"],
+    ...(opts.media ? ([[12, "Görsel ve video ekleniyor…"]] as [number, string][]) : []),
+    ...(opts.quality ? ([[14, "Kalite kontrolü: SEO ve GEO puanı…"]] as [number, string][]) : []),
+    [19, "Son düzenlemeler, az kaldı…"],
+  ];
+  const progressText = progress.filter(([t]) => tick >= t).at(-1)?.[1] ?? progress[0][1];
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-panel shadow-[0_1px_2px_rgba(13,18,28,0.05)]">
@@ -475,10 +485,10 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
                 {busy === "write" ? (
                   <div className="rounded-xl bg-panel p-3">
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-accent transition-all duration-[6000ms]" style={{ width: `${Math.min(92, 12 + tick * 16)}%` }} />
+                      <div className="h-full rounded-full bg-accent transition-all duration-[6000ms]" style={{ width: `${Math.round(95 - 83 * Math.exp(-tick / 9))}%` }} />
                     </div>
-                    <div className="mt-2 text-xs font-medium text-ink/60">{progress[Math.min(tick, progress.length - 1)]}</div>
-                    <div className="text-xs text-ink/60">30–90 saniye sürebilir; bitince editörde açılacak.</div>
+                    <div className="mt-2 text-xs font-medium text-ink/60" role="status" aria-live="polite">{progressText}</div>
+                    <div className="text-xs text-ink/60">Genelde 1–2 dakika sürer; bitince editörde açılır. Bu sayfayı kapatma.</div>
                   </div>
                 ) : (
                   <button type="button" onClick={write} disabled={!title || !outline.some((s) => s.h2.trim())} className="w-full rounded-[10px] bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50">
