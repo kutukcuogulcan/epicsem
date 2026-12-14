@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { EngineId } from "@/types";
 import { requireUser } from "@/lib/auth";
-import { deleteProspectScan, getProspectScan, listProspectScans, saveProspectScan } from "@/lib/db";
+import { deleteProspectScan, getProspectScan, listProspectScans, listShareLinks, saveProspectScan } from "@/lib/db";
 import { ALL_ENGINES, runPromptAcrossEngines } from "@/lib/geo-engine";
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
 import { countryOf } from "@/lib/country";
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   }
   const scan = await getProspectScan(user.id, id);
   if (!scan || scan.kind !== "itibar") return NextResponse.json({ error: "Tarama bulunamadı" }, { status: 404 });
-  return NextResponse.json({ brand: scan.firms[0], createdAt: scan.createdAt, report: reputationReport(scan.runs, scan.firms[0]) });
+  return NextResponse.json({ brand: scan.firms[0], createdAt: scan.createdAt, report: reputationReport(scan.runs, scan.firms[0]), links: await listShareLinks(user.id, scan.firms[0].domain, "itibar") });
 }
 
 export async function POST() {

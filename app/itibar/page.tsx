@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BTN1, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, StatCard } from "@/components/ui";
+import { BTN1, BTN2, EmptyBlock, ErrorBlock, INPUT, PageHeader } from "@/components/ui";
+import { ReputationReportBody } from "@/components/tool/ReputationReportBody";
+import { useAgencyName } from "@/lib/use-agency-name";
 import { useProject } from "@/components/ProjectProvider";
 import { fetchUsage } from "@/lib/usage-client";
-import { ENGINE_META } from "@/lib/engine-meta";
-import { REVIEW_KIND_LABEL, reputationQuestions, type ReputationReport } from "@/lib/reputation";
+import { reputationQuestions, type ReputationReport } from "@/lib/reputation";
 
-const engineName = (e: string) => ENGINE_META[e]?.name ?? e;
-const tone = (s: number | null) => (s == null ? { label: "Anılmadı", cls: "text-sub" } : s >= 60 ? { label: "Olumlu", cls: "text-accent" } : s >= 45 ? { label: "Nötr", cls: "text-ink/70" } : { label: "Olumsuz", cls: "text-danger-ink" });
 const fmt = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** İtibar ve yorumlar: AI'a markanın güvenilirliği/şikâyetleri sorulur; ne dediği ve dayandığı yorum/şikâyet siteleri. */
@@ -19,11 +18,17 @@ export default function ReputationPage() {
   const [engines, setEngines] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [agency, setAgency] = useAgencyName();
+  const [contact, setContact] = useState("");
+  const [links, setLinks] = useState<{ token: string; views: number; lastViewedAt: string | null }[]>([]);
+  const [copied, setCopied] = useState(false);
 
   const open = useCallback(async (id: number) => {
     const d = await fetch(`/api/reputation?id=${id}`).then((r) => r.json());
     if (d.error) return setErr(d.error);
     setActive({ id, createdAt: d.createdAt, report: d.report });
+    setLinks(d.links ?? []);
+    setCopied(false);
   }, []);
   const load = useCallback(async () => {
     const d = await fetch("/api/reputation").then((r) => r.json()).catch(() => ({ scans: [] }));
@@ -52,9 +57,19 @@ export default function ReputationPage() {
     }
   }
 
+  async function share() {
+    if (!active) return;
+    setErr(null);
+    const r = await fetch("/api/reputation/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scanId: active.id, days: 30, agency: agency || undefined, contact: contact || undefined }) });
+    const d = await r.json();
+    if (!r.ok) return setErr(d.error ?? "Link oluşturulamadı");
+    await navigator.clipboard?.writeText(`${location.origin}/paylas/${d.link.token}`).catch(() => {});
+    await open(active.id);
+    setCopied(true);
+  }
+
   const qs = project ? reputationQuestions(project.name) : [];
   const r = active?.report;
-  const reviewSources = r?.sources.filter((s) => s.kind === "complaint" || s.kind === "community" || s.kind === "review" || s.kind === "marketplace") ?? [];
 
   return (
     <div className="space-y-6">
@@ -86,78 +101,18 @@ export default function ReputationPage() {
             ))}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="AI'ın genel tonu" value={<span className={tone(r.sentiment).cls}>{tone(r.sentiment).label}</span>} hint={r.sentiment == null ? "cevaplarda marka geçmedi" : `${r.sentiment}/100 · 50 nötr · kelime tabanlı yaklaşık ölçü`} />
-            <StatCard label="Yorum / şikâyet kaynağı" value={reviewSources.length} hint="AI'ın kaynak gösterdiği site" />
-            <StatCard label="Olumsuz ifade" value={r.negatives.length} hint={`${r.answers} cevapta`} />
-          </div>
-
-          <Card>
-            <CardHeader title="Motorlara göre ton" />
-            <div className="grid gap-3 sm:grid-cols-3">
-              {r.byEngine.map((e) => (
-                <div key={e.engine} className="rounded-xl border border-border p-3 text-sm">
-                  <div className="font-medium" style={{ color: ENGINE_META[e.engine]?.color }}>{engineName(e.engine)}</div>
-                  <div className={`mt-1 ${tone(e.sentiment).cls}`}>{tone(e.sentiment).label}{e.sentiment != null && <span className="text-sub"> · {e.sentiment}/100</span>}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card>
-            <CardHeader title="AI'ın dayandığı siteler" subtitle="Şikâyet ve forum sitelerindeki konuları cevaplamak, AI'ın markanı anlatışını değiştirir." />
-            {r.sources.length === 0 ? (
-              <p className="text-sm text-sub">Bu cevaplarda kaynak gösterilmedi (bazı motorlar kaynak vermez).</p>
-            ) : (
-              <ul className="divide-y divide-border text-sm">
-                {r.sources.map((s) => (
-                  <li key={s.domain} className="flex items-center justify-between gap-3 py-2">
-                    <span className="truncate text-ink">{s.domain}</span>
-                    <span className="flex shrink-0 items-center gap-3 text-xs">
-                      <span className={s.kind === "complaint" ? "text-danger-ink" : "text-sub"}>{REVIEW_KIND_LABEL[s.kind]}</span>
-                      <span className="w-14 text-right tabular-nums text-sub">{s.count} cevap</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-panel p-3 text-sm">
+            <span className="font-medium text-ink">Müşteriye gönder:</span>
+            <input value={agency} onChange={(e) => setAgency(e.target.value)} placeholder="Ajans adı" className={`${INPUT} w-40`} maxLength={80} />
+            <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="İletişim (tel/e-posta)" className={`${INPUT} w-48`} maxLength={120} />
+            <button type="button" onClick={share} className={BTN2}>{copied ? "Link kopyalandı" : "Paylaşım linki oluştur"}</button>
+            {links[0] && (
+              <a href={`/paylas/${links[0].token}`} target="_blank" rel="noreferrer" className="text-xs text-accent hover:underline">
+                Son link · {links[0].views ? `${links[0].views} kez açıldı` : "henüz açılmadı"}
+              </a>
             )}
-          </Card>
-
-          {r.negatives.length > 0 && (
-            <Card>
-              <CardHeader title="AI'ın kullandığı olumsuz ifadeler" subtitle="Markanın geçtiği cümlelerden" />
-              <ul className="space-y-2 text-sm">
-                {r.negatives.map((n) => (
-                  <li key={n.term}>
-                    <span className="badge badge-critical mr-2">{n.term}</span>
-                    <span className="text-ink/70">{n.example}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-
-          <Card>
-            <CardHeader title="Sorular ve cevaplar" />
-            <div className="space-y-5">
-              {r.questions.map((q) => (
-                <div key={q.text}>
-                  <div className="text-sm font-medium text-ink">{q.text}</div>
-                  <ul className="mt-2 space-y-2">
-                    {q.answers.map((a, i) => (
-                      <li key={i} className="rounded-xl border border-border p-3 text-sm">
-                        <div className="mb-1 flex items-center justify-between text-xs">
-                          <span className="font-medium" style={{ color: ENGINE_META[a.engine]?.color }}>{engineName(a.engine)}</span>
-                          <span className={tone(a.sentiment).cls}>{tone(a.sentiment).label}</span>
-                        </div>
-                        <p className="text-ink/80">{a.excerpt ?? "Cevapta markanın adı geçmedi."}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </Card>
+          </div>
+          <ReputationReportBody r={r} />
         </>
       )}
     </div>

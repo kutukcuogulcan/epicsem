@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { GeoReportView } from "@/components/tool/GeoReportView";
 import { MonthlyReportView } from "@/components/tool/MonthlyReportView";
 import { ProspectReportView, type ProspectSnapshot } from "@/components/tool/ProspectReportView";
+import { ReputationShareView, type ReputationSnapshot } from "@/components/tool/ReputationShareView";
 import { SharePasswordGate } from "@/components/tool/SharePasswordGate";
 import { getSession, getShareLink, getShareSnapshot, recordShareView } from "@/lib/db";
 import { isPreviewBot, shareCookieName, shareCookieOk } from "@/lib/share-link";
@@ -38,7 +39,7 @@ export default async function SharedReport({ params }: Props) {
           {link.agency && <span className="text-sm font-semibold">{link.agency}</span>}
         </header>
       )}
-      {!open ? <SharePasswordGate token={token} /> : link?.kind === "satis" ? <ProspectReportView data={(await getShareSnapshot(token).catch(() => null)) as ProspectSnapshot | null} /> : link?.kind === "aylik" ? <MonthlyReportView shareToken={token} /> : <GeoReportView shareToken={token} />}
+      {!open ? <SharePasswordGate token={token} /> : link?.kind === "itibar" ? <ReputationShareView data={(await getShareSnapshot(token).catch(() => null)) as ReputationSnapshot | null} /> : link?.kind === "satis" ? <ProspectReportView data={(await getShareSnapshot(token).catch(() => null)) as ProspectSnapshot | null} /> : link?.kind === "aylik" ? <MonthlyReportView shareToken={token} /> : <GeoReportView shareToken={token} />}
       {link && !link.whiteLabel && (
         <p className="mx-auto mt-10 max-w-4xl text-center text-xs text-sub">
           <a href="/" className="hover:underline">Epicsem</a> ile hazırlandı

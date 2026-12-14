@@ -3494,7 +3494,7 @@ const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, k
 // snapshot büyük olabilir: yalnızca getShareSnapshot okur.
 const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at, views, last_viewed_at";
 
-export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" | "satis" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" | "satis" | "itibar" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
   const row = await one<any>(
