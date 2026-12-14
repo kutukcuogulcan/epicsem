@@ -12,7 +12,7 @@ export interface Brand {
 
 /** Markanın adıyla sorulan itibar soruları (marka adı soruda geçer; GEO görünürlük ölçümüne karışmaz). */
 export function reputationQuestions(name: string): string[] {
-  return [`${name} güvenilir mi?`, `${name} hakkında şikayetler neler?`, `${name} müşteri yorumları nasıl, müşteriler memnun mu?`, `${name} mi tercih edilmeli yoksa rakipleri mi?`];
+  return [`${name} güvenilir mi?`, `${name} hakkında şikayetler neler?`, `${name} müşteri yorumları nasıl, müşteriler memnun mu?`, `Rakipleriyle karşılaştırınca ${name} tercih edilmeli mi?`];
 }
 
 export type ReviewKind = "complaint" | "community" | "marketplace" | "review" | "own" | "other";
@@ -30,7 +30,7 @@ const KIND_HOSTS: [ReviewKind, string[]][] = [
   ["complaint", ["sikayetvar.com", "trustpilot.com", "sikayetim.com", "sikayethane.com"]],
   ["community", ["eksisozluk.com", "donanimhaber.com", "reddit.com", "instagram.com", "youtube.com", "x.com", "twitter.com", "facebook.com", "quora.com", "tiktok.com", "technopat.net", "kadinlarkulubu.com", "kizlarsoruyor.com"]],
   ["marketplace", ["trendyol.com", "hepsiburada.com", "n11.com", "amazon.com.tr", "ciceksepeti.com", "pazarama.com", "akakce.com", "cimri.com"]],
-  ["review", ["google.com", "maps.google.com", "tripadvisor.com", "tripadvisor.com.tr", "yelp.com", "g2.com", "capterra.com", "doktortakvimi.com", "armut.com"]],
+  ["review", ["google.com", "maps.google.com", "apps.apple.com", "tripadvisor.com", "tripadvisor.com.tr", "yelp.com", "g2.com", "capterra.com", "doktortakvimi.com", "armut.com"]],
 ];
 
 export function reviewKind(domain: string, ownDomain: string): ReviewKind {
