@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     const quota = await reserveQuota(user.id, "engineQueries", 1);
     if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, 1) }, { status: 402 });
     const prompt = `Sen bir SEO ve GEO (yapay zekâ arama motorlarında alıntılanma) içerik stratejistisin. Hedef anahtar kelime: "${keyword}". ${brandLine}
-Bu anahtar kelime için 6 farklı blog yazısı konusu öner. Her biri farklı bir arama niyeti ya da açı olsun (ör. nasıl yapılır rehberi, karşılaştırma, liste, satın alma rehberi, sık yapılan hatalar, yeni başlayanlar için). Başlıklar ${lang}, 50-65 karakter, doğal ve tıklanabilir olsun; anahtar kelimeyi ya da yakın varyasyonunu içersin. Clickbait ve yıl uydurma yok.
+Bu anahtar kelime için 6 farklı blog yazısı konusu öner. Her biri farklı bir arama niyeti ya da açı olsun (ör. nasıl yapılır rehberi, karşılaştırma, liste, satın alma rehberi, sık yapılan hatalar, yeni başlayanlar için). Başlıklar ${lang}, 50-65 karakter, doğal ve tıklanabilir olsun; anahtar kelimeyi ya da yakın varyasyonunu içersin. Clickbait ve yıl uydurma yok. Yalnızca ${lang} kelimeler kullan; başka bir dilden kelime karıştırma (marka adları ve yerleşik teknik terimler hariç).
 Yalnızca şu JSON'u döndür:
 {"topics":[{"title":"…","angle":"bu yazının neyi farklı ele aldığı, tek cümle","intent":"bilgi|karşılaştırma|satın alma|nasıl yapılır|liste","format":"article|listicle"}]}${kb}`;
     try {
@@ -86,7 +86,7 @@ Yalnızca şu JSON'u döndür:
 Yazı başlığı: "${title}"
 Hedef anahtar kelime: "${keyword}"
 Biçim: ${format === "listicle" ? "liste yazısı (her madde bir ## başlık)" : "makale"}
-Bu yazı için ${lang} bir içerik planı çıkar:
+Bu yazı için ${lang} bir içerik planı çıkar. Yalnızca ${lang} kelimeler kullan; başka bir dilden kelime karıştırma (marka adları ve yerleşik teknik terimler hariç).
 - 5-8 adet ## (H2) bölüm. Başlıkların çoğu insanların Google'a ya da ChatGPT'ye soracağı soru biçiminde olsun; ilk bölüm konuyu doğrudan cevaplasın.
 - Gerekiyorsa her bölüme 0-3 adet ### (H3) alt başlık.
 - Her bölüm için yazara tek cümlelik not: o bölümde ne anlatılmalı.

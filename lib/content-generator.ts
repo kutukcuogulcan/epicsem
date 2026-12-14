@@ -468,6 +468,8 @@ export async function generateArticleFromTopic(
       ? `You are writing a LISTICLE (numbered list-format article, ## heading per item) for ${brand.name} (${brand.domain}) targeting the search topic / keyword: "${topic}".`
       : `You are writing an SEO + GEO (generative engine optimization) optimized article for ${brand.name} (${brand.domain}) targeting the search topic / keyword: "${topic}".`
   );
+  // Modeller ara sıra başka dilden kelime karıştırıyor (canlı testte Türkçe metinde Lehçe "gabinet" çıktı).
+  lines.push("Use only words of the article's language. Never mix in words from other languages; brand names, product names and established technical terms are fine. Every sentence must be grammatical and natural for a native reader.");
   lines.push(
     (opts.language ? "" : "Write in the same language as the topic (default: Turkish). ") + "Write like a senior subject-matter expert and editor, for a reader who wants a complete, trustworthy answer. End with a '## Sık sorulan sorular' section of 3-5 real questions, each answered in 40-60 words (in the article's language; use 'Frequently asked questions' etc. for other languages)."
   );
