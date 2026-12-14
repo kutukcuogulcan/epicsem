@@ -38,6 +38,20 @@ export function ga4TotalBody(days: number) {
   return { dateRanges: [{ startDate: `${days}daysAgo`, endDate: "today" }], metrics: [{ name: "sessions" }, { name: "keyEvents" }] };
 }
 
+/** GA4'te en çok oturum alan alan adları: mülkün hangi siteye ait olduğunu doğrulamak için. */
+export function ga4HostsBody(days: number) {
+  return { dateRanges: [{ startDate: `${days}daysAgo`, endDate: "today" }], dimensions: [{ name: "hostName" }], metrics: [{ name: "sessions" }], limit: 10 };
+}
+
+/** GA4 mülkü bu projenin sitesine mi ait? (Hesaptaki tek GA4 bağlantısı başka müşterinin raporuna düşmesin.) */
+export function hostMatches(hosts: string[], domain: string): boolean {
+  const own = domain.toLowerCase().replace(/^www\./, "");
+  return hosts.some((h) => {
+    const x = h.toLowerCase().replace(/^www\./, "");
+    return x === own || x.endsWith(`.${own}`);
+  });
+}
+
 export interface AiTrafficRow {
   source: string;
   page: string;

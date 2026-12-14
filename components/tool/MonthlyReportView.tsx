@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { GeoReport } from "@/lib/geo-report";
 import type { MonthlyReport } from "@/lib/monthly-report";
 import type { GeoSummary } from "@/lib/geo-summary";
+import type { AiTrafficState } from "@/lib/ai-traffic-load";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
@@ -30,6 +31,7 @@ interface Data {
   summary?: GeoSummary | null;
   extras?: ReportExtras;
   layout?: unknown;
+  aiTraffic?: AiTrafficState;
 }
 
 /** Aylık müşteri raporu: bloklar (puan, göstergeler, sonuçlar, yapılanlar, sıradakiler, kaynak türleri, notlar) düzenlenebilir — tarayıcıdan PDF olarak kaydedilir. */
@@ -77,6 +79,47 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
     ),
     kaynakturu: d.extras && <SourceMix mix={d.extras.sourceMix} />,
     siteler: <TopSources rows={d.extras?.topSources} />,
+    aitrafik: (() => {
+      const t = d.aiTraffic;
+      if (!t) return null;
+      const title = "AI asistanlarından gelen ziyaret";
+      if (t.status !== "ok") {
+        if (shared) return null; // müşteri linkinde eksik bağlantı notu gösterilmez
+        const note =
+          t.status === "no-sa" ? "[NEEDS: GA4 servis hesabı] Sistem yöneticisi sunucuya GOOGLE_SERVICE_ACCOUNT_JSON eklediğinde bu bölüm dolar."
+          : t.status === "not-connected" ? <>[NEEDS: GA4 bağlantısı] <Link href="/integrations" className="text-accent hover:underline">Entegrasyonlar</Link> sayfasından bu sitenin GA4 mülkünü bağla.</>
+          : t.status === "other-site" ? `Bağlı GA4 mülkü bu projenin sitesine ait görünmüyor${t.hosts.length ? ` (en çok trafik: ${t.hosts.join(", ")})` : ""}. Başka müşterinin verisi rapora girmesin diye gösterilmiyor.`
+          : `GA4 okunamadı: ${t.error}`;
+        return (
+          <Card>
+            <CardHeader title={title} subtitle="Bu not yalnızca sende görünür; müşteri linkinde bölüm gizlenir." />
+            <p className="text-sm text-sub">{note}</p>
+          </Card>
+        );
+      }
+      const a = t.report;
+      return (
+        <Card>
+          <CardHeader title={title} subtitle={`ChatGPT, Gemini, Perplexity gibi asistanlardan siteye gelen oturumlar (GA4, son ${d.days ?? 30} gün).`} />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Stat label="AI ziyareti" value={a.sessions.toLocaleString("tr-TR")} />
+            <Stat label="Sitedeki payı" value={a.share == null ? "—" : `%${(a.share * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`} hint="tüm oturumlar içinde" />
+            <Stat label="Dönüşüm" value={a.keyEvents.toLocaleString("tr-TR")} hint="GA4 anahtar etkinlikleri" />
+            <Stat label="En çok getiren" value={a.engines[0]?.name ?? "—"} hint={a.engines[0] ? `${a.engines[0].sessions.toLocaleString("tr-TR")} ziyaret` : undefined} />
+          </div>
+          {a.pages.length > 0 && (
+            <ul className="mt-4 divide-y divide-border text-sm">
+              {a.pages.slice(0, 5).map((p) => (
+                <li key={p.page} className="flex justify-between gap-3 py-1.5">
+                  <span className="truncate text-ink">{p.page}</span>
+                  <span className="shrink-0 text-xs text-sub">{p.sessions.toLocaleString("tr-TR")} ziyaret · {p.engines.join(", ")}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      );
+    })(),
     pay: d.extras?.sov && <SovTable sov={d.extras.sov} />,
     motorlar: <EngineTable byEngine={r?.byEngine} />,
     alinti: <Quotes quotes={r?.quotes} />,

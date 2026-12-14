@@ -33,6 +33,7 @@ export const MONTHLY_BLOCKS = {
   sirada: "Sırada ne var",
   kaynakturu: "Kaynak türleri",
   siteler: "En çok kaynak gösterilen siteler",
+  aitrafik: "AI asistanlarından gelen ziyaret (GA4)",
 } as const;
 export type ReportBlockId = keyof typeof REPORT_BLOCKS;
 export type MonthlyBlockId = keyof typeof MONTHLY_BLOCKS;
@@ -67,7 +68,7 @@ export const TEMPLATES: Record<string, { label: string; layout: ReportLayout }> 
 };
 
 export const MONTHLY_TEMPLATES: Record<string, { label: string; layout: ReportLayout }> = {
-  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "pay", "sonuclar", "motorlar", "alinti", "yapilan", "sirada", "kaynakturu", "siteler"] as const).map((id) => ({ id })) },
+  tam: { label: "Tam aylık rapor", layout: (["puan", "gostergeler", "aitrafik", "pay", "sonuclar", "motorlar", "alinti", "yapilan", "sirada", "kaynakturu", "siteler"] as const).map((id) => ({ id })) },
   kisa: {
     label: "Kısa özet",
     layout: [{ id: "puan" }, { id: "yapilan" }, { id: "sirada" }, { id: "not", key: "gelecek", title: "Önümüzdeki ay", text: "" }],

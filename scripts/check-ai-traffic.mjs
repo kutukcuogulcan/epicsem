@@ -36,3 +36,13 @@ const [h, c, sig] = jwt.split(".");
 assert.ok(createVerify("RSA-SHA256").update(`${h}.${c}`).verify(publicKey, Buffer.from(sig.replace(/-/g, "+").replace(/_/g, "/"), "base64")), "imza doğrulanır");
 assert.equal(JSON.parse(Buffer.from(c, "base64").toString()).exp, 4600);
 console.log("check-ai-traffic: ok");
+
+// GA4 mülkü projenin sitesine ait mi (başka müşterinin verisi rapora düşmesin)
+{
+  const { hostMatches } = await import("../lib/ai-traffic.ts");
+  const assert = (await import("node:assert/strict")).default;
+  assert.equal(hostMatches(["www.ornek.com.tr", "localhost"], "ornek.com.tr"), true);
+  assert.equal(hostMatches(["magaza.ornek.com.tr"], "www.ornek.com.tr"), true);
+  assert.equal(hostMatches(["baskaornek.com.tr"], "ornek.com.tr"), false);
+  assert.equal(hostMatches([], "ornek.com.tr"), false);
+}
