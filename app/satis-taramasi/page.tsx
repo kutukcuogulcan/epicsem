@@ -8,6 +8,8 @@ import { parseFirms, type FirmReport } from "@/lib/prospect-scan";
 import { ENGINE_META } from "@/lib/engine-meta";
 import { SECTORS, fillSectorQuestions } from "@/lib/sector-sources";
 
+interface Opens { sent: number; opened: { token: string; domain: string; name: string | null; views: number; lastViewedAt: string }[] }
+const fmtTime = (iso: string) => new Date(iso).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 interface ScanRow { id: number; title: string; createdAt: string; firms: { name: string; domain: string }[]; questions: string[] }
 interface Link { token: string; createdAt: string; views: number; lastViewedAt: string | null }
 type Report = FirmReport & { links: Link[] };
@@ -18,6 +20,7 @@ const shareUrl = (token: string) => `${location.origin}/paylas/${token}`;
 /** Bir sektördeki firmaları aynı sorularla tarar; her firmaya "AI sizi değil rakibinizi öneriyor" linki üretir. */
 export default function ProspectScanPage() {
   const [scans, setScans] = useState<ScanRow[] | null>(null);
+  const [opens, setOpens] = useState<Opens | null>(null);
   const [active, setActive] = useState<{ id: number; title: string; engines: string[]; createdAt: string; reports: Report[] } | null>(null);
   const [title, setTitle] = useState("");
   const [questions, setQuestions] = useState("");
@@ -41,7 +44,7 @@ export default function ProspectScanPage() {
     if (!title.trim()) setTitle(`${where.trim() ? where.trim().replace(/['’](da|de|ta|te)$/i, "") + " " : ""}${SECTORS.find((x) => x.id === id)?.label.split(" / ")[0] ?? ""}`.trim());
   };
 
-  const loadList = useCallback(() => fetch("/api/prospect-scan").then((r) => r.json()).then((d) => setScans(d.scans ?? [])).catch(() => setScans([])), []);
+  const loadList = useCallback(() => fetch("/api/prospect-scan").then((r) => r.json()).then((d) => { setScans(d.scans ?? []); setOpens(d.opens ?? null); }).catch(() => setScans([])), []);
   const open = useCallback(async (id: number) => {
     setErr(null);
     const d = await fetch(`/api/prospect-scan?id=${id}`).then((r) => r.json());
@@ -252,6 +255,27 @@ export default function ProspectScanPage() {
               </tbody>
             </table>
           </div>
+        </Card>
+      )}
+
+      {opens && opens.sent > 0 && (
+        <Card>
+          <CardHeader title="Raporu açanlar" />
+          <p className="-mt-2 mb-2 text-xs text-sub">{opens.sent} link gönderildi, {opens.opened.length} tanesi açıldı. Son açan üstte: aramak için en sıcak firmalar bunlar.</p>
+          {opens.opened.length === 0 ? (
+            <div className="text-sm text-sub">Henüz açılan rapor yok.</div>
+          ) : (
+            <ul className="divide-y divide-border text-sm">
+              {opens.opened.map((o) => (
+                <li key={o.token} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
+                  <a href={`/paylas/${o.token}`} target="_blank" rel="noreferrer" className="text-ink hover:underline">
+                    {o.name ?? o.domain} <span className="text-xs text-sub">· {o.domain}</span>
+                  </a>
+                  <span className="text-xs text-sub">{o.views} kez açıldı · son {fmtTime(o.lastViewedAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
       )}
 

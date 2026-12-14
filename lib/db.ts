@@ -3520,6 +3520,17 @@ export async function listShareLinks(userId: number, domain: string, kind: strin
   return (await many<any>(`SELECT ${SHARE_COLS} FROM share_links WHERE user_id = $1 AND domain = $2 AND kind = $3 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC`, [userId, domain, kind])).map((r) => ({ ...rowToShare(r), logo: null }));
 }
 
+/** Satış/itibar linklerinin açılma özeti: gönderilen link sayısı ve açılanlar (son açılan üstte, en fazla 50). İptal edilenler sayılmaz. */
+export async function shareOpens(userId: number, kind: string): Promise<{ sent: number; opened: { token: string; domain: string; name: string | null; views: number; lastViewedAt: string; createdAt: string }[] }> {
+  await ensureSchema();
+  const sent = await one<any>(`SELECT count(*)::int AS n FROM share_links WHERE user_id = $1 AND kind = $2 AND revoked_at IS NULL`, [userId, kind]);
+  const rows = await many<any>(
+    `SELECT token, domain, snapshot->'report'->'firm'->>'name' AS name, views, last_viewed_at, created_at FROM share_links WHERE user_id = $1 AND kind = $2 AND revoked_at IS NULL AND views > 0 ORDER BY last_viewed_at DESC NULLS LAST LIMIT 50`,
+    [userId, kind],
+  );
+  return { sent: sent?.n ?? 0, opened: rows.map((r) => ({ token: r.token, domain: r.domain, name: r.name ?? null, views: r.views, lastViewedAt: toIso(r.last_viewed_at ?? r.created_at), createdAt: toIso(r.created_at) })) };
+}
+
 /** Sabit sürümü yazar (null = canlıya döner). Sahibi dışında kimse yazamaz. */
 export async function setShareSnapshot(userId: number, token: string, snapshot: Record<string, unknown> | null): Promise<boolean> {
   await ensureSchema();
