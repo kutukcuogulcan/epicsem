@@ -1915,7 +1915,11 @@ export async function getUserPlan(userId: number): Promise<string> {
   const plan: string = row?.plan ?? "free";
   // 7 günlük deneme: misafir denemede "guest" kalır (ortak havuz kontrolü buna bakar), kayıtlı hesap "trial"; süre dolunca "expired".
   const t = trialPlan(plan, row?.created_at ?? null);
-  if (t === "expired") return "expired";
+  if (t === "expired") {
+    // Teşhis: yeni misafir alanı yayın sırasında "deneme doldu" aldı; hangi hesap ve hangi tarih olduğu görülsün. shortcut: neden bulununca kaldır.
+    if (row?.email?.startsWith("guest-")) console.warn("[plan] misafir expired", { userId, plan, createdAt: row.created_at, rowFound: !!row });
+    return "expired";
+  }
   if (t === "trial" && plan === "free") return "trial";
   return plan;
 }

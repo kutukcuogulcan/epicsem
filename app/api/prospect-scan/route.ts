@@ -57,7 +57,11 @@ export async function POST(req: NextRequest) {
   const planned = b.data.questions.length * engines.length;
   if (!planned) return NextResponse.json({ error: "Şu an ölçüm yapabilecek AI motoru yok." }, { status: 503 });
   const quota = await reserveQuota(user.id, "engineQueries", planned);
-  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, planned) }, { status: 402 });
+  if (!quota.allowed) {
+    // Teşhis (shortcut: neden bulununca kaldır): yayın sırasında yeni misafire 402 "deneme doldu" döndü.
+    console.warn("[prospect-scan] 402", { userId: user.id, account: user.email.startsWith("guest-") ? "misafir" : user.email.startsWith("public@") ? "ortak" : "kayıtlı", plan: quota.plan, used: quota.used, limit: quota.limit });
+    return NextResponse.json({ error: quotaExceededMessage("engineQueries", quota, planned) }, { status: 402 });
+  }
 
   const country = countryOf(b.data.country);
   let runs;
