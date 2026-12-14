@@ -6,6 +6,7 @@ import { fetchUsage } from "@/lib/usage-client";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { parseFirms, type FirmReport } from "@/lib/prospect-scan";
 import { ENGINE_META } from "@/lib/engine-meta";
+import { SECTORS, fillSectorQuestions } from "@/lib/sector-sources";
 
 interface ScanRow { id: number; title: string; createdAt: string; firms: { name: string; domain: string }[]; questions: string[] }
 interface Link { token: string; createdAt: string; views: number; lastViewedAt: string | null }
@@ -27,6 +28,17 @@ export default function ProspectScanPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [sector, setSector] = useState("");
+  const [place, setPlace] = useState("");
+  const [lastFill, setLastFill] = useState(""); // elle düzenlenmiş sorular yer değişince ezilmesin
+  const applySector = (id: string, where: string) => {
+    setSector(id);
+    if (!id) return;
+    const filled = fillSectorQuestions(id, where).join("\n");
+    setQuestions(filled);
+    setLastFill(filled);
+    if (!title.trim()) setTitle(`${where.trim() ? where.trim().replace(/['’](da|de|ta|te)$/i, "") + " " : ""}${SECTORS.find((x) => x.id === id)?.label.split(" / ")[0] ?? ""}`.trim());
+  };
 
   const loadList = useCallback(() => fetch("/api/prospect-scan").then((r) => r.json()).then((d) => setScans(d.scans ?? [])).catch(() => setScans([])), []);
   const open = useCallback(async (id: number) => {
@@ -129,6 +141,19 @@ export default function ProspectScanPage() {
             <span className="font-medium text-ink">Tarama adı</span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="İstanbul diş klinikleri" className={`${INPUT} mt-1`} maxLength={80} />
           </label>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <label className="block">
+              <span className="font-medium text-ink">Sektör paketi</span>
+              <select value={sector} onChange={(e) => applySector(e.target.value, place)} className={`${INPUT} mt-1`}>
+                <option value="">Soruları kendim yazacağım</option>
+                {SECTORS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className="font-medium text-ink">Nerede?</span>
+              <input value={place} onChange={(e) => setPlace(e.target.value)} onBlur={() => sector && questions === lastFill && applySector(sector, place)} placeholder="ör. İstanbul'da" className={`${INPUT} mt-1`} maxLength={40} />
+            </label>
+          </div>
           <label className="block text-sm">
             <span className="font-medium text-ink">Sorular</span>
             <span className="ml-1 text-xs text-sub">her satıra bir soru, en fazla 5; müşterinin AI'a soracağı gibi yaz</span>

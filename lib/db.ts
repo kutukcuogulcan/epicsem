@@ -281,6 +281,7 @@ async function initSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS idx_prospect_scans_user ON prospect_scans(user_id, created_at DESC);
+    ALTER TABLE prospect_scans ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'satis';
 
     CREATE TABLE IF NOT EXISTS monitored_pages (
       id SERIAL PRIMARY KEY,
@@ -3555,26 +3556,28 @@ export interface ProspectScan {
   title: string;
   country: string;
   questions: string[];
-  firms: { name: string; domain: string }[];
+  firms: { name: string; domain: string; aliases?: string[] }[];
   runs: GeoRunResult[];
   createdAt: string;
+  /** satis = toplu satış taraması, itibar = markanın itibar taraması (aynı yapı). */
+  kind?: "satis" | "itibar";
 }
 
 export async function saveProspectScan(userId: number, scan: Omit<ProspectScan, "id" | "createdAt">): Promise<number> {
   await ensureSchema();
   const row = await one<{ id: number }>(
-    `INSERT INTO prospect_scans (user_id, title, country, questions, firms, runs) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb) RETURNING id`,
-    [userId, scan.title, scan.country, JSON.stringify(scan.questions), JSON.stringify(scan.firms), JSON.stringify(scan.runs)],
+    `INSERT INTO prospect_scans (user_id, title, country, questions, firms, runs, kind) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb, $7) RETURNING id`,
+    [userId, scan.title, scan.country, JSON.stringify(scan.questions), JSON.stringify(scan.firms), JSON.stringify(scan.runs), scan.kind ?? "satis"],
   );
   return row!.id;
 }
 
-const rowToScan = (r: any): ProspectScan => ({ id: r.id, title: r.title, country: r.country, questions: r.questions, firms: r.firms, runs: r.runs ?? [], createdAt: toIso(r.created_at) });
+const rowToScan = (r: any): ProspectScan => ({ kind: r.kind, id: r.id, title: r.title, country: r.country, questions: r.questions, firms: r.firms, runs: r.runs ?? [], createdAt: toIso(r.created_at) });
 
 /** Son taramalar (cevap metinleri olmadan). */
-export async function listProspectScans(userId: number): Promise<ProspectScan[]> {
+export async function listProspectScans(userId: number, kind: "satis" | "itibar" = "satis"): Promise<ProspectScan[]> {
   await ensureSchema();
-  return (await many<any>(`SELECT id, title, country, questions, firms, created_at FROM prospect_scans WHERE user_id = $1 ORDER BY created_at DESC LIMIT 30`, [userId])).map(rowToScan);
+  return (await many<any>(`SELECT id, title, country, questions, firms, created_at FROM prospect_scans WHERE user_id = $1 AND kind = $2 ORDER BY created_at DESC LIMIT 30`, [userId, kind])).map(rowToScan);
 }
 
 export async function getProspectScan(userId: number, id: number): Promise<ProspectScan | null> {

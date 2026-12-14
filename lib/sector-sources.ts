@@ -212,6 +212,28 @@ export const SECTORS: Sector[] = [
   },
 ];
 
+/**
+ * Satış taraması için sektöre göre hazır soru kalıpları (müşterinin AI'a soracağı keşif soruları;
+ * marka adı geçmez). "{yer}" kullanıcının yazdığı yerle ("İstanbul'da", "Türkiye'de") değişir.
+ */
+export const SECTOR_QUESTIONS: Record<string, string[]> = {
+  finance: ["{yer} en avantajlı kredi kartı hangisi?", "{yer} ihtiyaç kredisi için hangi bankayı önerirsin?", "{yer} en iyi kasko sigortası hangi firmada?", "Mevduat faizi en yüksek banka hangisi?"],
+  electronics: ["{yer} elektronik alışverişi için en güvenilir site hangisi?", "Telefon almak için hangi siteyi önerirsin?", "{yer} uygun fiyatlı ve hızlı kargolu e-ticaret siteleri hangileri?", "Laptop alırken hangi mağazadan almalıyım?"],
+  fashion: ["{yer} kaliteli ve uygun fiyatlı giyim markaları hangileri?", "Online kıyafet alışverişi için en iyi site hangisi?", "{yer} abiye elbise için hangi markayı önerirsin?", "Erkek giyimde en iyi yerli markalar hangileri?"],
+  travel: ["{yer} en iyi oteller hangileri?", "Tatil rezervasyonu için hangi siteyi önerirsin?", "{yer} aileyle kalınacak her şey dahil otel önerir misin?", "Uygun fiyatlı tur şirketleri hangileri?"],
+  health: ["{yer} en iyi diş kliniği hangisi?", "{yer} saç ekimi için hangi kliniği önerirsin?", "{yer} güvenilir estetik merkezleri hangileri?", "{yer} implant için en iyi klinik hangisi?"],
+  education: ["{yer} en iyi İngilizce kursu hangisi?", "Online eğitim için hangi platformu önerirsin?", "{yer} YKS hazırlık için en iyi dershane hangisi?", "Yazılım öğrenmek için hangi kursu önerirsin?"],
+  automotive: ["{yer} güvenilir oto servis hangisi?", "İkinci el araba almak için hangi siteyi önerirsin?", "{yer} lastik değişimi için en iyi yer neresi?", "Hangi otomobil markasının servisi daha iyi?"],
+  saas: ["Küçük işletmeler için en iyi muhasebe programı hangisi?", "Türkiye'de e-fatura için hangi yazılımı önerirsin?", "En iyi CRM yazılımları hangileri?", "Ön muhasebe için uygun fiyatlı program önerir misin?"],
+  realestate: ["{yer} güvenilir emlak ofisleri hangileri?", "Ev almak için hangi emlak sitesini önerirsin?", "{yer} yeni konut projeleri arasında hangileri öne çıkıyor?", "{yer} güvenilir inşaat firmaları hangileri?"],
+};
+
+/** Kalıptaki {yer}'i doldurur; yer boşsa "Türkiye'de". */
+export function fillSectorQuestions(sectorId: string, place: string): string[] {
+  const yer = place.trim() || "Türkiye'de";
+  return (SECTOR_QUESTIONS[sectorId] ?? []).map((q) => q.replace("{yer}", yer));
+}
+
 export const SECTOR_BY_ID: Record<string, Sector> = Object.fromEntries(SECTORS.map((s) => [s.id, s]));
 
 /** Proje açıklamasından sektör tahmini (bulamazsa null). */

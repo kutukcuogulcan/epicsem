@@ -40,3 +40,11 @@ assert.match(g2.quote.text, /Dentpark/);
 
 assert.equal(firmReport(runs, firms, "yok.com"), null);
 console.log("prospect-scan ok");
+
+// Sektör paketi: her sektörün soru kalıbı var, {yer} dolduruluyor
+const { SECTORS, SECTOR_QUESTIONS, fillSectorQuestions } = await import("../lib/sector-sources.ts");
+for (const s of SECTORS) assert.ok(SECTOR_QUESTIONS[s.id]?.length >= 3, `soru kalıbı yok: ${s.id}`);
+assert.equal(fillSectorQuestions("health", "Kadıköy'de")[0], "Kadıköy'de en iyi diş kliniği hangisi?");
+assert.equal(fillSectorQuestions("health", "")[0], "Türkiye'de en iyi diş kliniği hangisi?");
+assert.ok(fillSectorQuestions("saas", "x").every((q) => !q.includes("{yer}")));
+console.log("sector questions ok");
