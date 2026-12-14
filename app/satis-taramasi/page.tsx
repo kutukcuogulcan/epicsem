@@ -14,6 +14,15 @@ interface ScanRow { id: number; title: string; createdAt: string; firms: { name:
 interface Link { token: string; createdAt: string; views: number; lastViewedAt: string | null }
 type Report = FirmReport & { links: Link[] };
 
+function saveCsv(rows: string[][], name: string) {
+  const cell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); // BOM + ';' : Türkçe Excel doğru açsın
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${name.replace(/[^\p{L}\p{N}]+/gu, "-")}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 const shareUrl = (token: string) => `${location.origin}/paylas/${token}`;
 
@@ -100,16 +109,20 @@ export default function ProspectScanPage() {
 
   function downloadCsv() {
     if (!active) return;
-    const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const rows = [["Firma", "Alan adı", "Anıldığı cevap", "Toplam cevap", "En çok önerilen rakip", "Rapor linki", "Açılma"]].concat(
       active.reports.map((r) => [r.firm.name, r.firm.domain, String(r.mentioned), String(r.answers), r.rivals[0]?.name ?? "", r.links[0] ? shareUrl(r.links[0].token) : "", String(r.links[0]?.views ?? "")]),
     );
-    const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(";")).join("\n")], { type: "text/csv;charset=utf-8" }); // BOM + ';' : Türkçe Excel doğru açsın
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${active.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveCsv(rows, active.title);
+  }
+
+  function downloadOpensCsv() {
+    if (!opens) return;
+    saveCsv(
+      [["Firma", "Alan adı", "Rapor", "Açılma", "İletişime tıklama", "Son açılma", "Rapor linki"]].concat(
+        opens.opened.map((o) => [o.name ?? o.domain, o.domain, o.kind === "itibar" ? "İtibar" : "Satış", String(o.views), String(o.contactClicks), new Date(o.lastViewedAt).toLocaleString("tr-TR"), shareUrl(o.token)]),
+      ),
+      "raporu-acanlar",
+    );
   }
 
   async function makeLink(domain: string) {
@@ -261,7 +274,7 @@ export default function ProspectScanPage() {
       {opens && opens.sent > 0 && (
         <section id="raporu-acanlar" className="scroll-mt-20">
         <Card>
-          <CardHeader title="Raporu açanlar" />
+          <CardHeader title="Raporu açanlar" action={opens.opened.length > 0 && <button type="button" onClick={downloadOpensCsv} className={BTN2}>CSV indir</button>} />
           <p className="-mt-2 mb-2 text-xs text-sub">{opens.sent} satış/itibar linki gönderildi, {opens.opened.length} tanesi açıldı. Son açan üstte: aramak için en sıcak firmalar bunlar.</p>
           {opens.opened.length === 0 ? (
             <div className="text-sm text-sub">Henüz açılan rapor yok.</div>
