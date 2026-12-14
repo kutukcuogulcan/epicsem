@@ -9,6 +9,9 @@ assert.deepEqual(firms, [
   { name: "Ağız Dünyası", domain: "agizdunyasi.com" },
 ]);
 
+// Excel CSV dışa aktarımı: başlık satırı, tırnaklı alanlar, fazladan sütunlar.
+assert.deepEqual(parseFirms('"Firma";"Web";"Telefon"\r\n"Gülüş Klinik";"gulusklinik.com";"0212"'), [{ name: "Gülüş Klinik", domain: "gulusklinik.com" }]);
+
 const run = (engine, promptText, responseText) => ({ engine, model: "m", promptText, topic: "Genel", branded: false, mentioned: false, position: null, sentiment: null, responseText, citations: [] });
 const runs = [
   run("openai", "İstanbul'da en iyi diş kliniği?", "Dentpark öne çıkıyor. Ağız Dünyası da iyi bir seçenek."),

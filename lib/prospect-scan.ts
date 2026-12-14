@@ -19,7 +19,7 @@ function nameFromDomain(domain: string): string {
 export function parseFirms(text: string): Firm[] {
   const out = new Map<string, Firm>();
   for (const line of text.split(/\r?\n/)) {
-    const parts = line.split(/[,;\t]/).map((s) => s.trim()).filter(Boolean);
+    const parts = line.split(/[,;\t]/).map((s) => s.trim().replace(/^"(.*)"$/, "$1").trim()).filter(Boolean);
     const d = parts.find((p) => DOMAIN.test(p));
     if (!d) continue;
     const domain = d.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0].toLowerCase();

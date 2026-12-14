@@ -166,6 +166,19 @@ export default function ProspectScanPage() {
             <span className="ml-1 text-xs text-sub">her satıra: Firma adı, alanadi.com (en fazla 30)</span>
             <textarea value={firms} onChange={(e) => setFirms(e.target.value)} rows={7} placeholder={"Örnek Klinik, ornekklinik.com\nbaskaklinik.com.tr"} className={`${INPUT} mt-1 h-auto py-2 font-mono text-xs`} />
           </label>
+          <label className="inline-block cursor-pointer rounded text-xs font-medium text-ink underline underline-offset-2 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2">
+            CSV dosyasından ekle
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr-only" onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              const buf = await f.arrayBuffer();
+              // Türkçe Excel CSV'yi çoğunlukla Windows-1254 kaydeder; UTF-8 değilse ona düş.
+              let text: string;
+              try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch { text = new TextDecoder("windows-1254").decode(buf); }
+              setFirms((prev) => (prev.trim() ? `${prev.trimEnd()}\n` : "") + text.replace(/^\uFEFF/, "").trim());
+            }} />
+          </label>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-sub">
             <span>
               {parsed.length} firma · {qs.length} soru × {engines.length || "?"} motor = <b className="text-ink/70">{qs.length * engines.length}</b> sorgu
