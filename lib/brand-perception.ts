@@ -24,7 +24,7 @@ const STOP = new Set(
   )
 );
 // Olumsuz sözlük. "-sız/-siz" ile olumluya dönenler (eksiksiz, sorunsuz, hatasız) eşleşmez; "yüksek" yalnızca fiyatla birlikte olumsuz.
-const NEG = /(?<![\p{L}])(pahalı\p{L}*|şikayet\p{L}*|şikâyet\p{L}*|yavaş\p{L}*|(?:sorun|problem|eksik|hata|kesinti)(?![\p{L}]*s[ıiuü]z)\p{L}*|olumsuz\p{L}*|kötü\p{L}*|zayıf\p{L}*|karmaşık\p{L}*|gizli|güvensiz\p{L}*|riskli|expensive|slow|complaints?|poor|bad|issues?|lacks?|limited)(?![\p{L}])/iu;
+const NEG = /(?<![\p{L}])((?:güvenilir|memnun|başarılı|kaliteli)\p{L}* (?:değil|olmadı)\p{L}*|pahalı\p{L}*|dolandırıc\p{L}*|şikayet\p{L}*|şikâyet\p{L}*|yavaş\p{L}*|(?:sorun|problem|eksik|hata|kesinti)(?![\p{L}]*s[ıiuü]z)\p{L}*|olumsuz\p{L}*|kötü\p{L}*|zayıf\p{L}*|karmaşık\p{L}*|gizli|güvensiz\p{L}*|riskli|expensive|slow|complaints?|poor|bad|issues?|lacks?|limited)(?![\p{L}])/iu;
 const PRICE_HIGH = /(fiyat\p{L}*|ücret\p{L}*|maliyet\p{L}*)\s+(\p{L}+\s+)?yüksek|yüksek\s+(fiyat|ücret|maliyet)/iu;
 // "sindirim sorunu OLAN kediler İÇİN", "tüy dökülmesi sorununa KARŞI" → ürünün çözdüğü sorun; markaya yönelik eleştiri değil.
 // İfadeden sonraki birkaç kelimede çözüm anlatan kök: "…sorunu (FLUTD) geçmişi OLAN kediler", "…sorunlarını AZALTır", "…İÇİN formül".
@@ -94,15 +94,24 @@ const POS = /(?<![\p{L}])(avantaj\p{L}*|popüler\p{L}*|güvenilir\p{L}*|en iyi\p
  * markayı eleştiren olumsuz ifadeler (isNegativeUse: "sindirim sorunu olan… için" sayılmaz) aşağı çeker. Marka geçmiyorsa null.
  * shortcut: sözlük tabanlı, "pahalı değil" gibi olumsuzlamayı anlamaz; gerekirse AI ile puanlamaya geçilir.
  */
+const NEGATOR = /(?<![\p{L}])(yok|yoktur|değil\p{L}*|bulunmuyor|bulunmamaktadır|rastlanm\p{L}*|görülm[üe]\p{L}*|olmadı\p{L}*|not|no)(?![\p{L}])/u;
+/** İfadeden sonraki ilk birkaç kelimede olumsuzlama var mı ("şikayet yok", "güvenilir değil", "söz konusu değil"). */
+function negatedAfter(low: string, end: number): boolean {
+  const after = low.slice(end).trim().split(" ").slice(0, 4).join(" ");
+  return NEGATOR.test(after);
+}
+
 export function brandSentiment(text: string, brand: { name: string; aliases?: string[] }): number | null {
   const names = [brand.name, ...(brand.aliases ?? [])].map(plain).map((n) => n.trim()).filter(Boolean);
   const ss = sentences(text).filter((s) => names.some((nm) => plain(s).includes(nm)));
   if (!ss.length) return null;
   let pos = 0, neg = 0;
   for (const s of ss) {
-    pos += plain(s).match(POS)?.length ?? 0;
-    const m = plain(s).match(PRICE_HIGH) ?? plain(s).match(NEG);
-    if (m && isNegativeUse(m[0], [s])) neg++;
+    const low = plain(s);
+    // Olumsuzlanan olumlu kelime ("yaygın değil") nötr; "güvenilir değil" NEG'de. "şikayet yok", "söz konusu değil" olumsuz sayılmaz.
+    for (const m of low.matchAll(POS)) if (!negatedAfter(low, m.index! + m[0].length)) pos++;
+    const m = low.match(PRICE_HIGH) ?? low.match(NEG);
+    if (m && isNegativeUse(m[0], [s]) && !negatedAfter(low, m.index! + m[0].length)) neg++;
   }
   return Math.round(50 + (50 * (pos - neg)) / (pos + neg + 2));
 }
