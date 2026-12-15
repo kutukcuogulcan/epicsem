@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { deleteContentDraft, getContentDraft, listContentDrafts, reviewContentDraft } from "@/lib/db";
+import { deleteContentDraft, draftApprovals, getContentDraft, listContentDrafts, markApprovalsSeen, reviewContentDraft } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { readableZodError } from "@/lib/zod-error";
 
@@ -21,7 +21,10 @@ export async function GET(req: NextRequest) {
   // Varsayılan: aktif projenin yazıları (+ hiçbir projeye bağlanmamış eski yazılar). ?all=1 → hepsi.
   // ?limit=200 → takvim gibi daha geniş liste isteyen görünümler için (üst sınır 300).
   const limit = Math.min(300, Math.max(1, Number(req.nextUrl.searchParams.get("limit")) || 60));
-  const drafts = await listContentDrafts(user.id, Math.max(200, limit));
+  const approvals = await draftApprovals(user.id).catch(() => ({}) as Awaited<ReturnType<typeof draftApprovals>>);
+  // Müşteri yanıtları liste açılınca görülmüş sayılır (üst bardaki bildirim söner).
+  if (Object.values(approvals).some((a) => a.fresh)) await markApprovalsSeen(user.id).catch(() => {});
+  const drafts = (await listContentDrafts(user.id, Math.max(200, limit))).map((d) => ({ ...d, customer: approvals[d.id] ?? null }));
   if (req.nextUrl.searchParams.get("all") === "1") return NextResponse.json({ drafts: drafts.slice(0, limit) });
   const project = await getActiveProject(user.id).catch(() => null);
   if (!project) return NextResponse.json({ drafts: drafts.slice(0, limit), project: null });

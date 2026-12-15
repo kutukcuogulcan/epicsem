@@ -422,6 +422,7 @@ async function initSchema(): Promise<void> {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_name TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_opens_seen_at TIMESTAMPTZ`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS approvals_seen_at TIMESTAMPTZ`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ref TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end TIMESTAMPTZ`);
   await p.query(`CREATE INDEX IF NOT EXISTS users_stripe_customer_idx ON users (stripe_customer_id)`);
@@ -3533,6 +3534,36 @@ export async function draftShareStatus(userId: number, draftId: number): Promise
   await ensureSchema();
   const r = await one<any>(`SELECT token, views, approval, approval_note, approval_at, expires_at FROM share_links WHERE user_id = $1 AND kind = 'yazi' AND snapshot->>'draftId' = $2 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [userId, String(draftId)]);
   return r ? { token: r.token, views: r.views ?? 0, approval: r.approval ?? null, approvalNote: r.approval_note ?? null, approvalAt: r.approval_at ? toIso(r.approval_at) : null, expiresAt: toIso(r.expires_at) } : null;
+}
+
+/** Her yazının en son onay linkindeki müşteri durumu (Yazılar listesi). `fresh` = son bakıştan sonra yanıt geldi. */
+export async function draftApprovals(userId: number): Promise<Record<number, { approval: string | null; views: number; fresh: boolean }>> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT DISTINCT ON (s.snapshot->>'draftId') s.snapshot->>'draftId' AS draft_id, s.approval, s.views,
+            s.approval_at > COALESCE(u.approvals_seen_at, '-infinity') AS fresh
+       FROM share_links s JOIN users u ON u.id = s.user_id
+      WHERE s.user_id = $1 AND s.kind = 'yazi' AND s.revoked_at IS NULL AND s.expires_at > now()
+      ORDER BY s.snapshot->>'draftId', s.created_at DESC`,
+    [userId],
+  );
+  return Object.fromEntries(rows.map((r) => [Number(r.draft_id), { approval: r.approval ?? null, views: r.views ?? 0, fresh: !!r.fresh }]));
+}
+
+/** Son bakıştan sonra müşterinin yanıt verdiği yazı sayısı (üst bardaki bildirim). */
+export async function countFreshApprovals(userId: number): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(
+    `SELECT count(*)::int AS n FROM share_links s JOIN users u ON u.id = s.user_id
+      WHERE s.user_id = $1 AND s.kind = 'yazi' AND s.revoked_at IS NULL AND s.approval_at > COALESCE(u.approvals_seen_at, '-infinity')`,
+    [userId],
+  );
+  return r?.n ?? 0;
+}
+
+export async function markApprovalsSeen(userId: number): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET approvals_seen_at = now() WHERE id = $1`, [userId]);
 }
 
 export async function recordShareView(token: string): Promise<void> {

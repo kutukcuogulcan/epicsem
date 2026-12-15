@@ -37,6 +37,7 @@ interface DraftItem {
   scheduledAt?: string | null;
   publishError?: string | null;
   createdAt: string;
+  customer?: { approval: string | null; views: number; fresh: boolean } | null;
 }
 
 const tone = (n: number) => (n >= 65 ? "bg-seo/10 text-seo-ink" : n >= 45 ? "bg-warn/10 text-warn-ink" : "bg-danger/10 text-danger-ink");
@@ -298,6 +299,12 @@ export default function EditorHome({
                           <td className="max-w-[26rem] py-2.5 pl-5">
                             <div className="truncate font-medium">{d.article.title || "Başlıksız"}</div>
                             <div className="truncate text-xs text-sub">{source(d.sourceUrl)}</div>
+                            {d.customer && (
+                              <div className={`text-xs font-medium ${d.customer.approval === "onay" ? "text-seo-ink" : d.customer.approval === "degisiklik" ? "text-warn-ink" : "text-sub"}`}>
+                                Müşteri: {d.customer.approval === "onay" ? "onayladı" : d.customer.approval === "degisiklik" ? "değişiklik istedi" : d.customer.views ? "okudu, yanıt bekleniyor" : "henüz açmadı"}
+                                {d.customer.fresh && <span className="badge badge-pass ml-1.5">Yeni</span>}
+                              </div>
+                            )}
                           </td>
                           <td className="py-2.5 pr-3">
                             {d.geo === null ? <span className="text-xs text-sub">—</span> : <span className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${tone(d.geo)}`}>{d.geo}</span>}

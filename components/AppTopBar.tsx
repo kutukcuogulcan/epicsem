@@ -12,6 +12,7 @@ interface Usage {
   engineQueries: { used: number; limit: number };
   engineErrors?: { engine: string; message: string; at: string }[];
   freshOpens?: number;
+  freshApprovals?: number;
 }
 
 const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", dataforseo: "Google AI Özeti" };
@@ -63,6 +64,11 @@ export default function AppTopBar() {
       {!!u.freshOpens && (
         <Link href="/satis-taramasi#raporu-acanlar" className="rounded-md bg-seo/10 px-2 py-1 text-xs font-medium text-seo-ink">
           {u.freshOpens} rapor açıldı
+        </Link>
+      )}
+      {!!u.freshApprovals && (
+        <Link href="/editor" className="rounded-md bg-seo/10 px-2 py-1 text-xs font-medium text-seo-ink">
+          {u.freshApprovals} yazıya müşteri yanıtı
         </Link>
       )}
       {u.engineErrors?.map((e) => (
