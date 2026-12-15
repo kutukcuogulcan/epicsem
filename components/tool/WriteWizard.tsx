@@ -488,7 +488,7 @@ export default function WriteWizard({ onDone, preset }: { onDone: (id: number) =
                       <div className="h-full rounded-full bg-accent transition-all duration-[6000ms]" style={{ width: `${Math.round(95 - 83 * Math.exp(-tick / 9))}%` }} />
                     </div>
                     <div className="mt-2 text-xs font-medium text-ink/60" role="status" aria-live="polite">{progressText}</div>
-                    <div className="text-xs text-ink/60">Genelde 1–2 dakika sürer; bitince editörde açılır. Bu sayfayı kapatma.</div>
+                    <div className="text-xs text-ink/60">Genelde 1–2 dakika sürer; bitince editörde açılır. Sayfayı kapatsan da yazı bitince Yazılar listesine kaydedilir.</div>
                   </div>
                 ) : (
                   <button type="button" onClick={write} disabled={!title || !outline.some((s) => s.h2.trim())} className="w-full rounded-[10px] bg-accent px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50">
