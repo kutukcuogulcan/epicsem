@@ -4,6 +4,7 @@ import { GeoReportView } from "@/components/tool/GeoReportView";
 import { MonthlyReportView } from "@/components/tool/MonthlyReportView";
 import { ProspectReportView, type ProspectSnapshot } from "@/components/tool/ProspectReportView";
 import { ReputationShareView, type ReputationSnapshot } from "@/components/tool/ReputationShareView";
+import { ArticleShareView, type ArticleSnapshot } from "@/components/tool/ArticleShareView";
 import { SharePasswordGate } from "@/components/tool/SharePasswordGate";
 import { getShareLink, getShareSnapshot, recordShareView } from "@/lib/db";
 import { isPreviewBot, shareCookieName, shareCookieOk } from "@/lib/share-link";
@@ -15,7 +16,7 @@ type Props = { params: Promise<{ token: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const link = await getShareLink((await params).token).catch(() => null);
   const by = link?.whiteLabel ? link.agency : link?.agency ?? "Epicsem";
-  return { title: `AI görünürlük raporu${by ? ` | ${by}` : ""}`, robots: { index: false, follow: false } };
+  return { title: `${link?.kind === "yazi" ? "Onayınıza sunulan yazı" : "AI görünürlük raporu"}${by ? ` | ${by}` : ""}`, robots: { index: false, follow: false } };
 }
 
 /** Girişsiz, salt okunur rapor (paylaşım linki): son test raporu ya da aylık rapor. Şifreliyse önce şifre sorulur. Link geçersizse bileşen hata gösterir. */
@@ -38,8 +39,9 @@ export default async function SharedReport({ params }: Props) {
           {link.agency && <span className="text-sm font-semibold">{link.agency}</span>}
         </header>
       )}
-      {!open ? <SharePasswordGate token={token} /> : link?.kind === "itibar" ? <ReputationShareView data={(await getShareSnapshot(token).catch(() => null)) as ReputationSnapshot | null} token={token} /> : link?.kind === "satis" ? <ProspectReportView data={(await getShareSnapshot(token).catch(() => null)) as ProspectSnapshot | null} token={token} /> : link?.kind === "aylik" ? <MonthlyReportView shareToken={token} /> : <GeoReportView shareToken={token} />}
-      {link && !link.whiteLabel && (
+      {!open ? <SharePasswordGate token={token} /> : link?.kind === "yazi" ? <ArticleShareView data={(await getShareSnapshot(token).catch(() => null)) as ArticleSnapshot | null} token={token} />: link?.kind === "itibar" ? <ReputationShareView data={(await getShareSnapshot(token).catch(() => null)) as ReputationSnapshot | null} token={token} /> : link?.kind === "satis" ? <ProspectReportView data={(await getShareSnapshot(token).catch(() => null)) as ProspectSnapshot | null} token={token} /> : link?.kind === "aylik" ? <MonthlyReportView shareToken={token} /> : <GeoReportView shareToken={token} />}
+      {/* Yazı onayı müşteriye gider: altyapı imzası ve kayıt çağrısı gösterilmez. */}
+      {link && !link.whiteLabel && link.kind !== "yazi" && (
         <p className="mx-auto mt-10 max-w-4xl text-center text-xs text-sub">
           <a href="/" className="hover:underline">Epicsem</a> ile hazırlandı
           {/* Ajans adı varsa rapor ajansın satış aracı; ajansın müşterisine Epicsem'e kayıt çağrısı yapılmaz. */}

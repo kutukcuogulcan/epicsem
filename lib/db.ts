@@ -264,6 +264,9 @@ async function initSchema(): Promise<void> {
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS views INT NOT NULL DEFAULT 0;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS last_viewed_at TIMESTAMPTZ;
     ALTER TABLE share_links ADD COLUMN IF NOT EXISTS contact_clicks INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS approval TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS approval_note TEXT;
+    ALTER TABLE share_links ADD COLUMN IF NOT EXISTS approval_at TIMESTAMPTZ;
 
     CREATE TABLE IF NOT EXISTS ref_events (
       ref TEXT NOT NULL,
@@ -3509,7 +3512,7 @@ const rowToShare = (r: any): ShareLink => ({ token: r.token, domain: r.domain, k
 // snapshot büyük olabilir: yalnızca getShareSnapshot okur.
 const SHARE_COLS = "token, user_id, domain, kind, created_at, expires_at, revoked_at, password_hash, agency, white_label, logo, color, snapshot_at, views, last_viewed_at";
 
-export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" | "satis" | "itibar" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
+export async function createShareLink(userId: number, domain: string, days: number, kind: "rapor" | "aylik" | "satis" | "itibar" | "yazi" = "rapor", opts: { passwordHash?: string | null; agency?: string | null; whiteLabel?: boolean; logo?: string | null; color?: string | null } = {}): Promise<ShareLink> {
   await ensureSchema();
   const token = (await import("node:crypto")).randomBytes(24).toString("base64url");
   const row = await one<any>(
@@ -3517,6 +3520,19 @@ export async function createShareLink(userId: number, domain: string, days: numb
     [token, userId, domain, kind, String(days), opts.passwordHash ?? null, opts.agency ?? null, !!opts.whiteLabel, opts.logo ?? null, opts.color ?? null],
   );
   return rowToShare(row);
+}
+
+/** Müşterinin yazı kararı (onay / değişiklik isteği). Son karar geçerli; yalnız geçerli linkte. */
+export async function recordShareApproval(token: string, decision: "onay" | "degisiklik", note: string | null): Promise<boolean> {
+  await ensureSchema();
+  return !!(await one<any>(`UPDATE share_links SET approval = $2, approval_note = $3, approval_at = now() WHERE token = $1 AND kind = 'yazi' AND revoked_at IS NULL AND expires_at > now() RETURNING token`, [token, decision, note]));
+}
+
+/** Yazının en son onay linki ve müşterinin kararı (editördeki durum). */
+export async function draftShareStatus(userId: number, draftId: number): Promise<{ token: string; views: number; approval: string | null; approvalNote: string | null; approvalAt: string | null; expiresAt: string } | null> {
+  await ensureSchema();
+  const r = await one<any>(`SELECT token, views, approval, approval_note, approval_at, expires_at FROM share_links WHERE user_id = $1 AND kind = 'yazi' AND snapshot->>'draftId' = $2 AND revoked_at IS NULL AND expires_at > now() ORDER BY created_at DESC LIMIT 1`, [userId, String(draftId)]);
+  return r ? { token: r.token, views: r.views ?? 0, approval: r.approval ?? null, approvalNote: r.approval_note ?? null, approvalAt: r.approval_at ? toIso(r.approval_at) : null, expiresAt: toIso(r.expires_at) } : null;
 }
 
 export async function recordShareView(token: string): Promise<void> {

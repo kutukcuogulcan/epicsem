@@ -162,6 +162,7 @@ export default function EditorPage() {
   /** Yazı üretimde token sınırına takılıp yarım kaldı mı (taslaktan gelir, "Sonunu tamamla" ile kapanır). */
   const [incomplete, setIncomplete] = useState(false);
   const [pubOpen, setPubOpen] = useState(false);
+  const [share, setShare] = useState<{ token: string; views: number; approval: string | null; approvalNote: string | null; approvalAt: string | null } | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -477,6 +478,22 @@ export default function EditorPage() {
       setBusy(null);
     }
   }
+  useEffect(() => {
+    setShare(null);
+    if (draftId) fetch(`/api/content/share?draftId=${draftId}`).then((r) => (r.ok ? r.json() : null)).then((d) => d && setShare(d.share)).catch(() => {});
+  }, [draftId]);
+
+  async function sendForApproval() {
+    const id = dirty || !draftId ? await save() : draftId;
+    if (!id) return;
+    const r = await fetch("/api/content/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draftId: id }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) return flash(d.error ?? "Link oluşturulamadı", true);
+    setShare(d.share);
+    const url = `${location.origin}/paylas/${d.share.token}`;
+    navigator.clipboard?.writeText(url).then(() => flash("Onay linki kopyalandı; müşterine gönder."), () => flash(`Onay linki: ${url}`));
+  }
+
   const copy = (kind: "md" | "html") => {
     if (!blocks) return;
     navigator.clipboard?.writeText(kind === "md" ? blocksToMd(blocks) : blocksToHtml(blocks)).then(() => flash(kind === "md" ? "Markdown kopyalandı." : "HTML kopyalandı."));
@@ -523,10 +540,23 @@ export default function EditorPage() {
         >
           Yayınla
         </button>
+        <button type="button" onClick={sendForApproval} disabled={busy === "save"} title="Yazının şu anki halini müşterine okunur bir linkle gönderir; müşteri onaylar ya da not yazar." className="rounded-lg border border-border bg-panel px-3 py-1.5 text-xs font-medium text-ink/70 hover:border-accent hover:text-accent disabled:opacity-50">
+          {share ? "Yeniden onaya gönder" : "Müşteriye onaya gönder"}
+        </button>
         <button type="button" onClick={save} disabled={busy === "save"} className="rounded-lg bg-accent px-4 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50">
           {busy === "save" ? "Kaydediliyor…" : dirty || !draftId ? "Kaydet" : "Kaydedildi ✓"}
         </button>
       </div>
+      {share && (
+        <div role="status" className={`rounded-xl border px-4 py-2 text-sm ${share.approval === "onay" ? "border-seo/30 bg-seo/10 text-seo-ink" : share.approval === "degisiklik" ? "border-amber-300 bg-amber-50 text-ink" : "border-border bg-panel text-ink/70"}`}>
+          <b>Müşteri onayı:</b>{" "}
+          {share.approval === "onay" ? "Onaylandı" : share.approval === "degisiklik" ? "Değişiklik istendi" : share.views ? `Bekliyor (link ${share.views} kez açıldı)` : "Bekliyor (link henüz açılmadı)"}
+          {share.approvalAt && ` · ${new Date(share.approvalAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`}
+          {share.approvalNote && <span className="mt-1 block whitespace-pre-wrap">“{share.approvalNote}”</span>}
+          {" · "}
+          <a href={`/paylas/${share.token}`} target="_blank" rel="noopener" className="underline">Linki aç</a>
+        </div>
+      )}
       <PublishDrawer
         open={pubOpen}
         onClose={() => setPubOpen(false)}

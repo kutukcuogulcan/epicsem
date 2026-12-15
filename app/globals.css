@@ -197,3 +197,15 @@ html, body { overflow-x: clip; }
 .shared-view .print\:hidden {
   display: none !important;
 }
+
+/* Onaya gönderilen yazı (paylaşım linki): markdownToHtml çıktısının okunur dizgisi. */
+.share-article { line-height: 1.7; }
+.share-article > * + * { margin-top: 0.9em; }
+.share-article h2 { font-size: 1.35rem; font-weight: 600; margin-top: 1.6em; }
+.share-article h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.3em; }
+.share-article ul { list-style: disc; padding-left: 1.4em; }
+.share-article ol { list-style: decimal; padding-left: 1.4em; }
+.share-article a { color: rgb(var(--accent)); text-decoration: underline; }
+.share-article blockquote { border-left: 3px solid rgb(0 0 0 / 0.15); padding-left: 1em; opacity: 0.85; }
+.share-article table { width: 100%; border-collapse: collapse; font-size: 0.9em; display: block; overflow-x: auto; }
+.share-article th, .share-article td { border: 1px solid rgb(0 0 0 / 0.12); padding: 0.4em 0.6em; text-align: left; }
