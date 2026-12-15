@@ -15,7 +15,8 @@ type Props = { params: Promise<{ token: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const link = await getShareLink((await params).token).catch(() => null);
-  const by = link?.whiteLabel ? link.agency : link?.agency ?? "Epicsem";
+  // Yazı onayı müşteriye gider: sekme başlığında altyapı adı geçmez.
+  const by = link?.whiteLabel || link?.kind === "yazi" ? link.agency : link?.agency ?? "Epicsem";
   return { title: `${link?.kind === "yazi" ? "Onayınıza sunulan yazı" : "AI görünürlük raporu"}${by ? ` | ${by}` : ""}`, robots: { index: false, follow: false } };
 }
 

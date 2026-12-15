@@ -200,6 +200,7 @@ html, body { overflow-x: clip; }
 
 /* Onaya gönderilen yazı (paylaşım linki): markdownToHtml çıktısının okunur dizgisi. */
 .share-article { line-height: 1.7; }
+.share-article > :first-child { margin-top: 0; }
 .share-article > * + * { margin-top: 0.9em; }
 .share-article h2 { font-size: 1.35rem; font-weight: 600; margin-top: 1.6em; }
 .share-article h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1.3em; }
