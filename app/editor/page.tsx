@@ -487,10 +487,19 @@ export default function EditorPage() {
     if (draftId) fetch(`/api/content/share?draftId=${draftId}`).then((r) => (r.ok ? r.json() : null)).then((d) => d && setShare(d.share)).catch(() => {});
   }, [draftId]);
 
+  // Rapor paylaşımında seçilen logo ve renk (tarayıcıda saklı) onay sayfasında da kullanılır.
+  const storedBrand = () => {
+    try {
+      return { logo: localStorage.getItem("epicsem-agency-logo") || undefined, color: localStorage.getItem("epicsem-agency-color") || undefined };
+    } catch {
+      return {};
+    }
+  };
+
   async function sendForApproval() {
     const id = dirty || !draftId ? await save() : draftId;
     if (!id) return;
-    const r = await fetch("/api/content/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draftId: id }) });
+    const r = await fetch("/api/content/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draftId: id, ...storedBrand() }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return flash(d.error ?? "Link oluşturulamadı", true);
     setShare(d.share);
