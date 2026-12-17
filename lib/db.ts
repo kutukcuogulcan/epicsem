@@ -3526,7 +3526,11 @@ export async function createShareLink(userId: number, domain: string, days: numb
 /** Müşterinin yazı kararı (onay / değişiklik isteği). Son karar geçerli; yalnız geçerli linkte. */
 export async function recordShareApproval(token: string, decision: "onay" | "degisiklik", note: string | null): Promise<boolean> {
   await ensureSchema();
-  return !!(await one<any>(`UPDATE share_links SET approval = $2, approval_note = $3, approval_at = now() WHERE token = $1 AND kind = 'yazi' AND revoked_at IS NULL AND expires_at > now() RETURNING token`, [token, decision, note]));
+  const r = await one<any>(`UPDATE share_links SET approval = $2, approval_note = $3, approval_at = now() WHERE token = $1 AND kind = 'yazi' AND revoked_at IS NULL AND expires_at > now() RETURNING user_id, snapshot->>'draftId' AS draft_id`, [token, decision, note]);
+  if (!r) return false;
+  // Müşteri kararı içerik takvimindeki onaya da yansır: onay → onaylı, değişiklik isteği → onay kalkar (yazı hazır değil).
+  await exec(`UPDATE content_drafts SET approved_at = ${decision === "onay" ? "COALESCE(approved_at, now())" : "NULL"} WHERE id = $1 AND user_id = $2`, [Number(r.draft_id), r.user_id]);
+  return true;
 }
 
 /** Yazının en son onay linki ve müşterinin kararı (editördeki durum). */
