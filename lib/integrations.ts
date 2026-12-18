@@ -196,14 +196,28 @@ export async function testIntegration(provider: ProviderId, config: Record<strin
       return "Bağlandı · kendi kotanla çalışıyor";
     }
     case "google_analytics": {
-      if (!/^\d+$/.test((config.propertyId ?? "").trim())) throw new Error("GA4 mülk kimliği yalnızca rakamlardan oluşur.");
-      if (await googleSourceTaken(userId, config.propertyId.trim(), (config.gscSite ?? "").trim())) throw new Error("Bu GA4 mülkü ya da Search Console sitesi başka bir hesaba bağlı. Sana aitse destek ekibine yaz.");
+      const propertyId = (config.propertyId ?? "").trim();
+      const gscSite = (config.gscSite ?? "").trim();
+      if (!propertyId && !gscSite) throw new Error("GA4 mülk kimliği ya da Search Console sitesinden en az birini yaz.");
+      if (propertyId && !/^\d+$/.test(propertyId)) throw new Error("GA4 mülk kimliği yalnızca rakamlardan oluşur.");
+      if (await googleSourceTaken(userId, propertyId || "-", gscSite)) throw new Error("Bu GA4 mülkü ya da Search Console sitesi başka bir hesaba bağlı. Sana aitse destek ekibine yaz.");
       const { googleAccessToken } = await import("./google-sa");
-      const token = await googleAccessToken(["https://www.googleapis.com/auth/analytics.readonly"]);
-      const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${config.propertyId.trim()}/metadata`, { headers: { Authorization: `Bearer ${token}` }, signal: T(15_000) });
-      if (r.status === 403) throw new Error("Servis hesabı bu GA4 mülküne eklenmemiş: GA4 → Yönetici → Mülk erişim yönetimi'nden 'Görüntüleyici' olarak ekle.");
-      if (!r.ok) throw new Error(`GA4: HTTP ${r.status}`);
-      return "Bağlandı · GA4 verisi okunabiliyor";
+      const ok: string[] = [];
+      if (propertyId) {
+        const token = await googleAccessToken(["https://www.googleapis.com/auth/analytics.readonly"]);
+        const r = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}/metadata`, { headers: { Authorization: `Bearer ${token}` }, signal: T(15_000) });
+        if (r.status === 403) throw new Error("Servis hesabı bu GA4 mülküne eklenmemiş: GA4 → Yönetici → Mülk erişim yönetimi'nden 'Görüntüleyici' olarak ekle.");
+        if (!r.ok) throw new Error(`GA4: HTTP ${r.status}`);
+        ok.push("GA4");
+      }
+      if (gscSite) {
+        const token = await googleAccessToken(["https://www.googleapis.com/auth/webmasters.readonly"]);
+        const r = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(gscSite)}`, { headers: { Authorization: `Bearer ${token}` }, signal: T(15_000) });
+        if (r.status === 403 || r.status === 404) throw new Error("Servis hesabı bu Search Console mülküne eklenmemiş ya da mülk adı yanlış: Ayarlar → Kullanıcılar ve izinler'den ekle; adı Search Console'daki gibi yaz (sc-domain:siteniz.com ya da https://www.siteniz.com/).");
+        if (!r.ok) throw new Error(`Search Console: HTTP ${r.status}`);
+        ok.push("Search Console");
+      }
+      return `Bağlandı · ${ok.join(" ve ")} verisi okunabiliyor`;
     }
     case "bing": {
       if (!secrets.apiKey) throw new Error("API anahtarı boş.");

@@ -101,20 +101,20 @@ export const PROVIDERS: ProviderDef[] = [
   {
     id: "google_analytics",
     name: "Google Analytics ve Search Console",
-    tagline: "ChatGPT, Perplexity, Gemini, Copilot ve Claude'dan gelen ziyaretçiler, girdikleri sayfalar ve dönüşümler; Search Console'dan Google tıklamaları. AI Trafiği sayfası.",
+    tagline: "ChatGPT, Perplexity, Gemini, Copilot ve Claude'dan gelen ziyaretçiler, girdikleri sayfalar ve dönüşümler; Search Console'dan sorgular, sayfalar ve hızlı kazanımlar. AI Trafiği ve Google Trafiği sayfaları.",
     price: "Ücretsiz",
-    usedIn: ["AI Trafiği"],
+    usedIn: ["AI Trafiği", "Google Trafiği"],
     docsUrl: "https://support.google.com/analytics/answer/9305788",
     signupUrl: "https://analytics.google.com/",
     fields: [
-      { key: "propertyId", label: "GA4 mülk kimliği", placeholder: "123456789", help: "GA4 → Yönetici → Mülk ayrıntıları → Mülk kimliği (yalnızca rakamlar)." },
+      { key: "propertyId", label: "GA4 mülk kimliği", optional: true, placeholder: "123456789", help: "GA4 → Yönetici → Mülk ayrıntıları → Mülk kimliği (yalnızca rakamlar)." },
       { key: "gscSite", label: "Search Console sitesi", optional: true, placeholder: "sc-domain:siteniz.com ya da https://www.siteniz.com/" },
     ],
     steps: [
-      "AI Trafiği sayfasında yazan servis hesabı e-postasını kopyala.",
+      "AI Trafiği ya da Google Trafiği sayfasında yazan servis hesabı e-postasını kopyala.",
       "GA4 → Yönetici → Mülk erişim yönetimi → + → bu e-postayı 'Görüntüleyici' olarak ekle.",
-      "Search Console → Ayarlar → Kullanıcılar ve izinler → bu e-postayı 'Kısıtlı' olarak ekle (isteğe bağlı).",
-      "Mülk kimliğini ve Search Console sitesini aşağıya yaz, kaydet.",
+      "Search Console → Ayarlar → Kullanıcılar ve izinler → bu e-postayı 'Kısıtlı' olarak ekle.",
+      "İkisinden birini ya da ikisini de aşağıya yaz, kaydet.",
     ],
   },
   {
