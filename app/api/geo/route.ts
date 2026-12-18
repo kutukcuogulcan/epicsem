@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
   try {
     // Save first, then look up history — getPreviousGeoRun/listGeoRunHistory both read
     // from the table this just wrote to, so they must run after the insert.
-    await saveGeoRun(user.id, { brandName: brand.name, brandDomain: brand.domain, demoMode, summaries, sourceDistribution, topicBreakdown, runs: allRuns, competitors });
+    await saveGeoRun(user.id, { brandName: brand.name, brandDomain: brand.domain, demoMode, summaries, sourceDistribution, topicBreakdown, runs: allRuns, competitors, missingEngines: demoMode ? [] : live.filter((e) => !answered.has(e)) });
     // Karşılaştırma ve trend yalnızca aynı ülkede yapılan testlerle (DE testi TR trendine karışmasın).
     const prev = await getPreviousGeoRun(user.id, brand.domain);
     previousRun = prev?.country === country.iso ? prev : null;

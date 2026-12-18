@@ -232,6 +232,7 @@ async function initSchema(): Promise<void> {
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS runs_json TEXT;
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS competitors_json TEXT;
     ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS country TEXT;
+    ALTER TABLE geo_runs ADD COLUMN IF NOT EXISTS missing_engines TEXT;
 
     CREATE TABLE IF NOT EXISTS gap_runs (
       id SERIAL PRIMARY KEY,
@@ -887,6 +888,8 @@ export async function saveGeoRun(userId: number, params: {
   topicBreakdown: TopicVisibility[];
   runs?: GeoRunResult[];
   competitors?: { name: string; domain: string }[];
+  /** Anahtarı olduğu hâlde bu testte hiç cevap vermeyen motorlar (rapor "ölçülemedi" der). */
+  missingEngines?: string[];
 }): Promise<void> {
   await ensureSchema();
   // Ham cevaplar rakip kartları ve fırsatlar için saklanır (metin kırpılır, boyut sınırlı kalsın).
@@ -894,8 +897,8 @@ export async function saveGeoRun(userId: number, params: {
     ? JSON.stringify(params.runs.map((r) => ({ ...r, responseText: r.responseText.slice(0, 2500), citations: r.citations.slice(0, 15) })))
     : null;
   await exec(
-    `INSERT INTO geo_runs (user_id, brand_name, brand_domain, demo_mode, summaries_json, source_distribution_json, topic_breakdown_json, runs_json, competitors_json, country)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    `INSERT INTO geo_runs (user_id, brand_name, brand_domain, demo_mode, summaries_json, source_distribution_json, topic_breakdown_json, runs_json, competitors_json, country, missing_engines)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     [
       userId,
       params.brandName,
@@ -907,6 +910,7 @@ export async function saveGeoRun(userId: number, params: {
       runsJson,
       params.competitors ? JSON.stringify(params.competitors) : null,
       params.runs?.[0]?.country ?? null,
+      params.missingEngines?.length ? JSON.stringify(params.missingEngines) : null,
     ]
   );
 }
@@ -927,6 +931,7 @@ export async function getLatestGeoRunFull(userId: number, brandDomain?: string, 
   sourceDistribution: SourceDomainStat[];
   topicBreakdown: TopicVisibility[];
   runs: GeoRunResult[];
+  missingEngines: string[];
 } | null> {
   await ensureSchema();
   const row = await one<any>(
@@ -947,6 +952,7 @@ export async function getLatestGeoRunFull(userId: number, brandDomain?: string, 
     sourceDistribution: JSON.parse(row.source_distribution_json || "[]"),
     topicBreakdown: JSON.parse(row.topic_breakdown_json || "[]"),
     runs: withTopics(JSON.parse(row.runs_json || "[]")),
+    missingEngines: JSON.parse(row.missing_engines || "[]"),
   };
 }
 

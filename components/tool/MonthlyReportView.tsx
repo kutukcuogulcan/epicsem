@@ -27,7 +27,7 @@ interface Data {
   domain?: string;
   days?: number;
   monthly?: MonthlyReport;
-  latest?: { report: GeoReport; createdAt: string; demo: boolean };
+  latest?: { report: GeoReport; createdAt: string; demo: boolean; missingEngines?: string[] };
   summary?: GeoSummary | null;
   extras?: ReportExtras;
   layout?: unknown;
@@ -121,7 +121,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
       );
     })(),
     pay: d.extras?.sov && <SovTable sov={d.extras.sov} />,
-    motorlar: <EngineTable byEngine={r?.byEngine} />,
+    motorlar: <EngineTable byEngine={r?.byEngine} missing={d.latest?.missingEngines} />,
     alinti: <Quotes quotes={r?.quotes} />,
     puan: (
     <Card>

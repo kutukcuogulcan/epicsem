@@ -29,7 +29,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 /** "AI neden seni önermiyor?" — son GEO testinin bulguları tek sayfada; tarayıcıdan PDF olarak kaydedilebilir. */
 export function GeoReportView({ shareToken }: { shareToken?: string }) {
   const shared = !!shareToken;
-  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null; frozenAt?: string | null; layout?: unknown; extras?: ReportExtras } | null>(null);
+  const [d, setD] = useState<{ report: GeoReport | null; brand?: string; domain?: string; createdAt?: string; demo?: boolean; prevAt?: string | null; diff?: RunDiff | null; summary?: GeoSummary | null; siteItems?: { title: string; why: string; impact: string }[]; aio?: AioReport | null; sharedUntil?: string; agency?: string | null; frozenAt?: string | null; layout?: unknown; extras?: ReportExtras; missingEngines?: string[] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [agency, setAgency] = useAgencyName();
   const [layout, setLayout] = useState<ReportLayout>(TEMPLATES.tam.layout);
@@ -249,7 +249,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
         )}
       </>
     ),
-    motorlar: <EngineTable byEngine={r.byEngine} />,
+    motorlar: <EngineTable byEngine={r.byEngine} missing={d.missingEngines} />,
     lider: (
       <>
         {r.leader && r.leader.aheadIn > 0 && (

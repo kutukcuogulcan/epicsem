@@ -115,8 +115,8 @@ export function SovTable({ sov }: { sov: ReportExtras["sov"] }) {
 }
 
 /** AI motorlarına göre görünürlük ve ilk sıra (son test); tek motorda gösterilmez. */
-export function EngineTable({ byEngine }: { byEngine?: GeoReport["byEngine"] }) {
-  if (!byEngine || byEngine.length < 2) return null;
+export function EngineTable({ byEngine, missing = [] }: { byEngine?: GeoReport["byEngine"]; missing?: string[] }) {
+  if (!byEngine || byEngine.length + missing.length < 2) return null;
   return (
     <Card>
       <CardHeader title="AI motorlarına göre" subtitle="Son test; en zayıf motor önce. Aynı sorular her motora soruldu." />
@@ -131,6 +131,13 @@ export function EngineTable({ byEngine }: { byEngine?: GeoReport["byEngine"] }) 
               <td className="tabular-nums text-sub">{e.answers}</td>
               <td className="tabular-nums">{pct(e.visibility)}</td>
               <td className="tabular-nums">{pct(e.winRate)}</td>
+            </tr>
+          ))}
+          {/* Cevap vermeyen motor 0 gibi görünmesin: sonuçlara katılmadığı açıkça yazılır. */}
+          {missing.map((e) => (
+            <tr key={e} className="border-t border-border text-sub">
+              <td className="py-2"><span className="inline-flex items-center gap-2"><EngineDot engine={e} size={16} />{ENGINE_META[e]?.name ?? e}</span></td>
+              <td colSpan={3} className="text-xs">Bu testte ölçülemedi (motor cevap vermedi); sonuçlara katılmadı.</td>
             </tr>
           ))}
         </tbody>

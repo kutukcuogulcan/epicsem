@@ -52,6 +52,6 @@ export async function executeGeoRun(userId: number, input: GeoRunInput) {
   const sourceDistribution = computeSourceDistribution(allRuns, brand, competitors);
   const urlStats = computeUrlStats(allRuns, brand, competitors);
   const topicBreakdown = summarizeByTopic(allRuns);
-  await saveGeoRun(userId, { brandName: brand.name, brandDomain: brand.domain, demoMode, summaries, sourceDistribution, topicBreakdown, runs: allRuns, competitors });
+  await saveGeoRun(userId, { brandName: brand.name, brandDomain: brand.domain, demoMode, summaries, sourceDistribution, topicBreakdown, runs: allRuns, competitors, missingEngines: demoMode ? [] : configuredEngines(engines).filter((e) => !allRuns.some((r) => r.engine === e)) });
   return { demoMode, allRuns, summaries, sourceDistribution, urlStats, topicBreakdown };
 }

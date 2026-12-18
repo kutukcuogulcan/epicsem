@@ -18,6 +18,8 @@ export interface ReportData {
   excerpts: string[];
   /** Trend, pay/sıra/duygu kartları ve kaynak türleri (kayıtlı test özetlerinden). */
   extras: ReportExtras;
+  /** Bu testte cevap vermeyen motorlar (sonuçlara katılmadı). */
+  missingEngines: string[];
 }
 
 /** Aktif projenin son GEO testi: kodla rapor + önceki testle fark (rakipler/alt markalar proje ayarından). */
@@ -40,5 +42,5 @@ export async function loadReportData(userId: number, domain?: string): Promise<R
     .map((t) => t.replace(/\s+/g, " ").slice(0, 300));
   const country = geo.runs[0]?.country ?? "TR";
   const extras = reportExtras(await listGeoRunsForOverview(userId, geo.brand.domain, 365).catch(() => []), geo.brand.domain, geo.createdAt, country, p?.settings.sourceTypes);
-  return { report, brand: own.name, domain: geo.brand.domain, createdAt: geo.createdAt, demo: geo.demoMode, prevAt: prev?.createdAt ?? null, diff, excerpts, extras };
+  return { report, brand: own.name, domain: geo.brand.domain, createdAt: geo.createdAt, demo: geo.demoMode, prevAt: prev?.createdAt ?? null, diff, excerpts, extras, missingEngines: geo.missingEngines ?? [] };
 }

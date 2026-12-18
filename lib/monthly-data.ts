@@ -32,5 +32,5 @@ export async function loadMonthlyData(userId: number, days: number, domain?: str
       .filter((x) => x.site && norm(x.site) === own)
       .map((x) => ({ title: x.article.title, url: x.publishedPostUrl, publishedAt: x.publishState === "published" || x.publishedPostUrl ? (x.publishedAt ?? null) : null })),
   });
-  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo }, summary, extras: d.extras, layout: sanitizeLayout(savedLayout, "aylik"), aiTraffic };
+  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo, missingEngines: d.missingEngines }, summary, extras: d.extras, layout: sanitizeLayout(savedLayout, "aylik"), aiTraffic };
 }
