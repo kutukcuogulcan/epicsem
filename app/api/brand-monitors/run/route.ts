@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
@@ -15,6 +15,7 @@ import { parsePromptLine } from "@/lib/prompt-line";
 import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
 import type { EngineId } from "@/types";
 import { reputationScansFor, runReputationScan } from "@/lib/reputation-run";
+import { publishDraftToConnection } from "@/lib/publish-draft";
 
 export const maxDuration = 300;
 
@@ -106,7 +107,16 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
       console.error(`[brand-monitors/run] site taraması ${c.host}:`, e instanceof Error ? e.message : e);
     }
   }
-  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması`);
+  // Takvim: onaylı ve günü gelen yazı, sitesine bağlı CMS varsa orada TASLAK olarak hazırlanır (canlıya çıkmaz). AI harcamaz.
+  let sent = 0;
+  for (const { userId, draft } of await listDueApprovedDrafts().catch(() => [])) {
+    const conn = (await listCmsConnections(userId).catch(() => [])).find((c) => rootHost(c.siteUrl) === rootHost(draft.site ?? ""));
+    if (!conn) continue; // eşleşen site yoksa tahmin edilmez; yazı takvimde bekler
+    await publishDraftToConnection(userId, draft, conn.id, "draft")
+      .then(() => sent++)
+      .catch((e) => console.error(`[brand-monitors/run] takvim yazısı ${draft.id}:`, e instanceof Error ? e.message : e));
+  }
+  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak`);
 }
 
 /**

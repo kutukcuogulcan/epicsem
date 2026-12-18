@@ -548,6 +548,7 @@ export default function CalendarPage() {
                 Tümü
               </button>
             </div>
+            {qf === "approved" && <p className="w-full text-xs text-sub">Onaylı yazı, planlandığı gün sitene bağlıysan orada taslak olarak hazırlanır (canlıya çıkmaz, son kontrolü sen yaparsın).</p>}
             <div className="flex items-center gap-2">
               {sel.size > 0 && (
                 <>

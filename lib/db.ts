@@ -1761,6 +1761,17 @@ export async function getLatestCrawlPages(userId: number, host: string): Promise
 }
 
 /** Ownership-checked — only marks the draft published if the calling user actually owns it. */
+/** Onaylı, takvim günü bugün ya da dün olan (İstanbul saatiyle; eski birikmiş yazılar bir anda siteye yığılmasın), siteye hiç gönderilmemiş yazılar. Hata almış olan tekrar denenmez (publish_state dolu). Autoblog yazıları kampanyanın işi. */
+export async function listDueApprovedDrafts(limit = 20): Promise<{ userId: number; draft: ContentDraft }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT * FROM content_drafts WHERE approved_at IS NOT NULL AND planned_for BETWEEN (now() AT TIME ZONE 'Europe/Istanbul')::date - 1 AND (now() AT TIME ZONE 'Europe/Istanbul')::date
+       AND published_post_url IS NULL AND publish_state IS NULL AND campaign_id IS NULL AND site IS NOT NULL ORDER BY planned_for, id LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({ userId: r.user_id, draft: rowToContentDraft(r) }));
+}
+
 export async function markDraftPublished(
   userId: number,
   id: number,
