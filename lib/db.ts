@@ -18,6 +18,7 @@ import type {
 } from "@/types";
 import type { ContentBrief } from "@/lib/content-brief";
 import type { SerpSnap } from "@/lib/rank-explain";
+import type { GridCell } from "@/lib/map-grid";
 import type { PageChange, PageSnap } from "@/lib/page-diff";
 import { citabilityOfMarkdown } from "@/lib/citability";
 import { openSecret, sealSecret } from "./secret-box";
@@ -519,6 +520,17 @@ async function initSchema(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_rank_history_kw ON rank_history(keyword_id, checked_at);
     ALTER TABLE rank_keywords ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'serpapi';
     ALTER TABLE rank_history ADD COLUMN IF NOT EXISTS serp_json TEXT;
+    CREATE TABLE IF NOT EXISTS map_scans (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      place_json TEXT NOT NULL,
+      keyword TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      radius_km REAL NOT NULL,
+      cells_json TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS idx_map_scans_user ON map_scans(user_id, created_at DESC);
     CREATE TABLE IF NOT EXISTS citation_profiles (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       site TEXT NOT NULL,
@@ -2890,6 +2902,36 @@ export async function latestRankSerps(userId: number, domain: string): Promise<{
     [userId, domain.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/.*$/, "")]
   );
   return rows.map((r) => ({ keyword: r.keyword, gl: r.gl, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
+}
+
+export interface MapPlace { name: string; placeId: string | null; lat: number; lng: number; address: string | null }
+export interface MapScan { id: number; place: MapPlace; keyword: string; size: number; radiusKm: number; cells: GridCell[]; createdAt: string }
+
+export async function saveMapScan(userId: number, scan: Omit<MapScan, "id" | "createdAt">): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(
+    `INSERT INTO map_scans (user_id, place_json, keyword, size, radius_km, cells_json) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [userId, JSON.stringify(scan.place), scan.keyword, scan.size, scan.radiusKm, JSON.stringify(scan.cells)],
+  );
+  return r.id;
+}
+
+export async function listMapScans(userId: number, limit = 30): Promise<MapScan[]> {
+  await ensureSchema();
+  const rows = await many<any>(`SELECT * FROM map_scans WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`, [userId, limit]);
+  return rows.map((r) => ({ id: r.id, place: JSON.parse(r.place_json), keyword: r.keyword, size: r.size, radiusKm: Number(r.radius_km), cells: JSON.parse(r.cells_json), createdAt: toIso(r.created_at) }));
+}
+
+/** Son 24 saatte harcanan harita araması (ızgara noktası) sayısı: paylaşılan SerpApi kotasını korumak için. */
+export async function mapSearchesLastDay(userId: number): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(`SELECT COALESCE(SUM(size * size), 0)::int AS n FROM map_scans WHERE user_id = $1 AND created_at > now() - interval '1 day'`, [userId]);
+  return r?.n ?? 0;
+}
+
+export async function deleteMapScan(userId: number, id: number): Promise<void> {
+  await ensureSchema();
+  await many(`DELETE FROM map_scans WHERE user_id = $1 AND id = $2`, [userId, id]);
 }
 
 /** Son 60 günün sıralama geçmişi (anahtar kelime başına). */

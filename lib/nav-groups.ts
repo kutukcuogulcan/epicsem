@@ -30,6 +30,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings" },
       { href: "/serp", label: "SERP Analizi", icon: "check", badge: "YENİ" },
       { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", badge: "YENİ" },
+      { href: "/harita-sira", label: "Harita Sıra Takibi", icon: "local", badge: "YENİ" },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo" },
       { href: "/google-ai", label: "Google AI Özeti", icon: "geo", badge: "YAKINDA" },
       { href: "/itibar", label: "İtibar ve Yorumlar", icon: "reviews" },

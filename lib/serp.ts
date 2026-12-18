@@ -170,3 +170,26 @@ export async function rankOf(keyword: string, domain: string, opts: { gl?: strin
   const hit = serp.results.find((r) => r.domain === d || r.domain.endsWith(`.${d}`));
   return { position: hit?.position ?? null, url: hit?.link ?? null, top: serp.results.slice(0, 10), aiOverview: serp.aiOverview, peopleAlsoAsk: serp.peopleAlsoAsk };
 }
+
+/** Google Haritalar araması (SerpApi google_maps): ll="@lat,lng,zoom" noktasından görülen yerel sonuçlar. 1 arama. */
+export async function mapsSearch(q: string, opts: { lat?: number; lng?: number; zoom?: number; hl?: string; apiKey?: string | null } = {}): Promise<import("./map-grid").LocalResult[]> {
+  const key = opts.apiKey || process.env.SERPAPI_API_KEY;
+  if (!key) throw new Error("SerpApi anahtarı tanımlı değil — Entegrasyonlar sayfasından ekle.");
+  const params = new URLSearchParams({ engine: "google_maps", type: "search", q, hl: opts.hl || "tr", api_key: key });
+  if (opts.lat != null && opts.lng != null) params.set("ll", `@${opts.lat},${opts.lng},${opts.zoom ?? 14}z`);
+  const r = await fetch(`https://serpapi.com/search.json?${params}`, { signal: AbortSignal.timeout(40_000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || (j.error && !/hasn't returned any results/i.test(j.error))) throw new Error(`SerpApi: ${j.error ?? `HTTP ${r.status}`}`);
+  // Tek bir yer eşleşirse Google doğrudan o yerin kartını döndürür (place_results).
+  const list: any[] = j.local_results ?? (j.place_results ? [{ ...j.place_results, position: 1 }] : []);
+  return list.map((x, i) => ({
+    position: Number(x.position) || i + 1,
+    title: String(x.title ?? ""),
+    placeId: x.place_id ? String(x.place_id) : null,
+    rating: typeof x.rating === "number" ? x.rating : null,
+    reviews: typeof x.reviews === "number" ? x.reviews : null,
+    address: x.address ? String(x.address) : null,
+    lat: typeof x.gps_coordinates?.latitude === "number" ? x.gps_coordinates.latitude : null,
+    lng: typeof x.gps_coordinates?.longitude === "number" ? x.gps_coordinates.longitude : null,
+  }));
+}
