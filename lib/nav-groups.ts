@@ -20,6 +20,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Analiz",
     items: [
       { href: "/geo", label: "GEO Görünürlük", icon: "geo" },
+      { href: "/geo/aylik", label: "Raporlar", icon: "rankings", also: ["/geo/rapor", "/geo/karsilastir"] },
       { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import"] },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor" },
       { href: "/itibar", label: "İtibar ve Yorumlar", icon: "geo", badge: "YENİ" },

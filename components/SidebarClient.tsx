@@ -45,9 +45,12 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
 
   // Sorgu parametreli bağlantılar (ör. /local?tab=reviews) yalnızca o parametre varken aktif.
   const allHrefs = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
+  const allPaths = NAV_GROUPS.flatMap((g) => g.items.flatMap((i) => [i.href.split("?")[0], ...(i.also ?? [])]));
   const isActive = (href: string) => {
     const [p, q] = href.split("?");
     if (!(pathname === p || pathname.startsWith(`${p}/`))) return false;
+    // Alt yolu kendi menü öğesine sahipse (ör. /geo/aylik → Raporlar) üst öğe aktif görünmez.
+    if (allPaths.some((h) => h.startsWith(`${p}/`) && (pathname === h || pathname.startsWith(`${h}/`)))) return false;
     if (q) return search.includes(q);
     // Aynı yolun sorgulu bir kardeşi aktifse bu aktif değil.
     return !allHrefs.some((h) => h !== href && h.startsWith(`${p}?`) && search.includes(h.split("?")[1]));
