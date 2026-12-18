@@ -276,8 +276,8 @@ export default function EditorPage() {
       .then((r) => (r.ok ? r.json() : { drafts: [] }))
       .then((d) => {
         setDrafts(d.drafts ?? []);
-        // Liste müşteri yanıtlarını görüldü saydı: üst bardaki bildirim yenilensin.
-        if ((d.drafts ?? []).some((x: { customer?: { fresh?: boolean } | null }) => x.customer?.fresh)) window.dispatchEvent(new Event("epicsem:usage-changed"));
+        // Liste müşteri yanıtlarını ve siteye giden taslakları görüldü saydı: üst bardaki bildirim yenilensin.
+        window.dispatchEvent(new Event("epicsem:usage-changed"));
       })
       .catch(() => setDrafts([]));
   }, [project?.id]);

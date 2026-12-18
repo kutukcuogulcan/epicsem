@@ -469,6 +469,7 @@ async function initSchema(): Promise<void> {
   // Onay kuyruğu + içerik takvimi: onaylanma zamanı ve planlanan yayın günü.
   await p.query(`ALTER TABLE content_drafts ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`);
   await p.query(`ALTER TABLE content_drafts ADD COLUMN IF NOT EXISTS planned_for DATE`);
+  await p.query(`ALTER TABLE content_drafts ADD COLUMN IF NOT EXISTS auto_sent_at TIMESTAMPTZ`);
   // Reddedilen Autoblog konuları — taslak silinse de aynı konu tekrar üretilip kota harcanmasın.
   await p.query(`CREATE TABLE IF NOT EXISTS content_rejections (user_id INTEGER NOT NULL, source_url TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (user_id, source_url))`);
   await p.query(`UPDATE content_drafts d SET site = lower(regexp_replace(c.brand_domain, '^(https?://)?(www\\.)?([^/]+).*$', '\\3'))
@@ -3605,6 +3606,22 @@ export async function countFreshApprovals(userId: number): Promise<number> {
   return r?.n ?? 0;
 }
 
+/** Takvimden siteye kendiliğinden taslak olarak gönderildi (üst bar bildirimi için). */
+export async function markDraftAutoSent(userId: number, id: number): Promise<void> {
+  await exec(`UPDATE content_drafts SET auto_sent_at = now() WHERE id = $1 AND user_id = $2`, [id, userId]);
+}
+
+/** Yazılar listesine son bakıştan sonra siteye kendiliğinden gönderilen yazı sayısı. */
+export async function countFreshAutoDrafts(userId: number): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(
+    `SELECT count(*)::int AS n FROM content_drafts d JOIN users u ON u.id = d.user_id WHERE d.user_id = $1 AND d.auto_sent_at > COALESCE(u.approvals_seen_at, '-infinity')`,
+    [userId],
+  );
+  return r?.n ?? 0;
+}
+
+/** Yazılar listesi görüldü: müşteri yanıtları ve otomatik gönderilen taslaklar bildirimden düşer. */
 export async function markApprovalsSeen(userId: number): Promise<void> {
   await ensureSchema();
   await exec(`UPDATE users SET approvals_seen_at = now() WHERE id = $1`, [userId]);

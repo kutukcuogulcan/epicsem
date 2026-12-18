@@ -24,9 +24,12 @@ export interface ProposalInput {
   packages: ProposalPackage[];
   note?: string;
   run: BulkImportResult;
+  /** Hesaptaki ajans logosu (doğrulanmış data URL) ve rengi; yoksa Epicsem rengi, logosuz. */
+  logo?: string | null;
+  color?: string | null;
 }
 
-const ACCENT = "#4f00ff";
+const DEFAULT_ACCENT = "#4f00ff";
 const INK = "#1e1b29";
 const MUTED = "#6b6478";
 const LINE = "#e7e3f3";
@@ -41,6 +44,7 @@ const site = (f: string) => f.split(" · ")[0].replace(" (kısmi)", "");
 const tone = (n: number) => (n >= 80 ? GREEN : n >= 50 ? WARN : RED);
 
 export async function buildProposalPdf(input: ProposalInput): Promise<Buffer> {
+  const ACCENT = input.color || DEFAULT_ACCENT;
   const dir = path.join(process.cwd(), "assets", "fonts");
   const [bold, medium] = await Promise.all([readFile(path.join(dir, "Poppins-Bold.ttf")), readFile(path.join(dir, "Poppins-Medium.ttf"))]);
   const doc = new PDFDocument({ size: "A4", margin: L, bufferPages: true, info: { Title: `${input.clientName} — GEO + SEO Teklifi`, Author: input.agencyName } });
@@ -81,6 +85,16 @@ export async function buildProposalPdf(input: ProposalInput): Promise<Buffer> {
   // ---------- Kapak ----------
   doc.rect(0, 0, 595.28, 300).fill(ACCENT);
   text(input.agencyName.toUpperCase(), { font: "B", size: 11, color: "#ffffff", y: 60 });
+  // pdfkit yalnız PNG/JPEG basar; WebP logo atlanır (kapak logosuz kalır).
+  const logo = input.logo?.match(/^data:image\/(png|jpeg);base64,(.+)$/);
+  if (logo) {
+    doc.roundedRect(R - 150, 44, 150, 56, 10).fill("#ffffff");
+    try {
+      doc.image(Buffer.from(logo[2], "base64"), R - 142, 50, { fit: [134, 44], align: "center", valign: "center" });
+    } catch {
+      // bozuk görsel teklifi engellemesin
+    }
+  }
   text("GEO + SEO Hizmet Teklifi", { font: "B", size: 30, color: "#ffffff", y: 120 });
   text(`${input.clientName} · ${domain}`, { size: 14, color: "#e9e2ff", y: 170 });
   text(`Hazırlanma: ${fmtDate(today)}   ·   Geçerlilik: ${fmtDate(until)}`, { size: 10, color: "#d9ceff", y: 240 });

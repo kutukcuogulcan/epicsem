@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, markDraftAutoSent, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
@@ -113,7 +113,10 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
     const conn = (await listCmsConnections(userId).catch(() => [])).find((c) => rootHost(c.siteUrl) === rootHost(draft.site ?? ""));
     if (!conn) continue; // eşleşen site yoksa tahmin edilmez; yazı takvimde bekler
     await publishDraftToConnection(userId, draft, conn.id, "draft")
-      .then(() => sent++)
+      .then(async () => {
+        sent++;
+        await markDraftAutoSent(userId, draft.id).catch(() => {});
+      })
       .catch((e) => console.error(`[brand-monitors/run] takvim yazısı ${draft.id}:`, e instanceof Error ? e.message : e));
   }
   console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak`);

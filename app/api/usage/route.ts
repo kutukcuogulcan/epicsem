@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSharedAccount, requireUser } from "@/lib/auth";
-import { countFreshApprovals, countFreshShareOpens, getUsageCount, getUserCreatedAt, getUserPlan, listEngineErrors } from "@/lib/db";
+import { countFreshApprovals, countFreshAutoDrafts, countFreshShareOpens, getUsageCount, getUserCreatedAt, getUserPlan, listEngineErrors } from "@/lib/db";
 import { guestPoolLimits, limitsForPlan, planLabel, TRIAL_DAYS, TRIAL_EPOCH } from "@/lib/plans";
 import { guestPoolUserId } from "@/lib/auth";
 import { configuredEngines, isDemoMode } from "@/lib/geo-providers";
@@ -36,6 +36,7 @@ export async function GET() {
     // Son bakıştan sonra açılan satış/itibar raporu sayısı (ortak hesapta yok: ziyaretçiler arası sızmasın).
     freshOpens: isSharedAccount(user.email) ? 0 : await countFreshShareOpens(user.id).catch(() => 0),
     freshApprovals: isSharedAccount(user.email) ? 0 : await countFreshApprovals(user.id).catch(() => 0),
+    freshAutoDrafts: isSharedAccount(user.email) ? 0 : await countFreshAutoDrafts(user.id).catch(() => 0),
     engineQueries: { used: engineUsed, limit: limits.engineQueries },
     contentGenerations: { used: contentUsed, limit: limits.contentGenerations },
     promptSuggestions: { used: suggestUsed, limit: limits.promptSuggestions },
