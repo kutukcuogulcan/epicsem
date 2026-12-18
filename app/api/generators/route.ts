@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { getLatestCrawls } from "@/lib/db";
-import { extractJson, extractPage, pickProvider } from "@/lib/article-audit";
+import { configuredProviders, extractJson, extractPage } from "@/lib/article-audit";
 import { buildGenPrompt, normalizeGen } from "@/lib/seo-generators";
 import { isDemoMode } from "@/lib/geo-providers";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
@@ -43,20 +43,26 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Geçerli bir sayfa adresi yaz." }, { status: 400 });
   }
-  const provider = isDemoMode() ? null : pickProvider();
-  if (!provider) return NextResponse.json({ error: "Yapay zekâ bağlantısı yok: üretim için bir AI anahtarı tanımlı olmalı." }, { status: 503 });
+  const providers = isDemoMode() ? [] : configuredProviders();
+  if (!providers.length) return NextResponse.json({ error: "Yapay zekâ bağlantısı yok: üretim için bir AI anahtarı tanımlı olmalı." }, { status: 503 });
   const quota = await checkQuota(user.id, "contentGenerations", 1);
   if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("contentGenerations", quota, 1) }, { status: 402 });
 
   try {
     const page = await extractPage(url);
     const prompt = buildGenPrompt(page);
-    let parsed;
-    try {
-      parsed = extractJson((await provider.run(prompt, { json: true, maxTokens: 4000, temperature: 0.3 })).text);
-    } catch {
-      parsed = extractJson((await provider.run(prompt + "\n\nYalnızca geçerli tek bir JSON nesnesi döndür.", { json: true, maxTokens: 4000, temperature: 0 })).text);
+    // Bir motor hata verirse (geçersiz anahtar, kota, kesinti) sıradakini dene.
+    let parsed: unknown = null;
+    let lastErr: unknown = null;
+    for (const provider of providers) {
+      try {
+        parsed = extractJson((await provider.run(prompt, { json: true, maxTokens: 4000, temperature: 0.3 })).text);
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
     }
+    if (!parsed) throw lastErr instanceof Error ? lastErr : new Error("Yapay zekâ yanıt vermedi, tekrar dene.");
     const result = normalizeGen(parsed, page);
     if (!result.title.suggested && !result.metaDescription.suggested && !result.schema) throw new Error("Model kullanılabilir bir sonuç vermedi, tekrar dene.");
     await consumeQuota(user.id, "contentGenerations", 1);

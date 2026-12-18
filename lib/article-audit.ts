@@ -21,6 +21,11 @@ import { blockedReason, safeFetch } from "@/lib/safe-fetch";
 const FETCH_TIMEOUT_MS = 15000;
 const PREFERRED_ORDER = ["anthropic", "openai", "google", "perplexity", "deepseek", "xai"] as const;
 
+/** Anahtarı tanımlı tüm sağlayıcılar, tercih sırasıyla (biri hata verirse sıradakine geçmek için). */
+export function configuredProviders() {
+  return PREFERRED_ORDER.map((id) => PROVIDERS[id]).filter((p) => p.isConfigured());
+}
+
 export function pickProvider() {
   for (const id of PREFERRED_ORDER) {
     const p = PROVIDERS[id];
@@ -420,16 +425,28 @@ function demoResult(page: ExtractedPage, failureNote?: string): ArticleAuditResu
 export async function runArticleAudit(rawUrl: string): Promise<ArticleAuditResult> {
   const page = await extractPage(rawUrl);
 
-  const provider = isDemoMode() ? null : pickProvider();
-  if (!provider) return demoResult(page);
+  const providers = isDemoMode() ? [] : configuredProviders();
+  if (!providers.length) return demoResult(page);
 
   const prompt = buildPrompt(page);
-  let text: string;
-  let model: string;
+  let text = "";
+  let model = "";
+  let provider = providers[0];
   try {
-    const response = await provider.run(prompt, { json: true, maxTokens: 12000, temperature: 0.2 });
-    text = response.text;
-    model = response.model;
+    let lastErr: unknown = null;
+    for (const p of providers) {
+      try {
+        const response = await p.run(prompt, { json: true, maxTokens: 12000, temperature: 0.2 });
+        text = response.text;
+        model = response.model;
+        provider = p;
+        lastErr = null;
+        break;
+      } catch (e) {
+        lastErr = e; // geçersiz anahtar / kota / kesinti: sıradaki motoru dene
+      }
+    }
+    if (lastErr) throw lastErr;
   } catch (err) {
     // Mirrors lib/geo-engine.ts's established fallback: a live-call failure (expired
     // credits, rate limit, outage) degrades to a clearly-labeled demo result instead of
