@@ -1,4 +1,4 @@
-import Breadcrumb from "@/components/Breadcrumb";
+import LegalPage from "@/components/LegalPage";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 
 export const metadata = {
@@ -40,14 +40,21 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          GEO/AEO Visibility, Article Writer ve Content Studio gibi araçlar çalıştığında, girdiğiniz prompt&apos;lar
-          veya taranan sayfa içeriği — o an hesabınıza bağlı yapay zeka sağlayıcılarına (OpenAI, Anthropic, Google,
-          Perplexity, DeepSeek ve/veya xAI, hangisi etkinse) gönderilir. Bu sağlayıcılar kendi gizlilik politikalarına
-          tabidir; gönderilen veri yalnızca o isteğe yanıt üretmek içindir.
+          Ölçüm ve yazı araçları çalıştığında girdiğiniz sorular, marka/rakip adları ve taranan sayfa içeriği, o an etkin olan yapay zekâ ve veri
+          sağlayıcılarına (OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, DataForSEO; hangisi etkinse) yalnızca o isteğe cevap üretmek için
+          gönderilir. Bu sağlayıcıların bir kısmı yurt dışındadır; ayrıntı için <a href="/kvkk" className="text-accent hover:underline">KVKK Aydınlatma Metni</a>.
         </p>
         <p>
-          WordPress/Shopify bağlantısı kaydettiyseniz, yalnızca siz bir taslağı yayınlamayı seçtiğinizde o platforma
-          içerik gönderilir — otomatik/isteğiniz dışında hiçbir paylaşım yapılmaz.
+          Hizmet Render (barındırma ve veritabanı, Frankfurt/Almanya) ve Cloudflare (ağ ve güvenlik) altyapısında çalışır; bu sağlayıcılar verileri
+          yalnızca hizmeti sunmak için işler.
+        </p>
+        <p>
+          WordPress/Shopify gibi bir site bağlantısı kaydettiyseniz, içerik o siteye yalnızca siz &quot;Yayınla&quot; dediğinizde ya da onayladığınız ve
+          içerik takviminde bir güne planladığınız yazı o gün geldiğinde, <strong>taslak</strong> olarak gönderilir (canlıya çıkmaz).
+        </p>
+        <p>
+          Paylaşım linki oluşturduğunuzda, linke sahip olan herkes o raporu ya da yazıyı görebilir. Linkin kaç kez açıldığı, iletişim düğmelerine
+          tıklanması ve (yazı onayında) müşterinin kararı ve notu size gösterilmek üzere kaydedilir; açan kişinin kimliği kaydedilmez.
         </p>
         <p>Verileriniz başka hiçbir üçüncü tarafla paylaşılmaz, kiralanmaz veya satılmaz.</p>
       </>
@@ -56,10 +63,16 @@ const SECTIONS = [
   {
     title: "4. Çerezler",
     body: (
-      <p>
-        Yalnızca oturumunuzu açık tutmak için gerekli olan bir kimlik doğrulama çerezi kullanılır. Reklam veya
-        izleme amaçlı üçüncü taraf çerezi kullanılmaz.
-      </p>
+      <>
+        <p>Yalnızca hizmetin çalışması için gerekli çerezler kullanılır; reklam veya izleme amaçlı üçüncü taraf çerezi kullanılmaz:</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Oturum çerezi: giriş yaptığınızda oturumunuzu açık tutar.</li>
+          <li>Misafir çerezi: kayıt olmadan denerken çalışmanızı (projeler, testler) bu tarayıcıya bağlar.</li>
+          <li>Kaynak çerezi: siteye bir kampanya linkiyle (?ref=) geldiyseniz, kayıt olursanız hangi kaynaktan geldiğinizi saymak için 30 gün tutulur.</li>
+          <li>Paylaşım şifresi çerezi: şifreli bir rapor linkini açtığınızda şifreyi tekrar sormamak için.</li>
+        </ul>
+        <p>Ajans adı, logo ve renk gibi tercihler ayrıca tarayıcınızın yerel deposunda tutulur.</p>
+      </>
     ),
   },
   {
@@ -113,30 +126,5 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPage() {
-  return (
-    <div className="space-y-8 max-w-3xl">
-      <div className="space-y-2">
-        <Breadcrumb items={[{ label: "Ana Sayfa", href: "/" }, { label: "Gizlilik Politikası" }]} />
-        <h1 className="text-3xl font-extrabold tracking-tight">Gizlilik Politikası</h1>
-        <p className="text-ink/60 text-xs">Son güncelleme: bu sayfa {SITE_NAME} test aşamasındayken hazırlanmıştır.</p>
-      </div>
-
-      <div className="card border-warn/40 text-sm text-ink/70">
-        <strong className="text-warn-ink">Taslak metin.</strong> Bu sayfa {SITE_NAME}&apos;in gerçekte topladığı verileri
-        ve kullanım amaçlarını dürüstçe anlatır, ancak bir hukuk danışmanı tarafından gözden geçirilmedi. Gerçek
-        kullanıcılardan veri toplamaya başlamadan önce (özellikle KVKK/GDPR kapsamında) bir avukata gösterilmesi
-        önerilir. İletişim e-postası da bir yer tutucudur — {CONTACT_EMAIL} gerçek bir destek adresiyle
-        değiştirilmelidir.
-      </div>
-
-      <div className="space-y-6">
-        {SECTIONS.map((s) => (
-          <section key={s.title} className="space-y-2">
-            <h2 className="font-bold text-lg">{s.title}</h2>
-            <div className="text-sm text-ink/60 space-y-2">{s.body}</div>
-          </section>
-        ))}
-      </div>
-    </div>
-  );
+  return <LegalPage title="Gizlilik Politikası" sections={SECTIONS} />;
 }

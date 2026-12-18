@@ -14,7 +14,7 @@ const FEATURE_PAGES = [
   ...TRACKER_ENGINES.map((e) => `/ai-tracker/${e.slug}`),
 ];
 
-const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms"];
+const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms", "/kvkk", "/mesafeli-satis"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries = [

@@ -31,6 +31,8 @@ export default async function Footer() {
           <Link href="/ai-tracker/gemini" className="hover:text-accent transition-colors">{en ? "Gemini tracking" : "Gemini takibi"}</Link>
           <Link href="/privacy" className="hover:text-accent transition-colors">{en ? "Privacy" : "Gizlilik"}</Link>
           <Link href="/terms" className="hover:text-accent transition-colors">{en ? "Terms" : "Kullanım Şartları"}</Link>
+          {!en && <Link href="/kvkk" className="hover:text-accent transition-colors">KVKK</Link>}
+          {!en && <Link href="/mesafeli-satis" className="hover:text-accent transition-colors">Mesafeli Satış ve İade</Link>}
         </nav>
       </div>
     </footer>

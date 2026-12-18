@@ -10,3 +10,16 @@ export const SITE_NAME = "Epicsem";
 // components/Footer.tsx) is to never fabricate legal/company details on public pages.
 // Replace with a real support/contact address before treating /privacy or /terms as final.
 export const CONTACT_EMAIL = "destek@epicsem.com";
+
+// Şirket kimliği (KVKK aydınlatma, mesafeli satış). Bilinmeyen alan null kalır ve sayfada [NEEDS: …] görünür;
+// uydurma unvan/adres yazılmaz. Doldurulunca tüm yasal sayfalar güncellenir.
+export const COMPANY: Record<"unvan" | "adres" | "vergi" | "mersis" | "telefon" | "kep", string | null> = {
+  unvan: null,
+  adres: null,
+  vergi: null,
+  mersis: null,
+  telefon: null,
+  kep: null,
+};
+const COMPANY_LABEL = { unvan: "şirket unvanı", adres: "şirket adresi", vergi: "vergi dairesi ve numarası", mersis: "MERSİS numarası", telefon: "telefon", kep: "KEP adresi" };
+export const company = (k: keyof typeof COMPANY) => COMPANY[k] ?? `[NEEDS: ${COMPANY_LABEL[k]}]`;
