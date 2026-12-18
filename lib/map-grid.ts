@@ -43,3 +43,10 @@ export function topRivals(cells: GridCell[], ownName: string, limit = 5) {
   for (const c of cells) for (const t of c.top.slice(0, 3)) if (norm(t.title) !== own) m.set(t.title, (m.get(t.title) ?? 0) + 1);
   return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([title, top3]) => ({ title, top3 }));
 }
+
+/** Önceki taramaya göre kayıp: ilk 3'teki ya da görünen nokta sayısındaki en büyük düşüş (yoksa 0). */
+export function mapDrop(prev: { rank: number | null }[], cur: { rank: number | null }[]): number {
+  const a = summarizeGrid(prev);
+  const b = summarizeGrid(cur);
+  return Math.max(0, a.top3 - b.top3, a.found - b.found);
+}

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { findRank, gridPoints, summarizeGrid, topRivals } from "../lib/map-grid.ts";
+import { findRank, gridPoints, mapDrop, summarizeGrid, topRivals } from "../lib/map-grid.ts";
 
 const g = gridPoints(41, 29, 2, 3);
 assert.equal(g.length, 9);
@@ -21,4 +21,8 @@ assert.deepEqual(s, { points: 3, found: 2, top3: 1, avgRank: 3 });
 
 const cells = [{ top: [{ title: "Rakip Kafe" }, { title: "Çınar Kahve" }] }, { top: [{ title: "Rakip Kafe" }, { title: "Diğer" }] }];
 assert.deepEqual(topRivals(cells, "Çinar kahve"), [{ title: "Rakip Kafe", top3: 2 }, { title: "Diğer", top3: 1 }]);
+const R = (...xs) => xs.map((rank) => ({ rank }));
+assert.equal(mapDrop(R(1, 2, 5), R(1, 4, 5)), 1, "ilk 3 kaybı");
+assert.equal(mapDrop(R(1, 9, 12), R(1, null, null)), 2, "görünürlük kaybı");
+assert.equal(mapDrop(R(4, 5), R(1, 2)), 0, "iyileşme düşüş değil");
 console.log("map-grid ok");

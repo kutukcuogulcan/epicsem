@@ -69,7 +69,15 @@ export default function MapRankPage() {
   const [busy, setBusy] = useState<"find" | "scan" | null>(null);
   const [view, setView] = useState<MapScan | null>(null);
 
-  const load = () => fetch("/api/map-rank").then((r) => r.json()).then((d) => (d.error ? setErr(d.error) : setInfo(d))).catch(() => setErr("Veri alınamadı"));
+  const load = () =>
+    fetch("/api/map-rank")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.error) return setErr(d.error);
+        setInfo(d);
+        window.dispatchEvent(new Event("epicsem:usage-changed")); // sayfa açılınca "sıran düştü" uyarısı görüldü sayılır
+      })
+      .catch(() => setErr("Veri alınamadı"));
   useEffect(() => {
     load();
   }, []);

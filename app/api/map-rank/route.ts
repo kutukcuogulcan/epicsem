@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { deleteMapScan, listMapScans, mapSearchesLastDay, setMapScanWeekly } from "@/lib/db";
+import { deleteMapScan, listMapScans, mapSearchesLastDay, markMapSeen, setMapScanWeekly } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
 import { mapKeyInfo as keyInfo, runMapScan } from "@/lib/map-run";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
@@ -12,6 +12,7 @@ export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const k = await keyInfo(user.id);
+  await markMapSeen(user.id).catch(() => {}); // sayfa açıldı: üst bardaki "harita sıran düştü" uyarısı kapanır
   return NextResponse.json({ available: !!k.key, ownKey: k.own, ...k.limits, usedToday: await mapSearchesLastDay(user.id), scans: await listMapScans(user.id) });
 }
 

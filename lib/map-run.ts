@@ -1,6 +1,6 @@
-import { getIntegration, mapSearchesLastDay, saveMapScan, setMapScanWeekly, type MapPlace, type MapScan } from "@/lib/db";
+import { getIntegration, latestMapScanFor, mapSearchesLastDay, saveMapScan, setMapScanWeekly, type MapPlace, type MapScan } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
-import { findRank, gridPoints, type GridCell } from "@/lib/map-grid";
+import { findRank, gridPoints, mapDrop, type GridCell } from "@/lib/map-grid";
 
 // Paylaşılan (Epicsem'in) SerpApi anahtarıyla küçük ızgara ve günlük sınır; kendi anahtarını bağlayan büyük ızgara kullanır.
 const LIMITS = { shared: { maxSize: 3, perDay: 27 }, own: { maxSize: 7, perDay: 300 } };
@@ -48,7 +48,10 @@ export async function runMapScan(userId: number, input: MapScanInput): Promise<M
   if (failed > points.length / 2) throw new MapRunError("Google Haritalar sonuçları alınamadı, biraz sonra tekrar dene.", 502);
   cells.sort((a, b) => a.row - b.row || a.col - b.col);
   const scan = { place: input.place, keyword: input.keyword, size: input.size, radiusKm: input.radiusKm, cells, weekly: input.weekly };
-  const id = await saveMapScan(userId, scan);
+  // Düşüş yalnızca aynı ızgarayla karşılaştırılır (farklı boyut yanıltır).
+  const prev = await latestMapScanFor(userId, input.keyword, input.place.name);
+  const dropPoints = prev && prev.size === input.size ? mapDrop(prev.cells, cells) : 0;
+  const id = await saveMapScan(userId, scan, dropPoints);
   if (input.weekly) await setMapScanWeekly(userId, id, true);
-  return { id, ...scan, createdAt: new Date().toISOString(), failed };
+  return { id, ...scan, dropPoints, createdAt: new Date().toISOString(), failed };
 }
