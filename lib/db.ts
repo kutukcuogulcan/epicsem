@@ -422,6 +422,8 @@ async function initSchema(): Promise<void> {
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_name TEXT`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_logo TEXT`);
+  await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS agency_color TEXT`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_opens_seen_at TIMESTAMPTZ`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS approvals_seen_at TIMESTAMPTZ`);
   await p.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ref TEXT`);
@@ -1923,6 +1925,20 @@ export async function getAgencyName(userId: number): Promise<string | null> {
 export async function setAgencyName(userId: number, name: string): Promise<void> {
   await ensureSchema();
   await exec(`UPDATE users SET agency_name = $2 WHERE id = $1`, [userId, name.trim().slice(0, 80) || null]);
+}
+
+/** Hesaba kayıtlı ajans logosu ve marka rengi (paylaşım linkleri). Doğrulama çağıranda (lib/share-brand.ts). */
+export async function getAgencyBrand(userId: number): Promise<{ logo: string | null; color: string | null }> {
+  await ensureSchema();
+  const r = await one<any>(`SELECT agency_logo, agency_color FROM users WHERE id = $1`, [userId]);
+  return { logo: r?.agency_logo ?? null, color: r?.agency_color ?? null };
+}
+
+/** Verilen alanı yazar; boş dize alanı temizler, verilmeyen alana dokunulmaz. */
+export async function setAgencyBrand(userId: number, b: { logo?: string; color?: string }): Promise<void> {
+  await ensureSchema();
+  if (b.logo !== undefined) await exec(`UPDATE users SET agency_logo = $2 WHERE id = $1`, [userId, b.logo || null]);
+  if (b.color !== undefined) await exec(`UPDATE users SET agency_color = $2 WHERE id = $1`, [userId, b.color || null]);
 }
 
 export async function getUserPlan(userId: number): Promise<string> {

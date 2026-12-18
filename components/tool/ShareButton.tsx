@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { BTN1, BTN2, INPUT } from "@/components/ui";
-import { useAgencyName, useStoredString } from "@/lib/use-agency-name";
+import { useAgencyBrand, useAgencyName } from "@/lib/use-agency-name";
 import { LOGO_MAX_CHARS, isValidShareLogo, shareColorOk } from "@/lib/share-brand";
 
 interface Link {
@@ -30,8 +30,7 @@ export function ShareButton({ kind = "rapor" }: { kind?: "rapor" | "aylik" }) {
   const [whiteLabel, setWhiteLabel] = useState(false);
   const [frozen, setFrozen] = useState(true);
   const [refreshing, setRefreshing] = useState<string | null>(null);
-  const [logo, setLogo] = useStoredString("epicsem-agency-logo");
-  const [color, setColor] = useStoredString("epicsem-agency-color");
+  const { logo, setLogo, color, setColor } = useAgencyBrand();
   const colorBad = !!color && !shareColorOk(color);
 
   function pickLogo(f: File | undefined) {
