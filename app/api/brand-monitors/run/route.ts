@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, markDraftAutoSent, listDueMonitorSchedules, markMonitorRun, updateImpactTrack } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, markDraftAutoSent, listDueMonitorSchedules, markMonitorRun, updateImpactTrack, listDueMapScans, setMapScanWeekly } from "@/lib/db";
+import { runMapScan } from "@/lib/map-run";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
 import { rootHost } from "@/lib/backlinks";
@@ -119,7 +120,18 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
       })
       .catch((e) => console.error(`[brand-monitors/run] takvim yazısı ${draft.id}:`, e instanceof Error ? e.message : e));
   }
-  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak`);
+  // Harita sıra takibi: haftalık işaretli taramalar 7 günde bir aynı ayarla tekrarlanır (SerpApi, kullanıcının günlük sınırı içinde).
+  let maps = 0;
+  for (const m of await listDueMapScans(3).catch(() => [])) {
+    await runMapScan(m.userId, { place: m.place, keyword: m.keyword, size: m.size, radiusKm: m.radiusKm, weekly: true })
+      .then(() => maps++)
+      .catch(async (e) => {
+        // Kalıcı hata (anahtar yok, ızgara artık izinli değil): haftalık takip kapanır, sırayı tıkamaz. Geçici hatada sonraki cron'da tekrar dener.
+        if ((e as { status?: number }).status === 400) await setMapScanWeekly(m.userId, m.id, false).catch(() => {});
+        console.error(`[brand-monitors/run] harita taraması ${m.id}:`, e instanceof Error ? e.message : e);
+      });
+  }
+  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak, ${maps} harita taraması`);
 }
 
 /**

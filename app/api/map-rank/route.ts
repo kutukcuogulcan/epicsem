@@ -1,20 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { deleteMapScan, getIntegration, listMapScans, mapSearchesLastDay, saveMapScan } from "@/lib/db";
+import { deleteMapScan, listMapScans, mapSearchesLastDay, setMapScanWeekly } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
-import { findRank, gridPoints, type GridCell } from "@/lib/map-grid";
+import { mapKeyInfo as keyInfo, runMapScan } from "@/lib/map-run";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { readableZodError } from "@/lib/zod-error";
-
-// Paylaşılan (Epicsem'in) SerpApi anahtarıyla küçük ızgara ve günlük sınır; kendi anahtarını bağlayan büyük ızgara kullanır.
-const LIMITS = { shared: { maxSize: 3, perDay: 27 }, own: { maxSize: 7, perDay: 300 } };
-
-async function keyInfo(userId: number) {
-  const own = (await getIntegration(userId, "serpapi").catch(() => null))?.secrets.apiKey || null;
-  const key = own || process.env.SERPAPI_API_KEY || null;
-  return { key, own: !!own, limits: own ? LIMITS.own : LIMITS.shared };
-}
 
 /** GET → geçmiş taramalar ve kullanım sınırları. */
 export async function GET() {
@@ -31,18 +22,24 @@ const scanSchema = z.object({
   keyword: z.string().trim().min(2).max(120),
   size: z.union([z.literal(3), z.literal(5), z.literal(7)]),
   radiusKm: z.number().min(0.5).max(25),
+  weekly: z.boolean().default(false),
 });
+const weeklySchema = z.object({ action: z.literal("weekly"), id: z.number().int(), weekly: z.boolean() });
 const delSchema = z.object({ action: z.literal("delete"), id: z.number().int() });
 
-/** POST find → işletmeyi bul (1 arama) · scan → ızgara taraması (size² arama) · delete → taramayı sil. */
+/** POST find → işletmeyi bul (1 arama) · scan → ızgara taraması (size² arama) · weekly → haftalık tekrarı aç/kapat · delete → sil. */
 export async function POST(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   let body;
   try {
-    body = z.discriminatedUnion("action", [findSchema, scanSchema, delSchema]).parse(await req.json());
+    body = z.discriminatedUnion("action", [findSchema, scanSchema, delSchema, weeklySchema]).parse(await req.json());
   } catch (err) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
+  }
+  if (body.action === "weekly") {
+    await setMapScanWeekly(user.id, body.id, body.weekly);
+    return NextResponse.json({ ok: true });
   }
   if (body.action === "delete") {
     await deleteMapScan(user.id, body.id);
@@ -64,32 +61,10 @@ export async function POST(req: NextRequest) {
 
   const rl = rateLimit(`map-scan:${user.id}`, 10, 3600_000);
   if (!rl.allowed) return NextResponse.json({ error: "Saatlik tarama sınırına ulaştın." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(rl.resetAt)) } });
-  if (body.size > k.limits.maxSize) return NextResponse.json({ error: `Bu hesapta en fazla ${k.limits.maxSize}×${k.limits.maxSize} ızgara kullanılabilir. Daha büyüğü için kendi SerpApi anahtarını bağla.` }, { status: 400 });
-  const cost = body.size * body.size;
-  const used = await mapSearchesLastDay(user.id);
-  if (used + cost > k.limits.perDay) return NextResponse.json({ error: `Günlük harita arama sınırı: ${k.limits.perDay} (kullanılan ${used}). Yarın tekrar dene ya da kendi SerpApi anahtarını bağla.` }, { status: 429 });
-
-  const zoom = body.radiusKm >= 8 ? 12 : body.radiusKm >= 3 ? 13 : 14;
-  const points = gridPoints(body.place.lat, body.place.lng, body.radiusKm, body.size);
-  const cells: GridCell[] = [];
-  let failed = 0;
-  // 5'erli gruplar: SerpApi'yi boğmadan makul sürede biter.
-  for (let i = 0; i < points.length; i += 5) {
-    await Promise.all(
-      points.slice(i, i + 5).map(async (pt) => {
-        try {
-          const res = await mapsSearch(body.keyword, { lat: pt.lat, lng: pt.lng, zoom, apiKey: k.key });
-          cells.push({ ...pt, rank: findRank(res, body.place), top: res.slice(0, 3).map((r) => ({ title: r.title, rating: r.rating })) });
-        } catch {
-          failed++;
-        }
-      }),
-    );
+  try {
+    const { action: _a, ...input } = body;
+    return NextResponse.json(await runMapScan(user.id, input));
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Tarama başarısız" }, { status: (e as { status?: number }).status ?? 502 });
   }
-  // Ölçülemeyen nokta uydurulmaz: yarıdan fazlası başarısızsa kaydetmeden hata ver.
-  if (failed > points.length / 2) return NextResponse.json({ error: "Google Haritalar sonuçları alınamadı, biraz sonra tekrar dene." }, { status: 502 });
-  cells.sort((a, b) => a.row - b.row || a.col - b.col);
-  const scan = { place: body.place, keyword: body.keyword, size: body.size, radiusKm: body.radiusKm, cells };
-  const id = await saveMapScan(user.id, scan);
-  return NextResponse.json({ id, ...scan, createdAt: new Date().toISOString(), failed });
 }

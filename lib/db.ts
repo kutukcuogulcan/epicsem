@@ -531,6 +531,7 @@ async function initSchema(): Promise<void> {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS idx_map_scans_user ON map_scans(user_id, created_at DESC);
+    ALTER TABLE map_scans ADD COLUMN IF NOT EXISTS weekly BOOLEAN NOT NULL DEFAULT false;
     CREATE TABLE IF NOT EXISTS citation_profiles (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       site TEXT NOT NULL,
@@ -2905,21 +2906,42 @@ export async function latestRankSerps(userId: number, domain: string): Promise<{
 }
 
 export interface MapPlace { name: string; placeId: string | null; lat: number; lng: number; address: string | null }
-export interface MapScan { id: number; place: MapPlace; keyword: string; size: number; radiusKm: number; cells: GridCell[]; createdAt: string }
+export interface MapScan { id: number; place: MapPlace; keyword: string; size: number; radiusKm: number; cells: GridCell[]; createdAt: string; weekly: boolean }
 
 export async function saveMapScan(userId: number, scan: Omit<MapScan, "id" | "createdAt">): Promise<number> {
   await ensureSchema();
   const r = await one<any>(
-    `INSERT INTO map_scans (user_id, place_json, keyword, size, radius_km, cells_json) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [userId, JSON.stringify(scan.place), scan.keyword, scan.size, scan.radiusKm, JSON.stringify(scan.cells)],
+    `INSERT INTO map_scans (user_id, place_json, keyword, size, radius_km, cells_json, weekly) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    [userId, JSON.stringify(scan.place), scan.keyword, scan.size, scan.radiusKm, JSON.stringify(scan.cells), scan.weekly],
   );
   return r.id;
+}
+
+/** Haftalık tekrar yalnızca en son taramada durur: yeni tarama bayrağı devralır. */
+export async function setMapScanWeekly(userId: number, id: number, weekly: boolean): Promise<void> {
+  await ensureSchema();
+  await many(`UPDATE map_scans SET weekly = $3 WHERE user_id = $1 AND id = $2`, [userId, id, weekly]);
+  // Aynı işletme + kelime için tek haftalık takip: diğerlerinin bayrağı kalkar.
+  if (weekly)
+    await many(
+      `UPDATE map_scans o SET weekly = false FROM map_scans n
+        WHERE n.id = $2 AND o.user_id = $1 AND o.id <> n.id AND o.weekly AND lower(o.keyword) = lower(n.keyword)
+          AND o.place_json::jsonb->>'name' = n.place_json::jsonb->>'name'`,
+      [userId, id],
+    );
+}
+
+/** Haftalık işaretli ve son taraması 7 günden eski olanlar (cron). */
+export async function listDueMapScans(limit = 3): Promise<(MapScan & { userId: number })[]> {
+  await ensureSchema();
+  const rows = await many<any>(`SELECT * FROM map_scans WHERE weekly AND created_at < now() - interval '7 days' ORDER BY created_at LIMIT $1`, [limit]);
+  return rows.map((r) => ({ userId: r.user_id, id: r.id, place: JSON.parse(r.place_json), keyword: r.keyword, size: r.size, radiusKm: Number(r.radius_km), cells: JSON.parse(r.cells_json), createdAt: toIso(r.created_at), weekly: r.weekly }));
 }
 
 export async function listMapScans(userId: number, limit = 30): Promise<MapScan[]> {
   await ensureSchema();
   const rows = await many<any>(`SELECT * FROM map_scans WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2`, [userId, limit]);
-  return rows.map((r) => ({ id: r.id, place: JSON.parse(r.place_json), keyword: r.keyword, size: r.size, radiusKm: Number(r.radius_km), cells: JSON.parse(r.cells_json), createdAt: toIso(r.created_at) }));
+  return rows.map((r) => ({ id: r.id, place: JSON.parse(r.place_json), keyword: r.keyword, size: r.size, radiusKm: Number(r.radius_km), cells: JSON.parse(r.cells_json), createdAt: toIso(r.created_at), weekly: r.weekly }));
 }
 
 /** Son 24 saatte harcanan harita araması (ızgara noktası) sayısı: paylaşılan SerpApi kotasını korumak için. */

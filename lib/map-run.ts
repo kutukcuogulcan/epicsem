@@ -1,0 +1,54 @@
+import { getIntegration, mapSearchesLastDay, saveMapScan, setMapScanWeekly, type MapPlace, type MapScan } from "@/lib/db";
+import { mapsSearch } from "@/lib/serp";
+import { findRank, gridPoints, type GridCell } from "@/lib/map-grid";
+
+// Paylaşılan (Epicsem'in) SerpApi anahtarıyla küçük ızgara ve günlük sınır; kendi anahtarını bağlayan büyük ızgara kullanır.
+const LIMITS = { shared: { maxSize: 3, perDay: 27 }, own: { maxSize: 7, perDay: 300 } };
+
+export async function mapKeyInfo(userId: number) {
+  const own = (await getIntegration(userId, "serpapi").catch(() => null))?.secrets.apiKey || null;
+  const key = own || process.env.SERPAPI_API_KEY || null;
+  return { key, own: !!own, limits: own ? LIMITS.own : LIMITS.shared };
+}
+
+class MapRunError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}
+
+export interface MapScanInput { place: MapPlace; keyword: string; size: number; radiusKm: number; weekly: boolean }
+
+/** Izgarayı tarar ve kaydeder (size² arama). Elle tarama ve haftalık cron aynı yoldan geçer; sınırlar ikisinde de geçerli. */
+export async function runMapScan(userId: number, input: MapScanInput): Promise<MapScan & { failed: number }> {
+  const k = await mapKeyInfo(userId);
+  if (!k.key) throw new MapRunError("Harita sıra takibi için SerpApi bağlantısı gerekli (Bağlantılar sayfası).", 400);
+  if (input.size > k.limits.maxSize) throw new MapRunError(`Bu hesapta en fazla ${k.limits.maxSize}×${k.limits.maxSize} ızgara kullanılabilir. Daha büyüğü için kendi SerpApi anahtarını bağla.`, 400);
+  const used = await mapSearchesLastDay(userId);
+  if (used + input.size * input.size > k.limits.perDay) throw new MapRunError(`Günlük harita arama sınırı: ${k.limits.perDay} (kullanılan ${used}). Yarın tekrar dene ya da kendi SerpApi anahtarını bağla.`, 429);
+
+  const zoom = input.radiusKm >= 8 ? 12 : input.radiusKm >= 3 ? 13 : 14;
+  const points = gridPoints(input.place.lat, input.place.lng, input.radiusKm, input.size);
+  const cells: GridCell[] = [];
+  let failed = 0;
+  // 5'erli gruplar: SerpApi'yi boğmadan makul sürede biter.
+  for (let i = 0; i < points.length; i += 5) {
+    await Promise.all(
+      points.slice(i, i + 5).map(async (pt) => {
+        try {
+          const res = await mapsSearch(input.keyword, { lat: pt.lat, lng: pt.lng, zoom, apiKey: k.key });
+          cells.push({ ...pt, rank: findRank(res, input.place), top: res.slice(0, 3).map((r) => ({ title: r.title, rating: r.rating })) });
+        } catch {
+          failed++;
+        }
+      }),
+    );
+  }
+  // Ölçülemeyen nokta uydurulmaz: yarıdan fazlası başarısızsa kaydetmeden hata ver.
+  if (failed > points.length / 2) throw new MapRunError("Google Haritalar sonuçları alınamadı, biraz sonra tekrar dene.", 502);
+  cells.sort((a, b) => a.row - b.row || a.col - b.col);
+  const scan = { place: input.place, keyword: input.keyword, size: input.size, radiusKm: input.radiusKm, cells, weekly: input.weekly };
+  const id = await saveMapScan(userId, scan);
+  if (input.weekly) await setMapScanWeekly(userId, id, true);
+  return { id, ...scan, createdAt: new Date().toISOString(), failed };
+}

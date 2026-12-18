@@ -65,6 +65,7 @@ export default function MapRankPage() {
   const [keyword, setKeyword] = useState("");
   const [size, setSize] = useState(3);
   const [radius, setRadius] = useState(2);
+  const [weekly, setWeekly] = useState(true);
   const [busy, setBusy] = useState<"find" | "scan" | null>(null);
   const [view, setView] = useState<MapScan | null>(null);
 
@@ -97,7 +98,7 @@ export default function MapRankPage() {
     setBusy("scan");
     setErr(null);
     try {
-      const d = await post({ action: "scan", place, keyword, size, radiusKm: radius });
+      const d = await post({ action: "scan", place, keyword, size, radiusKm: radius, weekly });
       setView(d);
       load();
     } catch (e) {
@@ -175,6 +176,10 @@ export default function MapRankPage() {
                 </div>
               </div>
             </div>
+            <label className="flex items-center gap-2 text-sm text-ink/80">
+              <input type="checkbox" checked={weekly} onChange={(e) => setWeekly(e.target.checked)} className="h-4 w-4 accent-[#4f00ff]" />
+              Her hafta aynı ayarla otomatik tekrar tara ({cost} arama/hafta)
+            </label>
             <button type="button" className={`${BTN1} h-9`} disabled={busy !== null || keyword.trim().length < 2} onClick={scan}>
               {busy === "scan" ? `${cost} nokta taranıyor (1–2 dk)…` : `Tara (${cost} arama)`}
             </button>
@@ -185,16 +190,25 @@ export default function MapRankPage() {
       {view && <Grid scan={view} />}
       {info && info.scans.length > 0 && (
         <Card>
-          <CardHeader title="Geçmiş taramalar" subtitle="Aynı kelimeyi zaman zaman tarayıp karşılaştır." />
+          <CardHeader title="Geçmiş taramalar" subtitle="Haftalık işaretli taramalar 7 günde bir kendiliğinden tekrarlanır; her işletme ve kelime için yalnızca son tarama takipte kalır." />
           <ul className="mt-2 divide-y divide-border text-sm">
-            {info.scans.map((s) => {
+            {info.scans.map((s, i) => {
               const sum = summarizeGrid(s.cells);
+              // Aynı işletme + kelimenin bir önceki taraması: ilk 3 değişimi.
+              const prev = info.scans.slice(i + 1).find((o) => o.keyword.toLocaleLowerCase("tr") === s.keyword.toLocaleLowerCase("tr") && o.place.name === s.place.name);
+              const diff = prev ? sum.top3 - summarizeGrid(prev.cells).top3 : null;
               return (
                 <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                   <button type="button" className="min-w-0 flex-1 text-left hover:text-accent" onClick={() => setView(s)}>
                     <span className="block truncate font-medium">{s.keyword} · {s.place.name}</span>
-                    <span className="block text-xs text-sub">{new Date(s.createdAt).toLocaleDateString("tr-TR")} · {s.size}×{s.size}, {s.radiusKm} km · ilk 3'te {sum.top3}/{sum.points}{sum.avgRank != null ? ` · ort. ${String(sum.avgRank).replace(".", ",")}` : ""}</span>
+                    <span className="block text-xs text-sub">{new Date(s.createdAt).toLocaleDateString("tr-TR")} · {s.size}×{s.size}, {s.radiusKm} km · ilk 3'te {sum.top3}/{sum.points}{sum.avgRank != null ? ` · ort. ${String(sum.avgRank).replace(".", ",")}` : ""}
+                      {diff != null && diff !== 0 && <span className={diff > 0 ? " text-seo-ink" : " text-danger-ink"}> · önceki taramaya göre {diff > 0 ? "+" : ""}{diff} nokta</span>}
+                    </span>
                   </button>
+                  <label className="flex items-center gap-1.5 text-xs text-sub" title="7 günde bir aynı ayarla otomatik tekrar taranır">
+                    <input type="checkbox" checked={s.weekly} onChange={(e) => post({ action: "weekly", id: s.id, weekly: e.target.checked }).then(load).catch(() => undefined)} className="h-3.5 w-3.5 accent-[#4f00ff]" />
+                    Haftalık
+                  </label>
                   <button type="button" className="text-xs text-sub hover:text-danger-ink" onClick={() => post({ action: "delete", id: s.id }).then(() => (view?.id === s.id && setView(null), load())).catch(() => undefined)}>Sil</button>
                 </li>
               );
