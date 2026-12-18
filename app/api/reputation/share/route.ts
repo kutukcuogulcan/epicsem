@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createShareLink, getProspectScan, setShareSnapshot } from "@/lib/db";
+import { createShareLink, getProspectScan, setShareSnapshot, shareBrandOf } from "@/lib/db";
 import { reputationReport } from "@/lib/reputation";
 
 /** POST {scanId, days, agency?, contact?} — itibar raporunun paylaşım linki; rapor o taramadan sabitlenir. */
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   if (!scan || scan.kind !== "itibar") return NextResponse.json({ error: "Tarama bulunamadı" }, { status: 404 });
   const brand = scan.firms[0];
   const agency = b.data.agency || null;
-  const link = await createShareLink(user.id, brand.domain, b.data.days, "itibar", { agency, whiteLabel: !!agency && !!b.data.whiteLabel });
+  const link = await createShareLink(user.id, brand.domain, b.data.days, "itibar", { agency, whiteLabel: !!agency && !!b.data.whiteLabel, ...(agency ? await shareBrandOf(user.id) : {}) }); // ajans adına giden linkte ajansın logosu/rengi
   await setShareSnapshot(user.id, link.token, { report: reputationReport(scan.runs, brand), brand: { name: brand.name, domain: brand.domain }, questions: scan.questions, measuredAt: scan.createdAt, agency, contact: b.data.contact || null });
   return NextResponse.json({ link });
 }

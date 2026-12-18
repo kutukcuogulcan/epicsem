@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createShareLink, getProspectScan, setShareSnapshot } from "@/lib/db";
+import { createShareLink, getProspectScan, setShareSnapshot, shareBrandOf } from "@/lib/db";
 import { firmReport } from "@/lib/prospect-scan";
 
 /** POST {scanId, domain, days, agency?, contact?} — o firmaya özel satış raporu linki; rapor o anki taramadan sabitlenir. */
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const report = scan && firmReport(scan.runs, scan.firms, b.data.domain);
   if (!scan || !report) return NextResponse.json({ error: "Tarama ya da firma bulunamadı" }, { status: 404 });
   const agency = b.data.agency || null;
-  const link = await createShareLink(user.id, report.firm.domain, b.data.days, "satis", { agency, whiteLabel: !!agency && !!b.data.whiteLabel });
+  const link = await createShareLink(user.id, report.firm.domain, b.data.days, "satis", { agency, whiteLabel: !!agency && !!b.data.whiteLabel, ...(agency ? await shareBrandOf(user.id) : {}) }); // ajans adına giden linkte ajansın logosu/rengi
   await setShareSnapshot(user.id, link.token, { report, title: scan.title, country: scan.country, measuredAt: scan.createdAt, agency, contact: b.data.contact || null });
   return NextResponse.json({ link });
 }

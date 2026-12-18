@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createShareLink, draftShareStatus, getAgencyBrand, getAgencyName, getContentDraft, setShareSnapshot } from "@/lib/db";
+import { createShareLink, draftShareStatus, getAgencyName, getContentDraft, setShareSnapshot, shareBrandOf } from "@/lib/db";
 import { isValidShareLogo, shareColorOk } from "@/lib/share-brand";
 
 /** GET ?draftId — yazının son onay linki ve müşterinin kararı. */
@@ -30,9 +30,9 @@ export async function POST(req: NextRequest) {
   if (!d) return NextResponse.json({ error: "Yazı bulunamadı" }, { status: 404 });
   const agency = b.data.agency || (await getAgencyName(user.id).catch(() => null)) || null;
   // Tarayıcıda marka yoksa (başka cihaz) hesaptaki kullanılır.
-  const acc = b.data.logo && b.data.color ? null : await getAgencyBrand(user.id).catch(() => null);
-  const logo = b.data.logo ?? (acc?.logo && isValidShareLogo(acc.logo) ? acc.logo : null);
-  const color = b.data.color ?? (acc?.color && shareColorOk(acc.color) ? acc.color : null);
+  const acc = b.data.logo && b.data.color ? null : await shareBrandOf(user.id);
+  const logo = b.data.logo ?? acc?.logo ?? null;
+  const color = b.data.color ?? acc?.color ?? null;
   const link = await createShareLink(user.id, d.site || "yazi", 30, "yazi", { agency, logo, color });
   const { title, metaDescription, bodyMarkdown } = d.article;
   await setShareSnapshot(user.id, link.token, { draftId: d.id, title, metaDescription, bodyMarkdown, agency, sentAt: new Date().toISOString() });

@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { isShareLinkValid } from "./share-link";
+import { isValidShareLogo, shareColorOk } from "./share-brand";
 import { parsePromptLine } from "./prompt-line";
 import { trialPlan } from "./plans";
 import type {
@@ -1943,6 +1944,12 @@ export async function getAgencyBrand(userId: number): Promise<{ logo: string | n
   await ensureSchema();
   const r = await one<any>(`SELECT agency_logo, agency_color FROM users WHERE id = $1`, [userId]);
   return { logo: r?.agency_logo ?? null, color: r?.agency_color ?? null };
+}
+
+/** Paylaşım linkine konacak hesap markası: yalnız geçerli logo/renk (eski ya da bozuk değer linki bozmasın). */
+export async function shareBrandOf(userId: number): Promise<{ logo: string | null; color: string | null }> {
+  const b = await getAgencyBrand(userId).catch(() => ({ logo: null, color: null }));
+  return { logo: b.logo && isValidShareLogo(b.logo) ? b.logo : null, color: b.color && shareColorOk(b.color) ? b.color : null };
 }
 
 /** Verilen alanı yazar; boş dize alanı temizler, verilmeyen alana dokunulmaz. */
