@@ -48,6 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "İçerik ve Raporlama",
     items: [
       { href: "/editor", label: "Yazılar ve Takvim", icon: "editor", also: ["/calendar", "/campaigns", "/feeds"] },
+      { href: "/uretici", label: "Meta, Şema, Alt Metin", icon: "article", badge: "YENİ" },
       { href: "/geo/aylik", label: "Raporlar", icon: "rankings", also: ["/geo/rapor", "/geo/karsilastir"] },
     ],
   },

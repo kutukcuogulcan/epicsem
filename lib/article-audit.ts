@@ -21,7 +21,7 @@ import { blockedReason, safeFetch } from "@/lib/safe-fetch";
 const FETCH_TIMEOUT_MS = 15000;
 const PREFERRED_ORDER = ["anthropic", "openai", "google", "perplexity", "deepseek", "xai"] as const;
 
-function pickProvider() {
+export function pickProvider() {
   for (const id of PREFERRED_ORDER) {
     const p = PROVIDERS[id];
     if (p.isConfigured()) return p;
@@ -58,7 +58,7 @@ interface ExtractedLink {
   href: string;
 }
 
-interface ExtractedPage {
+export interface ExtractedPage {
   url: string;
   title: string | null;
   metaDescription: string | null;
@@ -76,7 +76,7 @@ interface ExtractedPage {
   passages: PassageReport | null;
 }
 
-async function extractPage(rawUrl: string): Promise<ExtractedPage> {
+export async function extractPage(rawUrl: string): Promise<ExtractedPage> {
   const url = normalizeUrl(rawUrl);
   const parsed = new URL(url);
   const res = await fetchWithTimeout(url);
