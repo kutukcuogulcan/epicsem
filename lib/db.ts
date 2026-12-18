@@ -2880,6 +2880,18 @@ export async function rankSerps(userId: number, keywordId: number): Promise<{ po
   return rows.map((r) => ({ position: r.position, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
 }
 
+/** Bir sitenin takip edilen her kelimesi için kaydedilmiş en son ilk 10 sonuç (rakip kıyaslama). */
+export async function latestRankSerps(userId: number, domain: string): Promise<{ keyword: string; gl: string; at: string; serp: SerpSnap }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT DISTINCT ON (k.id) k.keyword, k.gl, h.checked_at, h.serp_json FROM rank_keywords k JOIN rank_history h ON h.keyword_id = k.id
+      WHERE k.user_id = $1 AND lower(regexp_replace(k.domain, '^(https?://)?(www\\.)?', '')) = $2 AND h.serp_json IS NOT NULL
+      ORDER BY k.id, h.checked_at DESC`,
+    [userId, domain.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/.*$/, "")]
+  );
+  return rows.map((r) => ({ keyword: r.keyword, gl: r.gl, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
+}
+
 /** Son 60 günün sıralama geçmişi (anahtar kelime başına). */
 export async function rankHistory(userId: number): Promise<Record<number, { position: number | null; at: string }[]>> {
   await ensureSchema();
