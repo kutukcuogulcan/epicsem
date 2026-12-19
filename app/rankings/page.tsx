@@ -47,6 +47,7 @@ export default function RankingsPage() {
   const [serpAvailable, setSerpAvailable] = useState(true);
   const [serpbear, setSerpbear] = useState(false);
   const [limit, setLimit] = useState<number | null>(null);
+  const [overCap, setOverCap] = useState<Set<number>>(new Set());
   const [domainFilter, setDomainFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [domain, setDomain] = useState("");
@@ -64,6 +65,7 @@ export default function RankingsPage() {
     setSerpAvailable(!!d.serpAvailable);
     setSerpbear(!!d.serpbearAvailable);
     setLimit(typeof d.limit === "number" ? d.limit : null);
+    setOverCap(new Set(Array.isArray(d.overCap) ? d.overCap : []));
     window.dispatchEvent(new Event("epicsem:usage-changed")); // "sıran düştü" uyarısı görüldü sayılır
   }
 
@@ -197,6 +199,14 @@ export default function RankingsPage() {
       title: "Sıralama verisi için kaynak bağla",
       body: "SerpApi (ücretsiz plan, her kontrol 1 arama) ya da kendi sunucundaki SerpBear. Bağlayınca kontroller her gün otomatik çalışır.",
       cta: <Link href="/integrations" className={BTN2}>Entegrasyonlar</Link>,
+    });
+  if (overCap.size && limit !== null)
+    actions.push({
+      kind: "Paket sınırı",
+      color: "text-danger-ink",
+      title: `${overCap.size.toLocaleString("tr-TR")} kelime taranmıyor`,
+      body: `Paketin ${limit.toLocaleString("tr-TR")} kelimeyi kapsıyor; en son eklenen kelimeler sınırın dışında kaldı ve sıraları güncellenmiyor. Gereksiz kelimeleri sil ya da paketini yükselt.`,
+      cta: <Link href="/billing" className={BTN2}>Paketler</Link>,
     });
   if (striking.length)
     actions.push({
@@ -402,8 +412,9 @@ export default function RankingsPage() {
                               {domains.length > 1 ? `${k.domain} · ` : ""}
                               {k.gl.toUpperCase()}
                               {k.source === "serpbear" ? " · SerpBear" : ""}
-                              {k.lastCheckedAt ? "" : " · henüz kontrol edilmedi"}
+                              {overCap.has(k.id) ? "" : k.lastCheckedAt ? "" : " · henüz kontrol edilmedi"}
                             </div>
+                            {overCap.has(k.id) && <div className="text-xs font-medium text-danger-ink" title="Paketindeki kelime sınırını aştığı için günlük taramaya alınmıyor; en son eklenen kelimeler dışarıda kalır.">Paket sınırı dışında · taranmıyor</div>}
                           </td>
                           <td className="py-2.5 pr-3">
                             <span className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${posTone(k.lastPosition)}`}>{k.lastCheckedAt ? (k.lastPosition ?? "100+") : "—"}</span>
@@ -635,6 +646,7 @@ export default function RankingsPage() {
             return (
               <p className={`text-xs ${used >= limit ? "text-danger-ink" : "text-sub"}`}>
                 Paketinde {used.toLocaleString("tr-TR")} / {limit.toLocaleString("tr-TR")} kelime kullanılıyor.{" "}
+                {overCap.size > 0 && `${overCap.size.toLocaleString("tr-TR")} kelime sınır dışında kaldığı için taranmıyor (en son eklenenler). `}
                 {used >= limit && <Link href="/billing" className="font-medium text-accent">Paketini yükselt</Link>}
               </p>
             );

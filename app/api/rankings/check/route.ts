@@ -37,7 +37,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const only: number[] | null = Array.isArray(body?.ids) ? body.ids.map(Number) : null;
     if (!(await serpKeyFor(user.id))) return NextResponse.json({ error: "Sıralama kontrolü için SerpApi bağlantısı gerekli — Entegrasyonlar sayfasından ekle.", needsKey: true }, { status: 400 });
-    list = (await listRankKeywords(user.id)).filter((k) => !only || only.includes(k.id)).slice(0, 50);
+    const limit = rankKeywordLimit(await getUserPlan(user.id));
+    // Paket sınırının dışındaki kelimeler elle de taranmaz (günlük taramayla aynı kural).
+    const own = (await listRankKeywords(user.id)).filter((k) => k.source !== "serpbear");
+    list = withinCap(own, () => limit).filter((k) => !only || only.includes(k.id)).slice(0, 50);
   }
   // SerpBear'dan gelen kelimeler SerpBear'da taranır; burada SerpApi harcanmaz.
   list = list.filter((k) => k.source !== "serpbear");

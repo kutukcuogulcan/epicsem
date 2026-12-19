@@ -4,14 +4,19 @@ import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { addRankKeywords, deleteRankKeyword, getIntegration, getUserPlan, listRankKeywords, rankHistory, markRankSeen } from "@/lib/db";
 import { serpKeyFor } from "@/lib/integrations";
-import { rankKeywordLimit } from "@/lib/plans";
+import { rankKeywordLimit, withinCap } from "@/lib/plans";
 
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const [keywords, history, serpKey, sb, plan] = await Promise.all([listRankKeywords(user.id), rankHistory(user.id), serpKeyFor(user.id), getIntegration(user.id, "serpbear"), getUserPlan(user.id)]);
   await markRankSeen(user.id).catch(() => {}); // sayfa açıldı: üst bardaki "sıran düştü" uyarısı kapanır
-  return NextResponse.json({ keywords, history, limit: rankKeywordLimit(plan), serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
+  const limit = rankKeywordLimit(plan);
+  // Günlük taramayla aynı kural: SerpBear dışındaki en eski `limit` kelime taranır, gerisi sınır dışı.
+  const own = keywords.filter((k) => k.source !== "serpbear");
+  const inCap = new Set(withinCap(own, () => limit).map((k) => k.id));
+  const overCap = own.filter((k) => !inCap.has(k.id)).map((k) => k.id);
+  return NextResponse.json({ keywords, history, limit, overCap, serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
 }
 
 const addSchema = z.object({
