@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ToolFaq from "@/components/ToolFaq";
 import { useState } from "react";
 import type { FreeRankResult } from "@/app/api/free-rank/route";
 import { CARD } from "@/components/ui";
@@ -111,20 +112,7 @@ export default function RankFinder() {
         </div>
       )}
 
-      <div className="mx-auto mt-14 max-w-2xl">
-        <h2 className="text-lg font-semibold">Sık sorulanlar</h2>
-        <div className="mt-3 divide-y divide-border">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-medium">
-                {q}
-                <span className="text-sub transition group-open:rotate-180">▾</span>
-              </summary>
-              <p className="mt-2 text-[13px] leading-6 text-sub">{a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
+      <ToolFaq items={FAQ} />
     </div>
   );
 }
