@@ -17,7 +17,7 @@ export function monthlyMarkdown(d: {
   headline?: string | null;
   extras?: ReportExtras | null;
   layout?: ({ id: string } | { id: "not"; key: string; title: string; text: string })[];
-  google?: { keywords: number; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[] } | null;
+  google?: { keywords: number; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[]; change?: { keywords: number; from: string; domains: { top10: number; avgPosition: number | null }[] } | null } | null;
   maps?: MapReportRow[];
 }): string {
   const m = d.monthly, r = d.report, k = d.extras?.kpi;
@@ -45,8 +45,13 @@ export function monthlyMarkdown(d: {
       if (!g) return [];
       return [
         ``, `## Google sıraları ve rakipler`, ``, `Takip edilen ${g.keywords} kelimede son Google kontrolü. Tıklama payı sıraya göre tahmindir.`, ``,
-        `| Site | İlk 3 | İlk 10 | Ort. sıra | Tahmini tıklama payı |`, `|---|---|---|---|---|`,
-        ...g.domains.map((x) => `| ${x.name}${x.own ? " (siz)" : ""} | ${x.top3} | ${x.top10}/${g.keywords} | ${x.avgPosition != null ? x.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—"} | ${pct(x.share)} |`),
+        `| Site | İlk 3 | İlk 10 | Ort. sıra | Tahmini tıklama payı |${g.change ? " Değişim |" : ""}`, `|---|---|---|---|---|${g.change ? "---|" : ""}`,
+        ...g.domains.map((x, i) => {
+          const c = g.change?.domains[i];
+          const ch = c ? [c.top10 ? `${c.top10 > 0 ? "+" : ""}${c.top10} kelime` : null, c.avgPosition ? `sıra ${c.avgPosition > 0 ? "+" : ""}${c.avgPosition.toLocaleString("tr-TR")}` : null].filter(Boolean).join(", ") || "aynı" : "";
+          return `| ${x.name}${x.own ? " (siz)" : ""} | ${x.top3} | ${x.top10}/${g.keywords} | ${x.avgPosition != null ? x.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—"} | ${pct(x.share)} |${g.change ? ` ${ch} |` : ""}`;
+        }),
+        ...(g.change ? [``, `Değişim: ${day(g.change.from)} tarihinden beri, iki tarihte de ölçülen ${g.change.keywords} kelimede (ortalama sırada eksi daha iyi).`] : []),
         ...(g.behind.length ? [``, `### Rakibin önde olduğu kelimeler`, ``, ...g.behind.map((b) => `- ${b.keyword}: ${b.rival} ${b.rivalPosition}., siz ${b.me ? `${b.me}.` : "ilk 10'da değil"}`)] : []),
       ];
     },

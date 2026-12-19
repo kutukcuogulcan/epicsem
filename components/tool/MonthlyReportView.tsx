@@ -141,20 +141,22 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
           <CardHeader title={title} subtitle={`Takip edilen ${g.keywords} kelimede son Google kontrolü${g.checkedAt ? ` (${day(g.checkedAt)})` : ""}. Tıklama payı sıraya göre tahmindir, gerçek trafik değildir.`} />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[30rem] text-sm">
-              <thead className="text-left text-xs text-sub"><tr><th className="py-1.5 font-medium">Site</th><th className="text-right font-medium">İlk 3</th><th className="text-right font-medium">İlk 10</th><th className="text-right font-medium">Ort. sıra</th><th className="text-right font-medium">Tahmini tıklama payı</th></tr></thead>
+              <thead className="text-left text-xs text-sub"><tr><th className="py-1.5 font-medium">Site</th><th className="text-right font-medium">İlk 3</th><th className="text-right font-medium">İlk 10</th><th className="text-right font-medium">Ort. sıra</th><th className="text-right font-medium">Tahmini tıklama payı</th>{g.change && <th className="text-right font-medium">Değişim</th>}</tr></thead>
               <tbody>
-                {g.domains.map((x) => (
+                {g.domains.map((x, i) => (
                   <tr key={x.domain} className="border-t border-border">
                     <td className="py-2 font-medium text-ink">{x.name}{x.own ? " (siz)" : ""}</td>
                     <td className="text-right tabular-nums">{x.top3}</td>
                     <td className="text-right tabular-nums">{x.top10}/{g.keywords}</td>
                     <td className="text-right tabular-nums">{x.avgPosition != null ? x.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—"}</td>
                     <td className="text-right tabular-nums">{pct(x.share)}</td>
+                    {g.change && <ChangeCell c={g.change.domains[i]} />}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {g.change && <p className="mt-2 text-xs text-sub">Değişim: {day(g.change.from)} tarihinden beri, iki tarihte de ölçülen {g.change.keywords} kelimede ilk 10&apos;daki kelime farkı ve ortalama sıra farkı (eksi daha iyi).</p>}
           {g.behind.length > 0 && (
             <>
               <div className="mt-4 text-xs font-medium text-sub">Rakibin önde olduğu kelimeler</div>
@@ -354,6 +356,15 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
       <ReportBlocks kind="aylik" layout={lay} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} suggest={m.next.map((x) => x.title).slice(0, 5)} />
     </div>
   );
+}
+
+/** İlk 10'daki kelime farkı + ortalama sıra farkı; iyileşme yeşil, kötüleşme kırmızı. */
+function ChangeCell({ c }: { c?: { top10: number; avgPosition: number | null } }) {
+  if (!c) return <td className="text-right text-sub">—</td>;
+  const good = c.top10 > 0 || (c.top10 === 0 && (c.avgPosition ?? 0) < 0);
+  const bad = c.top10 < 0 || (c.top10 === 0 && (c.avgPosition ?? 0) > 0);
+  const parts = [c.top10 ? `${c.top10 > 0 ? "+" : ""}${c.top10} kelime` : null, c.avgPosition ? `sıra ${c.avgPosition > 0 ? "+" : ""}${c.avgPosition.toLocaleString("tr-TR")}` : null].filter(Boolean);
+  return <td className={`text-right text-xs tabular-nums ${good ? "text-seo-ink" : bad ? "text-danger-ink" : "text-sub"}`}>{parts.length ? parts.join(" · ") : "aynı"}</td>;
 }
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {

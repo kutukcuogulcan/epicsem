@@ -78,3 +78,25 @@ export function discoverRivals(rows: KwSerp[], known: string[], limit = 8) {
     .slice(0, limit)
     .map(([domain, c]) => ({ domain, keywords: c.n, best: c.best }));
 }
+
+export interface DomainChange { domain: string; top3: number; top10: number; avgPosition: number | null }
+
+/** Dönem başına göre değişim, yalnızca iki tarihte de ölçülen aynı kelimelerde (adil karşılaştırma). Ortak kelime yoksa null. */
+export function compareChange(latest: (KwSerp & { at: string })[], base: (KwSerp & { at: string })[], own: { name: string; domain: string }, competitors: { name: string; domain: string }[]) {
+  const b = new Map(base.map((r) => [r.keyword, r]));
+  const common = latest.filter((r) => b.has(r.keyword) && b.get(r.keyword)!.at < r.at);
+  if (!common.length) return null;
+  const now = compareCompetitors(common, own, competitors).domains;
+  const then = compareCompetitors(common.map((r) => b.get(r.keyword)!), own, competitors).domains;
+  return {
+    keywords: common.length,
+    from: common.reduce((m, r) => (b.get(r.keyword)!.at < m ? b.get(r.keyword)!.at : m), common[0].at),
+    domains: now.map((x, i): DomainChange => ({
+      domain: x.domain,
+      top3: x.top3 - then[i].top3,
+      top10: x.top10 - then[i].top10,
+      // Sıra için eksi iyidir; iki tarihte de ilk 10'da değilse karşılaştırılamaz.
+      avgPosition: x.avgPosition != null && then[i].avgPosition != null ? +(x.avgPosition - then[i].avgPosition).toFixed(1) : null,
+    })),
+  };
+}

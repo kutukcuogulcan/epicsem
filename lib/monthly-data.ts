@@ -1,6 +1,6 @@
-import { getGeoOpportunities, latestRankSerps, mapScansForDomain, listActionItems, listContentDrafts, listGeoRunHistory } from "@/lib/db";
+import { getGeoOpportunities, latestRankSerps, mapScansForDomain, rankSerpsAt, listActionItems, listContentDrafts, listGeoRunHistory } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { compareCompetitors, type DomainStats } from "@/lib/competitor-compare";
+import { compareChange, compareCompetitors, type DomainChange, type DomainStats } from "@/lib/competitor-compare";
 import { mapReportRows } from "@/lib/map-grid";
 import { actionKey } from "@/lib/action-items";
 import { loadReportData } from "@/lib/geo-report-data";
@@ -11,14 +11,16 @@ import { loadAiTraffic } from "@/lib/ai-traffic-load";
 
 const norm = (d: string) => d.toLowerCase().replace(/^www\./, "");
 
-export interface MonthlyGoogle { keywords: number; checkedAt: string | null; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[] }
+export interface MonthlyGoogle { keywords: number; checkedAt: string | null; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[]; change: { keywords: number; from: string; domains: DomainChange[] } | null }
 
 /** Sıra Takibi'nin son Google ilk 10'larından sen ve proje rakipleri (ek arama yok). Kelime yoksa null. */
-async function loadGoogle(userId: number, domain: string): Promise<MonthlyGoogle | null> {
-  const [rows, project] = await Promise.all([latestRankSerps(userId, domain), getActiveProject(userId, domain)]);
+async function loadGoogle(userId: number, domain: string, days: number): Promise<MonthlyGoogle | null> {
+  const [rows, base, project] = await Promise.all([latestRankSerps(userId, domain), rankSerpsAt(userId, domain, new Date(Date.now() - days * 864e5).toISOString()), getActiveProject(userId, domain)]);
   if (!rows.length) return null;
-  const c = compareCompetitors(rows, { name: project?.name ?? domain, domain }, project?.competitors ?? []);
-  return { keywords: c.keywords, checkedAt: rows.reduce<string | null>((m, r) => (!m || r.at > m ? r.at : m), null), domains: c.domains, behind: c.behind.slice(0, 5) };
+  const own = { name: project?.name ?? domain, domain };
+  const comps = project?.competitors ?? [];
+  const c = compareCompetitors(rows, own, comps);
+  return { keywords: c.keywords, checkedAt: rows.reduce<string | null>((m, r) => (!m || r.at > m ? r.at : m), null), domains: c.domains, behind: c.behind.slice(0, 5), change: compareChange(rows, base, own, comps) };
 }
 
 /** Aylık müşteri raporunun verisi (AI sorgusu harcamaz; kayıtlı özet varsa ekler). domain yoksa aktif proje. Test yoksa null. */
@@ -32,7 +34,7 @@ export async function loadMonthlyData(userId: number, days: number, domain?: str
     getGeoOpportunities<GeoSummary>(userId, d.domain, summaryKey(d.createdAt)),
     getGeoOpportunities(userId, d.domain, KINDS.aylik.key).catch(() => null),
     loadAiTraffic(userId, d.domain, days),
-    loadGoogle(userId, d.domain).catch(() => null),
+    loadGoogle(userId, d.domain, days).catch(() => null),
     mapScansForDomain(userId, d.domain).catch(() => []),
   ]);
   const own = norm(d.domain);

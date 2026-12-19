@@ -2908,6 +2908,18 @@ export async function latestRankSerps(userId: number, domain: string): Promise<{
   return rows.map((r) => ({ keyword: r.keyword, gl: r.gl, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
 }
 
+/** Dönem başındaki ilk 10: kelime başına o tarihten önceki son kontrol, yoksa sonraki ilk kontrol. */
+export async function rankSerpsAt(userId: number, domain: string, atIso: string): Promise<{ keyword: string; at: string; serp: SerpSnap }[]> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT DISTINCT ON (k.id) k.keyword, h.checked_at, h.serp_json FROM rank_keywords k JOIN rank_history h ON h.keyword_id = k.id
+      WHERE k.user_id = $1 AND lower(regexp_replace(k.domain, '^(https?://)?(www\\.)?', '')) = $2 AND h.serp_json IS NOT NULL
+      ORDER BY k.id, (h.checked_at <= $3) DESC, CASE WHEN h.checked_at <= $3 THEN -extract(epoch FROM h.checked_at) ELSE extract(epoch FROM h.checked_at) END`,
+    [userId, domain.toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/.*$/, ""), atIso]
+  );
+  return rows.map((r) => ({ keyword: r.keyword, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
+}
+
 export interface MapPlace { name: string; placeId: string | null; lat: number; lng: number; address: string | null }
 export interface MapScan { id: number; place: MapPlace; keyword: string; size: number; radiusKm: number; cells: GridCell[]; createdAt: string; weekly: boolean; dropPoints?: number; projectDomain?: string | null }
 
