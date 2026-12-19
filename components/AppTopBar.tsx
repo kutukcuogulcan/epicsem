@@ -97,8 +97,8 @@ export default function AppTopBar() {
       {u.trialEndsAt && (() => {
         const days = Math.ceil((new Date(u.trialEndsAt).getTime() - Date.now()) / 864e5);
         return (
-          <Link href="/billing" className={`rounded-md px-2 py-1 text-xs font-medium ${days > 0 ? "bg-accent/10 text-accent" : "bg-danger/10 text-danger-ink"}`}>
-            {days > 0 ? <>Deneme<span className="hidden sm:inline">:</span> {days} gün<span className="hidden sm:inline"> kaldı</span></> : <>Deneme bitti<span className="hidden sm:inline"> · paket seç</span></>}
+          <Link href="/billing" title={days > 0 ? undefined : "Haftalık AI testleri, sıra ve harita takibi, site denetimi ve takvim gönderimleri duraklatıldı. Paket alınca ayarların korunmuş olarak kaldığı yerden devam eder."} className={`rounded-md px-2 py-1 text-xs font-medium ${days > 0 ? "bg-accent/10 text-accent" : "bg-danger/10 text-danger-ink"}`}>
+            {days > 0 ? <>Deneme<span className="hidden sm:inline">:</span> {days} gün<span className="hidden sm:inline"> kaldı</span></> : <>Deneme bitti<span className="hidden sm:inline"> · otomatik takipler duraklatıldı, paket seç</span></>}
           </Link>
         );
       })()}
