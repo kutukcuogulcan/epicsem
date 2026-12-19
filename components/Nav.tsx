@@ -83,6 +83,7 @@ export default async function Nav() {
           <Link href="/dashboard" className="hover:text-accent transition-colors">{L.panel}</Link>
           <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
           {!en && <Link href="/ucretsiz-sira-bulucu" className="hidden xl:inline hover:text-accent transition-colors">Sıra bulucu</Link>}
+          {!en && <Link href="/rehber" className="hidden xl:inline hover:text-accent transition-colors">Rehberler</Link>}
           <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
           <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>

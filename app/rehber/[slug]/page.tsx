@@ -12,7 +12,7 @@ export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug })
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const a = ARTICLES.find((x) => x.slug === slug);
-  if (!a) return {};
+  if (!a) notFound();
   return { title: `${a.title} | Epicsem`, description: a.description, alternates: { canonical: `/rehber/${a.slug}` }, robots: a.draft ? { index: false, follow: false } : undefined };
 }
 
