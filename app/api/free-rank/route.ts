@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { trackFreeTool } from "@/lib/free-track";
 import { z } from "zod";
 import { dataForSeoReady, fetchSerp } from "@/lib/aio-run";
 import { countryOf } from "@/lib/country";
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
     rows = rows.filter((r) => r.rank <= 20).sort((x, y) => x.rank - y.rank);
     const result: FreeRankResult = { domain, keyword, depth: 20, hit: findRank(rows, domain), top: rows.slice(0, 10), aiOverview, checkedAt: new Date().toISOString() };
-    return NextResponse.json({ result });
+    return trackFreeTool(req, NextResponse.json({ result }), "sira");
   } catch (e) {
     console.error("[free-rank]", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "Google sonuçları alınamadı, birazdan tekrar dene." }, { status: 502 });

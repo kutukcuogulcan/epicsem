@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { trackFreeTool } from "@/lib/free-track";
 import { z } from "zod";
 import { blockedReason, safeFetch, UnsafeUrlError } from "@/lib/safe-fetch";
 import { checkMeta } from "@/lib/meta-check";
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
     if (blocked) return NextResponse.json({ error: blocked }, { status: 502 });
     if (!res.ok) return NextResponse.json({ error: `Sayfa HTTP ${res.status} döndürdü. Adresi kontrol et.` }, { status: 502 });
     if (!/html/i.test(res.headers.get("content-type") ?? "html")) return NextResponse.json({ error: "Bu adres bir HTML sayfası değil." }, { status: 400 });
-    return NextResponse.json({ result: checkMeta(await res.text(), res.url || u.toString()) });
+    return trackFreeTool(req, NextResponse.json({ result: checkMeta(await res.text(), res.url || u.toString()) }), "meta");
   } catch (e) {
     if (e instanceof UnsafeUrlError) return NextResponse.json({ error: e.message }, { status: 400 });
     return NextResponse.json({ error: "Sayfa açılamadı (zaman aşımı ya da bağlantı hatası). Birazdan tekrar dene." }, { status: 502 });

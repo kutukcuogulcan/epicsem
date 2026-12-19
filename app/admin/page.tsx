@@ -57,9 +57,14 @@ export default function AdminPage() {
           if (!refs.length) return null;
           return (
             <p className="mb-3 text-xs text-sub">
-              Kaynaklar (?ref=):{" "}
+              Kaynaklar (?ref= ve arac-… = ücretsiz araçtan gelen):{" "}
               {refs
-                .map((r) => `${r}: bu ay ${refEvents.find((e) => e.ref === r && e.event === "test")?.count ?? 0} ücretsiz test, toplam ${users.filter((u) => u.ref === r).length} kayıt`)
+                .map((r) => {
+                  const used = refEvents.find((e) => e.ref === r && e.event === "test")?.count ?? 0;
+                  const month = users.filter((u) => u.ref === r && u.createdAt.slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
+                  const rate = used ? ` (%${Math.round((month / used) * 100)})` : "";
+                  return `${r}: bu ay ${used} kullanım → ${month} kayıt${rate}, toplam ${users.filter((u) => u.ref === r).length} kayıt`;
+                })
                 .join(" · ")}
             </p>
           );

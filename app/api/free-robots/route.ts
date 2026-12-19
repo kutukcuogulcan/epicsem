@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { trackFreeTool } from "@/lib/free-track";
 import { z } from "zod";
 import { blockedReason, safeFetch, UnsafeUrlError } from "@/lib/safe-fetch";
 import { checkRobots, type RobotsCheck } from "@/lib/robots-check";
@@ -41,7 +42,7 @@ export async function POST(req: NextRequest) {
     const real = text && !/^\s*</.test(text) ? text : null;
     const llmsTxt = !!llms?.ok && !/^\s*</.test(await llms.text());
     const result: FreeRobotsResult = { ...checkRobots(real, u.pathname || "/"), host: u.hostname.replace(/^www\./, ""), robotsUrl, llmsTxt };
-    return NextResponse.json({ result });
+    return trackFreeTool(req, NextResponse.json({ result }), "robots");
   } catch (e) {
     if (e instanceof UnsafeUrlError) return NextResponse.json({ error: e.message }, { status: 400 });
     return NextResponse.json({ error: "Site açılamadı (zaman aşımı ya da bağlantı hatası). Birazdan tekrar dene." }, { status: 502 });
