@@ -7,6 +7,7 @@ const FEATURE_PAGES = [
   "/ucretsiz-sira-bulucu",
   "/ucretsiz-meta-kontrol",
   "/ucretsiz-robots-kontrol",
+  "/ucretsiz-site-hizi",
   "/karsilastirma",
   "/features/seo-axo-audit",
   "/features/geo-visibility",

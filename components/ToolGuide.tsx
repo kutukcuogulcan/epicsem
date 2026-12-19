@@ -7,6 +7,7 @@ const TOOLS = [
   { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü" },
   { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" },
   { href: "/ucretsiz-sira-bulucu", label: "Google sıra bulucu" },
+  { href: "/ucretsiz-site-hizi", label: "Site hızı testi" },
 ];
 
 /** Ücretsiz araç sayfalarının altındaki rehber metni ve diğer ücretsiz araçlara bağlantılar (sunucuda render edilir, arama motoru okur). */
