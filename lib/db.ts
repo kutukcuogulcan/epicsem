@@ -2846,6 +2846,8 @@ export interface RankKeyword {
   createdAt: string;
   /** Verinin geldiği yer: serpapi | serpbear */
   source: string;
+  /** Son belirgin düşüş (ilk 10'dan çıkış ya da 3+ sıra kaybı; isRankDrop) */
+  droppedAt: string | null;
 }
 
 function rowToRank(r: any): RankKeyword {
@@ -2860,6 +2862,7 @@ function rowToRank(r: any): RankKeyword {
     lastCheckedAt: r.last_checked_at ? toIso(r.last_checked_at) : null,
     createdAt: toIso(r.created_at),
     source: r.source ?? "serpapi",
+    droppedAt: r.dropped_at ? toIso(r.dropped_at) : null,
   };
 }
 

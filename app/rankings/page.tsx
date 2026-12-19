@@ -16,6 +16,7 @@ interface Kw {
   lastUrl: string | null;
   lastCheckedAt: string | null;
   source?: string;
+  droppedAt?: string | null;
 }
 type Hist = Record<number, { position: number | null; at: string }[]>;
 interface WhyData {
@@ -108,6 +109,8 @@ export default function RankingsPage() {
   const downList = list.filter((k) => (deltaOf(k) ?? 0) < 0).sort((a, b) => (deltaOf(a) ?? 0) - (deltaOf(b) ?? 0));
   const striking = ranked.filter((k) => (k.lastPosition ?? 0) >= 11 && (k.lastPosition ?? 0) <= 20).sort((a, b) => (a.lastPosition ?? 0) - (b.lastPosition ?? 0));
   const unranked = checked.filter((k) => k.lastPosition === null);
+  // Son 14 günde belirgin düşen kelimeler (üst bardaki "sıran düştü" uyarısının listesi).
+  const dropped = list.filter((k) => k.droppedAt && Date.now() - new Date(k.droppedAt).getTime() < 14 * 864e5).sort((a, b) => b.droppedAt!.localeCompare(a.droppedAt!));
 
   const [f, setF] = useState<"all" | "top10" | "striking" | "up" | "down" | "none">("all");
   const [q, setQ] = useState("");
@@ -258,6 +261,28 @@ export default function RankingsPage() {
       />
 
       {msg && <div className={`rounded-xl px-4 py-2.5 text-sm ${msg.ok ? "bg-seo/10 text-seo-ink" : "bg-danger/5 text-danger-ink"}`}>{msg.text}</div>}
+
+      {dropped.length > 0 && (
+        <section className={CARD} aria-labelledby="dusenler">
+          <div className="px-5 pt-4">
+            <h2 id="dusenler" className="text-sm font-semibold text-danger-ink">Düşenler · son 14 gün</h2>
+            <p className="mt-0.5 text-xs text-sub">İlk 10'dan çıkan ya da ilk 20'de 3+ sıra kaybeden kelimeler. Nedenini görmek için tıkla.</p>
+          </div>
+          <ul className="divide-y divide-border px-5 pb-2 pt-2">
+            {dropped.map((k) => (
+              <li key={k.id}>
+                <button type="button" onClick={() => setSel(k.id)} className="flex w-full items-center gap-3 py-2 text-left text-[13px] hover:text-accent">
+                  <span className="min-w-0 flex-1 truncate">{k.keyword}</span>
+                  {/* Önceki sıra yalnız düşüş son kontroldeyse anlamlı; sonra yeni kontrol olduysa güncel sıra gösterilir. */}
+                  <span className="text-xs tabular-nums text-danger-ink">{(() => { const p = prevOf(k.id); return p !== null && (k.lastPosition === null || k.lastPosition > p) ? `${p} → ${k.lastPosition ?? "100+"}` : `şu an ${k.lastPosition ?? "100+"}`; })()}</span>
+                  <span className="hidden w-20 text-right text-xs text-sub sm:inline">{new Date(k.droppedAt!).toLocaleDateString("tr-TR")}</span>
+                  <span className="text-xs font-medium text-accent">Neden?</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {domains.length > 1 && (
         <div className="flex flex-wrap gap-2">
