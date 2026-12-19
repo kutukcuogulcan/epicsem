@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { TRACKER_ENGINES } from "@/lib/ai-tracker-engines";
+import { publishedArticles } from "@/lib/articles";
 
 const FEATURE_PAGES = [
   "/ai-gorunurluk-testi",
@@ -18,6 +19,7 @@ const FEATURE_PAGES = [
   "/features/clients",
   "/features/claude-code-prompts",
   ...TRACKER_ENGINES.map((e) => `/ai-tracker/${e.slug}`),
+  ...publishedArticles().map((a) => `/rehber/${a.slug}`),
 ];
 
 const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms", "/kvkk", "/mesafeli-satis"];

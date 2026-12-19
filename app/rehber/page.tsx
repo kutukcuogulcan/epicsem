@@ -3,6 +3,7 @@ import Link from "next/link";
 import { anchorOf } from "@/components/ToolGuide";
 import { CARD } from "@/components/ui";
 import { TOOL_GUIDES } from "@/lib/tool-guides";
+import { publishedArticles } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "SEO ve AI Görünürlüğü Rehberleri — Ücretsiz araçlarla birlikte | Epicsem",
@@ -24,6 +25,20 @@ export default function Page() {
         <h1 className="mx-auto mt-4 max-w-2xl text-[34px] font-semibold leading-tight tracking-tight text-ink md:text-[44px]">SEO ve AI görünürlüğü rehberleri</h1>
         <p className="mx-auto mt-3 max-w-xl text-[15px] text-sub">Kısa, uygulanabilir Türkçe rehberler. Her rehberin yanında, anlatılanı kendi sitende hemen kontrol edebileceğin ücretsiz bir araç var.</p>
       </div>
+
+      {publishedArticles().length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold text-ink">Yazılar</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {publishedArticles().map((a) => (
+              <Link key={a.slug} href={`/rehber/${a.slug}`} className={`${CARD} block p-6 transition-colors hover:border-accent/40`}>
+                <h3 className="text-base font-semibold text-ink">{a.title}</h3>
+                <p className="mt-1 text-[13px] text-sub">{a.description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {TOPICS.map((t) => (
         <section key={t.title} className="mt-12">

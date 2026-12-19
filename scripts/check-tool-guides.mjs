@@ -10,3 +10,11 @@ for (const g of TOOL_GUIDES) {
 }
 assert.equal(new Set(TOOL_GUIDES.map((g) => g.slug)).size, 5);
 console.log("check-tool-guides: ok");
+const { ARTICLES } = await import("../lib/articles.ts");
+for (const a of ARTICLES) {
+  assert.ok(TOOL_GUIDES.some((g) => g.slug === a.tool), `${a.slug} araç yok`);
+  assert.match(a.updated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(new Set(a.sections.map((s) => anchorOf(s.h))).size, a.sections.length, `${a.slug} çapa tekrarı`);
+}
+assert.equal(new Set(ARTICLES.map((a) => a.slug)).size, ARTICLES.length);
+console.log("check-tool-guides (yazılar): ok");
