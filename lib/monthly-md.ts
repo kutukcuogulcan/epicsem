@@ -3,6 +3,7 @@ import type { MonthlyReport } from "./monthly-report.ts";
 import { sovMarkdown, topSourcesMarkdown, type ReportExtras } from "./report-extras.ts";
 import { engineMarkdown, quotesMarkdown, SOURCE_LABEL } from "./geo-report-md.ts";
 import type { DomainStats } from "./competitor-compare.ts";
+import type { MapReportRow } from "./map-grid.ts";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR");
@@ -17,6 +18,7 @@ export function monthlyMarkdown(d: {
   extras?: ReportExtras | null;
   layout?: ({ id: string } | { id: "not"; key: string; title: string; text: string })[];
   google?: { keywords: number; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[] } | null;
+  maps?: MapReportRow[];
 }): string {
   const m = d.monthly, r = d.report, k = d.extras?.kpi;
   const change = m.start && m.end ? Math.round((m.end.visibility - m.start.visibility) * 100) : null;
@@ -48,6 +50,14 @@ export function monthlyMarkdown(d: {
         ...(g.behind.length ? [``, `### Rakibin önde olduğu kelimeler`, ``, ...g.behind.map((b) => `- ${b.keyword}: ${b.rival} ${b.rivalPosition}., siz ${b.me ? `${b.me}.` : "ilk 10'da değil"}`)] : []),
       ];
     },
+    harita: () =>
+      d.maps?.length
+        ? [
+            ``, `## Google Haritalar sıraları`, ``, `İşletmenin çevresindeki noktalardan yapılan Google Haritalar aramalarında kaçıncı çıktığı (son tarama).`, ``,
+            `| Kelime | İşletme | İlk 3 | Görünen | Ort. sıra | Değişim (ilk 3) |`, `|---|---|---|---|---|---|`,
+            ...d.maps.map((x) => `| ${x.keyword} | ${x.place} | ${x.top3}/${x.points} | ${x.found}/${x.points} | ${x.avgRank != null ? x.avgRank.toLocaleString("tr-TR") : "—"} | ${x.change == null ? "—" : `${x.change > 0 ? "+" : ""}${x.change} nokta`} |`),
+          ]
+        : [],
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((x) => `- ${SOURCE_LABEL[x.type] ?? x.type}: ${pct(x.share)} (${x.count} atıf)`)] : []),
   };
   for (const x of d.layout ?? ["puan", "sonuclar", "yapilan", "sirada"].map((id) => ({ id }))) {

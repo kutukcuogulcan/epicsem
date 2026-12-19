@@ -123,7 +123,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
   // Harita sıra takibi: haftalık işaretli taramalar 7 günde bir aynı ayarla tekrarlanır (SerpApi, kullanıcının günlük sınırı içinde).
   let maps = 0;
   for (const m of await listDueMapScans(3).catch(() => [])) {
-    await runMapScan(m.userId, { place: m.place, keyword: m.keyword, size: m.size, radiusKm: m.radiusKm, weekly: true })
+    await runMapScan(m.userId, { place: m.place, keyword: m.keyword, size: m.size, radiusKm: m.radiusKm, weekly: true, projectDomain: m.projectDomain })
       .then(() => maps++)
       .catch(async (e) => {
         // Kalıcı hata (anahtar yok, ızgara artık izinli değil): haftalık takip kapanır, sırayı tıkamaz. Geçici hatada sonraki cron'da tekrar dener.

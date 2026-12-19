@@ -50,3 +50,24 @@ export function mapDrop(prev: { rank: number | null }[], cur: { rank: number | n
   const b = summarizeGrid(cur);
   return Math.max(0, a.top3 - b.top3, a.found - b.found);
 }
+
+export interface MapReportRow { keyword: string; place: string; size: number; radiusKm: number; at: string; top3: number; found: number; points: number; avgRank: number | null; change: number | null }
+
+/** Aylık rapor: işletme+kelime başına son tarama; değişim = dönem başındaki (yoksa dönemin ilk) aynı ızgaralı taramaya göre ilk 3 farkı. scans eskiden yeniye. */
+export function mapReportRows(scans: { keyword: string; place: { name: string }; size: number; radiusKm: number; createdAt: string; cells: { rank: number | null }[] }[], fromIso: string): MapReportRow[] {
+  const groups = new Map<string, typeof scans>();
+  for (const s of scans) {
+    const k = `${s.keyword.toLocaleLowerCase("tr")}|${s.place.name}`;
+    groups.set(k, [...(groups.get(k) ?? []), s]);
+  }
+  const rows: MapReportRow[] = [];
+  for (const list of groups.values()) {
+    const last = list[list.length - 1];
+    if (last.createdAt < fromIso) continue; // dönemde taranmamış takip rapora girmez
+    const same = list.filter((s) => s.size === last.size && s !== last);
+    const base = [...same].reverse().find((s) => s.createdAt <= fromIso) ?? same.find((s) => s.createdAt > fromIso);
+    const sum = summarizeGrid(last.cells);
+    rows.push({ keyword: last.keyword, place: last.place.name, size: last.size, radiusKm: last.radiusKm, at: last.createdAt, ...sum, change: base ? sum.top3 - summarizeGrid(base.cells).top3 : null });
+  }
+  return rows.sort((a, b) => b.top3 / b.points - a.top3 / a.points);
+}

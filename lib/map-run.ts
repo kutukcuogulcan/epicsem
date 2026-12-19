@@ -17,7 +17,7 @@ class MapRunError extends Error {
   }
 }
 
-export interface MapScanInput { place: MapPlace; keyword: string; size: number; radiusKm: number; weekly: boolean }
+export interface MapScanInput { place: MapPlace; keyword: string; size: number; radiusKm: number; weekly: boolean; projectDomain?: string | null }
 
 /** Izgarayı tarar ve kaydeder (size² arama). Elle tarama ve haftalık cron aynı yoldan geçer; sınırlar ikisinde de geçerli. */
 export async function runMapScan(userId: number, input: MapScanInput): Promise<MapScan & { failed: number }> {
@@ -47,7 +47,7 @@ export async function runMapScan(userId: number, input: MapScanInput): Promise<M
   // Ölçülemeyen nokta uydurulmaz: yarıdan fazlası başarısızsa kaydetmeden hata ver.
   if (failed > points.length / 2) throw new MapRunError("Google Haritalar sonuçları alınamadı, biraz sonra tekrar dene.", 502);
   cells.sort((a, b) => a.row - b.row || a.col - b.col);
-  const scan = { place: input.place, keyword: input.keyword, size: input.size, radiusKm: input.radiusKm, cells, weekly: input.weekly };
+  const scan = { place: input.place, keyword: input.keyword, size: input.size, radiusKm: input.radiusKm, cells, weekly: input.weekly, projectDomain: input.projectDomain?.toLowerCase().replace(/^www\./, "") ?? null };
   // Düşüş yalnızca aynı ızgarayla karşılaştırılır (farklı boyut yanıltır).
   const prev = await latestMapScanFor(userId, input.keyword, input.place.name);
   const dropPoints = prev && prev.size === input.size ? mapDrop(prev.cells, cells) : 0;

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { BTN1, BTN2, Card, CardHeader, EmptyBlock, ErrorBlock, INPUT, PageHeader, PageSkeleton, StatCard } from "@/components/ui";
 import { summarizeGrid, topRivals, type GridCell, type LocalResult } from "@/lib/map-grid";
 import type { MapPlace, MapScan } from "@/lib/db";
+import { useProject } from "@/components/ProjectProvider";
 
 interface Info { available: boolean; ownKey: boolean; maxSize: number; perDay: number; usedToday: number; scans: MapScan[] }
 
@@ -57,6 +58,7 @@ function Grid({ scan }: { scan: MapScan }) {
 
 /** Harita sıra takibi: işletmenin Google Haritalar sırası, çevresindeki ızgara noktalarından bölge bölge. */
 export default function MapRankPage() {
+  const { project } = useProject();
   const [info, setInfo] = useState<Info | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -191,6 +193,7 @@ export default function MapRankPage() {
             <button type="button" className={`${BTN1} h-9`} disabled={busy !== null || keyword.trim().length < 2} onClick={scan}>
               {busy === "scan" ? `${cost} nokta taranıyor (1–2 dk)…` : `Tara (${cost} arama)`}
             </button>
+            <p className="text-xs text-sub">{project ? `Tarama "${project.name}" projesine bağlanır ve o projenin aylık raporunda görünür.` : "Proje seçili değil: tarama hiçbir müşterinin aylık raporuna girmez."}</p>
             {info && <p className="text-xs text-sub">Bugün kullanılan: {info.usedToday}/{info.perDay} arama.{!info.ownKey && " Daha büyük ızgara ve sınır için kendi SerpApi anahtarını bağlayabilirsin."}</p>}
           </div>
         </Card>

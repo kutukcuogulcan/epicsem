@@ -21,4 +21,7 @@ const md3 = monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "go
 assert.ok(md3.includes("| Alfa (siz) | 1 | 3/4 | 4,5 | %21 |") && md3.includes("| Beta | 2 | 2/4 | — | %40 |"), "google tablosu");
 assert.ok(md3.includes("- kahve: Beta 2., siz ilk 10'da değil"), "rakip önde");
 assert.ok(!monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "google" }], google: null }).includes("## Google"), "veri yoksa bölüm yok");
+const md4 = monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "harita" }], maps: [{ keyword: "kahve", place: "Kafe", size: 3, radiusKm: 2, at: "2026-12-10T00:00:00Z", top3: 4, found: 7, points: 9, avgRank: 3.5, change: -2 }] });
+assert.ok(md4.includes("| kahve | Kafe | 4/9 | 7/9 | 3,5 | -2 nokta |"), "harita tablosu");
+assert.ok(!monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "harita" }], maps: [] }).includes("## Google Haritalar"), "tarama yoksa yok");
 console.log("check-monthly-md: ok");

@@ -8,6 +8,7 @@ import type { MonthlyReport } from "@/lib/monthly-report";
 import type { GeoSummary } from "@/lib/geo-summary";
 import type { AiTrafficState } from "@/lib/ai-traffic-load";
 import type { MonthlyGoogle } from "@/lib/monthly-data";
+import type { MapReportRow } from "@/lib/map-grid";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
@@ -34,6 +35,7 @@ interface Data {
   layout?: unknown;
   aiTraffic?: AiTrafficState;
   google?: MonthlyGoogle | null;
+  maps?: MapReportRow[];
 }
 
 /** Aylık müşteri raporu: bloklar (puan, göstergeler, sonuçlar, yapılanlar, sıradakiler, kaynak türleri, notlar) düzenlenebilir — tarayıcıdan PDF olarak kaydedilir. */
@@ -169,6 +171,40 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         </Card>
       );
     })(),
+    harita: (() => {
+      const rows = d.maps ?? [];
+      const title = "Google Haritalar sıraları";
+      if (!rows.length) {
+        if (shared) return null;
+        return (
+          <Card>
+            <CardHeader title={title} subtitle="Bu not yalnızca sende görünür; müşteri linkinde bölüm gizlenir." />
+            <p className="text-sm text-sub">[NEEDS: Harita taraması] Bu dönemde bu proje için harita taraması yok. <Link href="/harita-sira" className="text-accent hover:underline">Harita Sıra Takibi</Link>&apos;nden işletmeyi bu proje seçiliyken tara (haftalık açık kalırsa her ay dolar).</p>
+          </Card>
+        );
+      }
+      return (
+        <Card>
+          <CardHeader title={title} subtitle="İşletmenin çevresindeki noktalardan yapılan Google Haritalar aramalarında kaçıncı çıktığı. Değişim, dönem başındaki taramaya göre ilk 3'teki nokta farkı." />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[30rem] text-sm">
+              <thead className="text-left text-xs text-sub"><tr><th className="py-1.5 font-medium">Kelime</th><th className="text-right font-medium">İlk 3</th><th className="text-right font-medium">Görünen</th><th className="text-right font-medium">Ort. sıra</th><th className="text-right font-medium">Değişim</th></tr></thead>
+              <tbody>
+                {rows.map((x) => (
+                  <tr key={`${x.keyword}|${x.place}`} className="border-t border-border">
+                    <td className="py-2"><div className="font-medium text-ink">{x.keyword}</div><div className="text-xs text-sub">{x.place} · {x.size}×{x.size}, {x.radiusKm} km · {day(x.at)}</div></td>
+                    <td className="text-right tabular-nums">{x.top3}/{x.points}</td>
+                    <td className="text-right tabular-nums">{x.found}/{x.points}</td>
+                    <td className="text-right tabular-nums">{x.avgRank != null ? x.avgRank.toLocaleString("tr-TR") : "—"}</td>
+                    <td className={`text-right tabular-nums ${x.change == null || x.change === 0 ? "text-sub" : x.change > 0 ? "text-seo-ink" : "text-danger-ink"}`}>{x.change == null ? "—" : `${x.change > 0 ? "+" : ""}${x.change}`}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      );
+    })(),
     pay: d.extras?.sov && <SovTable sov={d.extras.sov} />,
     motorlar: <EngineTable byEngine={r?.byEngine} missing={d.latest?.missingEngines} />,
     alinti: <Quotes quotes={r?.quotes} />,
@@ -282,7 +318,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
               className={BTN2}
               title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
               onClick={() => {
-                const md = monthlyMarkdown({ brand: d.brand ?? "", monthly: m, report: r, headline: d.summary?.headline, extras: d.extras, layout: lay, google: d.google });
+                const md = monthlyMarkdown({ brand: d.brand ?? "", monthly: m, report: r, headline: d.summary?.headline, extras: d.extras, layout: lay, google: d.google, maps: d.maps });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
                 a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-aylik-ai-gorunurluk-${m.to.slice(0, 10)}.md`;

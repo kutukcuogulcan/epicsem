@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { deleteMapScan, listMapScans, mapSearchesLastDay, markMapSeen, setMapScanWeekly } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
 import { mapKeyInfo as keyInfo, runMapScan } from "@/lib/map-run";
+import { getActiveProject } from "@/lib/project-context";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { readableZodError } from "@/lib/zod-error";
 
@@ -64,7 +65,9 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) return NextResponse.json({ error: "Saatlik tarama sınırına ulaştın." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(rl.resetAt)) } });
   try {
     const { action: _a, ...input } = body;
-    return NextResponse.json(await runMapScan(user.id, input));
+    // Tarama seçili projeye bağlanır: aylık raporda yalnızca o müşterinin taramaları görünsün.
+    const project = await getActiveProject(user.id).catch(() => null);
+    return NextResponse.json(await runMapScan(user.id, { ...input, projectDomain: project?.domain ?? null }));
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Tarama başarısız" }, { status: (e as { status?: number }).status ?? 502 });
   }
