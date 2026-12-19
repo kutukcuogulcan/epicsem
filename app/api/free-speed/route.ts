@@ -5,6 +5,7 @@ import { PSI_QUOTA_MSG, runPageSpeed } from "@/lib/pagespeed";
 import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
 import { rateLimitShared } from "@/lib/rate-limit-db";
 import { isOwnerViewer } from "@/lib/auth";
+import { getAppOwnerId, getIntegration } from "@/lib/db";
 
 export const maxDuration = 90;
 
@@ -36,7 +37,10 @@ export async function POST(req: NextRequest) {
   if (!all.allowed || Date.now() < quotaUntil) return NextResponse.json({ error: "Bugünkü ücretsiz ölçüm hakkı doldu. Yarın tekrar dene ya da ücretsiz hesap aç." }, { status: 429 });
 
   try {
-    const body = await runPageSpeed(u.toString(), { strategy });
+    // Anahtar: GOOGLE_PSI_API_KEY (runPageSpeed okur) yoksa sahibin Entegrasyonlar'a eklediği Google PageSpeed anahtarı.
+    const ownerId = process.env.GOOGLE_PSI_API_KEY ? null : await getAppOwnerId().catch(() => null);
+    const apiKey = ownerId ? ((await getIntegration(ownerId, "google_psi").catch(() => null))?.secrets.apiKey ?? null) : null;
+    const body = await runPageSpeed(u.toString(), { strategy, apiKey });
     if (cache.size > 1000) cache.clear();
     cache.set(key, { at: Date.now(), body });
     return trackFreeTool(req, NextResponse.json({ result: body }), "hiz");
