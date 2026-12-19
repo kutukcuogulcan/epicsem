@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
-import { addRankKeywords, deleteRankKeyword, getIntegration, listRankKeywords, rankHistory } from "@/lib/db";
+import { addRankKeywords, deleteRankKeyword, getIntegration, listRankKeywords, rankHistory, markRankSeen } from "@/lib/db";
 import { serpKeyFor } from "@/lib/integrations";
 
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const [keywords, history, serpKey, sb] = await Promise.all([listRankKeywords(user.id), rankHistory(user.id), serpKeyFor(user.id), getIntegration(user.id, "serpbear")]);
+  await markRankSeen(user.id).catch(() => {}); // sayfa açıldı: üst bardaki "sıran düştü" uyarısı kapanır
   return NextResponse.json({ keywords, history, serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
 }
 

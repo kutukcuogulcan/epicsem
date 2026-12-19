@@ -17,7 +17,7 @@ import type {
   TopicVisibility,
 } from "@/types";
 import type { ContentBrief } from "@/lib/content-brief";
-import type { SerpSnap } from "@/lib/rank-explain";
+import { isRankDrop, type SerpSnap } from "@/lib/rank-explain";
 import type { GridCell } from "@/lib/map-grid";
 import type { PageChange, PageSnap } from "@/lib/page-diff";
 import { citabilityOfMarkdown } from "@/lib/citability";
@@ -520,6 +520,8 @@ async function initSchema(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_rank_history_kw ON rank_history(keyword_id, checked_at);
     ALTER TABLE rank_keywords ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'serpapi';
     ALTER TABLE rank_history ADD COLUMN IF NOT EXISTS serp_json TEXT;
+    ALTER TABLE rank_keywords ADD COLUMN IF NOT EXISTS dropped_at TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS rank_seen_at TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS map_scans (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -2882,7 +2884,8 @@ export async function deleteRankKeyword(userId: number, id: number): Promise<voi
 export async function saveRankCheck(id: number, position: number | null, url: string | null, serp?: SerpSnap): Promise<void> {
   await ensureSchema();
   await exec(`INSERT INTO rank_history (keyword_id, position, url, serp_json) VALUES ($1, $2, $3, $4)`, [id, position, url, serp ? JSON.stringify(serp) : null]);
-  await exec(`UPDATE rank_keywords SET last_position = $1, last_url = $2, last_checked_at = now() WHERE id = $3`, [position, url, id]);
+  const drop = await rankDropped(id, position);
+  await exec(`UPDATE rank_keywords SET last_position = $1, last_url = $2, last_checked_at = now(), dropped_at = CASE WHEN $4 THEN now() ELSE dropped_at END WHERE id = $3`, [position, url, id, drop]);
 }
 
 /** Bir kelimenin Google ilk 10'u kaydedilmiş son iki kontrolü (yeniden eskiye); "neden düştü" için. */
@@ -3030,7 +3033,29 @@ export async function importRankPoint(id: number, position: number | null, url: 
 
 export async function setRankLatest(id: number, position: number | null, url: string | null, at: Date, source: string): Promise<void> {
   await ensureSchema();
-  await exec(`UPDATE rank_keywords SET last_position = $1, last_url = $2, last_checked_at = $3, source = $4 WHERE id = $5`, [position, url, at.toISOString(), source, id]);
+  const drop = await rankDropped(id, position);
+  await exec(`UPDATE rank_keywords SET last_position = $1, last_url = $2, last_checked_at = $3, source = $4, dropped_at = CASE WHEN $6 THEN now() ELSE dropped_at END WHERE id = $5`, [position, url, at.toISOString(), source, id, drop]);
+}
+
+/** Yeni ölçüm bir önceki son sıraya göre uyarılık düşüş mü (lib/rank-explain isRankDrop). */
+async function rankDropped(id: number, position: number | null): Promise<boolean> {
+  const r = await one<any>(`SELECT last_position, last_checked_at FROM rank_keywords WHERE id = $1`, [id]);
+  return !!r?.last_checked_at && isRankDrop(r.last_position, position);
+}
+
+/** Sıra Takibi sayfası son açıldığından beri sırası düşen kelimeler (üst bar uyarısı). */
+export async function countFreshRankDrops(userId: number): Promise<number> {
+  await ensureSchema();
+  const r = await one<any>(
+    `SELECT count(*)::int AS n FROM rank_keywords k JOIN users u ON u.id = k.user_id WHERE k.user_id = $1 AND k.dropped_at > COALESCE(u.rank_seen_at, '-infinity')`,
+    [userId],
+  );
+  return r?.n ?? 0;
+}
+
+export async function markRankSeen(userId: number): Promise<void> {
+  await ensureSchema();
+  await exec(`UPDATE users SET rank_seen_at = now() WHERE id = $1`, [userId]);
 }
 
 export async function rankKeywordId(userId: number, domain: string, keyword: string, gl: string): Promise<number> {

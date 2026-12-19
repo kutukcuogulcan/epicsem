@@ -45,3 +45,10 @@ export function explainMove(own: string, prevPos: number | null, curPos: number 
   }
   return { lines, above };
 }
+
+/** Uyarı verilecek düşüş: ilk 10'dan çıktı ya da ilk 20'deyken en az 3 sıra geriledi. Saf. */
+export function isRankDrop(prev: number | null, cur: number | null): boolean {
+  if (prev == null) return false;
+  if (prev <= 10 && (cur == null || cur > 10)) return true;
+  return prev <= 20 && cur != null && cur - prev >= 3;
+}

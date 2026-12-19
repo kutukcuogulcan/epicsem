@@ -1,7 +1,7 @@
 // Sıralama değişimi açıklaması: kim geçti, kim yeni girdi, ilk 10'dan çıkış, AI Overview.
 // Çalıştır: node --experimental-strip-types scripts/check-rank-explain.mjs
 import assert from "node:assert/strict";
-import { explainMove } from "../lib/rank-explain.ts";
+import { explainMove, isRankDrop } from "../lib/rank-explain.ts";
 
 const r = (p, d) => ({ p, d, u: `https://${d}/x`, t: d });
 const prev = { top: [r(1, "a.com"), r(2, "b.com"), r(3, "www.ben.com"), r(4, "c.com")], ai: false, paa: [] };
@@ -20,4 +20,11 @@ assert.equal(out.above.length, 4, "sıralanmıyorsan ilk 10 (kendi siten hariç)
 const first = explainMove("ben.com", null, 5, null, cur);
 assert.match(first.lines[0], /bir sonraki kontrol/);
 assert.ok(first.above.every((x) => x.was === null));
+assert.equal(isRankDrop(8, 12), true, "ilk 10'dan çıktı");
+assert.equal(isRankDrop(9, null), true, "ilk 100'den de çıktı");
+assert.equal(isRankDrop(12, 15), true, "3 sıra geriledi");
+assert.equal(isRankDrop(3, 4), false, "küçük oynama");
+assert.equal(isRankDrop(null, 50), false, "ilk ölçüm");
+assert.equal(isRankDrop(30, 45), false, "ilk 20 dışında gürültü");
+assert.equal(isRankDrop(10, 5), false, "yükseliş");
 console.log("check-rank-explain: ok");

@@ -61,6 +61,7 @@ export default function RankingsPage() {
     setHist(d.history ?? {});
     setSerpAvailable(!!d.serpAvailable);
     setSerpbear(!!d.serpbearAvailable);
+    window.dispatchEvent(new Event("epicsem:usage-changed")); // "sıran düştü" uyarısı görüldü sayılır
   }
 
   async function serpbearAction(action: "import" | "refresh") {
