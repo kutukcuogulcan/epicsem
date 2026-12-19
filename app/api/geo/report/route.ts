@@ -35,5 +35,7 @@ export async function PUT(req: NextRequest) {
   const kind = b?.kind === "aylik" ? "aylik" : "rapor";
   const layout = sanitizeLayout(b?.layout, kind);
   await saveGeoOpportunities(user.id, p.domain, KINDS[kind].key, layout);
+  // Kayıt anında var olan bloklar: sonradan eklenen bölüm "yeni" diye bildirilir, bilerek çıkarılan tekrar önerilmez.
+  await saveGeoOpportunities(user.id, p.domain, `${KINDS[kind].key}:known`, Object.keys(KINDS[kind].blocks));
   return NextResponse.json({ layout });
 }

@@ -14,7 +14,7 @@ import { useAgencyName } from "@/lib/use-agency-name";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
 import { monthlyMarkdown } from "@/lib/monthly-md";
 import { EngineTable, KpiCards, Quotes, SourceMix, SovTable, TopSources, testLabel } from "@/components/tool/ReportCharts";
-import { MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
+import { MONTHLY_BLOCKS, MONTHLY_TEMPLATES, sanitizeLayout, type MonthlyBlockId, type ReportLayout } from "@/lib/report-layout";
 import type { ReportExtras } from "@/lib/report-extras";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
@@ -33,6 +33,7 @@ interface Data {
   summary?: GeoSummary | null;
   extras?: ReportExtras;
   layout?: unknown;
+  newBlocks?: MonthlyBlockId[];
   aiTraffic?: AiTrafficState;
   google?: MonthlyGoogle | null;
   maps?: MapReportRow[];
@@ -48,6 +49,14 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
   // Dönem değişince yeniden yüklenir; düzen yalnız ilk yüklemede alınır (düzenlenmekte olan değişiklikler kaybolmasın).
   const [layout, setLayout] = useState<ReportLayout | null>(null);
   const [editing, setEditing] = useState(false);
+  const [fresh, setFresh] = useState<MonthlyBlockId[]>([]);
+  // Yeni bölüm bildirimi: "Ekle" düzene ekleyip kaydeder, "Gerek yok" mevcut düzeni kaydeder; ikisi de bilinen blokları günceller, bildirim bir daha çıkmaz.
+  async function answerFresh(add: boolean) {
+    const next = add ? [...(layout ?? MONTHLY_TEMPLATES.tam.layout), ...fresh.map((id) => ({ id }))] : (layout ?? MONTHLY_TEMPLATES.tam.layout);
+    setLayout(next);
+    setFresh([]);
+    await fetch("/api/geo/report", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ layout: next, kind: "aylik" }) }).catch(() => null);
+  }
 
   const load = () => {
     setErr(null);
@@ -58,6 +67,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         if (!r.ok) throw new Error(j.error ?? "Rapor alınamadı");
         setD(j);
         setLayout((l) => l ?? sanitizeLayout(j.layout, "aylik"));
+        if (!shared) setFresh(j.newBlocks ?? []);
       })
       .catch((e) => setErr(e.message));
   };
@@ -353,6 +363,15 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
         {d.domain} · {new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}
       </p>
 
+      {!shared && fresh.length > 0 && (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl bg-accent/[0.06] px-4 py-3 text-sm print:hidden">
+          <span className="min-w-0 flex-1">
+            Rapora yeni bölüm{fresh.length > 1 ? "ler" : ""} geldi: <strong>{fresh.map((id) => MONTHLY_BLOCKS[id]).join(", ")}</strong>. Kayıtlı düzeninde yok.
+          </span>
+          <button type="button" onClick={() => answerFresh(true)} className={BTN1}>Rapora ekle</button>
+          <button type="button" onClick={() => answerFresh(false)} className={BTN2}>Gerek yok</button>
+        </div>
+      )}
       <ReportBlocks kind="aylik" layout={lay} setLayout={setLayout} editing={editing} blocks={blocks} shared={shared} suggest={m.next.map((x) => x.title).slice(0, 5)} />
     </div>
   );

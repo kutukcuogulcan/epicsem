@@ -121,3 +121,12 @@ export function move(layout: ReportLayout, i: number, dir: -1 | 1): ReportLayout
 export const missingBlocks = (layout: ReportLayout, kind: LayoutKind = "rapor") => (Object.keys(KINDS[kind].blocks) as BlockId[]).filter((id) => !layout.some((x) => x.id === id));
 
 export const LAYOUT_KEY = KINDS.rapor.key;
+
+/** Bilinen-blok kaydından önce eklenmiş bloklar: eski kayıtlı düzenlerde yalnız bunlar "yeni" sayılır. */
+const LATE_BLOCKS: Record<LayoutKind, string[]> = { rapor: [], aylik: ["google", "harita"] };
+
+/** Kayıtlı düzen kaydedildikten sonra eklenen ve düzende olmayan bloklar ("yeni bölüm var" bildirimi). known: kayıt anındaki blok listesi (yoksa eski kayıt). */
+export function newBlocks(layout: ReportLayout, kind: LayoutKind, known: unknown): BlockId[] {
+  const k = Array.isArray(known) ? known : LATE_BLOCKS[kind].length ? Object.keys(KINDS[kind].blocks).filter((id) => !LATE_BLOCKS[kind].includes(id)) : null;
+  return k ? missingBlocks(layout, kind).filter((id) => !k.includes(id)) : [];
+}

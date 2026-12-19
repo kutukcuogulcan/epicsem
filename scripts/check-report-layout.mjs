@@ -1,6 +1,6 @@
 // Blok blok rapor düzeni. Çalıştır: node --experimental-strip-types scripts/check-report-layout.mjs
 import assert from "node:assert/strict";
-import { sanitizeLayout, move, missingBlocks, TEMPLATES, REPORT_BLOCKS, MONTHLY_TEMPLATES, MONTHLY_BLOCKS, itemKey } from "../lib/report-layout.ts";
+import { sanitizeLayout, move, missingBlocks, TEMPLATES, REPORT_BLOCKS, MONTHLY_TEMPLATES, MONTHLY_BLOCKS, itemKey, newBlocks } from "../lib/report-layout.ts";
 
 assert.deepEqual(sanitizeLayout(null), TEMPLATES.tam.layout, "bozuk → tam rapor");
 assert.deepEqual(sanitizeLayout([]), TEMPLATES.tam.layout, "boş → tam rapor");
@@ -22,4 +22,9 @@ assert.deepEqual(sanitizeLayout(null, "aylik"), MONTHLY_TEMPLATES.tam.layout);
 assert.equal(missingBlocks(MONTHLY_TEMPLATES.tam.layout, "aylik").length, 0, "tam aylık tüm blokları içerir");
 assert.equal(Object.keys(MONTHLY_BLOCKS).length, MONTHLY_TEMPLATES.tam.layout.length);
 for (const t of Object.values(MONTHLY_TEMPLATES)) assert.deepEqual(sanitizeLayout(t.layout, "aylik"), t.layout, "aylık şablonlar geçerli");
+assert.deepEqual(newBlocks([{ id: "puan" }], "aylik", null), ["google", "harita"], "eski kayıt: sonradan eklenen bloklar yeni");
+assert.deepEqual(newBlocks([{ id: "puan" }, { id: "google" }], "aylik", null), ["harita"], "düzende olan yeni sayılmaz");
+assert.deepEqual(newBlocks([{ id: "puan" }], "aylik", Object.keys(MONTHLY_BLOCKS)), [], "kayıtta biliniyordu, bilerek çıkarılmış");
+assert.deepEqual(newBlocks([{ id: "puan" }], "aylik", ["puan", "harita"]).includes("google"), true, "kayıttan sonra eklenen yeni");
+assert.deepEqual(newBlocks([{ id: "skor" }], "rapor", null), [], "rapor türünde eski kayıt bildirim vermez");
 console.log("check-report-layout: ok");
