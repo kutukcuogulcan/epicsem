@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ToolDirectory from "@/components/ToolDirectory";
 import BrowserFrame from "@/components/BrowserFrame";
 import Reveal from "@/components/marketing/Reveal";
 import EngineMarquee from "@/components/marketing/EngineMarquee";
@@ -215,7 +216,7 @@ const COPY = {
     demoTitle: "Bir soru, üç motor, tek tablo",
     demoBody: "Epicsem aynı soruyu ChatGPT, Claude ve Gemini'ye sorar; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar.",
     shotNote: "Gerçek ekran görüntüsü — bu sitenin kendi sonucu, uydurma veri değil.",
-    toolsH: "Tek panel, üç iş", toolsSub: "Denetim, otomasyon ve müşteri yönetimi — hepsi aynı yerde, birbirinin verisini kullanarak.", toolsPill: "TÜM ARAÇLAR", example: "Örnekle gör →",
+    toolsH: "Tüm SEO ve AI araçları", toolsSub: "Anahtar kelimeden sıra takibine, site denetiminden AI görünürlüğüne: hepsi kategorilere ayrılmış, aynı projenin verisini kullanıyor.", toolsPill: "TÜM ARAÇLAR", example: "Örnekle gör →",
     ctaTitle: "ChatGPT seni mi öneriyor, rakibini mi? Bu hafta öğren.",
     ctaBody: "Siteni yaz; sorular, ilk ölçüm ve yapılacaklar listesi hazırlansın. 7 gün ücretsiz, kart bilgisi gerekmez.",
     ctaLabel: "Ücretsiz başla",
@@ -345,6 +346,11 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">{t.toolsH}</h2>
           <p className="text-ink/60">{t.toolsSub}</p>
         </Reveal>
+        {lang === "tr" ? (
+          <Reveal>
+            <ToolDirectory />
+          </Reveal>
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {t.groups.map((group, gi) => (
             <Reveal
@@ -382,6 +388,7 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
             </Reveal>
           ))}
         </div>
+        )}
       </section>
 
       <FAQSection items={t.faq} lang={lang} />

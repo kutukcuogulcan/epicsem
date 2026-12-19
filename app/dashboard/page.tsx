@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ToolDirectory from "@/components/ToolDirectory";
 import { inProject } from "@/lib/on-site";
 import { notableDrop, promptAlerts, PRIORITY_TAG, rivalOvertakes } from "@/lib/geo-diff";
 import { loadReportData } from "@/lib/geo-report-data";
@@ -443,6 +444,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         </Card>
       </div>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-medium">Tüm araçlar</h2>
+        <ToolDirectory skip={["Yönetim"]} />
+      </section>
     </div>
   );
 }
