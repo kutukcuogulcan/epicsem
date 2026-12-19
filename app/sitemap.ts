@@ -6,6 +6,7 @@ const FEATURE_PAGES = [
   "/ai-gorunurluk-testi",
   "/ucretsiz-sira-bulucu",
   "/ucretsiz-meta-kontrol",
+  "/ucretsiz-robots-kontrol",
   "/karsilastirma",
   "/features/seo-axo-audit",
   "/features/geo-visibility",

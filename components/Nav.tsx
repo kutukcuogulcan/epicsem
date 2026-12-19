@@ -116,7 +116,7 @@ export default async function Nav() {
             links={[
               { href: en ? "/en#tum-araclar" : "/#tum-araclar", label: L.all },
               { href: "/ai-gorunurluk-testi", label: L.free },
-              ...(en ? [] : [{ href: "/ucretsiz-sira-bulucu", label: "Ücretsiz sıra bulucu" }, { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" }, { href: "/karsilastirma", label: "Karşılaştırma" }]),
+              ...(en ? [] : [{ href: "/ucretsiz-sira-bulucu", label: "Ücretsiz sıra bulucu" }, { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" }, { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü" }, { href: "/karsilastirma", label: "Karşılaştırma" }]),
               { href: en ? "/en/pricing" : "/pricing", label: L.pricing },
               ...(user && !isDemoFallback ? [] : [{ href: "/login", label: L.login }]),
             ]}

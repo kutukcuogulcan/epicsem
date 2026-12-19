@@ -51,6 +51,7 @@ const FREE_TOOLS = [
   { href: "/ucretsiz-sira-bulucu", tag: "Google", title: "Sıra bulucu", body: "Siten bir kelimede Google Türkiye'de kaçıncı sırada; ilk 10 rakip ve AI özeti." },
   { href: "/ucretsiz-meta-kontrol", tag: "Teknik SEO", title: "Meta etiket kontrolü", body: "Title, açıklama, canonical, H1, Open Graph ve şema; Google önizlemesiyle." },
   { href: "/ai-gorunurluk-testi", tag: "AI", title: "AI görünürlük testi", body: "Siten ChatGPT ve Gemini'de kaynak gösterilmeye hazır mı; 30 saniyede puan." },
+  { href: "/ucretsiz-robots-kontrol", tag: "AI", title: "AI botu kontrolü", body: "robots.txt ChatGPT, Claude, Perplexity ve Google botlarını engelliyor mu; düzeltme satırlarıyla." },
 ];
 
 const GROUPS_TR = [
@@ -303,7 +304,7 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
             </div>
             <Link href="/karsilastirma" className="text-sm font-semibold text-accent hover:underline">Rakiplerle karşılaştır →</Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FREE_TOOLS.map((f) => (
               <Link key={f.href} href={f.href} className="group rounded-2xl border border-border bg-panel p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10">
                 <span className="text-xs font-bold uppercase tracking-wide text-accent">{f.tag}</span>
