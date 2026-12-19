@@ -20,7 +20,7 @@ function isoWeek(d = new Date()): string {
  * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + ülke); yoksa DataForSEO.
  * shortcut: canlı mod ($0,002 + AI özeti $0,002 / sorgu); hacim büyüyünce sıralı kuyruk (task_post/task_get, $0,0006) ile ucuzlat.
  */
-async function fetchSerp(keyword: string, c: Country): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
+export async function fetchSerp(keyword: string, c: Country): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
   const key = `${keyword.toLocaleLowerCase("tr").trim()}|${c.location}|${c.language}|desktop|${isoWeek()}`;
   const hit = await getAioCache<ParsedSerp>(key, 8 * 24);
   if (hit) return { parsed: hit, fresh: false };

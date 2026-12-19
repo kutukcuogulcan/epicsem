@@ -4,6 +4,7 @@ import { TRACKER_ENGINES } from "@/lib/ai-tracker-engines";
 
 const FEATURE_PAGES = [
   "/ai-gorunurluk-testi",
+  "/ucretsiz-sira-bulucu",
   "/features/seo-axo-audit",
   "/features/geo-visibility",
   "/features/axo-monitoring",

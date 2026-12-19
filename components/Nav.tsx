@@ -82,6 +82,7 @@ export default async function Nav() {
           </div>
           <Link href="/dashboard" className="hover:text-accent transition-colors">{L.panel}</Link>
           <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
+          {!en && <Link href="/ucretsiz-sira-bulucu" className="hidden lg:inline hover:text-accent transition-colors">Sıra bulucu</Link>}
           <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
           <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>
@@ -115,6 +116,7 @@ export default async function Nav() {
             links={[
               { href: en ? "/en#tum-araclar" : "/#tum-araclar", label: L.all },
               { href: "/ai-gorunurluk-testi", label: L.free },
+              ...(en ? [] : [{ href: "/ucretsiz-sira-bulucu", label: "Ücretsiz sıra bulucu" }]),
               { href: en ? "/en/pricing" : "/pricing", label: L.pricing },
               ...(user && !isDemoFallback ? [] : [{ href: "/login", label: L.login }]),
             ]}
