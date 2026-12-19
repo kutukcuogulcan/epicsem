@@ -25,7 +25,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         Sözleşmenin konusu, alıcının {SITE_URL} üzerinden seçtiği abonelik planı kapsamında {SITE_NAME} yazılım hizmetine (yapay zekâ görünürlük ölçümü, site denetimi,
         içerik araçları) elektronik ortamda erişimdir. Planların kapsamı, kullanım sınırları ve fiyatları (KDV dahil) <a href="/pricing" className="text-accent hover:underline">fiyatlar sayfasında</a> ve
-        ödeme adımında gösterilir. [NEEDS: kesinleşmiş plan fiyatları ve KDV bilgisi]
+        ödeme adımında gösterilir.
       </p>
     ),
   },

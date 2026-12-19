@@ -20,7 +20,7 @@ const SOURCES: Record<(typeof TOOLS)[number], string | null> = {
 };
 
 const ROWS: [string, string, string, string, string][] = [
-  ["En düşük ücretli paket", `${money(PRICES.starter.tr, "tr")} / ay`, "1.299 ₺ / ay (yıllıkta 1.039 ₺), KDV dahil. 1 Ocak 2027'den itibaren 1.899 ₺", "650 TL / ay", "$139 / ay (yıllıkta $117,33 / ay)"],
+  ["En düşük ücretli paket", `${money(PRICES.starter.tr, "tr")} / ay, KDV dahil`, "1.299 ₺ / ay (yıllıkta 1.039 ₺), KDV dahil. 1 Ocak 2027'den itibaren 1.899 ₺", "650 TL / ay", "$139 / ay (yıllıkta $117,33 / ay)"],
   ["Para birimi", "TL", "TL", "TL", "USD (Türkçe sayfada da dolar)"],
   ["Deneme", "7 gün ücretsiz, kart gerekmez", "7 gün 50 ₺, kartla başlar", "Ücretsiz plan, 14 gün, kart gerekmez", "7 gün ücretsiz deneme; ayrıca kart istemeyen ücretsiz plan (1 demo proje)"],
   ["ChatGPT, Claude, Gemini'de marka görünürlüğü", "Var: 3 motor, haftalık ölçüm, rakip ve kaynak analizi", "Var: aylık 100 AI görünürlük sorgusu (Bireysel)", "Fiyat sayfasında görmedik", "Var: pakette özel prompt takibi; ayrı AI Visibility paketi $99 / ay (yıllık)"],
