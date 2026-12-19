@@ -63,7 +63,8 @@ export default function AdminPage() {
                   const used = refEvents.find((e) => e.ref === r && e.event === "test")?.count ?? 0;
                   const month = users.filter((u) => u.ref === r && u.createdAt.slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
                   const rate = used ? ` (%${Math.round((month / used) * 100)})` : "";
-                  return `${r}: bu ay ${used} kullanım → ${month} kayıt${rate}, toplam ${users.filter((u) => u.ref === r).length} kayıt`;
+                  const views = refEvents.find((e) => e.ref === r && e.event === "view")?.count;
+                  return `${r}: bu ay ${views !== undefined ? `${views} görüntülenme → ` : ""}${used} kullanım → ${month} kayıt${rate}, toplam ${users.filter((u) => u.ref === r).length} kayıt`;
                 })
                 .join(" · ")}
             </p>

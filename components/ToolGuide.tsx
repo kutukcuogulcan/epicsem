@@ -1,19 +1,22 @@
 import Link from "next/link";
+import ViewPing from "./ViewPing";
 
 export type GuideSection = { h: string; p: string[] };
 
 const TOOLS = [
-  { href: "/ai-gorunurluk-testi", label: "AI görünürlük testi" },
-  { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü" },
-  { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" },
-  { href: "/ucretsiz-sira-bulucu", label: "Google sıra bulucu" },
-  { href: "/ucretsiz-site-hizi", label: "Site hızı testi" },
+  { href: "/ai-gorunurluk-testi", label: "AI görünürlük testi", slug: "ai-test" },
+  { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü", slug: "robots" },
+  { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü", slug: "meta" },
+  { href: "/ucretsiz-sira-bulucu", label: "Google sıra bulucu", slug: "sira" },
+  { href: "/ucretsiz-site-hizi", label: "Site hızı testi", slug: "hiz" },
 ];
 
 /** Ücretsiz araç sayfalarının altındaki rehber metni ve diğer ücretsiz araçlara bağlantılar (sunucuda render edilir, arama motoru okur). */
 export default function ToolGuide({ title, sections, current }: { title: string; sections: GuideSection[]; current: string }) {
+  const slug = TOOLS.find((t) => t.href === current)?.slug;
   return (
     <section className="mx-auto max-w-2xl px-5 pb-20">
+      {slug && <ViewPing tool={slug} />}
       <h2 className="text-2xl font-semibold tracking-tight text-ink">{title}</h2>
       {sections.map((s) => (
         <div key={s.h} className="mt-7">
