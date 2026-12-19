@@ -46,6 +46,7 @@ export default function RankingsPage() {
   const [hist, setHist] = useState<Hist>({});
   const [serpAvailable, setSerpAvailable] = useState(true);
   const [serpbear, setSerpbear] = useState(false);
+  const [limit, setLimit] = useState<number | null>(null);
   const [domainFilter, setDomainFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [domain, setDomain] = useState("");
@@ -62,6 +63,7 @@ export default function RankingsPage() {
     setHist(d.history ?? {});
     setSerpAvailable(!!d.serpAvailable);
     setSerpbear(!!d.serpbearAvailable);
+    setLimit(typeof d.limit === "number" ? d.limit : null);
     window.dispatchEvent(new Event("epicsem:usage-changed")); // "sıran düştü" uyarısı görüldü sayılır
   }
 
@@ -628,6 +630,15 @@ export default function RankingsPage() {
             <div className="text-xs font-medium text-sub">Kelimeler (her satıra bir tane)</div>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder={"abiye elbise\nnişan elbisesi modelleri"} className="w-full rounded-[10px] border border-border bg-panel px-3 py-2 outline-none focus:border-[#BDB4FF]" />
           </div>
+          {limit !== null && limit < 1e8 && (() => {
+            const used = (kws ?? []).filter((k) => k.source !== "serpbear").length;
+            return (
+              <p className={`text-xs ${used >= limit ? "text-danger-ink" : "text-sub"}`}>
+                Paketinde {used.toLocaleString("tr-TR")} / {limit.toLocaleString("tr-TR")} kelime kullanılıyor.{" "}
+                {used >= limit && <Link href="/billing" className="font-medium text-accent">Paketini yükselt</Link>}
+              </p>
+            );
+          })()}
           <p className="text-xs text-sub">
             Kelime bulmak için{" "}
             <Link href="/keywords" className="font-medium text-accent">

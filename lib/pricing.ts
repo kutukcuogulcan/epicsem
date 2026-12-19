@@ -26,9 +26,9 @@ export function yearly(monthly: number): { total: number; perMonth: number } {
 
 export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; highlight?: boolean; inherits?: string; features: string[] }[]> = {
   tr: [
-    { key: "starter", name: "Başlangıç", tagline: "Tek marka için Google SEO ve AI görünürlüğü", features: ["Google sıra takibi, SERP analizi ve rakip kıyaslama", "Site denetimi, sayfa izleme ve harita sıra takibi", "Meta, şema ve alt metin üretici", "50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler", "Google AI özetinde 50 kelime (yakında)", "AI'dan gelen trafik (yakında)"] },
-    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, inherits: "Başlangıç'taki her şey, artı:", features: ["150 soru, haftalık ölçüm", "Google AI özetinde 150 kelime (yakında)", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)"] },
-    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", inherits: "Pro'daki her şey, artı:", features: ["300 soru, haftalık ölçüm", "Google AI özetinde 300 kelime (yakında)", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor"] },
+    { key: "starter", name: "Başlangıç", tagline: "Tek marka için Google SEO ve AI görünürlüğü", features: ["Google sıra takibinde 100 kelime (günlük)", "SERP analizi ve rakip kıyaslama", "Site denetimi, sayfa izleme ve harita sıra takibi", "Meta, şema ve alt metin üretici", "50 soru, haftalık ölçüm", "ChatGPT, Claude ve Gemini", "1 proje", "Ayda 5 yazı", "Yapılacaklar listesi ve tarihli plan", "Marka algısı ve çekinceler", "Google AI özetinde 50 kelime (yakında)", "AI'dan gelen trafik (yakında)"] },
+    { key: "pro", name: "Pro", tagline: "Birden çok marka ya da ürün hattı yöneten ekipler için", highlight: true, inherits: "Başlangıç'taki her şey, artı:", features: ["Google sıra takibinde 300 kelime", "150 soru, haftalık ölçüm", "Google AI özetinde 150 kelime (yakında)", "3 proje", "Ayda 30 yazı", "Paylaşılan rapor (PDF, Markdown, link)"] },
+    { key: "agency", name: "Ajans", tagline: "Müşterileri için AI görünürlüğü yöneten ajanslar için", inherits: "Pro'daki her şey, artı:", features: ["Google sıra takibinde 1.000 kelime", "300 soru, haftalık ölçüm", "Google AI özetinde 300 kelime (yakında)", "10 proje", "Ayda 100 yazı", "Kendi ajans adınla rapor"] },
   ],
   en: [
     { key: "starter", name: "Starter", tagline: "For one brand getting started with AI visibility", features: ["50 questions, measured weekly", "ChatGPT, Claude and Gemini", "1 project", "5 articles a month", "To-do list and dated plan", "Brand perception and objections", "50 keywords in Google AI Overviews (coming soon)", "Traffic from AI (coming soon)"] },
@@ -41,7 +41,8 @@ export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; 
 // shortcut: "yakında" etiketleri elle; DataForSEO bakiyesi ve GOOGLE_SERVICE_ACCOUNT_JSON gelince kaldır.
 export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, string | boolean][]> = {
   tr: [
-    ["Google sıra takibi (günlük) ve düşüş uyarısı", true, true, true],
+    ["Google sıra takibi (günlük, kelime)", "100", "300", "1.000"],
+    ["Sıra düşüş uyarısı ve nedeni", true, true, true],
     ["SERP analizi ve rakip kıyaslama", true, true, true],
     ["Harita sıra takibi", true, true, true],
     ["Site denetimi ve sayfa izleme", true, true, true],

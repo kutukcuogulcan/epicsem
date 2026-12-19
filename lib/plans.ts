@@ -79,6 +79,21 @@ export function aioKeywordLimit(plan: string): number {
   return ({ starter: 50, pro: 150, agency: 300, owner: 1000 } as Record<string, number>)[plan] ?? 20;
 }
 
+/** Google sıra takibinde en fazla kelime (fiyat sayfasıyla aynı). Deneme: 50; süresi dolan yeni kelime ekleyemez. */
+export function rankKeywordLimit(plan: string): number {
+  return ({ starter: 100, pro: 300, agency: 1000, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 50;
+}
+
+/** Her kullanıcının en eski (küçük id) `capOf(userId)` kaydını bırakır; paket düşünce fazlası taranmasın. */
+export function withinCap<T extends { userId: number; id: number }>(rows: T[], capOf: (userId: number) => number): T[] {
+  const seen = new Map<number, number>();
+  return [...rows].sort((a, b) => a.id - b.id).filter((k) => {
+    const n = (seen.get(k.userId) ?? 0) + 1;
+    seen.set(k.userId, n);
+    return n <= capOf(k.userId);
+  });
+}
+
 /** Paketteki proje (marka/site) sayısı — fiyat sayfasıyla aynı. Deneme ve ücretsiz: 1. */
 export function projectLimit(plan: string): number {
   return ({ pro: 3, agency: 10, owner: 1e9 } as Record<string, number>)[plan] ?? 1;

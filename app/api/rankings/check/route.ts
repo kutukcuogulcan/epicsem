@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
-import { listAllRankKeywords, listRankKeywords, saveRankCheck, skipExpiredUsers, type RankKeyword } from "@/lib/db";
+import { getUserPlan, listAllRankKeywords, listRankKeywords, saveRankCheck, skipExpiredUsers, type RankKeyword } from "@/lib/db";
+import { rankKeywordLimit, withinCap } from "@/lib/plans";
 import { rankOf } from "@/lib/serp";
 import { serpKeyFor } from "@/lib/integrations";
 import { syncSerpBear } from "@/lib/rank-sync";
@@ -18,7 +19,13 @@ export async function POST(req: NextRequest) {
   if (isCron) {
     const cutoff = Date.now() - 20 * 3600e3;
     // Önce taranamayacakları (SerpBear, anahtarsız kullanıcı) ele, sonra kırp: aksi halde onlar ilk 400'ü kalıcı olarak doldurur.
-    const stale = await skipExpiredUsers()((await listAllRankKeywords()).filter((k) => k.source !== "serpbear" && (!k.lastCheckedAt || new Date(k.lastCheckedAt).getTime() < cutoff))); // deneme süresi dolanlar duraklar
+    // Paket düşürülünce sınırın üstünde kalan kelimeler taranmaz: kullanıcının en eski N kelimesi (SerpBear hariç) izinli.
+    const own = await skipExpiredUsers()((await listAllRankKeywords()).filter((k) => k.source !== "serpbear")); // deneme süresi dolanlar duraklar
+    const cap = new Map<number, number>();
+    for (const uid of new Set(own.map((k) => k.userId))) cap.set(uid, rankKeywordLimit(await getUserPlan(uid)));
+    const allowed = withinCap(own, (uid) => cap.get(uid) ?? 0);
+    // Önce taranamayacakları (anahtarsız kullanıcı) ele, sonra kırp: aksi halde onlar ilk 400'ü kalıcı olarak doldurur.
+    const stale = allowed.filter((k) => !k.lastCheckedAt || new Date(k.lastCheckedAt).getTime() < cutoff);
     const hasKey = new Map<number, boolean>();
     for (const uid of new Set(stale.map((k) => k.userId))) hasKey.set(uid, Boolean(await serpKeyFor(uid)));
     list = stale.filter((k) => hasKey.get(k.userId)).slice(0, 400);

@@ -2,15 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
-import { addRankKeywords, deleteRankKeyword, getIntegration, listRankKeywords, rankHistory, markRankSeen } from "@/lib/db";
+import { addRankKeywords, deleteRankKeyword, getIntegration, getUserPlan, listRankKeywords, rankHistory, markRankSeen } from "@/lib/db";
 import { serpKeyFor } from "@/lib/integrations";
+import { rankKeywordLimit } from "@/lib/plans";
 
 export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
-  const [keywords, history, serpKey, sb] = await Promise.all([listRankKeywords(user.id), rankHistory(user.id), serpKeyFor(user.id), getIntegration(user.id, "serpbear")]);
+  const [keywords, history, serpKey, sb, plan] = await Promise.all([listRankKeywords(user.id), rankHistory(user.id), serpKeyFor(user.id), getIntegration(user.id, "serpbear"), getUserPlan(user.id)]);
   await markRankSeen(user.id).catch(() => {}); // sayfa açıldı: üst bardaki "sıran düştü" uyarısı kapanır
-  return NextResponse.json({ keywords, history, serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
+  return NextResponse.json({ keywords, history, limit: rankKeywordLimit(plan), serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
 }
 
 const addSchema = z.object({
@@ -28,9 +29,15 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
   }
-  const existing = await listRankKeywords(user.id);
-  if (existing.length + p.keywords.length > 300) return NextResponse.json({ error: "En fazla 300 kelime takip edilebilir." }, { status: 400 });
-  const added = await addRankKeywords(user.id, p.domain, Array.from(new Set(p.keywords.map((k) => k.toLocaleLowerCase("tr")))), p.gl.toLowerCase());
+  // SerpBear'dan gelenler kendi sunucusunda taranır, pakete sayılmaz.
+  const [existing, plan] = await Promise.all([listRankKeywords(user.id), getUserPlan(user.id)]);
+  const used = existing.filter((k) => k.source !== "serpbear").length;
+  const limit = rankKeywordLimit(plan);
+  const have = new Set(existing.filter((k) => k.domain === p.domain && k.gl === p.gl.toLowerCase()).map((k) => k.keyword));
+  const fresh = Array.from(new Set(p.keywords.map((k) => k.toLocaleLowerCase("tr")))).filter((k) => !have.has(k));
+  if (used + fresh.length > limit)
+    return NextResponse.json({ error: limit === 0 ? "Deneme süren doldu; kelime eklemek için bir paket seç." : `Paketinde en fazla ${limit.toLocaleString("tr-TR")} kelime takip edilebilir (şu an ${used}). Daha fazlası için paketini yükselt.`, upgrade: true }, { status: 403 });
+  const added = await addRankKeywords(user.id, p.domain, fresh, p.gl.toLowerCase());
   return NextResponse.json({ added });
 }
 
