@@ -2,6 +2,7 @@ import type { GeoReport } from "./geo-report.ts";
 import type { MonthlyReport } from "./monthly-report.ts";
 import { sovMarkdown, topSourcesMarkdown, type ReportExtras } from "./report-extras.ts";
 import { engineMarkdown, quotesMarkdown, SOURCE_LABEL } from "./geo-report-md.ts";
+import type { DomainStats } from "./competitor-compare.ts";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString("tr-TR");
@@ -15,6 +16,7 @@ export function monthlyMarkdown(d: {
   headline?: string | null;
   extras?: ReportExtras | null;
   layout?: ({ id: string } | { id: "not"; key: string; title: string; text: string })[];
+  google?: { keywords: number; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[] } | null;
 }): string {
   const m = d.monthly, r = d.report, k = d.extras?.kpi;
   const change = m.start && m.end ? Math.round((m.end.visibility - m.start.visibility) * 100) : null;
@@ -36,6 +38,16 @@ export function monthlyMarkdown(d: {
     siteler: () => topSourcesMarkdown(d.extras?.topSources, SOURCE_LABEL),
     motorlar: () => engineMarkdown(d.report?.byEngine),
     alinti: () => quotesMarkdown(d.report?.quotes),
+    google: () => {
+      const g = d.google;
+      if (!g) return [];
+      return [
+        ``, `## Google sıraları ve rakipler`, ``, `Takip edilen ${g.keywords} kelimede son Google kontrolü. Tıklama payı sıraya göre tahmindir.`, ``,
+        `| Site | İlk 3 | İlk 10 | Ort. sıra | Tahmini tıklama payı |`, `|---|---|---|---|---|`,
+        ...g.domains.map((x) => `| ${x.name}${x.own ? " (siz)" : ""} | ${x.top3} | ${x.top10}/${g.keywords} | ${x.avgPosition != null ? x.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—"} | ${pct(x.share)} |`),
+        ...(g.behind.length ? [``, `### Rakibin önde olduğu kelimeler`, ``, ...g.behind.map((b) => `- ${b.keyword}: ${b.rival} ${b.rivalPosition}., siz ${b.me ? `${b.me}.` : "ilk 10'da değil"}`)] : []),
+      ];
+    },
     kaynakturu: () => (d.extras?.sourceMix.length ? [``, `## Kaynak türleri`, ``, ...d.extras.sourceMix.map((x) => `- ${SOURCE_LABEL[x.type] ?? x.type}: ${pct(x.share)} (${x.count} atıf)`)] : []),
   };
   for (const x of d.layout ?? ["puan", "sonuclar", "yapilan", "sirada"].map((id) => ({ id }))) {

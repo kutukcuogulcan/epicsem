@@ -7,6 +7,7 @@ import type { GeoReport } from "@/lib/geo-report";
 import type { MonthlyReport } from "@/lib/monthly-report";
 import type { GeoSummary } from "@/lib/geo-summary";
 import type { AiTrafficState } from "@/lib/ai-traffic-load";
+import type { MonthlyGoogle } from "@/lib/monthly-data";
 import { BTN1, BTN2, INPUT, Card, CardHeader, EmptyBlock, ErrorBlock, PageHeader, PageSkeleton } from "@/components/ui";
 import { useAgencyName } from "@/lib/use-agency-name";
 import { AgencyField, ReportBlocks } from "@/components/tool/ReportBuilder";
@@ -32,6 +33,7 @@ interface Data {
   extras?: ReportExtras;
   layout?: unknown;
   aiTraffic?: AiTrafficState;
+  google?: MonthlyGoogle | null;
 }
 
 /** Aylık müşteri raporu: bloklar (puan, göstergeler, sonuçlar, yapılanlar, sıradakiler, kaynak türleri, notlar) düzenlenebilir — tarayıcıdan PDF olarak kaydedilir. */
@@ -116,6 +118,53 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
                 </li>
               ))}
             </ul>
+          )}
+        </Card>
+      );
+    })(),
+    google: (() => {
+      const g = d.google;
+      const title = "Google sıraları ve rakipler";
+      if (!g) {
+        if (shared) return null; // müşteri linkinde eksik veri notu gösterilmez
+        return (
+          <Card>
+            <CardHeader title={title} subtitle="Bu not yalnızca sende görünür; müşteri linkinde bölüm gizlenir." />
+            <p className="text-sm text-sub">[NEEDS: Sıra Takibi verisi] <Link href="/rankings" className="text-accent hover:underline">Sıra Takibi</Link>&apos;ne bu sitenin kelimelerini ekle; ilk Google kontrolünden sonra bu bölüm dolar.</p>
+          </Card>
+        );
+      }
+      return (
+        <Card>
+          <CardHeader title={title} subtitle={`Takip edilen ${g.keywords} kelimede son Google kontrolü${g.checkedAt ? ` (${day(g.checkedAt)})` : ""}. Tıklama payı sıraya göre tahmindir, gerçek trafik değildir.`} />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[30rem] text-sm">
+              <thead className="text-left text-xs text-sub"><tr><th className="py-1.5 font-medium">Site</th><th className="text-right font-medium">İlk 3</th><th className="text-right font-medium">İlk 10</th><th className="text-right font-medium">Ort. sıra</th><th className="text-right font-medium">Tahmini tıklama payı</th></tr></thead>
+              <tbody>
+                {g.domains.map((x) => (
+                  <tr key={x.domain} className="border-t border-border">
+                    <td className="py-2 font-medium text-ink">{x.name}{x.own ? " (siz)" : ""}</td>
+                    <td className="text-right tabular-nums">{x.top3}</td>
+                    <td className="text-right tabular-nums">{x.top10}/{g.keywords}</td>
+                    <td className="text-right tabular-nums">{x.avgPosition != null ? x.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—"}</td>
+                    <td className="text-right tabular-nums">{pct(x.share)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {g.behind.length > 0 && (
+            <>
+              <div className="mt-4 text-xs font-medium text-sub">Rakibin önde olduğu kelimeler</div>
+              <ul className="mt-1 divide-y divide-border text-sm">
+                {g.behind.map((b) => (
+                  <li key={b.keyword} className="flex justify-between gap-3 py-1.5">
+                    <span className="truncate text-ink">{b.keyword}</span>
+                    <span className="shrink-0 text-xs text-sub">{b.rival} {b.rivalPosition}. · siz {b.me ? `${b.me}.` : "ilk 10'da değil"}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </Card>
       );
@@ -233,7 +282,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
               className={BTN2}
               title="Notion, Slack ya da bir AI asistanına yapıştırmak için"
               onClick={() => {
-                const md = monthlyMarkdown({ brand: d.brand ?? "", monthly: m, report: r, headline: d.summary?.headline, extras: d.extras, layout: lay });
+                const md = monthlyMarkdown({ brand: d.brand ?? "", monthly: m, report: r, headline: d.summary?.headline, extras: d.extras, layout: lay, google: d.google });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
                 a.download = `${(d.brand ?? "rapor").replace(/[^\p{L}\p{N}]+/gu, "-")}-aylik-ai-gorunurluk-${m.to.slice(0, 10)}.md`;

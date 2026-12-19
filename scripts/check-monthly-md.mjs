@@ -16,4 +16,9 @@ assert.ok(md2.includes("**Pay (SoV):** %30") && md2.includes("- E-ticaret: %100 
 assert.ok(md2.includes("| Alfa (sen) | %20 | %30 |") && md2.includes("| Beta | — | %40 |"), "pay tablosu");
 assert.ok(md2.includes("| Gemini | 3 | %50 | %0 |"), "motor tablosu aylıkta");
 assert.ok(md2.includes("| shop.com | E-ticaret | 2 | 1 | %100 |"), "site tablosu");
+const g = { keywords: 4, domains: [{ domain: "alfa.com", name: "Alfa", own: true, top3: 1, top10: 3, avgPosition: 4.5, share: 0.21 }, { domain: "beta.com", name: "Beta", own: false, top3: 2, top10: 2, avgPosition: null, share: 0.4 }], behind: [{ keyword: "kahve", me: null, rival: "Beta", rivalPosition: 2 }] };
+const md3 = monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "google" }], google: g });
+assert.ok(md3.includes("| Alfa (siz) | 1 | 3/4 | 4,5 | %21 |") && md3.includes("| Beta | 2 | 2/4 | — | %40 |"), "google tablosu");
+assert.ok(md3.includes("- kahve: Beta 2., siz ilk 10'da değil"), "rakip önde");
+assert.ok(!monthlyMarkdown({ brand: "Alfa", monthly, report, layout: [{ id: "google" }], google: null }).includes("## Google"), "veri yoksa bölüm yok");
 console.log("check-monthly-md: ok");

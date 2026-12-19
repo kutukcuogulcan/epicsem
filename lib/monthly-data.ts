@@ -1,4 +1,6 @@
-import { getGeoOpportunities, listActionItems, listContentDrafts, listGeoRunHistory } from "@/lib/db";
+import { getGeoOpportunities, latestRankSerps, listActionItems, listContentDrafts, listGeoRunHistory } from "@/lib/db";
+import { getActiveProject } from "@/lib/project-context";
+import { compareCompetitors, type DomainStats } from "@/lib/competitor-compare";
 import { actionKey } from "@/lib/action-items";
 import { loadReportData } from "@/lib/geo-report-data";
 import { buildMonthly } from "@/lib/monthly-report";
@@ -8,17 +10,28 @@ import { loadAiTraffic } from "@/lib/ai-traffic-load";
 
 const norm = (d: string) => d.toLowerCase().replace(/^www\./, "");
 
+export interface MonthlyGoogle { keywords: number; checkedAt: string | null; domains: DomainStats[]; behind: { keyword: string; me: number | null; rival: string; rivalPosition: number }[] }
+
+/** Sıra Takibi'nin son Google ilk 10'larından sen ve proje rakipleri (ek arama yok). Kelime yoksa null. */
+async function loadGoogle(userId: number, domain: string): Promise<MonthlyGoogle | null> {
+  const [rows, project] = await Promise.all([latestRankSerps(userId, domain), getActiveProject(userId, domain)]);
+  if (!rows.length) return null;
+  const c = compareCompetitors(rows, { name: project?.name ?? domain, domain }, project?.competitors ?? []);
+  return { keywords: c.keywords, checkedAt: rows.reduce<string | null>((m, r) => (!m || r.at > m ? r.at : m), null), domains: c.domains, behind: c.behind.slice(0, 5) };
+}
+
 /** Aylık müşteri raporunun verisi (AI sorgusu harcamaz; kayıtlı özet varsa ekler). domain yoksa aktif proje. Test yoksa null. */
 export async function loadMonthlyData(userId: number, days: number, domain?: string) {
   const d = await loadReportData(userId, domain);
   if (!d) return null;
-  const [history, actions, drafts, summary, savedLayout, aiTraffic] = await Promise.all([
+  const [history, actions, drafts, summary, savedLayout, aiTraffic, google] = await Promise.all([
     listGeoRunHistory(userId, d.domain, 60),
     listActionItems(userId, d.domain),
     listContentDrafts(userId, 300),
     getGeoOpportunities<GeoSummary>(userId, d.domain, summaryKey(d.createdAt)),
     getGeoOpportunities(userId, d.domain, KINDS.aylik.key).catch(() => null),
     loadAiTraffic(userId, d.domain, days),
+    loadGoogle(userId, d.domain).catch(() => null),
   ]);
   const own = norm(d.domain);
   const latestKeys = new Set((summary?.actions ?? []).map((x) => actionKey(x.action)));
@@ -32,5 +45,5 @@ export async function loadMonthlyData(userId: number, days: number, domain?: str
       .filter((x) => x.site && norm(x.site) === own)
       .map((x) => ({ title: x.article.title, url: x.publishedPostUrl, publishedAt: x.publishState === "published" || x.publishedPostUrl ? (x.publishedAt ?? null) : null })),
   });
-  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo, missingEngines: d.missingEngines }, summary, extras: d.extras, layout: sanitizeLayout(savedLayout, "aylik"), aiTraffic };
+  return { brand: d.brand, domain: d.domain, days, monthly, latest: { report: d.report, createdAt: d.createdAt, demo: d.demo, missingEngines: d.missingEngines }, summary, extras: d.extras, layout: sanitizeLayout(savedLayout, "aylik"), aiTraffic, google };
 }
