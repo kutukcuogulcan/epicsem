@@ -303,7 +303,10 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
               <h2 id="ucretsiz-araclar" className="text-2xl font-extrabold tracking-tight">Ücretsiz araçlar</h2>
               <p className="mt-1 text-sm text-ink/60">Kayıt olmadan, hemen dene.</p>
             </div>
-            <Link href="/karsilastirma" className="text-sm font-semibold text-accent hover:underline">Rakiplerle karşılaştır →</Link>
+            <div className="flex gap-4">
+              <Link href="/rehber" className="text-sm font-semibold text-accent hover:underline">Rehberler →</Link>
+              <Link href="/karsilastirma" className="text-sm font-semibold text-accent hover:underline">Rakiplerle karşılaştır →</Link>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {FREE_TOOLS.map((f) => (

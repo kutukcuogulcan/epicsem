@@ -9,6 +9,7 @@ const FEATURE_PAGES = [
   "/ucretsiz-robots-kontrol",
   "/ucretsiz-site-hizi",
   "/karsilastirma",
+  "/rehber",
   "/features/seo-axo-audit",
   "/features/geo-visibility",
   "/features/axo-monitoring",

@@ -29,6 +29,7 @@ export default async function Footer() {
           {!en && <Link href="/ucretsiz-meta-kontrol" className="hover:text-accent transition-colors">Meta etiket kontrolü</Link>}
           {!en && <Link href="/ucretsiz-robots-kontrol" className="hover:text-accent transition-colors">AI botu kontrolü</Link>}
           {!en && <Link href="/ucretsiz-site-hizi" className="hover:text-accent transition-colors">Site hızı testi</Link>}
+          {!en && <Link href="/rehber" className="hover:text-accent transition-colors">Rehberler</Link>}
           {!en && <Link href="/karsilastirma" className="hover:text-accent transition-colors">Karşılaştırma</Link>}
           <Link href="/audit" className="hover:text-accent transition-colors">Audit</Link>
           <Link href="/geo" className="hover:text-accent transition-colors">GEO/AEO</Link>
