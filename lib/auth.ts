@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { exemptFromRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import {
   createUser as dbCreateUser,
@@ -153,7 +154,10 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const session = await dbGetSession(token);
     if (session && new Date(session.expiresAt).getTime() >= Date.now()) {
       const user = await findUserById(session.userId);
-      if (user) return { id: user.id, email: user.email, name: user.name };
+      if (user) {
+        if (user.email === DEMO_EMAIL) exemptFromRateLimit(user.id);
+        return { id: user.id, email: user.email, name: user.name };
+      }
     }
   }
   // Oturum yok. Açık erişimde tarayıcı başına çalışma alanı: middleware'in verdiği misafir kimliği kendi hesabına bağlanır,
@@ -176,6 +180,14 @@ export async function viewerUserId(): Promise<number | null> {
   if (session && new Date(session.expiresAt).getTime() >= Date.now()) return session.userId;
   const guest = store.get(GUEST_COOKIE)?.value;
   return guest && /^[a-f0-9]{32}$/.test(guest) ? ((await findUserByEmail(guestEmail(guest)).catch(() => null))?.id ?? null) : null;
+}
+
+/** İsteği sahip hesabı mı yapıyor (oturumla; hesap açmaz). Ücretsiz araçların sınırları sahibe uygulanmaz. */
+export async function isOwnerViewer(): Promise<boolean> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const session = token ? await dbGetSession(token).catch(() => null) : null;
+  if (!session || new Date(session.expiresAt).getTime() < Date.now()) return false;
+  return (await findUserById(session.userId).catch(() => null))?.email === DEMO_EMAIL;
 }
 
 async function getOrCreateGuestUser(id: string): Promise<AuthUser> {

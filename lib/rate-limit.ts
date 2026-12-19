@@ -38,8 +38,14 @@ export interface RateLimitResult {
  * key should already include a namespace, e.g. `login:${ip}` or `audit:${userId}`,
  * so different endpoints don't share the same counter.
  */
+// Sahip hesabı kullanıcı başına sınırlara takılmaz: getCurrentUser sahip oturumunu görünce kimliğini buraya ekler.
+const exempt = new Set<string>();
+export const exemptFromRateLimit = (userId: number) => void exempt.add(String(userId));
+
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
+  const [, id, extra] = key.split(":");
+  if (id && extra === undefined && exempt.has(id)) return { allowed: true, limit, remaining: limit, resetAt: now };
   cleanup(now);
 
   const existing = buckets.get(key);

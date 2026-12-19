@@ -46,6 +46,13 @@ const SHOWCASES_TR = [
   },
 ];
 
+// Ana sayfadaki "Ücretsiz araçlar" şeridi (kayıt gerektirmeyen sayfalar).
+const FREE_TOOLS = [
+  { href: "/ucretsiz-sira-bulucu", tag: "Google", title: "Sıra bulucu", body: "Siten bir kelimede Google Türkiye'de kaçıncı sırada; ilk 10 rakip ve AI özeti." },
+  { href: "/ucretsiz-meta-kontrol", tag: "Teknik SEO", title: "Meta etiket kontrolü", body: "Title, açıklama, canonical, H1, Open Graph ve şema; Google önizlemesiyle." },
+  { href: "/ai-gorunurluk-testi", tag: "AI", title: "AI görünürlük testi", body: "Siten ChatGPT ve Gemini'de kaynak gösterilmeye hazır mı; 30 saniyede puan." },
+];
+
 const GROUPS_TR = [
   {
     title: "Analiz",
@@ -286,6 +293,28 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
           </Reveal>
         </div>
       </section>
+
+      {lang === "tr" && (
+        <section aria-labelledby="ucretsiz-araclar" className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="ucretsiz-araclar" className="text-2xl font-extrabold tracking-tight">Ücretsiz araçlar</h2>
+              <p className="mt-1 text-sm text-ink/60">Kayıt olmadan, hemen dene.</p>
+            </div>
+            <Link href="/karsilastirma" className="text-sm font-semibold text-accent hover:underline">Rakiplerle karşılaştır →</Link>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {FREE_TOOLS.map((f) => (
+              <Link key={f.href} href={f.href} className="group rounded-2xl border border-border bg-panel p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10">
+                <span className="text-xs font-bold uppercase tracking-wide text-accent">{f.tag}</span>
+                <h3 className="mt-1.5 text-base font-bold group-hover:text-accent">{f.title}</h3>
+                <p className="mt-1 text-sm text-ink/60">{f.body}</p>
+                <span className="mt-3 inline-block text-sm font-semibold text-accent">Dene →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div id="nasil-calisir" className="scroll-mt-24">
         <FeatureSteps

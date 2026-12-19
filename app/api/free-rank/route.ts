@@ -6,6 +6,7 @@ import { googleSerp } from "@/lib/serp";
 import { findRank, normDomain, validDomain, type RankRow } from "@/lib/free-rank";
 import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
 import { rateLimitShared } from "@/lib/rate-limit-db";
+import { isOwnerViewer } from "@/lib/auth";
 
 export const maxDuration = 90;
 
@@ -34,10 +35,11 @@ export async function POST(req: NextRequest) {
   const useDfs = dataForSeoReady();
   if (!useDfs && !process.env.SERPAPI_API_KEY) return NextResponse.json({ error: "Sıra bulucu şu an kapalı: Google sonuç kaynağı bağlı değil. Birazdan tekrar dene." }, { status: 503 });
 
-  const lim = await rateLimitShared(`free-rank:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+  const owner = await isOwnerViewer(); // sahip sınırsız kullanır
+  const lim = owner ? { allowed: true, resetAt: 0 } : await rateLimitShared(`free-rank:${getClientIp(req)}`, 5, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 5 sorgu yapılabilir. Ücretsiz hesapla kelimelerini her gün otomatik takip edebilirsin." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
   // Maliyet tavanı: herkesin toplamı.
-  const all = await rateLimitShared("free-rank:all", 300, 24 * 3600 * 1000);
+  const all = owner ? { allowed: true } : await rateLimitShared("free-rank:all", 300, 24 * 3600 * 1000);
   if (!all.allowed) return NextResponse.json({ error: "Bugünkü ücretsiz sorgu hakkı doldu. Yarın tekrar dene ya da ücretsiz hesap aç." }, { status: 429 });
 
   try {

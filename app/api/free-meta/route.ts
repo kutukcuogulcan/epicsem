@@ -4,6 +4,7 @@ import { blockedReason, safeFetch, UnsafeUrlError } from "@/lib/safe-fetch";
 import { checkMeta } from "@/lib/meta-check";
 import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
 import { rateLimitShared } from "@/lib/rate-limit-db";
+import { isOwnerViewer } from "@/lib/auth";
 
 export const maxDuration = 30;
 
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Geçerli bir sayfa adresi yaz (ör. siteniz.com/urun)." }, { status: 400 });
   }
-  const lim = await rateLimitShared(`free-meta:${getClientIp(req)}`, 10, 60 * 60 * 1000);
+  const lim = (await isOwnerViewer()) ? { allowed: true, resetAt: 0 } : await rateLimitShared(`free-meta:${getClientIp(req)}`, 10, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 10 kontrol yapılabilir. Ücretsiz hesapla tüm siteni tarayabilirsin." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
 
   try {

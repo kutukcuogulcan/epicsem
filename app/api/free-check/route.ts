@@ -5,6 +5,7 @@ import { runSeoAudit } from "@/lib/seo-audit";
 import { privateIp } from "@/lib/safe-fetch";
 import { getClientIp, retryAfterSeconds } from "@/lib/rate-limit";
 import { rateLimitShared } from "@/lib/rate-limit-db";
+import { isOwnerViewer } from "@/lib/auth";
 import { insightFor } from "@/lib/audit-insights";
 import type { SeoAuditResult } from "@/types";
 import { REF_COOKIE } from "@/lib/auth-cookie-name";
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ result: hit.r, cached: true });
   }
 
-  const lim = await rateLimitShared(`free-check:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+  const lim = (await isOwnerViewer()) ? { allowed: true, resetAt: 0 } : await rateLimitShared(`free-check:${getClientIp(req)}`, 5, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 5 test yapılabilir. Ücretsiz hesap açarak sınırsız denetim yapabilirsin." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
 
   try {

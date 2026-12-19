@@ -194,7 +194,7 @@ export default function MapRankPage() {
               {busy === "scan" ? `${cost} nokta taranıyor (1–2 dk)…` : `Tara (${cost} arama)`}
             </button>
             <p className="text-xs text-sub">{project ? `Tarama "${project.name}" projesine bağlanır ve o projenin aylık raporunda görünür.` : "Proje seçili değil: tarama hiçbir müşterinin aylık raporuna girmez."}</p>
-            {info && <p className="text-xs text-sub">Bugün kullanılan: {info.usedToday}/{info.perDay} arama.{!info.ownKey && " Daha büyük ızgara ve sınır için kendi SerpApi anahtarını bağlayabilirsin."}</p>}
+            {info && info.perDay < 1e8 && <p className="text-xs text-sub">Bugün kullanılan: {info.usedToday}/{info.perDay} arama.{!info.ownKey && " Daha büyük ızgara ve sınır için kendi SerpApi anahtarını bağlayabilirsin."}</p>}
           </div>
         </Card>
       )}
