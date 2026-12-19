@@ -35,7 +35,7 @@ export default async function Nav() {
           <span className="text-sm font-medium text-ink/60 hidden sm:inline">SEO + GEO/AEO</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink/70">
+        <nav className="hidden md:flex items-center gap-6 whitespace-nowrap text-sm font-medium text-ink/70">
           <div className="relative group py-2">
             <button type="button" className="flex items-center gap-1 hover:text-accent transition-colors">
               {L.products}
@@ -82,7 +82,7 @@ export default async function Nav() {
           </div>
           <Link href="/dashboard" className="hover:text-accent transition-colors">{L.panel}</Link>
           <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
-          {!en && <Link href="/ucretsiz-sira-bulucu" className="hidden lg:inline hover:text-accent transition-colors">Sıra bulucu</Link>}
+          {!en && <Link href="/ucretsiz-sira-bulucu" className="hidden xl:inline hover:text-accent transition-colors">Sıra bulucu</Link>}
           <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
           <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>
@@ -94,7 +94,7 @@ export default async function Nav() {
             </Link>
           )}
           {isDemoFallback ? (
-            <div className="hidden lg:flex items-center gap-3 text-xs">
+            <div className="hidden xl:flex items-center gap-3 text-xs">
               <span className="text-sub font-medium">{L.note}</span>
             </div>
           ) : user ? (
