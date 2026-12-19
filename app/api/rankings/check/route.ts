@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
-import { listAllRankKeywords, listRankKeywords, saveRankCheck, type RankKeyword } from "@/lib/db";
+import { listAllRankKeywords, listRankKeywords, saveRankCheck, skipExpiredUsers, type RankKeyword } from "@/lib/db";
 import { rankOf } from "@/lib/serp";
 import { serpKeyFor } from "@/lib/integrations";
 import { syncSerpBear } from "@/lib/rank-sync";
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (isCron) {
     const cutoff = Date.now() - 20 * 3600e3;
     // Önce taranamayacakları (SerpBear, anahtarsız kullanıcı) ele, sonra kırp: aksi halde onlar ilk 400'ü kalıcı olarak doldurur.
-    const stale = (await listAllRankKeywords()).filter((k) => k.source !== "serpbear" && (!k.lastCheckedAt || new Date(k.lastCheckedAt).getTime() < cutoff));
+    const stale = await skipExpiredUsers()((await listAllRankKeywords()).filter((k) => k.source !== "serpbear" && (!k.lastCheckedAt || new Date(k.lastCheckedAt).getTime() < cutoff))); // deneme süresi dolanlar duraklar
     const hasKey = new Map<number, boolean>();
     for (const uid of new Set(stale.map((k) => k.userId))) hasKey.set(uid, Boolean(await serpKeyFor(uid)));
     list = stale.filter((k) => hasKey.get(k.userId)).slice(0, 400);

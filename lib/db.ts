@@ -1995,6 +1995,16 @@ export async function getUserPlan(userId: number): Promise<string> {
   return plan;
 }
 
+/** Cron işleri için: deneme süresi dolmuş hesapların otomatik görevleri duraklar, paket alınca kendiliğinden devam eder. Plan okunamazsa görev duraklatılmaz. */
+export function skipExpiredUsers() {
+  const memo = new Map<number, Promise<boolean>>();
+  const active = (id: number) => memo.get(id) ?? (memo.set(id, getUserPlan(id).then((p) => p !== "expired", () => true)), memo.get(id)!);
+  return async <T extends { userId: number }>(xs: T[]): Promise<T[]> => {
+    const ok = await Promise.all(xs.map((x) => active(x.userId)));
+    return xs.filter((_, i) => ok[i]);
+  };
+}
+
 export async function getUserCreatedAt(userId: number): Promise<Date | null> {
   const row = await one<any>(`SELECT created_at FROM users WHERE id = $1`, [userId]);
   return row?.created_at ? new Date(row.created_at) : null;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isCronRequest, requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
-import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, markDraftAutoSent, listDueMonitorSchedules, markMonitorRun, updateImpactTrack, listDueMapScans, setMapScanWeekly } from "@/lib/db";
+import { getLatestGeoRunFull, getUserPlan, listDueImpactTracks, listDueSiteCrawls, saveImportRun, markImpactAttempt, listCmsConnections, listDueApprovedDrafts, markDraftAutoSent, listDueMonitorSchedules, markMonitorRun, updateImpactTrack, listDueMapScans, setMapScanWeekly, skipExpiredUsers } from "@/lib/db";
 import { runMapScan } from "@/lib/map-run";
 import { getActiveProject } from "@/lib/project-context";
 import { measureImpact } from "@/lib/impact";
@@ -52,7 +52,10 @@ const crawlFailedAt = new Map<string, number>();
 let sweeping = false;
 
 /** Sırası gelen tüm monitörler + etki ölçümleri. Uzun sürer (büyük soru setinde dakikalar), bu yüzden istekten bağımsız çalışır. */
-async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
+async function sweep(allDue: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
+  // Deneme süresi dolanların işleri atlanır (her taramada "deneme doldu" hatası ve boşa sorgu olmasın); işaretlenmez, paket alınca sıradaki cron'da çalışır.
+  const active = skipExpiredUsers();
+  const due = await active(allDue);
   const results = [];
   for (const s of due) {
     try {
@@ -78,7 +81,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
   }
   // Etki ölçümleri: işi tamamlanmış takipleri 3 gün arayla en fazla 3 kez yeniden ölç.
   const impacts = [];
-  for (const t of (await listDueImpactTracks().catch(() => [])).slice(0, 10)) {
+  for (const t of (await active(await listDueImpactTracks().catch(() => []))).slice(0, 10)) {
     await markImpactAttempt(t.id).catch(() => {}); // hata da olsa sıranın sonuna geçsin
     try {
       const p = await getActiveProject(t.userId, t.domain);
@@ -98,7 +101,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
   }
   // Site denetimi haftada bir kendiliğinden yenilensin: "Tekrar çıktı" ve karşılaştırma elle tarama beklemesin. AI harcamaz.
   let crawls = 0;
-  const due3 = (await listDueSiteCrawls(20).catch(() => [])).filter((c) => (crawlFailedAt.get(c.host) ?? 0) < Date.now() - 864e5).slice(0, 3);
+  const due3 = (await active(await listDueSiteCrawls(20).catch(() => []))).filter((c) => (crawlFailedAt.get(c.host) ?? 0) < Date.now() - 864e5).slice(0, 3);
   for (const c of due3) {
     try {
       await saveImportRun(c.userId, await crawlSiteBulk(c.host, c.pages));
@@ -110,7 +113,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
   }
   // Takvim: onaylı ve günü gelen yazı, sitesine bağlı CMS varsa orada TASLAK olarak hazırlanır (canlıya çıkmaz). AI harcamaz.
   let sent = 0;
-  for (const { userId, draft } of await listDueApprovedDrafts().catch(() => [])) {
+  for (const { userId, draft } of await active(await listDueApprovedDrafts().catch(() => []))) {
     const conn = (await listCmsConnections(userId).catch(() => [])).find((c) => rootHost(c.siteUrl) === rootHost(draft.site ?? ""));
     if (!conn) continue; // eşleşen site yoksa tahmin edilmez; yazı takvimde bekler
     await publishDraftToConnection(userId, draft, conn.id, "draft")
@@ -122,7 +125,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
   }
   // Harita sıra takibi: haftalık işaretli taramalar 7 günde bir aynı ayarla tekrarlanır (SerpApi, kullanıcının günlük sınırı içinde).
   let maps = 0;
-  for (const m of await listDueMapScans(3).catch(() => [])) {
+  for (const m of (await active(await listDueMapScans(20).catch(() => []))).slice(0, 3)) {
     await runMapScan(m.userId, { place: m.place, keyword: m.keyword, size: m.size, radiusKm: m.radiusKm, weekly: true, projectDomain: m.projectDomain })
       .then(() => maps++)
       .catch(async (e) => {
@@ -131,7 +134,7 @@ async function sweep(due: Awaited<ReturnType<typeof listDueMonitorSchedules>>) {
         console.error(`[brand-monitors/run] harita taraması ${m.id}:`, e instanceof Error ? e.message : e);
       });
   }
-  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör, ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak, ${maps} harita taraması`);
+  console.log(`[brand-monitors/run] tarama bitti: ${due.length} monitör (${allDue.length - due.length} deneme süresi dolduğu için atlandı), ${results.filter((r) => !r.ok).length} hata, ${impacts.length} etki ölçümü, ${crawls} site taraması, ${sent} takvim yazısı sitede taslak, ${maps} harita taraması`);
 }
 
 /**
