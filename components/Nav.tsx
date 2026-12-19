@@ -4,6 +4,7 @@ import { DEMO_EMAIL, getCurrentUser, isOpenAccessEnabled, isGuestAccount } from 
 import { NAV_GROUPS } from "@/lib/nav-groups";
 import LogoutButton from "./LogoutButton";
 import { TOOL_ICONS } from "./ToolIcons";
+import MobileMenu from "./MobileMenu";
 
 /**
  * Site-style top nav — logo, a hover mega-menu grouping every tool page (same pages
@@ -85,7 +86,7 @@ export default async function Nav() {
           <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>
 
-        <div className="flex items-center gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           {home && (
             <Link href={path.endsWith("pricing") ? (en ? "/pricing" : "/en/pricing") : en ? "/" : "/en"} hrefLang={en ? "tr" : "en"} className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-ink/70 hover:text-accent" aria-label={en ? "Türkçe sürüm" : "English version"}>
               {en ? "TR" : "EN"}
@@ -109,6 +110,15 @@ export default async function Nav() {
           >
             {L.go}
           </Link>
+          <MobileMenu
+            label={en ? "Menu" : "Menü"}
+            links={[
+              { href: en ? "/en#tum-araclar" : "/#tum-araclar", label: L.all },
+              { href: "/ai-gorunurluk-testi", label: L.free },
+              { href: en ? "/en/pricing" : "/pricing", label: L.pricing },
+              ...(user && !isDemoFallback ? [] : [{ href: "/login", label: L.login }]),
+            ]}
+          />
         </div>
       </div>
     </header>
