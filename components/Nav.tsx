@@ -22,8 +22,8 @@ export default async function Nav() {
   const en = path === "/en" || path.startsWith("/en/");
   const home = path === "/" || path === "/en" || path === "/pricing" || path === "/en/pricing";
   const L = en
-    ? { pricing: "Pricing", products: "Products", all: "Explore all tools", panel: "Dashboard", free: "Free AI check", how: "How it works", note: "7-day free trial · no credit card", login: "Log in", go: "Dashboard" }
-    : { pricing: "Fiyatlar", products: "Ürünler", all: "Tüm araçları keşfet", panel: "Panel", free: "Ücretsiz AI testi", how: "Nasıl çalışır", note: "7 gün ücretsiz · kart bilgisi gerekmez", login: "Giriş yap", go: "Panele git" };
+    ? { pricing: "Pricing", products: "Products", all: "Explore all tools", panel: "Dashboard", free: "Free AI check", how: "How it works", note: "7-day free trial · no credit card", login: "Log in", go: "Dashboard", start: "Start free" }
+    : { pricing: "Fiyatlar", products: "Ürünler", all: "Tüm araçları keşfet", panel: "Panel", free: "Ücretsiz AI testi", how: "Nasıl çalışır", note: "7 gün ücretsiz · kart bilgisi gerekmez", login: "Giriş yap", go: "Panele git", start: "Ücretsiz başla" };
 
   return (
     <header className="border-b border-border bg-panel/80 backdrop-blur sticky top-0 z-20">
@@ -107,11 +107,12 @@ export default async function Nav() {
           ) : (
             <Link href="/login" className="hidden lg:inline text-sm text-accent hover:underline">{L.login}</Link>
           )}
+          {/* Hesabı/çalışma alanı olmayan ziyaretçiye "Panele git" değil kayıt: /onboarding girişsizse kayıt formuna düşer. */}
           <Link
-            href="/dashboard"
+            href={user ? "/dashboard" : "/onboarding"}
             className="rounded-lg bg-accent text-white px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            {L.go}
+            {user ? L.go : L.start}
           </Link>
           <MobileMenu
             label={en ? "Menu" : "Menü"}
