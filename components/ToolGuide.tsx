@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ViewPing from "./ViewPing";
 import { liveGuides, TOOL_GUIDES } from "@/lib/tool-guides";
+import { SITE_URL } from "@/lib/site";
 
 /** Başlıktan bağlantı çapası: /rehber'den bölüme doğrudan gidilir. */
 export const anchorOf = (h: string) =>
@@ -9,8 +10,17 @@ export const anchorOf = (h: string) =>
 /** Ücretsiz araç sayfalarının altındaki rehber metni ve diğer ücretsiz araçlara bağlantılar (sunucuda render edilir, arama motoru okur). */
 export default function ToolGuide({ slug }: { slug: string }) {
   const g = TOOL_GUIDES.find((t) => t.slug === slug)!;
+  const jsonLd = [
+    { "@context": "https://schema.org", "@type": "WebApplication", name: g.label, url: `${SITE_URL}${g.href}`, applicationCategory: "BusinessApplication", operatingSystem: "Web", inLanguage: "tr", isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, provider: { "@type": "Organization", name: "Epicsem", url: SITE_URL } },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Epicsem", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Rehberler", item: `${SITE_URL}/rehber` },
+      { "@type": "ListItem", position: 3, name: g.label, item: `${SITE_URL}${g.href}` },
+    ] },
+  ];
   return (
     <section className="mx-auto max-w-2xl px-5 pb-20">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ViewPing tool={slug} />
       <h2 className="text-2xl font-semibold tracking-tight text-ink">{g.title}</h2>
       {g.sections.map((s) => (
