@@ -60,8 +60,10 @@ export default function LoginPage() {
       <form onSubmit={submit} className="card space-y-4">
         {mode === "signup" && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-ink/60">İsim (opsiyonel)</label>
+            <label htmlFor="auth-name" className="text-xs font-medium text-ink/60">İsim (opsiyonel)</label>
             <input
+              id="auth-name"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Adın"
@@ -70,9 +72,11 @@ export default function LoginPage() {
           </div>
         )}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-ink/60">E-posta</label>
+          <label htmlFor="auth-email" className="text-xs font-medium text-ink/60">E-posta</label>
           <input
+            id="auth-email"
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -81,9 +85,11 @@ export default function LoginPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-ink/60">Şifre</label>
+          <label htmlFor="auth-password" className="text-xs font-medium text-ink/60">Şifre</label>
           <input
+            id="auth-password"
             type="password"
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
             required
             minLength={mode === "signup" ? 8 : undefined}
             value={password}
