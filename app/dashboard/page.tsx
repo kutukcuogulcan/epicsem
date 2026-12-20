@@ -22,6 +22,7 @@ import {
   listGeoRunsForOverview,
   listMonitorSchedules,
   getLatestAuditForHost,
+  listRankKeywords,
 } from "@/lib/db";
 import OverviewPanel from "@/components/OverviewPanel";
 import UsageMeter from "@/components/UsageMeter";
@@ -83,13 +84,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     if (!reportOf.has(d)) reportOf.set(d, loadReportData(user.id, d).catch(() => null));
     return reportOf.get(d)!;
   };
-  const [overviewRuns, audit, alerts, report] = await Promise.all([
+  const [overviewRuns, audit, alerts, report, rankKws] = await Promise.all([
     selectedBrand ? listGeoRunsForOverview(user.id, selectedBrand.brandDomain, 90) : Promise.resolve([]),
     // 5 katman: son denetimin sütunları + son gerçek (demo olmayan) GEO testindeki görünürlük.
     domain ? getLatestAuditForHost(user.id, domain).catch(() => null) : Promise.resolve(null),
     listAlerts(user.id).catch(() => []),
     // Son testin bir öncekine göre farkı + AI özetinin başlığı (otomatik haftalık testten sonra hazır yazılır).
     monitor ? loadReport(monitor.brandDomain) : Promise.resolve(null),
+    listRankKeywords(user.id).catch(() => []),
   ]);
   // Sayfa İzleme uyarıları yalnızca bu projenin sayfalarından (tıklayınca açılan liste de öyle).
   const projAlerts = alerts.filter((x) => inProject(x, domain)).length;
@@ -115,6 +117,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const settingsFilled = ["description", "audience", "products"].filter((k) => String((settings as Record<string, unknown>)[k] ?? "").trim()).length >= 2;
   const steps = [
     { done: !!proj, title: "Proje oluştur", body: "Siteni ve rakiplerini ekle.", href: "/project", cta: "Proje ekle" },
+    { done: !!audit, title: "Site denetimini çalıştır", body: "Teknik SEO ve AI hazırlık sorunlarını öncelik sırasıyla gör.", href: "/audit", cta: "Denetle" },
+    { done: rankKws.some((k) => norm(k.domain) === domain), title: "Google sıra takibine kelime ekle", body: "Müşterinin arayacağı kelimelerde sıranı her gün ölç.", href: "/rankings", cta: "Kelime ekle" },
     { done: settingsFilled, title: "Markanı tanıt", body: "Ton, hedef kitle ve ürünler — AI bunlarla yazar.", href: "/project", cta: "Ayarları doldur" },
     { done: !!monitor, title: "İlk GEO testini çalıştır", body: "ChatGPT, Claude ve Gemini'de görünüyor musun?", href: "/geo", cta: "Testi başlat", next: { href: "/geo/rapor", cta: "Raporu aç" } },
     { done: !!schedule?.active, title: "Monitörü otomatiğe al", body: "Görünürlüğü her hafta kendiliğinden ölç. Her test soru × motor kadar AI sorgusu harcar.", href: "/geo", cta: "İzlemeyi aç" },
