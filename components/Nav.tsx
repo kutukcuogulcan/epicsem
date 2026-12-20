@@ -107,12 +107,12 @@ export default async function Nav() {
           ) : (
             <Link href="/login" className="hidden lg:inline text-sm text-accent hover:underline">{L.login}</Link>
           )}
-          {/* Hesabı/çalışma alanı olmayan ziyaretçiye "Panele git" değil kayıt: /onboarding girişsizse kayıt formuna düşer. */}
+          {/* Kayıtlı kullanıcıya "Panele git"; ziyaretçi ve açık erişim misafirine "Ücretsiz başla" (proje yoksa panel kuruluma, girişsizse kayıt formuna götürür). */}
           <Link
             href={user ? "/dashboard" : "/onboarding"}
             className="rounded-lg bg-accent text-white px-4 py-2 text-sm font-bold hover:opacity-90 transition-opacity"
           >
-            {user ? L.go : L.start}
+            {user && !isDemoFallback ? L.go : L.start}
           </Link>
           <MobileMenu
             label={en ? "Menu" : "Menü"}

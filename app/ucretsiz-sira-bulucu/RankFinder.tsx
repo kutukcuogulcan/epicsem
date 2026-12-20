@@ -39,7 +39,7 @@ export default function RankFinder() {
     }
   }
 
-  const signup = r ? `/login?next=${encodeURIComponent(`/onboarding?url=${r.domain}&go=1`)}` : "/login?next=/onboarding";
+  const signup = r ? `/onboarding?url=${encodeURIComponent(r.domain)}&go=1` : "/onboarding";
   const ready = domain.trim().length >= 4 && keyword.trim().length >= 2;
 
   return (

@@ -144,7 +144,7 @@ export default function SpeedChecker({ ready }: { ready: boolean }) {
               <h3 className="text-base font-semibold">Hız tek sayfada değil, tüm sitede önemli</h3>
               <p className="mt-1 text-[13px] text-sub">Ücretsiz hesapla tüm siteni denetleyelim; Google sıralarını ve AI cevaplarında anılıp anılmadığını her hafta takip edelim. 7 gün ücretsiz, kart gerekmez.</p>
             </div>
-            <Link href={`/login?next=${encodeURIComponent(`/onboarding?url=${host}&go=1`)}`} className={BTN1}>Ücretsiz başla →</Link>
+            <Link href={`/onboarding?url=${encodeURIComponent(host)}&go=1`} className={BTN1}>Ücretsiz başla →</Link>
           </div>
         </div>
       )}
