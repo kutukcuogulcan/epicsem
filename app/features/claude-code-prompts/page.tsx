@@ -28,6 +28,7 @@ const COMPARISON = {
 };
 
 export const metadata = {
+  alternates: { canonical: "/features/claude-code-prompts" },
   title: "Ücretsiz Claude Code SEO Prompt Kütüphanesi | Epicsem",
   description:
     "Teknik SEO, AI crawler erişimi, schema ve içerik brief'leri için hazır, ücretsiz Claude Code promptları — hesap gerekmez.",

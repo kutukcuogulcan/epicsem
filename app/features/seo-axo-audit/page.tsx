@@ -28,9 +28,10 @@ const COMPARISON = {
 };
 
 export const metadata = {
-  title: "SEO + AXO Denetimi — Siteniz Google'da ve AI'da Görünüyor mu? | Epicsem",
+  alternates: { canonical: "/features/seo-axo-audit" },
+  title: "SEO + AXO Denetimi — Google ve AI Erişimi | Epicsem",
   description:
-    "Klasik teknik SEO taramasının yanında GPTBot, ClaudeBot, PerplexityBot ve Google-Extended gibi AI crawler'ların sitenize gerçekten erişip erişemediğini ücretsiz kontrol edin.",
+    "Teknik SEO taramasının yanında GPTBot, ClaudeBot, PerplexityBot ve Google-Extended'in sitenize gerçekten erişip erişemediğini ücretsiz kontrol edin.",
 };
 
 const SCENARIO_STEPS = [

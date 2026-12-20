@@ -28,6 +28,7 @@ const COMPARISON = {
 };
 
 export const metadata = {
+  alternates: { canonical: "/features/clients" },
   title: "Clients — Ajansınız İçin Çoklu Müşteri Yönetimi | Epicsem",
   description:
     "Her müşterinizin marka ve rakip bilgisini bir kere kaydedin, audit, GEO ve gap koşularında otomatik doldurulmuş olarak tekrar kullanın.",

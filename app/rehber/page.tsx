@@ -6,7 +6,7 @@ import { liveGuides } from "@/lib/tool-guides";
 import { publishedArticles } from "@/lib/articles";
 
 export const metadata: Metadata = {
-  title: "SEO ve AI Görünürlüğü Rehberleri — Ücretsiz araçlarla birlikte | Epicsem",
+  title: "SEO ve AI Görünürlüğü Rehberleri | Epicsem",
   description: "AI görünürlüğü (GEO), robots.txt ve AI botları, meta etiketler, site hızı ve Google sıralaması üzerine Türkçe rehberler; her biri ücretsiz bir kontrol aracıyla.",
   alternates: { canonical: "/rehber" },
 };

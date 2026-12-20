@@ -3,8 +3,8 @@ import FreeCheck from "./FreeCheck";
 import ToolGuide from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
-  title: "Ücretsiz AI Görünürlük Testi — Siten ChatGPT ve Gemini'ye hazır mı? | Epicsem",
-  description: "Sitenin ChatGPT, Gemini, Perplexity ve Google AI Overviews'da kaynak gösterilmeye hazır olup olmadığını 30 saniyede ücretsiz test et: AI botları, llms.txt, yapısal veri, cevap-önce içerik.",
+  title: "Ücretsiz AI Görünürlük Testi — ChatGPT'ye hazır mısın?",
+  description: "Siten ChatGPT, Gemini, Perplexity ve Google AI Özeti'nde kaynak gösterilmeye hazır mı? AI botları, llms.txt ve yapısal veriyi 30 saniyede test et.",
   alternates: { canonical: "/ai-gorunurluk-testi" },
 };
 

@@ -28,7 +28,8 @@ const COMPARISON = {
 };
 
 export const metadata = {
-  title: "Site Taraması — Tüm Sitenizin SEO Sorunlarını Tek Seferde Görün | Epicsem",
+  alternates: { canonical: "/features/bulk-import" },
+  title: "Site Taraması — Tüm SEO Sorunları Tek Panoda | Epicsem",
   description:
     "Sadece alan adını yazın: Epicsem tüm sitenizi tarar, eksik meta, kırık link, thin content ve noindex sorunlarını site genelinde tek panoda gösterir.",
 };

@@ -29,9 +29,10 @@ const COMPARISON = {
 };
 
 export const metadata = {
-  title: "AI'da Marka Görünürlüğü Testi (ChatGPT, Claude, Gemini) — Epicsem GEO/AEO",
+  alternates: { canonical: "/features/geo-visibility" },
+  title: "AI'da Marka Görünürlüğü: ChatGPT, Claude, Gemini | Epicsem",
   description:
-    "Markanız ChatGPT, Claude ve Gemini'ye soru sorulduğunda rakiplerinize karşı ne kadar görünüyor? Epicsem'in GEO/AEO aracıyla gerçek promptlarla ücretsiz test edin.",
+    "Markanız ChatGPT, Claude ve Gemini cevaplarında rakiplerinize karşı ne kadar görünüyor? Gerçek sorularla ücretsiz test edin.",
 };
 
 const SCENARIO_STEPS = [

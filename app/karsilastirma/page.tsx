@@ -4,8 +4,8 @@ import { CARD } from "@/components/ui";
 import { PRICES, money } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-  title: "Epicsem, Seoyen, Semust ve Semrush karşılaştırması (2026) | Epicsem",
-  description: "Türkiye'deki SEO araçlarını fiyat, deneme, AI görünürlüğü, sıra takibi ve site denetimi açısından karşılaştırdık. Fiyatlar her firmanın kendi sayfasından, tarihli.",
+  title: "Epicsem, Seoyen, Semust ve Semrush Karşılaştırması (2026)",
+  description: "Türkiye'deki SEO araçlarını fiyat, deneme, AI görünürlüğü, sıra takibi ve site denetimi açısından karşılaştırdık. Fiyatlar firmaların kendi sayfasından.",
   alternates: { canonical: "/karsilastirma" },
 };
 

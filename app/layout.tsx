@@ -66,6 +66,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Epicsem — SEO ve AI görünürlük (GEO) aracı",
   description: "Google sıralamanı ve ChatGPT, Gemini, Claude gibi AI cevaplarındaki görünürlüğünü tek panelde ölç.",
+  // Paylaşım önizlemesi (WhatsApp, LinkedIn, X): görsel app/opengraph-image.tsx'ten; başlık ve açıklama sayfanınki.
+  openGraph: { type: "website", siteName: "Epicsem", locale: "tr_TR" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

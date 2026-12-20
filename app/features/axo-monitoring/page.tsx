@@ -28,7 +28,8 @@ const COMPARISON = {
 };
 
 export const metadata = {
-  title: "AXO Monitoring — AI Crawler Engellemelerini Anında Yakalayın | Epicsem",
+  alternates: { canonical: "/features/axo-monitoring" },
+  title: "AXO Monitoring — AI Bot Engellerini Yakalayın | Epicsem",
   description:
     "robots.txt veya bir CDN/WAF güncellemesi GPTBot'u ya da ClaudeBot'u sessizce engellerse, haftalar sonra değil anında Slack'ten haberdar olun.",
 };

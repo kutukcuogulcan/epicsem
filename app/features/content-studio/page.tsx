@@ -28,7 +28,8 @@ const COMPARISON = {
 };
 
 export const metadata = {
-  title: "Content Studio — Kaybedilen Promptlardan Yayına Hazır İçerik | Epicsem",
+  alternates: { canonical: "/features/content-studio" },
+  title: "Content Studio — Kaybedilen Sorulardan İçerik | Epicsem",
   description:
     "GEO testinde kaybedilen soruları, gerçek verilere dayanan WordPress taslaklarına dönüştürün — hiçbir istatistik uydurulmaz.",
 };

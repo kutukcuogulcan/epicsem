@@ -3,8 +3,8 @@ import RobotsChecker from "./RobotsChecker";
 import ToolGuide from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
-  title: "Ücretsiz robots.txt ve AI Botu Kontrolü — ChatGPT, Claude, Perplexity sitene girebiliyor mu? | Epicsem",
-  description: "robots.txt dosyanın ChatGPT, Claude, Perplexity, Gemini ve Google botlarını engelleyip engellemediğini kayıt olmadan ücretsiz kontrol et; düzeltme satırlarını kopyala.",
+  title: "robots.txt AI Botu Kontrolü — Ücretsiz | Epicsem",
+  description: "robots.txt dosyan ChatGPT, Claude, Perplexity ve Google botlarını engelliyor mu? Kayıt olmadan ücretsiz kontrol et, düzeltme satırlarını kopyala.",
   alternates: { canonical: "/ucretsiz-robots-kontrol" },
 };
 
