@@ -19,7 +19,8 @@ export default function LoginPage() {
     const qs = new URLSearchParams(window.location.search);
     const next = qs.get("next");
     if (next && /^\/(?![\/\\])/.test(next)) setNextPath(next); // açık yönlendirme yok
-    if (qs.get("mode") === "signup") setMode("signup");
+    // Kuruluma giden ziyaretçi (ücretsiz araç ve fiyat sayfası çağrıları) yenidir: form "Hesap oluştur" ile açılır.
+    if (qs.get("mode") === "signup" || next?.startsWith("/onboarding")) setMode("signup");
   }, []);
 
   async function submit(e: React.FormEvent) {
