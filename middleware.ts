@@ -78,13 +78,15 @@ export function middleware(req: NextRequest) {
     // Aynı isteğin sunucu tarafı da yeni kimliği görsün.
     requestHeaders.set("cookie", `${req.headers.get("cookie") ? `${req.headers.get("cookie")}; ` : ""}${GUEST_COOKIE}=${newGuest}`);
   }
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const passthrough = () => {
     const res = NextResponse.next({ request: { headers: requestHeaders } });
+    // Panel, giriş ve sıfırlama sayfaları arama sonuçlarına girmesin (açık erişimde botlar da panel görür).
+    if (isAppShell || isProtected || pathname === "/login" || pathname.startsWith("/reset")) res.headers.set("X-Robots-Tag", "noindex, nofollow");
     if (newGuest) res.cookies.set(GUEST_COOKIE, newGuest, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
     return res;
   };
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!isProtected) return passthrough();
 
   // Temporary open-access switch for pre-launch testing (DEMO_OPEN_ACCESS=true on
