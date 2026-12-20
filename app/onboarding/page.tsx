@@ -111,7 +111,17 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (autoStart.current && url && sid == null) {
       autoStart.current = false;
-      start();
+      // Bu siteyi zaten takip eden kullanıcı (ücretsiz araçtan giriş yaptı) yeni proje açmasın: paneline gitsin.
+      const bare = (v: string) => v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0];
+      fetch("/api/project")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then(async (d: { projects?: { id: number; domain: string }[] } | null) => {
+          const own = d?.projects?.find((p) => bare(p.domain) === bare(url));
+          if (!own) return start();
+          await fetch("/api/project", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: own.id }) }).catch(() => {});
+          window.location.href = "/dashboard";
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
