@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { anchorOf } from "@/components/ToolGuide";
 import { CARD } from "@/components/ui";
-import { TOOL_GUIDES } from "@/lib/tool-guides";
+import { liveGuides } from "@/lib/tool-guides";
 import { publishedArticles } from "@/lib/articles";
 
 export const metadata: Metadata = {
@@ -44,8 +44,8 @@ export default function Page() {
         <section key={t.title} className="mt-12">
           <h2 className="text-lg font-semibold text-ink">{t.title}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {t.slugs.map((s) => {
-              const g = TOOL_GUIDES.find((x) => x.slug === s)!;
+            {liveGuides().filter((g) => t.slugs.includes(g.slug)).map((g) => {
+              const s = g.slug;
               return (
                 <article key={s} className={`${CARD} flex flex-col p-6`}>
                   <h3 className="text-base font-semibold text-ink">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { speedReady } from "@/lib/tool-guides";
 import SpeedChecker from "./SpeedChecker";
 import ToolGuide from "@/components/ToolGuide";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <SpeedChecker />
+      <SpeedChecker ready={speedReady()} />
       <ToolGuide slug="hiz" />
     </>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { speedReady } from "@/lib/tool-guides";
 import ToolDirectory from "@/components/ToolDirectory";
 import BrowserFrame from "@/components/BrowserFrame";
 import Reveal from "@/components/marketing/Reveal";
@@ -308,8 +309,8 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
               <Link href="/karsilastirma" className="text-sm font-semibold text-accent hover:underline">Rakiplerle karşılaştır →</Link>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {FREE_TOOLS.map((f) => (
+          <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${speedReady() ? "xl:grid-cols-5" : "xl:grid-cols-4"}`}>
+            {FREE_TOOLS.filter((f) => f.href !== "/ucretsiz-site-hizi" || speedReady()).map((f) => (
               <Link key={f.href} href={f.href} className="group rounded-2xl border border-border bg-panel p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-accent/10">
                 <span className="text-xs font-bold uppercase tracking-wide text-accent">{f.tag}</span>
                 <h3 className="mt-1.5 text-base font-bold group-hover:text-accent">{f.title}</h3>

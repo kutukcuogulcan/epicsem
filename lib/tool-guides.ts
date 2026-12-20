@@ -3,6 +3,10 @@ export type GuideSection = { h: string; p: string[] };
 /** Ücretsiz araç rehberleri: araç sayfalarının altında ve /rehber merkezinde aynı metin. */
 export interface ToolGuideData { slug: string; href: string; label: string; title: string; blurb: string; sections: GuideSection[] }
 
+/** Site hızı testi Google PageSpeed anahtarı olmadan çalışmaz; anahtar yokken vitrinde (menü, rehber, ana sayfa, site haritası) gösterilmez. */
+export const speedReady = () => !!process.env.GOOGLE_PSI_API_KEY;
+export const liveGuides = () => TOOL_GUIDES.filter((g) => g.slug !== "hiz" || speedReady());
+
 export const TOOL_GUIDES: ToolGuideData[] = [
   {
     slug: "ai-test",

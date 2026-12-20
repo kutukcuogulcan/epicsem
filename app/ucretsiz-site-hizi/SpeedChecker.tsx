@@ -25,7 +25,7 @@ function Badge({ c }: { c: CwvCategory }) {
   return <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${bg}`}>{label}</span>;
 }
 
-export default function SpeedChecker() {
+export default function SpeedChecker({ ready }: { ready: boolean }) {
   const [url, setUrl] = useState("");
   const [strategy, setStrategy] = useState<"mobile" | "desktop">("mobile");
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,8 @@ export default function SpeedChecker() {
         <p className="mx-auto mt-3 max-w-xl text-[15px] text-sub">Sayfa adresini yaz; Google&apos;ın Core Web Vitals ölçümlerini, hız puanını ve sayfayı en çok yavaşlatan nedenleri gösterelim.</p>
       </div>
 
-      <form onSubmit={run} className={`${CARD} mx-auto mt-8 flex max-w-2xl flex-col gap-2 p-2 sm:flex-row sm:items-center sm:pl-4`}>
+      {!ready && <p role="status" className="mx-auto mt-8 max-w-2xl rounded-2xl border border-border bg-panel px-5 py-4 text-center text-sm text-sub">Site hızı ölçümü şu an geçici olarak kapalı. Bu arada <a href="/ucretsiz-meta-kontrol" className="font-medium text-accent hover:underline">meta etiket kontrolünü</a> ya da <a href="/ai-gorunurluk-testi" className="font-medium text-accent hover:underline">AI görünürlük testini</a> deneyebilirsin.</p>}
+      {ready && <form onSubmit={run} className={`${CARD} mx-auto mt-8 flex max-w-2xl flex-col gap-2 p-2 sm:flex-row sm:items-center sm:pl-4`}>
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="siteniz.com" aria-label="Sayfa adresi" className="min-w-0 flex-1 bg-transparent px-2 py-2 text-[15px] outline-none sm:px-0" />
         <div className="flex gap-2">
           <div role="radiogroup" aria-label="Cihaz" className="flex rounded-[12px] border border-border p-0.5 text-[13px]">
@@ -74,7 +75,7 @@ export default function SpeedChecker() {
             {busy ? "Ölçülüyor…" : "Ölç"}
           </button>
         </div>
-      </form>
+      </form>}
       {busy && <p className="mx-auto mt-3 max-w-2xl text-center text-[13px] text-sub">Google sayfayı yüklüyor; 30-60 saniye sürebilir.</p>}
       {err && <p role="alert" className="mx-auto mt-3 max-w-2xl text-center text-sm text-danger-ink">{err}</p>}
 

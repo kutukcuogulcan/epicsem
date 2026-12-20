@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { TRACKER_ENGINES } from "@/lib/ai-tracker-engines";
 import { publishedArticles } from "@/lib/articles";
+import { speedReady } from "@/lib/tool-guides";
 
 const FEATURE_PAGES = [
   "/ai-gorunurluk-testi",
   "/ucretsiz-sira-bulucu",
   "/ucretsiz-meta-kontrol",
   "/ucretsiz-robots-kontrol",
-  "/ucretsiz-site-hizi",
+  ...(speedReady() ? ["/ucretsiz-site-hizi"] : []),
   "/karsilastirma",
   "/rehber",
   "/features/seo-axo-audit",

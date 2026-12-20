@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ViewPing from "./ViewPing";
-import { TOOL_GUIDES } from "@/lib/tool-guides";
+import { liveGuides, TOOL_GUIDES } from "@/lib/tool-guides";
 
 /** Başlıktan bağlantı çapası: /rehber'den bölüme doğrudan gidilir. */
 export const anchorOf = (h: string) =>
@@ -24,7 +24,7 @@ export default function ToolGuide({ slug }: { slug: string }) {
       <nav aria-label="Diğer ücretsiz araçlar" className="mt-12 border-t border-border pt-6">
         <h3 className="text-sm font-semibold text-ink">Diğer ücretsiz araçlar</h3>
         <ul className="mt-3 flex flex-wrap gap-2">
-          {TOOL_GUIDES.filter((t) => t.slug !== slug).map((t) => (
+          {liveGuides().filter((t) => t.slug !== slug).map((t) => (
             <li key={t.href}>
               <Link href={t.href} className="inline-flex rounded-full border border-border px-3 py-1.5 text-[13px] font-medium hover:border-accent/40 hover:text-accent">{t.label}</Link>
             </li>
