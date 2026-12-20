@@ -105,7 +105,7 @@ export default function RobotsChecker() {
               <h3 className="text-base font-semibold">Botlar girebiliyor; peki AI seni öneriyor mu?</h3>
               <p className="mt-1 text-[13px] text-sub">Ücretsiz hesapla ChatGPT, Claude ve Gemini&apos;ye müşterilerinin sorularını her hafta soralım: anılıyor musun, rakibin mi öneriliyor, hangi siteler kaynak. 7 gün ücretsiz, kart gerekmez.</p>
             </div>
-            <Link href={`/login?next=${encodeURIComponent(`/onboarding?url=${r.host}`)}`} className={BTN1}>Ücretsiz başla →</Link>
+            <Link href={`/login?next=${encodeURIComponent(`/onboarding?url=${r.host}&go=1`)}`} className={BTN1}>Ücretsiz başla →</Link>
           </div>
         </div>
       )}

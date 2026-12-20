@@ -109,7 +109,7 @@ export default function MetaChecker() {
               <h3 className="text-base font-semibold">Eksik etiketleri AI ile yazdır, tüm siteyi tara</h3>
               <p className="mt-1 text-[13px] text-sub">Ücretsiz hesapla: sayfaya uygun title, meta açıklama, şema ve alt metin üretici, tüm sitenin denetimi, Google sıra takibi ve AI görünürlüğü. 7 gün ücretsiz, kart gerekmez.</p>
             </div>
-            <Link href={`/login?next=${encodeURIComponent(`/onboarding?url=${host}`)}`} className={BTN1}>Ücretsiz başla →</Link>
+            <Link href={`/login?next=${encodeURIComponent(`/onboarding?url=${host}&go=1`)}`} className={BTN1}>Ücretsiz başla →</Link>
           </div>
         </div>
       )}

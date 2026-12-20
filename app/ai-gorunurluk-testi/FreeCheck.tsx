@@ -42,7 +42,7 @@ export default function FreeCheck() {
     }
   }
 
-  const signup = r ? `/login?next=${encodeURIComponent(`/onboarding?url=${r.host}`)}` : "/login?next=/onboarding";
+  const signup = r ? `/login?next=${encodeURIComponent(`/onboarding?url=${r.host}&go=1`)}` : "/login?next=/onboarding";
   const dash = 2 * Math.PI * 52;
 
   return (
