@@ -55,19 +55,39 @@ export default function AdminPage() {
         {(() => {
           const refs = [...new Set([...users.flatMap((u) => (u.ref ? [u.ref] : [])), ...refEvents.map((e) => e.ref)])];
           if (!refs.length) return null;
+          const ym = new Date().toISOString().slice(0, 7);
+          const count = (r: string, ev: string) => refEvents.find((e) => e.ref === r && e.event === ev)?.count ?? 0;
+          const rows = refs
+            .map((r) => ({ r, views: count(r, "view"), used: count(r, "test"), month: users.filter((u) => u.ref === r && u.createdAt.slice(0, 7) === ym).length, total: users.filter((u) => u.ref === r).length }))
+            .sort((a, b) => b.month - a.month || b.used - a.used);
           return (
-            <p className="mb-3 text-xs text-sub">
-              Kaynaklar (?ref= ve arac-… = ücretsiz araçtan gelen):{" "}
-              {refs
-                .map((r) => {
-                  const used = refEvents.find((e) => e.ref === r && e.event === "test")?.count ?? 0;
-                  const month = users.filter((u) => u.ref === r && u.createdAt.slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
-                  const rate = used ? ` (%${Math.round((month / used) * 100)})` : "";
-                  const views = refEvents.find((e) => e.ref === r && e.event === "view")?.count;
-                  return `${r}: bu ay ${views !== undefined ? `${views} görüntülenme → ` : ""}${used} kullanım → ${month} kayıt${rate}, toplam ${users.filter((u) => u.ref === r).length} kayıt`;
-                })
-                .join(" · ")}
-            </p>
+            <div className="mb-4 overflow-x-auto">
+              <div className="mb-1.5 text-xs font-medium text-sub">Kaynaklar · bu ay (arac-… = ücretsiz araçtan, diğerleri ?ref= bağlantısından)</div>
+              <table className="w-full min-w-[560px] text-xs">
+                <thead className="text-left text-sub">
+                  <tr>
+                    <th className="py-1 font-medium">Kaynak</th>
+                    <th className="py-1 text-right font-medium">Görüntülenme</th>
+                    <th className="py-1 text-right font-medium">Kullanım</th>
+                    <th className="py-1 text-right font-medium">Kayıt</th>
+                    <th className="py-1 text-right font-medium">Dönüşüm</th>
+                    <th className="py-1 text-right font-medium">Toplam kayıt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border tabular-nums">
+                  {rows.map((x) => (
+                    <tr key={x.r}>
+                      <td className="py-1.5 font-medium">{x.r}</td>
+                      <td className="py-1.5 text-right">{x.r.startsWith("arac-") ? x.views : "—"}</td>
+                      <td className="py-1.5 text-right">{x.used}</td>
+                      <td className="py-1.5 text-right">{x.month}</td>
+                      <td className="py-1.5 text-right" title="Bu ayki kayıt / bu ayki kullanım">{x.used ? `%${Math.round((x.month / x.used) * 100)}` : "—"}</td>
+                      <td className="py-1.5 text-right">{x.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         })()}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="E-posta ara" aria-label="E-posta ara" className="h-9 w-full max-w-xs rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]" />
