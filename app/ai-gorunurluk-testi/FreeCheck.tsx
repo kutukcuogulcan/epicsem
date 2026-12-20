@@ -12,6 +12,13 @@ const color = (n: number) => (n >= 75 ? "#12b76a" : n >= 50 ? "#f79009" : "#f044
 const verdict = (n: number) =>
   n >= 75 ? "AI motorlarına büyük ölçüde hazır" : n >= 50 ? "Kısmen hazır — birkaç önemli eksik var" : "AI cevaplarında kaynak gösterilmesi zor";
 
+// Eksik maddede ayrıntı için ilgili ücretsiz araç (adres önceden dolu gelir).
+const DEEP: Record<string, [string, string]> = {
+  bots: ["/ucretsiz-robots-kontrol", "Hangi botlar engelli, nasıl açılır"],
+  meta: ["/ucretsiz-meta-kontrol", "Meta etiketlerini ayrıntılı kontrol et"],
+  schema: ["/ucretsiz-meta-kontrol", "Yapısal veriyi ve diğer etiketleri kontrol et"],
+};
+
 const FAQ: [string, string][] = [
   ["Bu test neyi ölçüyor?", "Sitenin ana sayfasında, AI motorlarının siteyi okuyup kaynak gösterebilmesi için gereken teknik ve içerik şartlarını: AI botlarına erişim, llms.txt, yapısal veri, doğrudan cevap veren içerik, meta bilgiler, site haritası ve güven sinyalleri."],
   ["ChatGPT'de görünüp görünmediğimi gösteriyor mu?", "Hayır. Bu test hazırlığı ölçer. Markanın gerçek AI cevaplarında kaç kez, kaçıncı sırada ve hangi kaynaklarla anıldığını Epicsem'in GEO Görünürlük aracı ölçer."],
@@ -100,6 +107,9 @@ export default function FreeCheck() {
                 <div className="min-w-0 flex-1">
                   <div className="text-[14px] font-medium">{i.label}</div>
                   <div className="text-[12px] text-sub">{i.detail}</div>
+                  {!i.ok && DEEP[i.key] && (
+                    <Link href={`${DEEP[i.key][0]}?url=${encodeURIComponent(r.host)}`} className="text-[12px] font-medium text-accent hover:underline">{DEEP[i.key][1]} →</Link>
+                  )}
                 </div>
                 <span className="shrink-0 text-xs tabular-nums text-sub">{i.ok ? i.weight : i.partial ? i.weight / 2 : 0}/{i.weight}</span>
               </div>
