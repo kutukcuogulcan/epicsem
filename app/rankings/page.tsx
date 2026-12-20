@@ -48,6 +48,7 @@ export default function RankingsPage() {
   const [serpbear, setSerpbear] = useState(false);
   const [limit, setLimit] = useState<number | null>(null);
   const [overCap, setOverCap] = useState<Set<number>>(new Set());
+  const [sugg, setSugg] = useState<{ list: string[]; domain: string | null }>({ list: [], domain: null });
   const [domainFilter, setDomainFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [domain, setDomain] = useState("");
@@ -66,6 +67,7 @@ export default function RankingsPage() {
     setSerpbear(!!d.serpbearAvailable);
     setLimit(typeof d.limit === "number" ? d.limit : null);
     setOverCap(new Set(Array.isArray(d.overCap) ? d.overCap : []));
+    setSugg({ list: Array.isArray(d.suggestions) ? d.suggestions : [], domain: d.suggestFor ?? null });
     window.dispatchEvent(new Event("epicsem:usage-changed")); // "sıran düştü" uyarısı görüldü sayılır
   }
 
@@ -641,6 +643,26 @@ export default function RankingsPage() {
             <div className="text-xs font-medium text-sub">Kelimeler (her satıra bir tane)</div>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} placeholder={"abiye elbise\nnişan elbisesi modelleri"} className="w-full rounded-[10px] border border-border bg-panel px-3 py-2 outline-none focus:border-[#BDB4FF]" />
           </div>
+          {(() => {
+            const typed = new Set(text.split(/\n|,/).map((x) => x.trim().toLocaleLowerCase("tr")).filter(Boolean));
+            const bare = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+            const left = sugg.list.filter((k) => !typed.has(k));
+            if (!left.length || bare !== sugg.domain) return null;
+            const add = (ks: string[]) => setText((t) => [...t.split("\n").filter((x) => x.trim()), ...ks].join("\n"));
+            return (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-medium text-sub">Projenden öneriler (GEO konuları ve AI Özeti kelimeleri)</div>
+                  <button type="button" onClick={() => add(left)} className="text-xs font-medium text-accent hover:underline">Hepsini ekle</button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {left.map((k) => (
+                    <button key={k} type="button" onClick={() => add([k])} className="rounded-full border border-border px-2.5 py-1 text-xs hover:border-accent/40 hover:text-accent">+ {k}</button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           {limit !== null && limit < 1e8 && (() => {
             const used = (kws ?? []).filter((k) => k.source !== "serpbear").length;
             return (

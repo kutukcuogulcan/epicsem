@@ -5,6 +5,8 @@ import { readableZodError } from "@/lib/zod-error";
 import { addRankKeywords, deleteRankKeyword, getIntegration, getUserPlan, listRankKeywords, rankHistory, markRankSeen } from "@/lib/db";
 import { serpKeyFor } from "@/lib/integrations";
 import { rankKeywordLimit, withinCap } from "@/lib/plans";
+import { getActiveProject } from "@/lib/project-context";
+import { suggestAioKeywords } from "@/lib/aio-run";
 
 export async function GET() {
   const user = await requireUser();
@@ -16,7 +18,14 @@ export async function GET() {
   const own = keywords.filter((k) => k.source !== "serpbear");
   const inCap = new Set(withinCap(own, () => limit).map((k) => k.id));
   const overCap = own.filter((k) => !inCap.has(k.id)).map((k) => k.id);
-  return NextResponse.json({ keywords, history, limit, overCap, serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
+  // Öneriler: aktif projenin Google AI Özeti kelimeleri + son GEO testindeki konular (takip edilmeyenler).
+  const p = await getActiveProject(user.id).catch(() => null);
+  const bare = (d: string) => d.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+  const tracked = new Set(keywords.filter((k) => p && bare(k.domain) === bare(p.domain)).map((k) => k.keyword.toLocaleLowerCase("tr")));
+  const suggestions = p
+    ? [...new Set([...(p.settings?.aioKeywords ?? []), ...(await suggestAioKeywords(user.id, p.domain).catch(() => []))].map((k) => k.trim().toLocaleLowerCase("tr")))].filter((k) => k && !tracked.has(k)).slice(0, 20)
+    : [];
+  return NextResponse.json({ keywords, history, limit, overCap, suggestions, suggestFor: p ? bare(p.domain) : null, serpAvailable: !!serpKey, serpbearAvailable: !!(sb?.config.baseUrl && sb.secrets.apiKey) });
 }
 
 const addSchema = z.object({
