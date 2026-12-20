@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NextChecks from "@/components/NextChecks";
 import ToolFaq from "@/components/ToolFaq";
 import { useState, useEffect } from "react";
 import type { MetaCheck } from "@/lib/meta-check";
@@ -108,6 +109,8 @@ export default function MetaChecker() {
               </ol>
             </div>
           )}
+
+          <NextChecks host={host} current="/ucretsiz-meta-kontrol" />
 
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#BDB4FF] bg-accent/[0.04] p-6 text-center md:flex-row md:text-left">
             <div className="flex-1">

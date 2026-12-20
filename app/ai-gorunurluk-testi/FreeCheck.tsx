@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import ToolFaq from "@/components/ToolFaq";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FreeCheckResult } from "@/app/api/free-check/route";
 import { CARD } from "@/components/ui";
 
@@ -27,6 +27,11 @@ const FAQ: [string, string][] = [
 
 export default function FreeCheck() {
   const [url, setUrl] = useState("");
+  // Başka bir ücretsiz araçtan ?url= ile gelindiyse adres hazır gelir.
+  useEffect(() => {
+    const u = new URLSearchParams(location.search).get("url");
+    if (u) setUrl(u.slice(0, 500));
+  }, []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [r, setR] = useState<FreeCheckResult | null>(null);
