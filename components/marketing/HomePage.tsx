@@ -262,12 +262,13 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
 
         <div className="relative mx-auto max-w-6xl px-4 space-y-14">
           <div className="mx-auto max-w-4xl text-center space-y-7">
-            <Reveal as="h1" className="hero-title text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.04] text-balance">
+            {/* Başlık ve alt başlık animasyonsuz: Reveal JS yüklenene kadar gizler, mobilde LCP'yi ~4 sn geciktiriyordu. */}
+            <h1 className="hero-title text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.04] text-balance">
               {t.h1a} <span className="text-accent">{t.h1b}</span>
-            </Reveal>
-            <Reveal delay={120} as="p" className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
+            </h1>
+            <p className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
               {t.sub}
-            </Reveal>
+            </p>
             <Reveal delay={240}>
               <HeroUrlForm lang={lang} />
             </Reveal>

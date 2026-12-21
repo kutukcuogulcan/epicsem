@@ -57,12 +57,13 @@ export default function FeatureHero({
               {eyebrow}
             </span>
           </Reveal>
-          <Reveal delay={120} as="h1" className="hero-title text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+          {/* Başlık animasyonsuz: Reveal JS yüklenene kadar gizler ve LCP'yi geciktirir. */}
+          <h1 className="hero-title text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
             {title}
-          </Reveal>
-          <Reveal delay={200} as="p" className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
+          </h1>
+          <p className="mx-auto max-w-2xl text-base sm:text-lg text-ink/60">
             {body}
-          </Reveal>
+          </p>
           <Reveal delay={280} className="flex flex-wrap justify-center gap-3 pt-1">
             <Link
               href={primaryCta.href}
