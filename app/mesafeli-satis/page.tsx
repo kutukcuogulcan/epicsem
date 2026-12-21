@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, SITE_NAME, SITE_URL, company } from "@/lib/site";
 export const metadata = {
   title: "Mesafeli Satış Sözleşmesi, Cayma ve İade — Epicsem",
   description: "Epicsem aboneliklerinde ön bilgilendirme, mesafeli satış sözleşmesi, cayma hakkı ve iade koşulları.",
+  alternates: { canonical: "/mesafeli-satis" },
 };
 
 const SECTIONS: LegalSection[] = [

@@ -4,7 +4,7 @@ import { CONTACT_EMAIL, company } from "@/lib/site";
 
 export const metadata = {
   title: "İletişim — Epicsem",
-  description: "Epicsem destek e-postası, şirket bilgileri ve yasal metinler.",
+  description: "Epicsem'e ulaş: destek ve fatura için e-posta adresi, şirket bilgileri, gizlilik, KVKK ve mesafeli satış metinleri.",
   alternates: { canonical: "/iletisim" },
 };
 

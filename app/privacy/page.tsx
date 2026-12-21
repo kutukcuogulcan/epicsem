@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "Gizlilik Politikası — Epicsem",
   description: "Epicsem'in hangi verileri topladığı, neden topladığı ve üçüncü taraflarla ne zaman paylaştığı.",
+  alternates: { canonical: "/privacy" },
 };
 
 const SECTIONS = [

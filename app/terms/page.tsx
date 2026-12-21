@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 export const metadata = {
   title: "Kullanım Şartları — Epicsem",
   description: "Epicsem'i kullanırken geçerli olan şartlar — hizmetin kapsamı, sorumluluklar ve sınırlamalar.",
+  alternates: { canonical: "/terms" },
 };
 
 const SECTIONS = [

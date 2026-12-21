@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, SITE_NAME, company } from "@/lib/site";
 export const metadata = {
   title: "KVKK Aydınlatma Metni — Epicsem",
   description: "6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında Epicsem'in kişisel verileri nasıl işlediğine dair aydınlatma metni.",
+  alternates: { canonical: "/kvkk" },
 };
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`} className="text-accent hover:underline">{CONTACT_EMAIL}</a>;
