@@ -49,7 +49,7 @@ export default function MobileMenu({ links, label }: { links: { href: string; la
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 text-sm font-medium text-ink">
                           {t.label}
-                          {t.badge && <span className="rounded bg-accent/10 px-1.5 py-px text-[10px] font-medium text-accent">{t.badge}</span>}
+                          {t.badge && <span className="text-[11px] text-sub">{t.badge.toLocaleLowerCase("tr")}</span>}
                         </span>
                         {t.desc && <span className="block truncate text-xs text-sub">{t.desc}</span>}
                       </span>

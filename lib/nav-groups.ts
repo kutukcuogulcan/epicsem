@@ -24,8 +24,8 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Ne aranıyor, sitene kim geliyor.",
     items: [
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords", desc: "Hacim, zorluk ve fikir: hangi kelimeyi hedefleyeceğini seç." },
-      { href: "/search-console", label: "Google Trafiği", icon: "rankings", badge: "YENİ", desc: "Search Console tıklama ve gösterimleri, hızlı kazanımlar, yamyamlık." },
-      { href: "/ai-traffic", label: "AI Trafiği", icon: "rankings", badge: "YAKINDA", desc: "ChatGPT, Gemini, Perplexity'den gelen ziyaretçiler (GA4)." },
+      { href: "/search-console", label: "Google Trafiği", icon: "feeds", desc: "Search Console tıklama ve gösterimleri, hızlı kazanımlar, yamyamlık." },
+      { href: "/ai-traffic", label: "AI Trafiği", icon: "brandmon", badge: "YAKINDA", desc: "ChatGPT, Gemini, Perplexity'den gelen ziyaretçiler (GA4)." },
     ],
   },
   {
@@ -33,12 +33,12 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Google'da, haritada ve AI cevaplarında neredesin.",
     items: [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings", desc: "Kelimelerin günlük Google sırası, düşenler ve nedeni." },
-      { href: "/serp", label: "SERP Analizi", icon: "check", badge: "YENİ", desc: "Bir kelimede ilk 10, AI özeti, PAA ve içerik boşlukları." },
-      { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", badge: "YENİ", desc: "Aynı kelimelerde rakiplerle sıra, ilk 3 ve tahmini tıklama payı." },
-      { href: "/harita-sira", label: "Harita Sıra Takibi", icon: "local", badge: "YENİ", desc: "Google Haritalar'da bölge bölge sıran (ızgara tarama)." },
+      { href: "/serp", label: "SERP Analizi", icon: "check", desc: "Bir kelimede ilk 10, AI özeti, PAA ve içerik boşlukları." },
+      { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", desc: "Aynı kelimelerde rakiplerle sıra, ilk 3 ve tahmini tıklama payı." },
+      { href: "/harita-sira", label: "Harita Sıra Takibi", icon: "local", desc: "Google Haritalar'da bölge bölge sıran (ızgara tarama)." },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Claude ve Gemini'de anılıyor musun, kaçıncı sıradasın." },
-      { href: "/google-ai", label: "Google AI Özeti", icon: "geo", badge: "YAKINDA", desc: "Google AI özetinde markan ve siten geçiyor mu." },
       { href: "/itibar", label: "İtibar ve Yorumlar", icon: "reviews", desc: "Yorumlar ve AI'ın markanı nasıl anlattığı." },
+      { href: "/google-ai", label: "Google AI Özeti", icon: "assistant", badge: "YAKINDA", desc: "Google AI özetinde markan ve siten geçiyor mu." },
     ],
   },
   {
@@ -57,8 +57,8 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Üret, yayınla, müşteriye raporla.",
     items: [
       { href: "/editor", label: "Yazılar ve Takvim", icon: "editor", also: ["/calendar", "/campaigns", "/feeds"], desc: "Yazı üret, takvime koy, WordPress'e taslak gönder." },
-      { href: "/uretici", label: "Meta, Şema, Alt Metin", icon: "article", badge: "YENİ", desc: "Sayfa için başlık, meta açıklama, şema ve alt metin üret." },
-      { href: "/geo/aylik", label: "Raporlar", icon: "rankings", also: ["/geo/rapor", "/geo/karsilastir"], desc: "Müşteriye aylık rapor: PDF, paylaşım linki, düzenlenebilir bloklar." },
+      { href: "/uretici", label: "Meta, Şema, Alt Metin", icon: "content", desc: "Sayfa için başlık, meta açıklama, şema ve alt metin üret." },
+      { href: "/geo/aylik", label: "Raporlar", icon: "listing", also: ["/geo/rapor", "/geo/karsilastir"], desc: "Müşteriye aylık rapor: PDF, paylaşım linki, düzenlenebilir bloklar." },
     ],
   },
   {
@@ -67,7 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/project", label: "Proje Ayarları", icon: "settings", desc: "Marka, rakipler ve takip edilen sorular." },
       { href: "/clients", label: "Müşteriler", icon: "clients", desc: "Ajans: müşteri projeleri tek yerde." },
-      { href: "/satis-taramasi", label: "Satış Taraması", icon: "geo", badge: "YENİ", desc: "Potansiyel müşteriye hızlı tarama ve satış raporu." },
+      { href: "/satis-taramasi", label: "Satış Taraması", icon: "campaigns", desc: "Potansiyel müşteriye hızlı tarama ve satış raporu." },
       { href: "/integrations", label: "Bağlantılar", icon: "integrations", desc: "GA4, Search Console, SerpApi, WordPress bağlantıları." },
     ],
   },

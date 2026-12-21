@@ -20,7 +20,7 @@ export default function ToolDirectory({ skip = [] }: { skip?: string[] }) {
                   <span className="min-w-0">
                     <span className="flex items-center gap-2 text-sm font-semibold text-ink group-hover:text-accent">
                       {t.label}
-                      {t.badge && <span className="rounded bg-accent/10 px-1.5 py-px text-[10px] font-medium tracking-wide text-accent">{t.badge}</span>}
+                      {t.badge && <span className="text-[11px] text-sub">{t.badge.toLocaleLowerCase("tr")}</span>}
                     </span>
                     {t.desc && <span className="mt-0.5 block text-xs leading-relaxed text-sub">{t.desc}</span>}
                   </span>
