@@ -161,7 +161,10 @@ export async function runSeoAudit(rawUrl: string): Promise<SeoAuditResult> {
   }
 
   // Answer-first check: does the first ~150 words directly address a question-like structure?
-  const first150 = bodyText.split(" ").slice(0, 150).join(" ");
+  // Menü, başlık, altbilgi ve script metni "ilk paragraf" sayılmasın (yoksa her sitede menü okunur).
+  const lead = $("body").clone();
+  lead.find("nav,header,footer,script,style,noscript,template,[aria-busy]").remove();
+  const first150 = lead.text().replace(/\s+/g, " ").trim().split(" ").slice(0, 150).join(" ");
   const hasDirectAnswerPattern = /\b(is|are|means|refers to|works by|helps you|allows you)\b|(dır|dir|dur|dür|tır|tir|tur|tür|nedir|demektir|sağlar|anlamına gelir)\b/i.test(first150.slice(0, 400));
   if (wordCount >= 200 && !hasDirectAnswerPattern) {
     pushIssue(issues, {

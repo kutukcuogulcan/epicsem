@@ -36,6 +36,7 @@ export function GET() {
     "## Şirket",
     link("/pricing", "Fiyatlar", "Başlangıç, Pro ve Ajans paketleri; 7 gün ücretsiz deneme."),
     link("/karsilastirma", "Diğer SEO araçlarıyla karşılaştırma"),
+    link("/iletisim", "İletişim"),
     link("/privacy", "Gizlilik"),
     link("/terms", "Kullanım koşulları"),
     "",

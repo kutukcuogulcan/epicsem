@@ -23,7 +23,7 @@ const FEATURE_PAGES = [
   ...publishedArticles().map((a) => `/rehber/${a.slug}`),
 ];
 
-const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms", "/kvkk", "/mesafeli-satis"];
+const OTHER_PAGES = ["/", "/en", "/pricing", "/en/pricing", "/privacy", "/terms", "/kvkk", "/mesafeli-satis", "/iletisim"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries = [

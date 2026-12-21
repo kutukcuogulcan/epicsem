@@ -218,7 +218,7 @@ const COPY = {
   tr: {
     showcases: SHOWCASES_TR, groups: GROUPS_TR, steps: STEPS_TR, faq: FAQ_TR,
     h1a: "ChatGPT seni mi öneriyor,", h1b: "rakibini mi?",
-    sub: "Müşterilerinin sorduğu soruları her hafta ChatGPT, Claude ve Gemini'ye sor. Kim öneriliyor, hangi site kaynak gösteriliyor gör ve sırada ne yapacağını kanıtıyla al.",
+    sub: "Epicsem, Google sıralamanı ve AI cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO aracıdır. Müşterilerinin sorularını her hafta ChatGPT, Claude ve Gemini'ye sor; kim öneriliyor, hangi site kaynak gösteriliyor gör.",
     checks: ["7 gün ücretsiz", "Kart bilgisi gerekmez", "Türkçe sorular, Türkiye sonuçları"],
     float1: "ChatGPT'de görünüyorsun", float2: "GPTBot robots.txt'te engelli",
     marquee: "Ölçtüğümüz AI motorları ve katmanlar",
