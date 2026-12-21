@@ -25,12 +25,22 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
     // Aktif sayfa uzun menüde ekran dışında kalmasın.
     requestAnimationFrame(() => document.querySelector('aside nav [aria-current="page"]')?.scrollIntoView({ block: "center" }));
   }, [pathname]);
-  // Mobil menü Esc ile kapanır.
+  // Mobil menü: açılınca odak içine, Tab menüde döner, Esc kapatır, kapanınca odak menü düğmesine döner.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const opener = document.activeElement as HTMLElement | null;
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="Menü"]');
+    panel?.querySelector<HTMLElement>("button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false);
+      if (e.key !== "Tab" || !panel) return;
+      const f = panel.querySelectorAll<HTMLElement>("a[href],button,select,input");
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); opener?.focus(); };
   }, [open]);
   useEffect(() => {
     try {
