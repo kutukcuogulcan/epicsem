@@ -27,7 +27,7 @@ export function contentSignalVerdict(robotsText: string | null): SignalVerdict {
     ok: false,
     title: "robots.txt'de AI içerik kullanım tercihi belirtilmemiş",
     detail: "Content-Signal satırı yok.",
-    recommendation: "robots.txt'ye içeriğinin aramada ve AI cevaplarında kullanılabileceğini, eğitimde ise isteğine göre kullanılıp kullanılamayacağını söyleyen satırı ekle: Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    recommendation: "robots.txt'ye içeriğinin aramada ve AI cevaplarında kullanılabileceğini, eğitimde ise isteğine göre kullanılıp kullanılamayacağını söyleyen satırı ekle: Content-Signal: search=yes, ai-input=yes, ai-train=no. Not: Lighthouse/PageSpeed bu satırı \"Unknown directive\" diye işaretler; Google bilinmeyen satırları yok sayar, sıralamaya etkisi yoktur.",
   };
 }
 
