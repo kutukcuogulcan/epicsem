@@ -20,7 +20,7 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    title: "Anahtar Kelime ve Trafik",
+    title: "Kelime ve Trafik",
     desc: "Ne aranıyor, sitene kim geliyor.",
     items: [
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords", desc: "Hacim, zorluk ve fikir: hangi kelimeyi hedefleyeceğini seç." },
@@ -29,7 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Sıralama, SERP ve AI",
+    title: "Sıralama ve AI",
     desc: "Google'da, haritada ve AI cevaplarında neredesin.",
     items: [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings", desc: "Kelimelerin günlük Google sırası, düşenler ve nedeni." },
@@ -42,7 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Teknik SEO ve Backlink",
+    title: "Teknik SEO",
     desc: "Sitenin sağlığı, indeks ve linkler.",
     items: [
       { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi, hazır düzeltmeler." },
@@ -53,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "İçerik ve Raporlama",
+    title: "İçerik ve Rapor",
     desc: "Üret, yayınla, müşteriye raporla.",
     items: [
       { href: "/editor", label: "Yazılar ve Takvim", icon: "editor", also: ["/calendar", "/campaigns", "/feeds"], desc: "Yazı üret, takvime koy, WordPress'e taslak gönder." },

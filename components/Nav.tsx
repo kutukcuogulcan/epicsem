@@ -45,10 +45,10 @@ export default async function Nav() {
               </svg>
             </button>
             <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full pt-3 z-30">
-              <div className="w-[860px] bg-panel border border-border rounded-xl shadow-lg shadow-ink/[0.08] overflow-hidden">
+              <div className="w-[860px] whitespace-normal bg-panel border border-border rounded-xl shadow-lg shadow-ink/[0.08] overflow-hidden">
                 <div className="grid grid-cols-5 gap-5 p-5">
                   {NAV_GROUPS.map((group) => (
-                    <div key={group.title}>
+                    <div key={group.title} className="min-w-0">
                       <div className="text-sm font-semibold text-ink/70 mb-1">{group.title}</div>
                       <div>
                         {group.items.map((item) => (
@@ -60,7 +60,7 @@ export default async function Nav() {
                             <span className="h-9 w-9 shrink-0 rounded-lg bg-muted text-ink/70 flex items-center justify-center group-hover/item:bg-accent/10 group-hover/item:text-accent transition-colors">
                               {TOOL_ICONS[item.icon]}
                             </span>
-                            <span className="text-sm font-medium text-ink/80 group-hover/item:text-accent transition-colors">
+                            <span className="min-w-0 text-sm font-medium leading-snug text-ink/80 group-hover/item:text-accent transition-colors">
                               {item.label}
                             </span>
                           </Link>
