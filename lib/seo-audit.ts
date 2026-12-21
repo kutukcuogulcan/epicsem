@@ -146,7 +146,10 @@ export async function runSeoAudit(rawUrl: string): Promise<SeoAuditResult> {
   }
 
   // ---- 4. Content depth ----
-  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
+  // Menü, başlık, altbilgi ve script/JSON metni içerik sayılmasın: Next/React sitelerinde script metni sayıyı binlerce kelime şişirir.
+  const lead = $("body").clone();
+  lead.find("nav,header,footer,script,style,noscript,template,[aria-busy]").remove();
+  const bodyText = lead.text().replace(/\s+/g, " ").trim();
   const wordCount = bodyText ? bodyText.split(" ").length : 0;
   if (wordCount < 200) {
     pushIssue(issues, {
@@ -161,10 +164,7 @@ export async function runSeoAudit(rawUrl: string): Promise<SeoAuditResult> {
   }
 
   // Answer-first check: does the first ~150 words directly address a question-like structure?
-  // Menü, başlık, altbilgi ve script metni "ilk paragraf" sayılmasın (yoksa her sitede menü okunur).
-  const lead = $("body").clone();
-  lead.find("nav,header,footer,script,style,noscript,template,[aria-busy]").remove();
-  const first150 = lead.text().replace(/\s+/g, " ").trim().split(" ").slice(0, 150).join(" ");
+  const first150 = bodyText.split(" ").slice(0, 150).join(" ");
   const hasDirectAnswerPattern = /\b(is|are|means|refers to|works by|helps you|allows you)\b|(dır|dir|dur|dür|tır|tir|tur|tür|nedir|demektir|sağlar|anlamına gelir)\b/i.test(first150.slice(0, 400));
   if (wordCount >= 200 && !hasDirectAnswerPattern) {
     pushIssue(issues, {

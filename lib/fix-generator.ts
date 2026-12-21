@@ -20,7 +20,7 @@ export function generateMetaDescription($: CheerioAPI, title: string | null): Ge
   });
 
   if (!source) {
-    const bodyText = $("body").text().replace(/\s+/g, " ").trim();
+    const bodyText = $("body").clone().find("script,style,noscript,template,nav,header,footer").remove().end().text().replace(/\s+/g, " ").trim();
     source = bodyText;
   }
 
