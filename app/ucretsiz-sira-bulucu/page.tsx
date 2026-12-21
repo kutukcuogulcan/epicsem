@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import RankFinder from "./RankFinder";
-import ToolGuide from "@/components/ToolGuide";
+import ToolGuide, { ToolCrumb } from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
   title: "Ücretsiz Google Sıra Bulucu — Kaçıncı sıradasın? | Epicsem",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ToolCrumb slug="sira" />
       <RankFinder />
       <ToolGuide slug="sira" />
     </>

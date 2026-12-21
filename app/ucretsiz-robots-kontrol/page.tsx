@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import RobotsChecker from "./RobotsChecker";
-import ToolGuide from "@/components/ToolGuide";
+import ToolGuide, { ToolCrumb } from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
   title: "robots.txt AI Botu Kontrolü — Ücretsiz | Epicsem",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ToolCrumb slug="robots" />
       <RobotsChecker />
       <ToolGuide slug="robots" />
     </>

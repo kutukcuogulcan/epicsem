@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import FreeCheck from "./FreeCheck";
-import ToolGuide from "@/components/ToolGuide";
+import ToolGuide, { ToolCrumb } from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
   title: "Ücretsiz AI Görünürlük Testi — ChatGPT'ye hazır mısın?",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ToolCrumb slug="ai-test" />
       <FreeCheck />
       <ToolGuide slug="ai-test" />
     </>

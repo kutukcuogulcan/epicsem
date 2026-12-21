@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { speedReady } from "@/lib/tool-guides";
 import SpeedChecker from "./SpeedChecker";
-import ToolGuide from "@/components/ToolGuide";
+import ToolGuide, { ToolCrumb } from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
   title: "Ücretsiz Site Hızı Testi — Core Web Vitals | Epicsem",
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ToolCrumb slug="hiz" />
       <SpeedChecker ready={speedReady()} />
       <ToolGuide slug="hiz" />
     </>

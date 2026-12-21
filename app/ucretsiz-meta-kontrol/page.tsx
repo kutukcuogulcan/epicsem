@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import MetaChecker from "./MetaChecker";
-import ToolGuide from "@/components/ToolGuide";
+import ToolGuide, { ToolCrumb } from "@/components/ToolGuide";
 
 export const metadata: Metadata = {
   title: "Ücretsiz Meta Etiket Kontrolü — Title ve OG | Epicsem",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ToolCrumb slug="meta" />
       <MetaChecker />
       <ToolGuide slug="meta" />
     </>

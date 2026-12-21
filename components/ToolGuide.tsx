@@ -7,6 +7,20 @@ import { SITE_URL } from "@/lib/site";
 export const anchorOf = (h: string) =>
   h.toLocaleLowerCase("tr").replace(/[çğıöşü]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[c]!).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** Araç sayfasının üstündeki görünür sayfa yolu (BreadcrumbList şemasıyla aynı). */
+export function ToolCrumb({ slug }: { slug: string }) {
+  const g = TOOL_GUIDES.find((t) => t.slug === slug)!;
+  return (
+    <nav aria-label="Sayfa yolu" className="mx-auto max-w-4xl px-5 text-[13px] text-sub">
+      <Link href="/" className="hover:text-accent">Epicsem</Link>
+      <span aria-hidden className="mx-1.5">›</span>
+      <Link href="/rehber" className="hover:text-accent">Rehberler</Link>
+      <span aria-hidden className="mx-1.5">›</span>
+      <span aria-current="page" className="text-ink">{g.label}</span>
+    </nav>
+  );
+}
+
 /** Ücretsiz araç sayfalarının altındaki rehber metni ve diğer ücretsiz araçlara bağlantılar (sunucuda render edilir, arama motoru okur). */
 export default function ToolGuide({ slug }: { slug: string }) {
   const g = TOOL_GUIDES.find((t) => t.slug === slug)!;
