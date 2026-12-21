@@ -25,6 +25,13 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
     // Aktif sayfa uzun menüde ekran dışında kalmasın.
     requestAnimationFrame(() => document.querySelector('aside nav [aria-current="page"]')?.scrollIntoView({ block: "center" }));
   }, [pathname]);
+  // Mobil menü Esc ile kapanır.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   useEffect(() => {
     try {
       setClosed(JSON.parse(localStorage.getItem("epicsem.nav.closed") ?? "{}"));
@@ -176,7 +183,12 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
       {open && (
         <div className="md:hidden fixed inset-0 z-40">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
-          <aside className="absolute left-0 top-0 h-full w-72 bg-panel shadow-lg overflow-y-auto">{content}</aside>
+          <aside role="dialog" aria-modal="true" aria-label="Menü" className="absolute left-0 top-0 h-full w-72 bg-panel shadow-lg overflow-y-auto">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Menüyü kapat" className="absolute right-3 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-ink/60 hover:bg-muted hover:text-ink">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 3l8 8M11 3l-8 8" /></svg>
+            </button>
+            {content}
+          </aside>
         </div>
       )}
     </>

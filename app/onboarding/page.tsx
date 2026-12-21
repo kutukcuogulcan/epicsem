@@ -312,8 +312,7 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto max-w-3xl py-6">
       <div className="mb-6 text-center">
-        <div className="text-xs font-semibold uppercase tracking-wide text-accent">Kurulum</div>
-        <h1 className="mt-1 text-2xl font-semibold text-ink">{["Siten hangisi?", "Markanı tanıyalım", "Kimlerle yarışıyorsun?", "AI'a hangi sorular sorulsun?", "Hazırız"][step]}</h1>
+        <h1 className="text-2xl font-semibold text-ink">{["Siten hangisi?", "Markanı tanıyalım", "Kimlerle yarışıyorsun?", "AI'a hangi sorular sorulsun?", "Hazırız"][step]}</h1>
         <p className="mt-1 text-sm text-sub">
           {
             [
@@ -372,7 +371,7 @@ export default function OnboardingPage() {
                   {starting ? "Başlatılıyor…" : hardFail ? "Tekrar dene" : "Siteyi analiz et"}
                 </button>
               )}
-              <p className="text-center text-xs text-sub">Kurulum 3 kurulum adımı kotası kullanır; aynı siteyi 7 gün içinde tekrar kurarsan ücretsizdir.</p>
+              <p className="text-center text-xs text-sub">Kurulum kotandan 3 adım düşer; aynı siteyi 7 gün içinde yeniden kurmak ücretsiz.</p>
             </form>
             {s && (
               <ul className="space-y-2.5 border-t border-border pt-5">
