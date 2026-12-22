@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { speedReady } from "@/lib/tool-guides";
+import { publishedArticles } from "@/lib/articles";
 import ToolDirectory from "@/components/ToolDirectory";
 import BrowserFrame from "@/components/BrowserFrame";
 import Reveal from "@/components/marketing/Reveal";
@@ -320,6 +321,25 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {lang === "tr" && publishedArticles().length > 0 && (
+        <section aria-labelledby="son-yazilar" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="son-yazilar" className="text-2xl font-extrabold tracking-tight">Rehberden son yazılar</h2>
+            <Link href="/rehber" className="text-sm font-semibold text-accent hover:underline">Tüm rehberler →</Link>
+          </div>
+          <ul className="grid gap-x-10 border-t border-border sm:grid-cols-2">
+            {[...publishedArticles()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4).map((a) => (
+              <li key={a.slug} className="border-b border-border">
+                <Link href={`/rehber/${a.slug}`} className="group block py-4">
+                  <h3 className="text-base font-bold group-hover:text-accent">{a.title}</h3>
+                  <p className="mt-1 text-sm text-ink/60">{a.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

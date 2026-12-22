@@ -10,7 +10,7 @@ export const ARTICLES: Article[] = [
     description: "ChatGPT, Gemini ve Perplexity markaları nereden biliyor, durumunu nasıl ölçersin ve AI cevaplarında önerilme şansını artırmak için neler yapabilirsin.",
     updated: "2026-12-19",
     tool: "ai-test",
-    draft: true,
+    draft: false,
     sections: [
       { h: "ChatGPT markaları nereden biliyor?", p: ["ChatGPT gibi asistanların bir markayı bilmesinin iki yolu vardır. Birincisi modelin eğitim verisidir: model, eğitildiği tarihe kadar web'de okuduğu metinlerden markalar hakkında genel bir bilgi edinir. İkincisi canlı aramadır: soru güncel bilgi ya da öneri gerektirdiğinde asistan web'de arama yapar, bulduğu sayfaları okur ve cevabını bu sayfalara dayandırarak kaynak bağlantısı verir.", "Bu yüzden AI cevaplarında görünmek iki işe dayanır: markan hakkında web'de yeterli ve tutarlı bilgi bulunması, ve sitenin canlı aramada bulunup okunabilmesi."] },
       { h: "Önce kendi durumunu ölç", p: ["Asistana markanın adını sormak yanıltıcıdır; adını verdiğin markayı çoğu zaman tanır. Asıl soru, müşterinin seni bilmeden sorduğu sorulardır: 'İstanbul'da en iyi diş kliniği hangisi?', 'küçük işletmeler için muhasebe programı önerir misin?' gibi.", "Bu soruları ChatGPT, Gemini, Claude ve Perplexity'ye ayrı ayrı sor. Aynı soru farklı zamanlarda farklı cevaplar alabilir; tek bir denemeye bakarak karar verme. Hangi markaların önerildiğini, senin anılıp anılmadığını ve hangi sitelerin kaynak gösterildiğini not et."] },
@@ -27,7 +27,7 @@ export const ARTICLES: Article[] = [
     description: "Google'ın arama sonuçlarının üstünde gösterdiği AI özetleri nedir, hangi aramalarda çıkar, sitene trafiğini nasıl etkiler ve özette kaynak gösterilmek için ne yapmalısın.",
     updated: "2026-12-19",
     tool: "sira",
-    draft: true,
+    draft: false,
     sections: [
       { h: "Google AI özeti nedir?", p: ["Google AI özeti (İngilizcesiyle AI Overviews), bazı aramalarda sonuç listesinin en üstünde gösterilen, yapay zekâ ile yazılmış kısa bir cevaptır. Özet, sorunun cevabını birkaç cümlede toplar ve yanında bilgiyi aldığı sitelere bağlantılar verir.", "Kullanıcı bu özeti okuyarak cevabı sonuçlara tıklamadan öğrenebilir ya da kaynak bağlantılarından birine geçebilir."] },
       { h: "Hangi aramalarda çıkar?", p: ["AI özeti her aramada çıkmaz. Genellikle bir şeyin nasıl yapıldığını, ne olduğunu ya da iki seçeneğin farkını soran bilgi aramalarında görülür. Doğrudan bir siteye ya da markaya gitmek için yapılan aramalarda daha seyrek çıkar.", "Kendi kelimelerinde özet çıkıp çıkmadığını görmek için ücretsiz sıra bulucuyu kullanabilirsin; araç, aradığın kelimede özet gösterilip gösterilmediğini de söyler."] },
