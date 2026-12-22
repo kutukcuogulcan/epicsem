@@ -55,10 +55,21 @@ const MAX_PROMPTS = 20;
 const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "");
 
 function Dot({ s }: { s: StepStatus | "skip" }) {
-  if (s === "ready") return <span className="flex h-5 w-5 items-center justify-center rounded-full bg-seo-ink text-xs text-white">✓</span>;
-  if (s === "running") return <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />;
-  if (s === "error") return <span className="flex h-5 w-5 items-center justify-center rounded-full bg-danger-ink text-xs text-white">!</span>;
-  return <span className="h-5 w-5 rounded-full border-2 border-border" />;
+  if (s === "ready") return <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-seo-ink text-xs text-white">✓</span>;
+  if (s === "running") return <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-accent border-t-transparent" />;
+  if (s === "error") return <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger-ink text-xs text-white">!</span>;
+  return <span className="h-5 w-5 shrink-0 rounded-full border-2 border-border" />;
+}
+
+const bareHost = (v: string) => v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0];
+/** Bu site için proje zaten varsa onu seçip panele gider; true döner. */
+async function goToExisting(url: string): Promise<boolean> {
+  const d: { projects?: { id: number; domain: string }[] } | null = await fetch("/api/project").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const own = d?.projects?.find((p) => bareHost(p.domain) === bareHost(url));
+  if (!own) return false;
+  await fetch("/api/project", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: own.id }) }).catch(() => {});
+  window.location.href = "/dashboard";
+  return true;
 }
 
 export default function OnboardingPage() {
@@ -108,20 +119,14 @@ export default function OnboardingPage() {
     }
   }, []);
   const autoStart = useRef(false);
+  const checkedExisting = useRef(false);
   useEffect(() => {
     if (autoStart.current && url && sid == null) {
       autoStart.current = false;
       // Bu siteyi zaten takip eden kullanıcı (ücretsiz araçtan giriş yaptı) yeni proje açmasın: paneline gitsin.
-      const bare = (v: string) => v.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split(/[/?#]/)[0];
-      fetch("/api/project")
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null)
-        .then(async (d: { projects?: { id: number; domain: string }[] } | null) => {
-          const own = d?.projects?.find((p) => bare(p.domain) === bare(url));
-          if (!own) return start();
-          await fetch("/api/project", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: own.id }) }).catch(() => {});
-          window.location.href = "/dashboard";
-        });
+      void goToExisting(url).then((went) => {
+        if (!went) void start();
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
@@ -138,6 +143,11 @@ export default function OnboardingPage() {
         if (stop) return;
         if (!r.ok) throw new Error(d.error ?? "Oturum okunamadı");
         const ss: Session = d.session;
+        // Kurulumu biten oturuma geri dönülünce (geri tuşu, eski link) 2. adım yeniden açılıp ikinci proje kurulmasın.
+        if (!checkedExisting.current) {
+          checkedExisting.current = true;
+          if (await goToExisting(ss.url)) return;
+        }
         setS(ss);
         if (!url) setUrl(ss.url);
         const busy = [ss.crawlStatus, ss.profileStatus, ss.competitorsStatus, ss.topicsStatus, ss.promptsStatus].some((x) => x === "running" || x === "pending");
