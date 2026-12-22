@@ -150,7 +150,7 @@ export default function GeoHeatmap({ runs, own, rivals }: { runs: GeoRunResult[]
                   </div>
                   <div>
                     <dt className="text-xs text-sub">Ort. sıra</dt>
-                    <dd className="mt-0.5 font-semibold tabular-nums">{st.pos ? `#${st.pos.toFixed(1)}` : "—"}</dd>
+                    <dd className="mt-0.5 font-semibold tabular-nums">{st.pos ? `#${st.pos.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}` : "—"}</dd>
                   </div>
                   <div>
                     <dt className="text-xs text-sub">Duygu</dt>
@@ -222,7 +222,7 @@ export default function GeoHeatmap({ runs, own, rivals }: { runs: GeoRunResult[]
                   <div className="text-xs text-sub">{row.topic}</div>
                 </td>
                 <td className="px-2 py-2 text-xs"><VisBar v={st.vis} /></td>
-                <td className="px-2 py-2 text-xs font-semibold tabular-nums">{st.pos ? `#${st.pos.toFixed(1)}` : "—"}</td>
+                <td className="px-2 py-2 text-xs font-semibold tabular-nums">{st.pos ? `#${st.pos.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}` : "—"}</td>
                 <td className="px-2 py-2"><BrandStack brands={st.brands} /></td>
                 {engines.map((e) => {
                   const c = row.cells.get(e);

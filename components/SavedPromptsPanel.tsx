@@ -261,7 +261,7 @@ export default function SavedPromptsPanel({
                       </span>
                     </td>
                     <td className="py-2 pr-4">
-                      <ScoreBadge score={p.lastVisibility} display={p.lastVisibility != null ? `${p.lastVisibility}%` : undefined} />
+                      <ScoreBadge score={p.lastVisibility} display={p.lastVisibility != null ? `%${p.lastVisibility}` : undefined} />
                     </td>
                     <td className="py-2 pr-4">
                       {p.lastSentiment == null ? (

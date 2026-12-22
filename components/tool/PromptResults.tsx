@@ -99,7 +99,7 @@ export function groupRuns(runs: RawRun[], brandNames: string[]): PromptGroup[] {
   });
 }
 
-const pct = (x: number) => `${Math.round(x * 100)}%`;
+const pct = (x: number) => `%${Math.round(x * 100)}`;
 
 /** Takip edilen markalar arasında kendi markanın cevaptaki sırası (GEO haritasıyla aynı ölçü; ham "position" kalın yazılan her ifadeyi sayıyordu). */
 function trackedRank(text: string, mentions: string[], own: string): number | null {

@@ -320,7 +320,7 @@ export default function OnboardingPage() {
               "Sitenden çıkardıklarımız. Düzelt ya da ekle; yazılar ve öneriler bu bilgilere dayanır.",
               "Web aramasıyla bulunan rakipler. AI cevaplarında seninle karşılaştırılacaklar; en fazla 6.",
               "İnsanların ChatGPT, Claude ve Gemini'ye sorduğu sorular. Görünürlüğün bunlarla ölçülür.",
-              "Projeyi kuruyoruz. İstersen ilk denetimi ve ilk GEO testini de hemen çalıştıralım.",
+              finished ? "Projen hazır. Sonuçları panelde görebilirsin." : "Projeyi kuruyoruz. İstersen ilk denetimi ve ilk GEO testini de hemen çalıştıralım.",
             ][step]
           }
         </p>

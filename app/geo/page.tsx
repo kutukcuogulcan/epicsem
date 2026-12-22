@@ -929,7 +929,7 @@ export default function GeoPage() {
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e0f5" />
                 <XAxis dataKey="name" stroke="#8a8398" fontSize={12} />
-                <YAxis stroke="#8a8398" fontSize={12} unit="%" />
+                <YAxis stroke="#8a8398" fontSize={12} tickFormatter={(v) => `%${v}`} />
                 <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e5e0f5", color: "#1e1b29" }} />
                 <Legend />
                 <Bar dataKey="Görünürlük" fill="#7c3aed" radius={[4, 4, 0, 0]} />
@@ -961,15 +961,15 @@ export default function GeoPage() {
                       <td className="py-2 pr-4 text-ink/60">{s.rank}</td>
                       <td className="py-2 pr-4 font-medium">{s.brand}</td>
                       <td className="py-2 pr-4">
-                        <ScoreBadge score={Math.round(s.visibility * 100)} display={`${Math.round(s.visibility * 100)}%`} />
+                        <ScoreBadge score={Math.round(s.visibility * 100)} display={`%${Math.round(s.visibility * 100)}`} />
                       </td>
                       <td className="py-2 pr-4">
-                        <ScoreBadge score={Math.round(s.shareOfVoice * 100)} display={`${Math.round(s.shareOfVoice * 100)}%`} />
+                        <ScoreBadge score={Math.round(s.shareOfVoice * 100)} display={`%${Math.round(s.shareOfVoice * 100)}`} />
                       </td>
                       <td className="py-2 pr-4">
                         <ScoreBadge score={s.avgSentiment} kind="sentiment" />
                       </td>
-                      <td className="py-2 pr-4">{s.avgPosition ? `#${s.avgPosition.toFixed(1)}` : "—"}</td>
+                      <td className="py-2 pr-4">{s.avgPosition ? `#${s.avgPosition.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}` : "—"}</td>
                       <td className="py-2 pr-4">{s.citationCount}</td>
                       {previousSummaries && (
                         <td className={`py-2 pr-4 ${delta == null ? "text-ink/45" : delta > 0 ? "text-seo-ink" : delta < 0 ? "text-danger-ink" : "text-ink/60"}`}>
@@ -1001,7 +1001,7 @@ export default function GeoPage() {
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e0f5" />
                 <XAxis dataKey="date" stroke="#8a8398" fontSize={12} />
-                <YAxis stroke="#8a8398" fontSize={12} unit="%" />
+                <YAxis stroke="#8a8398" fontSize={12} tickFormatter={(v) => `%${v}`} />
                 <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e5e0f5", color: "#1e1b29" }} />
                 <Legend />
                 {trendBrands.map((b, i) => (
@@ -1203,7 +1203,7 @@ export default function GeoPage() {
                     />
                   </div>
                   <div className="w-24 text-right text-ink/60 text-xs">
-                    {pct}% ({t.mentionedCount}/{t.totalCount})
+                    %{pct} ({t.mentionedCount}/{t.totalCount})
                   </div>
                 </div>
               );

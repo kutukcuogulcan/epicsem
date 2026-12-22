@@ -386,7 +386,7 @@ export default function OverviewPanel({ brands, selectedDomain, runs, onBrandCha
           {/* Top 7 marka */}
           <div className="rounded-2xl border border-border bg-panel overflow-hidden">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-              <div className="font-medium text-sm">İlk 7 marka</div>
+              <div className="font-medium text-sm">İlk {topBrands.length} marka</div>
               <span className="text-xs text-ink/60">Satıra tıkla: grafikte gizle/göster</span>
             </div>
             <div className="overflow-x-auto">
@@ -394,7 +394,7 @@ export default function OverviewPanel({ brands, selectedDomain, runs, onBrandCha
                 <thead>
                   <tr className="text-xs text-ink/60 border-b border-border">
                     <th className="text-left font-medium px-4 py-2.5 w-8">#</th>
-                    <th className="text-left font-medium py-2.5">Marka</th>
+                    <th className="text-left font-medium py-2.5 pr-4">Marka</th>
                     <th className="text-left font-medium py-2.5">Görünürlük</th>
                     <th className="text-left font-medium py-2.5">SoV</th>
                     <th className="text-left font-medium py-2.5">Duygu</th>
@@ -419,7 +419,7 @@ export default function OverviewPanel({ brands, selectedDomain, runs, onBrandCha
                         className={`border-b border-border last:border-0 cursor-pointer hover:bg-muted/60 ${off ? "opacity-40" : ""}`}
                       >
                         <td className="px-4 py-2.5 text-ink/60">{i + 1}</td>
-                        <td className="py-2.5">
+                        <td className="py-2.5 pr-4">
                           <span className="inline-flex items-center gap-2 font-medium whitespace-nowrap">
                             <span className="w-1 h-4 rounded-full" style={{ background: colorOf(key) }} />
                             {b.domain ? (

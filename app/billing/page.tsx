@@ -107,7 +107,7 @@ export default function UsagePage() {
             <div className="mt-3">
               <div className="flex justify-between text-xs text-sub">
                 <span>Deneme alanlarının ortak havuzu (AI motor sorgusu)</span>
-                <span className="tabular-nums">{Math.round(100 - poolPct)}% kaldı</span>
+                <span className="tabular-nums">%{Math.round(100 - poolPct)} kaldı</span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-muted">
                 <div className={`h-2 rounded-full ${tone(poolPct)}`} style={{ width: `${poolPct}%` }} />
