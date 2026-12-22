@@ -23,3 +23,6 @@ export const COMPANY: Record<"unvan" | "adres" | "vergi" | "mersis" | "telefon" 
 };
 const COMPANY_LABEL = { unvan: "şirket unvanı", adres: "şirket adresi", vergi: "vergi dairesi ve numarası", mersis: "MERSİS numarası", telefon: "telefon", kep: "KEP adresi" };
 export const company = (k: keyof typeof COMPANY) => COMPANY[k] ?? `[NEEDS: ${COMPANY_LABEL[k]}]`;
+
+/** Kendi başlığı olmayan sayfaların varsayılan başlığı (app/layout.tsx, components/PageTitle.tsx). */
+export const DEFAULT_TITLE = "Epicsem — SEO ve AI görünürlük (GEO) aracı";

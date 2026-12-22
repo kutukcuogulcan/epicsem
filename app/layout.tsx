@@ -24,7 +24,8 @@ import Footer from "@/components/Footer";
 import AppTopBar from "@/components/AppTopBar";
 import QuotaWatcher from "@/components/QuotaWatcher";
 import RefCapture from "@/components/RefCapture";
-import { SITE_URL, SITE_NAME } from "@/lib/site";
+import { NAV_GROUPS } from "@/lib/nav-groups";
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE } from "@/lib/site";
 
 // Organization + WebSite JSON-LD, site-wide. Deliberately minimal and honest — only
 // fields that are actually true today (name, url, description). No invented founding
@@ -62,9 +63,20 @@ const eudoxusSans = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+// Menüde olmayan, kendi başlığı da olmayan sayfalar.
+const EXTRA_TITLES: Record<string, string> = { "/login": "Giriş yap", "/reset": "Şifre sıfırla", "/onboarding": "Kurulum", "/billing": "Kullanım", "/admin": "Yönetim", "/assistant": "Asistan" };
+const NAV_TITLES = new Map(NAV_GROUPS.flatMap((g) => g.items).map((i) => [i.href, i.label]));
+
+/** Kendi metadata'sı olmayan (istemci) sayfalarda sekme başlığı menüdeki adından; kendi başlığı olan sayfa bunu ezer. */
+export async function generateMetadata(): Promise<Metadata> {
+  const path = (await headers()).get("x-pathname") ?? "";
+  const label = EXTRA_TITLES[path] ?? NAV_TITLES.get(path);
+  return { ...metadata, title: label ? `${label} — Epicsem` : DEFAULT_TITLE };
+}
+
+const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Epicsem — SEO ve AI görünürlük (GEO) aracı",
+  title: DEFAULT_TITLE,
   description: "Google sıralamanı ve ChatGPT, Gemini, Claude gibi AI cevaplarındaki görünürlüğünü tek panelde ölç.",
   // Paylaşım önizlemesi (WhatsApp, LinkedIn, X): görsel app/opengraph-image.tsx'ten; başlık ve açıklama sayfanınki.
   openGraph: { type: "website", siteName: "Epicsem", locale: "tr_TR" },
