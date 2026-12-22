@@ -93,7 +93,7 @@ export default function GeoPerceptionTab({ runs, own, competitors }: { runs: Geo
         <div className="mt-3">
           <Chips brand={me.brand} terms={me.terms} />
         </div>
-        {sel?.brand === me.brand && sel.t.example && <p className="mt-3 rounded-xl bg-muted/50 px-3 py-2 text-[12px] italic text-ink/75">“{sel.t.example}”</p>}
+        {sel?.brand === me.brand && sel.t.example && <p className="mt-3 rounded-xl bg-muted/50 px-3 py-2 text-[12px] italic text-ink/75">“{sel.t.example.replace(/\*\*|__/g, "")}”</p>}
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -106,7 +106,7 @@ export default function GeoPerceptionTab({ runs, own, competitors }: { runs: Geo
             <div className="mt-2">
               <Chips brand={r.brand} terms={r.terms} />
             </div>
-            {sel?.brand === r.brand && sel.t.example && <p className="mt-3 rounded-xl bg-muted/50 px-3 py-2 text-[12px] italic text-ink/75">“{sel.t.example}”</p>}
+            {sel?.brand === r.brand && sel.t.example && <p className="mt-3 rounded-xl bg-muted/50 px-3 py-2 text-[12px] italic text-ink/75">“{sel.t.example.replace(/\*\*|__/g, "")}”</p>}
           </div>
         ))}
       </div>

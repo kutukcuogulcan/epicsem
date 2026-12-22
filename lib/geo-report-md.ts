@@ -1,4 +1,5 @@
 import type { GeoReport } from "./geo-report.ts";
+import { pctIn } from "./tr-number.ts";
 import type { GeoSummary } from "./geo-summary.ts";
 import { sovMarkdown, topSourcesMarkdown, type ReportExtras } from "./report-extras.ts";
 import { ENGINE_META } from "./engine-meta.ts";
@@ -50,7 +51,7 @@ export function reportMarkdown(d: {
     aio: () => {
       const a = d.aio;
       if (!a) return [];
-      return [``, `## Google AI özeti`, ``, `${a.summary.keywords} kelimenin ${pct(a.summary.aioShare)}'inde AI özeti çıkıyor; bunların ${pct(a.summary.citedShare)}'inde siten kaynak.`, ``, `| Kelime | AI özeti | Kaynak sıran | Rakip kaynaklar | Google sıran |`, `|---|---|---|---|---|`, ...a.rows.map((x) => `| ${x.keyword} | ${x.hasAio ? "var" : "yok"} | ${x.ownRef ?? (x.hasAio ? "değilsin" : "—")} | ${x.rivalRefs.join(", ") || "—"} | ${x.ownRank ?? "20+"} |`)];
+      return [``, `## Google AI özeti`, ``, `${a.summary.keywords} kelimenin ${pctIn(a.summary.aioShare * 100)} AI özeti çıkıyor; bunların ${pctIn(a.summary.citedShare * 100)} siten kaynak.`, ``, `| Kelime | AI özeti | Kaynak sıran | Rakip kaynaklar | Google sıran |`, `|---|---|---|---|---|`, ...a.rows.map((x) => `| ${x.keyword} | ${x.hasAio ? "var" : "yok"} | ${x.ownRef ?? (x.hasAio ? "değilsin" : "—")} | ${x.rivalRefs.join(", ") || "—"} | ${x.ownRank ?? "20+"} |`)];
     },
     site: () => (d.siteItems?.length ? [``, `## Sayfa, site ve dış kaynak işleri`, ``, ...d.siteItems.map((x) => `- ${x.title} _(etki: ${x.impact})_ — ${x.why}`)] : []),
     markalar: () => (r.brands.length ? [``, `## Markalar`, ``, `| Marka | Görünürlük | İlk sırada (cevap) |`, `|---|---|---|`, ...r.brands.map((b) => `| ${b.name}${b.own ? " (sen)" : ""} | ${pct(b.visibility)} | ${b.firsts} |`)] : []),

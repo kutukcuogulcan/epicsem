@@ -146,7 +146,7 @@ export default function ProductVisibility({ testAt }: { testAt?: string | null }
         <h3 className="text-sm font-semibold text-ink">ChatGPT alışveriş kartları</h3>
         {!shop || shop.measured == null ? (
           <p className="mt-1 text-xs text-sub">
-            ChatGPT arayüzünde çıkan ürün kartları (görsel, fiyat, puan, satıcı) bu testte ölçülmedi. ChatGPT cevapları arayüzden (DataForSEO) alınınca burada görünür; OpenAI API bu kartları vermez.
+            ChatGPT arayüzünde çıkan ürün kartları (görsel, fiyat, puan, satıcı) bu testte ölçülmedi. OpenAI API bu kartları vermediği için şimdilik gösterilemiyor.
           </p>
         ) : !shop.cards.length ? (
           <p className="mt-1 text-xs text-sub">ChatGPT&apos;nin {shop.measured} cevabının hiçbirinde ürün kartı çıkmadı.</p>

@@ -7,6 +7,7 @@
  * Hepsi son testin ham koşularından (prompt × motor) AI kullanmadan hesaplanır; trend için
  * önceki testler /api/overview'dan gelir.
  */
+import { pctIn } from "@/lib/tr-number";
 import { confidenceOf } from "@/lib/sample-size";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -436,7 +437,7 @@ export default function GeoDashboard({
             <div className="min-w-0 rounded-xl border border-border px-3 py-3">
               <div className="text-xs font-semibold uppercase tracking-wide text-sub">En çok alıntılanan</div>
               <div className="mt-1 truncate text-[15px] font-semibold leading-8" title={band.topSrc?.domain}>{band.topSrc?.domain ?? "—"}</div>
-              <div className="text-xs text-sub">{band.topSrc ? `Cevapların ${pct(band.topSrc.share)}'inde` : "Motorlar kaynak göstermedi"}</div>
+              <div className="text-xs text-sub">{band.topSrc ? `Cevapların ${pctIn(band.topSrc.share * 100)}` : "Motorlar kaynak göstermedi"}</div>
             </div>
           </div>
           <div className="rounded-xl bg-accent/[0.06] p-3.5 lg:col-span-2">

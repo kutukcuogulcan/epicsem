@@ -89,7 +89,7 @@ export default function HeroDashboardPreview({ lang = "tr" }: { lang?: "tr" | "e
               { label: en ? "Avg. position" : "Ort. pozisyon", value: en ? "#2.1" : "#2,1", sub: en ? "-0.6" : "-0,6", tone: "text-seo-ink" },
             ].map((k) => (
               <div key={k.label} className="rounded-xl border border-border p-3">
-                <div className="text-xs font-semibold uppercase tracking-wide text-ink/60">{k.label}</div>
+                <div lang={k.label === "Share of Voice" ? "en" : undefined} className="text-xs font-semibold uppercase tracking-wide text-ink/60">{k.label}</div>
                 <div className="mt-1 text-xl font-extrabold tabular-nums">{k.value}</div>
                 <div className={`text-xs font-semibold ${k.tone}`}>{k.sub}</div>
               </div>

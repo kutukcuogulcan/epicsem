@@ -100,7 +100,7 @@ export function MonthlyReportView({ shareToken }: { shareToken?: string }) {
       if (t.status !== "ok") {
         if (shared) return null; // müşteri linkinde eksik bağlantı notu gösterilmez
         const note =
-          t.status === "no-sa" ? "[NEEDS: GA4 servis hesabı] Sistem yöneticisi sunucuya GOOGLE_SERVICE_ACCOUNT_JSON eklediğinde bu bölüm dolar."
+          t.status === "no-sa" ? "[NEEDS: GA4] Bu bölüm henüz açılmadı; GA4 bağlantısı açıldığında dolar."
           : t.status === "not-connected" ? <>[NEEDS: GA4 bağlantısı] <Link href="/integrations" className="text-accent hover:underline">Entegrasyonlar</Link> sayfasından bu sitenin GA4 mülkünü bağla.</>
           : t.status === "other-site" ? `Bağlı GA4 mülkü bu projenin sitesine ait görünmüyor${t.hosts.length ? ` (en çok trafik: ${t.hosts.join(", ")})` : ""}. Başka müşterinin verisi rapora girmesin diye gösterilmiyor.`
           : `GA4 okunamadı: ${t.error}`;

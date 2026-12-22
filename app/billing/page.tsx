@@ -81,7 +81,7 @@ export default function UsagePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader title="Kullanım" description={`Plan: ${u.planLabel} · kotalar ${reset}'da sıfırlanır.${u.demoMode ? " Demo modunda AI çağrısı yapılmaz, kota düşmez." : ""}`} />
+      <PageHeader title="Kullanım" description={`Plan: ${u.planLabel} · kotalar her ayın 1'inde sıfırlanır (sonraki: ${reset}).${u.demoMode ? " Demo modunda AI çağrısı yapılmaz, kota düşmez." : ""}`} />
 
       {u.plan === "expired" && (
         <Card>

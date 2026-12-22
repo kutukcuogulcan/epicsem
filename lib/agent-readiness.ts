@@ -128,9 +128,13 @@ export async function checkDomain(domain: string, brand: string, own: boolean): 
   const sm = await get(smFromRobots || `${origin}/sitemap.xml`, 8000);
   const smUrls = (sm.text.match(/<loc>/gi) ?? []).length;
   const lastmod = /<lastmod>/i.test(sm.text);
-  checks.push(C(2, "gate", "sitemap", "Site haritası var", sm.status === 200 && smUrls > 0 ? (smFromRobots ? true : "warn") : false, sm.status === 200 && smUrls > 0 ? `${smUrls} adres · ${smFromRobots ? "robots.txt'de bildirilmiş" : "robots.txt'de bildirilmemiş"}` : "sitemap.xml bulunamadı ya da boş",
+  const smOk = sm.status === 200 && smUrls > 0;
+  // robots.txt'de bildirilmiş ama bot kimliğine açılmıyorsa "yok" demek yanlış: harita var, AI botu ona ulaşamıyor.
+  const smBlocked = !smOk && !!smFromRobots;
+  checks.push(C(2, "gate", "sitemap", "Site haritası var", smOk ? (smFromRobots ? true : "warn") : smBlocked ? "warn" : false,
+    smOk ? `${smUrls} adres · ${smFromRobots ? "robots.txt'de bildirilmiş" : "robots.txt'de bildirilmemiş"}` : smBlocked ? `robots.txt'de bildirilmiş (${smFromRobots}) ama AI botu isteğine açılmadı (${sm.status ? `HTTP ${sm.status}` : "zaman aşımı/engel"})` : "sitemap.xml bulunamadı ya da boş",
     "Ajanlar ve arama motorları sitedeki sayfaları site haritasından keşfeder.",
-    "Bir XML site haritası yayınla ve robots.txt'ye `Sitemap: https://alanadi/sitemap.xml` satırı ekle."));
+    smBlocked ? "Site haritası var ama AI botlarına kapalı görünüyor: CDN/WAF (Cloudflare vb.) bot korumasında AI arama botlarının site haritasına erişimine izin ver." : "Bir XML site haritası yayınla ve robots.txt'ye `Sitemap: https://alanadi/sitemap.xml` satırı ekle."));
   const soft404 = notFound.status === 200;
   checks.push(C(2, "gate", "soft_404", "Olmayan sayfalar gerçek 404 döndürüyor", notFound.status === 0 ? "skip" : !soft404, soft404 ? "Olmayan bir adres 200 döndü (soft 404)" : `Olmayan adres HTTP ${notFound.status || "?"} döndü`,
     "Olmayan sayfa 200 dönerse ajanlar boş sayfaları gerçek içerik sanar, siteye güvenleri azalır.",

@@ -80,7 +80,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
                     {avg != null && <span>Rakip ortalaması: <b className="text-ink">{avg}</b></span>}
                     {top != null && <span>En yüksek rakip: <b className="text-ink">{top}</b></span>}
                   </div>
-                  {me && <p className="mt-1 text-xs text-sub">“{me.quote}” · {eng(me.engine)}</p>}
+                  {me && <p className="mt-1 text-xs text-sub">“{me.quote.replace(/\*\*|__/g, "")}” · {eng(me.engine)}</p>}
                   {others.length > 0 && (
                     <button type="button" onClick={() => setOpen(open === a.name ? null : a.name)} className="mt-1 text-xs text-accent hover:underline" aria-expanded={open === a.name}>
                       {open === a.name ? "Rakipleri gizle" : `Rakipleri gör (${others.length})`}
@@ -91,7 +91,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
                       {others.map((c) => (
                         <li key={c.brand} className="text-xs text-sub">
                           <span className={`mr-1.5 rounded px-1.5 py-0.5 font-medium ${TONE[c.stance]}`}>{val(c)}</span>
-                          {c.brand}: “{c.quote}”
+                          {c.brand}: “{c.quote.replace(/\*\*|__/g, "")}”
                         </li>
                       ))}
                     </ul>
@@ -115,7 +115,7 @@ export function PerceptionAiCard({ own }: { own: string }) {
                   {o.text}
                   {o.count != null && o.of ? <span className="ml-2 text-xs font-normal text-sub">{o.count}/{o.of} cevapta · %{Math.round((o.count / o.of) * 100)}</span> : null}
                 </div>
-                <div className="text-sub">“{o.quote}” · {eng(o.engine)} · Soru: {o.prompt}</div>
+                <div className="text-sub">“{o.quote.replace(/\*\*|__/g, "")}” · {eng(o.engine)} · Soru: {o.prompt}</div>
                 {o.sources.length > 0 && <div className="text-xs text-sub">Bu cevabın kaynakları: {o.sources.join(", ")}</div>}
               </li>
             ))}

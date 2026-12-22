@@ -1,5 +1,6 @@
 "use client";
 
+import { pctIn } from "@/lib/tr-number";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actionLabel, type GeoReport } from "@/lib/geo-report";
@@ -118,7 +119,7 @@ export function GeoReportView({ shareToken }: { shareToken?: string }) {
           <Card>
             <CardHeader
               title="Google AI özeti"
-              subtitle={`${d.aio.summary.keywords} kelimenin %${Math.round(d.aio.summary.aioShare * 100)}'inde Google'ın AI özeti çıkıyor; bunların %${Math.round(d.aio.summary.citedShare * 100)}'inde siten kaynak gösteriliyor.`}
+              subtitle={`${d.aio.summary.keywords} kelimenin ${pctIn(d.aio.summary.aioShare * 100)} Google'ın AI özeti çıkıyor; bunların ${pctIn(d.aio.summary.citedShare * 100)} siten kaynak gösteriliyor.`}
             />
             <div className="mt-2 overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">

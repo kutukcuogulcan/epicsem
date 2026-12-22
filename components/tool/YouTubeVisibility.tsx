@@ -58,7 +58,7 @@ export function YouTubeVisibility() {
       {err && <p className="mt-2 text-sm text-danger-ink">{err}</p>}
       {!d.configured && !d.results && (
         <p className="mt-3 text-sm text-sub">
-          YouTube araması için ücretsiz bir Google API anahtarı gerekiyor: Google Cloud&apos;da <b>YouTube Data API v3</b>&apos;ü etkinleştir ve anahtarı Render&apos;da <code>YOUTUBE_API_KEY</code> olarak ekle (PageSpeed için aldığın anahtar da olur).
+          YouTube araması bu sürümde henüz açık değil. [NEEDS: YouTube Data API anahtarı]
         </p>
       )}
       {s && d.results && (
