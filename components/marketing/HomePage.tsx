@@ -234,7 +234,7 @@ const COPY = {
   en: {
     showcases: SHOWCASES_EN, groups: GROUPS_EN, steps: STEPS_EN, faq: FAQ_EN,
     h1a: "Does ChatGPT recommend you,", h1b: "or your competitor?",
-    sub: "Ask ChatGPT, Claude and Gemini the questions your buyers ask, every week. See who gets recommended and which sites are cited, and get your next move with the evidence behind it.",
+    sub: "Epicsem is an SEO and AI visibility tool that tracks your Google rankings and your presence in AI answers. Ask ChatGPT, Claude and Gemini your buyers' questions every week; see who gets recommended and which sites are cited.",
     checks: ["7-day free trial", "No credit card", "Built for Turkish and English questions"],
     float1: "You show up on ChatGPT", float2: "GPTBot blocked in robots.txt",
     marquee: "AI engines and layers we measure",
