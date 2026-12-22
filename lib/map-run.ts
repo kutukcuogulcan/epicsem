@@ -1,5 +1,6 @@
 import { getIntegration, getUserPlan, latestMapScanFor, mapSearchesLastDay, saveMapScan, setMapScanWeekly, type MapPlace, type MapScan } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
+import { sharedSerpKey } from "@/lib/integrations";
 import { findRank, gridPoints, mapDrop, type GridCell } from "@/lib/map-grid";
 
 // Paylaşılan (Epicsem'in) SerpApi anahtarıyla küçük ızgara ve günlük sınır; kendi anahtarını bağlayan büyük ızgara kullanır.
@@ -7,7 +8,7 @@ const LIMITS = { shared: { maxSize: 3, perDay: 27 }, own: { maxSize: 7, perDay: 
 
 export async function mapKeyInfo(userId: number) {
   const own = (await getIntegration(userId, "serpapi").catch(() => null))?.secrets.apiKey || null;
-  const key = own || process.env.SERPAPI_API_KEY || null;
+  const key = own || (await sharedSerpKey(userId));
   // Sahip hesabı: en büyük ızgara, günlük sınır yok (harcamayı SerpApi kredisi sınırlar).
   if ((await getUserPlan(userId).catch(() => "")) === "owner") return { key, own: !!own, limits: { maxSize: 7, perDay: 1e9 } };
   return { key, own: !!own, limits: own ? LIMITS.own : LIMITS.shared };

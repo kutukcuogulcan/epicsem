@@ -1,4 +1,4 @@
-import { getIntegration, googleSourceTaken } from "./db";
+import { getIntegration, getUserPlan, googleSourceTaken } from "./db";
 import { safeFetch } from "./safe-fetch";
 import type { ProviderId } from "./integration-providers";
 import { bingSites } from "./bing";
@@ -15,7 +15,15 @@ const T = (ms: number) => AbortSignal.timeout(ms);
 // ---------- SerpApi ----------
 export async function serpKeyFor(userId: number): Promise<string | null> {
   const i = await getIntegration(userId, "serpapi").catch(() => null);
-  return i?.secrets.apiKey || process.env.SERPAPI_API_KEY || null;
+  return i?.secrets.apiKey || (await sharedSerpKey(userId));
+}
+
+/** Epicsem'in ortak SerpApi anahtarı misafire ve süresi dolana verilmez: çerez değiştirip yeni misafir açmak sınırsız harcama olmasın. */
+export async function sharedSerpKey(userId: number): Promise<string | null> {
+  const key = process.env.SERPAPI_API_KEY || null;
+  if (!key) return null;
+  const plan = await getUserPlan(userId).catch(() => "guest");
+  return plan === "guest" || plan === "expired" ? null : key;
 }
 
 // ---------- SerpBear ----------

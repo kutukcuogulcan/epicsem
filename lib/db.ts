@@ -3154,8 +3154,8 @@ export async function getAppOwnerId(): Promise<number | null> {
     const r = await one<any>(`SELECT id FROM users WHERE lower(email) = $1`, [email]);
     if (r) return r.id;
   }
-  // Ortak demo hesabı (girişsiz ziyaretçiler) asla uygulama sahibi olamaz.
-  const r = await one<any>(`SELECT id FROM users WHERE email <> 'demo@epicsem.local' ORDER BY id ASC LIMIT 1`, []);
+  // Ortak demo hesabı, misafir ve ortak girişsiz hesap asla uygulama sahibi olamaz (aksi halde ilk misafir AI anahtarlarını/admin'i ele geçirirdi).
+  const r = await one<any>(`SELECT id FROM users WHERE email <> 'demo@epicsem.local' AND email NOT LIKE '%@guest.epicsem.local' ORDER BY id ASC LIMIT 1`, []);
   return r ? r.id : null;
 }
 

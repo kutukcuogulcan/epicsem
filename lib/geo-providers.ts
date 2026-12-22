@@ -115,6 +115,7 @@ class OpenAiProvider implements LlmProvider {
       // ChatGPT arayüzü gibi: Responses API + web_search aracı (eski *-search-preview modelleri kapatıldı).
       const r = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
+        signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
         // ChatGPT uygulamasına yakın: arama bağlamı varsayılan (medium), uzun listeler kesilmesin diye 3000 token (düşünme payı dahil).
         body: JSON.stringify({ model, instructions: SEARCH_HINT, input: prompt, max_output_tokens: 3000, tools: [{ type: "web_search", search_context_size: "medium", user_location: { type: "approximate", country: options.country?.iso ?? "TR" } }], include: ["web_search_call.action.sources"] }),
@@ -132,6 +133,7 @@ class OpenAiProvider implements LlmProvider {
     const send = (withTemp: boolean) =>
       fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
@@ -181,6 +183,7 @@ export async function resolveAnthropicModel(tier: "flagship" | "fast" = "flagshi
   try {
     const res = await fetch("https://api.anthropic.com/v1/models?limit=100", {
       headers: { "x-api-key": process.env.ANTHROPIC_API_KEY ?? "", "anthropic-version": "2023-06-01" },
+      signal: AbortSignal.timeout(10_000),
     });
     if (res.ok) {
       const data = await res.json();
@@ -219,6 +222,7 @@ class AnthropicProvider implements LlmProvider {
     const send = (withTemp: boolean) =>
       fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
+        signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
         headers: {
           "Content-Type": "application/json",
           "x-api-key": process.env.ANTHROPIC_API_KEY ?? "",
@@ -322,6 +326,7 @@ class PerplexityProvider implements LlmProvider {
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
     const res = await fetch("https://api.perplexity.ai/v1/agent", {
       method: "POST",
+      signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.PERPLEXITY_API_KEY}`,
@@ -350,6 +355,7 @@ class DeepSeekProvider implements LlmProvider {
   async run(prompt: string): Promise<ProviderResponse> {
     const res = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
@@ -376,6 +382,7 @@ class XaiProvider implements LlmProvider {
   async run(prompt: string): Promise<ProviderResponse> {
     const res = await fetch("https://api.x.ai/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(180_000), // takılan sağlayıcı zamanlanmış taramayı kilitlemesin
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.XAI_API_KEY}`,
