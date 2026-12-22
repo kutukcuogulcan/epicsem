@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { listAllMonitoredPages, listMonitoredPages } from "@/lib/db";
+import { listAllMonitoredPages, listMonitoredPages, skipExpiredUsers } from "@/lib/db";
 import { checkMonitoredPage } from "@/lib/monitor";
 import { isCronRequest, requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   let pages;
   if (isCron) {
-    const all = await listAllMonitoredPages();
+    const all = await skipExpiredUsers()(await listAllMonitoredPages()); // deneme süresi dolanlar duraklar
     pages = parsed.all || !parsed.pageId ? all : all.filter((p) => p.id === parsed.pageId);
   } else {
     const user = await requireUser();
