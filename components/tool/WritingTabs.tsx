@@ -10,7 +10,7 @@ const TABS = [
 /** Yazılar bölümü: aynı yazıların liste ve takvim/onay görünümleri arasında geçiş (UnderlineTabs görünümünde, sayfa linki). */
 export function WritingTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   return (
-    <nav aria-label="Yazılar" className="flex gap-8 overflow-x-auto border-b border-border">
+    <nav aria-label="Yazılar" className="flex gap-8 scroll-x-fade overflow-x-auto border-b border-border">
       {TABS.map((t) => (
         <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={`relative whitespace-nowrap pb-3 text-sm font-medium transition-colors ${active === t.key ? "text-accent" : "text-sub hover:text-ink"}`}>
           {t.label}

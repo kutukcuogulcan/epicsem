@@ -210,3 +210,15 @@ html, body { overflow-x: clip; }
 .share-article blockquote { border-left: 3px solid rgb(0 0 0 / 0.15); padding-left: 1em; opacity: 0.85; }
 .share-article table { width: 100%; border-collapse: collapse; font-size: 0.9em; display: block; overflow-x: auto; }
 .share-article th, .share-article td { border: 1px solid rgb(0 0 0 / 0.12); padding: 0.4em 0.6em; text-align: left; }
+
+/* Yana kaydırılan sekme şeridi: taşıyorsa sağ kenar solar, sona gelince kalkar; taşmıyorsa zaman çizelgesi pasif, solma yok. */
+@property --sx-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  .scroll-x-fade {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--sx-fade)), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--sx-fade)), transparent);
+    animation: sx-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+  @keyframes sx-fade { from { --sx-fade: 40px; } 95% { --sx-fade: 40px; } to { --sx-fade: 0px; } }
+}

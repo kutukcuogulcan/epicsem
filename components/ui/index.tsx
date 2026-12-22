@@ -138,7 +138,7 @@ export function UnderlineTabs({ tabs, value, onChange, className = "" }: { tabs:
   return (
     // min-w-0/max-w-full: esnek satırın içinde içerik kadar genişleyip kesilmesin, sekmeler kaydırılsın.
     <div className={`min-w-0 max-w-full ${className}`}>
-      <div role="tablist" className="flex gap-8 overflow-x-auto border-b border-border">
+      <div role="tablist" className="flex gap-8 scroll-x-fade overflow-x-auto border-b border-border">
         {tabs.map((tab, idx) => (
           <button
             key={tab.key ?? idx}
