@@ -14,6 +14,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextPath, setNextPath] = useState("/dashboard");
+  const [showPw, setShowPw] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
@@ -45,12 +47,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-8 py-8">
+    <div className="mx-auto max-w-sm space-y-6 py-8">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-extrabold tracking-tight">
           {mode === "login" ? "Giriş yap" : "Hesap oluştur"}
         </h1>
-        <p className="text-ink/60 text-sm">
+        <p className="text-balance text-sm text-ink/60">
           {mode === "login"
             ? "Epicsem hesabınla devam et."
             : "Bu tarayıcıda kurduğun proje ve testler hesabına geçer; 7 günlük deneme kaldığı yerden sürer."}
@@ -85,18 +87,46 @@ export default function LoginPage() {
           />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="auth-password" className="text-xs font-medium text-ink/60">Şifre</label>
+          <div className="flex items-baseline justify-between">
+            <label htmlFor="auth-password" className="text-xs font-medium text-ink/60">Şifre</label>
+            {mode === "login" && (
+              <button type="button" onClick={() => setForgot(!forgot)} aria-expanded={forgot} className="text-xs text-accent hover:underline">
+                Şifremi unuttum
+              </button>
+            )}
+          </div>
+          <div className="relative">
           <input
             id="auth-password"
-            type="password"
+            type={showPw ? "text" : "password"}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             required
             minLength={mode === "signup" ? 8 : undefined}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={mode === "signup" ? "En az 8 karakter" : "Şifren"}
-            className="w-full rounded-lg bg-panel border border-border px-4 py-2.5 text-sm outline-none focus:border-accent"
+            className="w-full rounded-lg bg-panel border border-border py-2.5 pl-4 pr-20 text-sm outline-none focus:border-accent"
           />
+            <button
+              type="button"
+              onClick={() => setShowPw(!showPw)}
+              aria-pressed={showPw}
+              aria-controls="auth-password"
+              className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-medium text-ink/60 hover:bg-muted hover:text-ink"
+            >
+              {showPw ? "Gizle" : "Göster"}
+            </button>
+          </div>
+          {mode === "login" && forgot && (
+            // shortcut: e-posta servisi yok, sıfırlama linkini destek elle üretir (/admin); servis gelince otomatik e-postaya çevir.
+            <p className="rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-ink/70">
+              Kayıtlı e-postandan{" "}
+              <a className="whitespace-nowrap text-accent hover:underline" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Şifre sıfırlama")}`}>
+                {CONTACT_EMAIL}
+              </a>{" "}
+              adresine yaz; sıfırlama linkini gönderelim.
+            </p>
+          )}
         </div>
 
         <ErrorBlock message={error} />
@@ -106,33 +136,23 @@ export default function LoginPage() {
           disabled={loading}
           className="w-full rounded-lg bg-accent text-white px-5 py-2.5 text-sm font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
         >
-          {loading ? "..." : mode === "login" ? "Giriş yap" : "Hesap oluştur"}
+          {loading ? (mode === "login" ? "Giriş yapılıyor…" : "Hesap oluşturuluyor…") : mode === "login" ? "Giriş yap" : "Hesap oluştur"}
         </button>
       </form>
 
-      {mode === "login" && (
-        <p className="text-center text-xs text-ink/60">
-          {/* shortcut: e-posta servisi yok, sıfırlama linkini destek elle üretir (/admin); servis gelince otomatik e-postaya çevir. */}
-          Şifreni mi unuttun?{" "}
-          <a className="text-accent hover:underline" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Şifre sıfırlama")}`}>
-            {CONTACT_EMAIL}
-          </a>{" "}
-          adresine kayıtlı e-postandan yaz, sıfırlama linki gönderelim.
-        </p>
-      )}
 
       <p className="text-center text-sm text-ink/60">
         {mode === "login" ? (
           <>
             Hesabın yok mu?{" "}
-            <button className="text-accent hover:underline" onClick={() => setMode("signup")}>
+            <button type="button" className="font-medium text-accent hover:underline" onClick={() => { setMode("signup"); setError(null); }}>
               Hesap oluştur
             </button>
           </>
         ) : (
           <>
             Zaten hesabın var mı?{" "}
-            <button className="text-accent hover:underline" onClick={() => setMode("login")}>
+            <button type="button" className="font-medium text-accent hover:underline" onClick={() => { setMode("login"); setError(null); }}>
               Giriş yap
             </button>
           </>
