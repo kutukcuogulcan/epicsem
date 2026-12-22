@@ -95,8 +95,9 @@ export default async function Nav() {
               {en ? "TR" : "EN"}
             </Link>
           )}
+          {/* Not 2xl'de: 1280'de TR menünün ek bağlantılarıyla sığmıyor, "Ücretsiz başla" taşıyordu. */}
           {isDemoFallback ? (
-            <div className="hidden xl:flex items-center gap-3 text-xs">
+            <div className="hidden 2xl:flex items-center gap-3 text-xs">
               <span className="text-sub font-medium">{L.note}</span>
             </div>
           ) : user ? (
