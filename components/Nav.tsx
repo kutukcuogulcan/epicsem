@@ -33,7 +33,7 @@ export default async function Nav() {
             E
           </span>
           <span className="font-extrabold text-lg tracking-tight">Epicsem</span>
-          <span className="text-sm font-medium text-ink/60 hidden sm:inline">SEO + GEO/AEO</span>
+          <span className="text-sm font-medium text-ink/60 hidden sm:inline md:hidden lg:inline">SEO + GEO/AEO</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 whitespace-nowrap text-sm font-medium text-ink/70">
@@ -85,7 +85,7 @@ export default async function Nav() {
           <Link href="/ai-gorunurluk-testi" className="hover:text-accent transition-colors">{L.free}</Link>
           {!en && <Link href="/ucretsiz-sira-bulucu" className="hidden xl:inline hover:text-accent transition-colors">Sıra bulucu</Link>}
           {!en && <Link href="/rehber" className="hidden xl:inline hover:text-accent transition-colors">Rehberler</Link>}
-          <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hover:text-accent transition-colors">{L.how}</Link>
+          <Link href={en ? "/en#nasil-calisir" : "/#nasil-calisir"} className="hidden lg:inline hover:text-accent transition-colors">{L.how}</Link>
           <Link href={en ? "/en/pricing" : "/pricing"} className="hover:text-accent transition-colors">{L.pricing}</Link>
         </nav>
 
