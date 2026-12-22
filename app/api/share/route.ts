@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { isGuestAccount, isSharedAccount, requireUser } from "@/lib/auth";
 import { createShareLink, getShareLink, listShareLinks, revokeShareLink, setShareSnapshot } from "@/lib/db";
 import { buildShareSnapshot } from "@/lib/share-payload";
 import { getActiveProject } from "@/lib/project-context";
@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
   if (!b.success) return NextResponse.json({ error: b.error.issues[0]?.message ?? "Geçersiz istek" }, { status: 400 });
   const p = await getActiveProject(user.id);
   if (!p) return NextResponse.json({ error: "Önce bir proje seç" }, { status: 400 });
-  const { days, kind, password, agency, whiteLabel, logo, color, frozen } = b.data;
+  const anon = isGuestAccount(user.email) || isSharedAccount(user.email); // misafir başkası adına markalı sayfa açamaz (oltalama)
+  const { days, kind, password, frozen } = b.data;
+  const { agency, whiteLabel, logo, color } = anon ? ({} as Partial<typeof b.data>) : b.data;
   const link = await createShareLink(user.id, p.domain, days, kind, { passwordHash: password ? hashSharePassword(password) : null, agency: agency || null, whiteLabel, logo: logo ?? null, color: color?.toLowerCase() ?? null });
   if (frozen) await setShareSnapshot(user.id, link.token, await buildShareSnapshot({ userId: user.id, domain: link.domain, kind }));
   return NextResponse.json({ link: frozen ? { ...link, frozenAt: new Date().toISOString() } : link });
