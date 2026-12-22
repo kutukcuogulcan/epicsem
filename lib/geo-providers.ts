@@ -175,6 +175,8 @@ export function resetAnthropicModelCache() {
 export async function resolveAnthropicModel(tier: "flagship" | "fast" = "flagship"): Promise<string> {
   const envModel = tier === "fast" ? process.env.ANTHROPIC_FAST_MODEL : process.env.ANTHROPIC_MODEL;
   if (envModel) return envModel;
+  // Claude kredisi bol: editör, düzeltme önerisi, konu/prompt üretimi Haiku yerine en yeni Sonnet'le. Maliyet artarsa ANTHROPIC_FAST_MODEL ile Haiku'ya dönülür.
+  if (tier === "fast") return resolveAnthropicModel("flagship");
   if (anthropicModelCache[tier]) return anthropicModelCache[tier]!;
   try {
     const res = await fetch("https://api.anthropic.com/v1/models?limit=100", {
@@ -184,10 +186,7 @@ export async function resolveAnthropicModel(tier: "flagship" | "fast" = "flagshi
       const data = await res.json();
       const ids: string[] = Array.isArray(data.data) ? data.data.map((m: { id: string }) => m.id) : [];
       // Liste en yeniden eskiye gelir.
-      const pick =
-        (tier === "fast" ? ids.find((id) => id.includes("haiku")) : ids.find((id) => id.includes("sonnet"))) ??
-        ids.find((id) => id.includes("sonnet")) ??
-        ids[0];
+      const pick = ids.find((id) => id.includes("sonnet")) ?? ids[0];
       if (pick) {
         anthropicModelCache[tier] = pick;
         return pick;
@@ -196,7 +195,7 @@ export async function resolveAnthropicModel(tier: "flagship" | "fast" = "flagshi
   } catch {
     // düş
   }
-  return tier === "fast" ? "claude-3-5-haiku-latest" : "claude-sonnet-4-5";
+  return "claude-sonnet-4-5";
 }
 
 const noTemperatureModels = new Set<string>();
