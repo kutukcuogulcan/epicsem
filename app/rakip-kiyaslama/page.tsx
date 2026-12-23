@@ -26,6 +26,11 @@ export default function CompetitorComparePage() {
   const [d, setD] = useState<Resp | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [serpAvailable, setSerpAvailable] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/keywords/research").then((r) => (r.ok ? r.json() : {})).then((x: { serpAvailable?: boolean }) => setSerpAvailable(!!x.serpAvailable)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setD(null);
@@ -61,8 +66,19 @@ export default function CompetitorComparePage() {
       <div className="space-y-6">
         {header}
         <Card>
-          <EmptyBlock title={`${d.project.domain} için henüz sıra verisi yok`} description="Kıyaslama, Sıra Takibi'ndeki kelimelerin günlük Google kontrolünden hesaplanır. Kelime ekle; ilk kontrolden sonra burada görünür." />
-          <div className="mt-3 flex justify-center"><Link href="/rankings" className={BTN2}>Sıra Takibi'ne git</Link></div>
+          {serpAvailable ? (
+            <EmptyBlock
+              title={`${d.project.domain} için henüz sıra verisi yok`}
+              description="Kıyaslama, Sıra Takibi'ndeki kelimelerin günlük Google kontrolünden hesaplanır. Kelime ekle; ilk kontrolden sonra burada görünür."
+              action={<Link href="/rankings" className={BTN2}>Sıra Takibi'ne git</Link>}
+            />
+          ) : (
+            <EmptyBlock
+              title="Google sıraları için SerpApi bağlantısı gerekli"
+              description={`${d.project.domain} ve rakiplerinin Google sıraları SerpApi ile okunur. Anahtarı Bağlantılar'dan ekle, sonra Sıra Takibi'ne kelime ekle; ilk kontrolden sonra kıyaslama burada görünür.`}
+              action={<Link href="/integrations" className={BTN2}>SerpApi'yi bağla</Link>}
+            />
+          )}
         </Card>
       </div>
     );
