@@ -1983,6 +1983,8 @@ export async function getUserPlan(userId: number): Promise<string> {
   const row = await one<any>(`SELECT plan, email, created_at FROM users WHERE id = $1`, [userId]);
   // Sahip hesabı (claim linkiyle girilen) kotaya takılmaz; harcamayı API sağlayıcılarındaki kredi sınırlar.
   if (row?.email === "demo@epicsem.local") return "owner";
+  // shortcut: sahibin kendi tarayıcısındaki misafir alanı (kayıtlarda id 179) sınırsız; sahip başka tarayıcıda claim linkini kullanır. Hesaba geçilince sil.
+  if (userId === 179 && row?.email?.startsWith("guest-")) return "owner";
   // Uygulama sahibi (ADMIN_EMAIL ya da ilk kayıtlı hesap) kendi girişiyle de sınıra takılmaz; misafir alanı asla sahip sayılmaz.
   if (row?.email && !row.email.startsWith("guest-") && (await getAppOwnerId()) === userId) return "owner";
   const plan: string = row?.plan ?? "free";
