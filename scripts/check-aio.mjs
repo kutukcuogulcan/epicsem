@@ -1,6 +1,6 @@
 // Google AI Overviews ayrıştırma ve analiz. Çalıştır: node --experimental-strip-types scripts/check-aio.mjs
 import assert from "node:assert/strict";
-import { parseSerp, analyzeSerp, summarizeAio, serpRequest, aioActionItem } from "../lib/aio.ts";
+import { parseSerp, parseSerpApi, analyzeSerp, summarizeAio, serpRequest, aioActionItem } from "../lib/aio.ts";
 
 assert.equal(serpRequest("aidatsız kart")[0].location_code, 2792);
 assert.equal(serpRequest("x")[0].load_async_ai_overview, true);
@@ -38,4 +38,15 @@ assert.match(aioActionItem({ ...lost, ownRef: null }).title, /alfa\.com\.tr\/kar
 assert.equal(aioActionItem({ ...lost, ownRef: null, rivalRefs: [], ownRank: 15 }), null, "ilk 10'da değil, rakip yok → iş yok");
 assert.equal(aioActionItem({ ...lost, ownRef: null, rivalRefs: [] }).impact, "orta");
 assert.equal(aioActionItem(none), null);
+// SerpApi biçimi: özet ilk cevapta ya da page_token ile ayrı çekilen cevapta.
+const sj = { organic_results: [{ position: 1, link: "https://www.ornek.com/kart" }, { position: 2, link: "https://rakip.com/a" }], ai_overview: { page_token: "t" } };
+const ov = { ai_overview: { text_blocks: [{ type: "paragraph", snippet: "Aidatsız kartlar şunlardır." }, { type: "list", list: [{ title: "Ornek Kart", snippet: "aidat yok" }] }], references: [{ title: "Kart", link: "https://www.ornek.com/kart", source: "Ornek", index: 0 }, { link: "https://rakip.com/a", index: 1 }] } };
+const ps = parseSerpApi(sj, ov);
+assert.equal(ps.hasAio, true);
+assert.ok(ps.aioText.includes("Ornek Kart") && ps.aioText.includes("aidat yok"));
+assert.deepEqual(ps.refs.map((r) => r.domain), ["ornek.com", "rakip.com"]);
+assert.deepEqual(ps.organic.map((o) => [o.rank, o.domain]), [[1, "ornek.com"], [2, "rakip.com"]]);
+assert.equal(parseSerpApi(sj).hasAio, false, "yalnız page_token: içerik yok, özet var sayılmaz");
+assert.equal(parseSerpApi({}).organic.length, 0);
+
 console.log("check-aio: ok");

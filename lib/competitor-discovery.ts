@@ -103,7 +103,7 @@ const WEB_SEARCH_CALLERS: WebSearchCaller[] = [
   {
     // Perplexity Sonar her yanıtta zaten canlı web araması yapar.
     id: "perplexity",
-    configured: () => Boolean(process.env.PERPLEXITY_API_KEY),
+    configured: () => PROVIDERS.perplexity.isConfigured(),
     run: async (prompt) => {
       // Agent API (Sonar Chat Completions 27 Eylül 2026'da kapandı).
       const data = await fetchJson("https://api.perplexity.ai/v1/agent", {

@@ -6,7 +6,7 @@ import { getActiveProject } from "@/lib/project-context";
 import { aioKeywordLimit } from "@/lib/plans";
 import { rateLimit } from "@/lib/rate-limit";
 import { summarizeAio, type AioResult } from "@/lib/aio";
-import { dataForSeoReady, runAio, suggestAioKeywords } from "@/lib/aio-run";
+import { aioReady, runAio, suggestAioKeywords } from "@/lib/aio-run";
 
 export const maxDuration = 300;
 
@@ -15,12 +15,12 @@ export async function GET() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const p = await getActiveProject(user.id);
-  if (!p) return NextResponse.json({ ready: dataForSeoReady(), project: null });
+  if (!p) return NextResponse.json({ ready: await aioReady(user.id), project: null });
   const [rows, suggestions, plan] = await Promise.all([listAioResults<AioResult>(user.id, p.domain), suggestAioKeywords(user.id, p.domain), getUserPlan(user.id)]);
   const keywords = p.settings?.aioKeywords ?? [];
   const current = rows.filter((r) => keywords.includes(r.keyword));
   return NextResponse.json({
-    ready: dataForSeoReady(),
+    ready: await aioReady(user.id),
     project: { name: p.name, domain: p.domain },
     keywords,
     limit: aioKeywordLimit(plan),
@@ -51,7 +51,7 @@ export async function PUT(req: NextRequest) {
 export async function POST() {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
-  if (!dataForSeoReady()) return NextResponse.json({ error: "Google AI Özeti henüz açılmadı (DataForSEO bağlı değil)." }, { status: 503 });
+  if (!(await aioReady(user.id))) return NextResponse.json({ error: "Google AI Özeti için Bağlantılar'dan SerpApi anahtarını ekle." }, { status: 503 });
   if (!rateLimit(`aio:${user.id}`, 6, 60 * 60 * 1000).allowed) return NextResponse.json({ error: "Saatte en fazla 6 ölçüm yapılabilir." }, { status: 429 });
   try {
     const r = await runAio(user.id);

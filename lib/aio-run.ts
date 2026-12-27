@@ -1,11 +1,30 @@
 import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, setEngineError, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, parseSerpApi, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { serpKeyFor } from "@/lib/integrations";
 import { countryOf, type Country } from "@/lib/country";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 
 /** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
 export const dataForSeoReady = () => !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
+
+/** Google AI Özeti ölçülebilir mi: DataForSEO ya da kullanıcının SerpApi anahtarı. */
+export const aioReady = async (userId: number) => dataForSeoReady() || !!(await serpKeyFor(userId));
+
+/** SerpApi: Google sonucu; AI özeti ayrı yükleniyorsa page_token ile hemen ikinci istek (token ~1 dk geçerli). */
+async function fetchSerpApi(keyword: string, c: Country, key: string): Promise<ParsedSerp> {
+  const get = async (p: Record<string, string>) => {
+    const r = await fetch(`https://serpapi.com/search.json?${new URLSearchParams({ ...p, api_key: key })}`, { signal: AbortSignal.timeout(60_000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(`SerpApi: ${j.error ?? `HTTP ${r.status}`}`);
+    return j;
+  };
+  const gl = c.iso.toLowerCase();
+  const j = await get({ engine: "google", q: keyword, gl, hl: c.language, num: "20", google_domain: gl === "tr" ? "google.com.tr" : "google.com" });
+  const token = j.ai_overview?.page_token;
+  const overview = token && !j.ai_overview?.text_blocks ? await get({ engine: "google_ai_overview", page_token: token }).catch(() => undefined) : undefined;
+  return parseSerpApi(j, overview);
+}
 
 /** ISO hafta: aynı kelime aynı hafta içinde bir kez çekilir. */
 function isoWeek(d = new Date()): string {
@@ -20,10 +39,16 @@ function isoWeek(d = new Date()): string {
  * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + ülke); yoksa DataForSEO.
  * shortcut: canlı mod ($0,002 + AI özeti $0,002 / sorgu); hacim büyüyünce sıralı kuyruk (task_post/task_get, $0,0006) ile ucuzlat.
  */
-export async function fetchSerp(keyword: string, c: Country): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
+export async function fetchSerp(keyword: string, c: Country, serpKey?: string | null): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
   const key = `${keyword.toLocaleLowerCase("tr").trim()}|${c.location}|${c.language}|desktop|${isoWeek()}`;
   const hit = await getAioCache<ParsedSerp>(key, 8 * 24);
   if (hit) return { parsed: hit, fresh: false };
+  if (!dataForSeoReady() && serpKey) {
+    const parsed = await fetchSerpApi(keyword, c, serpKey);
+    await setAioCache(key, parsed);
+    await setEngineError("serpapi", null).catch(() => undefined);
+    return { parsed, fresh: true };
+  }
   const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
   const r = await fetch("https://api.dataforseo.com/v3/serp/google/organic/live/advanced", {
     method: "POST",
@@ -53,6 +78,7 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
   const results: AioResult[] = [];
   const errors: string[] = [];
   let stoppedForQuota = false;
+  const serpKey = dataForSeoReady() ? null : await serpKeyFor(userId);
   // Aynı anda en fazla 4 sorgu.
   const queue = [...keywords];
   await Promise.all(
@@ -67,7 +93,7 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
             break;
           }
           reserved = true;
-          const { parsed, fresh } = await fetchSerp(kw, country);
+          const { parsed, fresh } = await fetchSerp(kw, country, serpKey);
           if (!fresh) {
             await refundQuota(userId, "serpQueries", 1);
             reserved = false;
@@ -79,8 +105,8 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
           if (reserved) await refundQuota(userId, "serpQueries", 1).catch(() => undefined);
           const msg = e instanceof Error ? e.message : "hata";
           // Sağlayıcı hatası (bakiye, hesap, giriş) müşteriye gösterilmez; sahibin üst çubuğuna düşer, ölçüm durur.
-          if (msg.startsWith("DataForSEO")) {
-            await setEngineError("dataforseo", msg).catch(() => undefined);
+          if (msg.startsWith("DataForSEO") || msg.startsWith("SerpApi")) {
+            await setEngineError(msg.startsWith("SerpApi") ? "serpapi" : "dataforseo", msg).catch(() => undefined);
             errors.push(`${kw}: Google AI özeti şu an ölçülemiyor, ekibimiz haberdar.`);
             queue.length = 0;
             break;

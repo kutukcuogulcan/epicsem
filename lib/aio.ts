@@ -55,6 +55,27 @@ export function parseSerp(result: { items?: any[] } | null | undefined): ParsedS
   return { hasAio: !!aio, aioText: aioText.trim(), refs, organic };
 }
 
+/** SerpApi Google cevabı (+ ayrı çekildiyse google_ai_overview cevabı) → aynı ParsedSerp. Belge: serpapi.com/ai-overview */
+export function parseSerpApi(j: any, overview?: any): ParsedSerp {
+  const aio = overview?.ai_overview ?? j?.ai_overview;
+  const blocks: any[] = Array.isArray(aio?.text_blocks) ? aio.text_blocks : [];
+  const lines = (b: any): string[] => [b?.title, b?.snippet, ...(Array.isArray(b?.list) ? b.list.flatMap(lines) : [])].filter((x) => typeof x === "string" && x.trim());
+  const refs: AioRef[] = [];
+  const seen = new Set<string>();
+  for (const r of Array.isArray(aio?.references) ? aio.references : []) {
+    const url = String(r?.link ?? "");
+    const domain = host(url || String(r?.source ?? ""));
+    if (!domain || seen.has(url || domain)) continue;
+    seen.add(url || domain);
+    refs.push({ domain, url, title: String(r?.title ?? r?.source ?? "") });
+  }
+  const organic = (Array.isArray(j?.organic_results) ? j.organic_results : [])
+    .map((o: any) => ({ rank: Number(o?.position) || 0, domain: host(String(o?.link ?? "")), url: String(o?.link ?? "") }))
+    .filter((o: { rank: number }) => o.rank > 0);
+  // Yalnız page_token döndüyse ve ayrı çekilemediyse özet var ama içeriği yok: "var" sayılmaz (yanlış "kaynak değilsin" demesin).
+  return { hasAio: blocks.length > 0 || refs.length > 0, aioText: blocks.flatMap(lines).join("\n").trim(), refs, organic };
+}
+
 export interface AioResult {
   keyword: string;
   hasAio: boolean;

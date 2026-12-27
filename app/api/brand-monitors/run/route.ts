@@ -10,7 +10,7 @@ import { executeGeoRun } from "@/lib/geo-run";
 import { configuredEngines } from "@/lib/geo-providers";
 import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
-import { dataForSeoReady, runAio } from "@/lib/aio-run";
+import { aioReady, runAio } from "@/lib/aio-run";
 import { aioKeywordLimit } from "@/lib/plans";
 import { parsePromptLine } from "@/lib/prompt-line";
 import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
@@ -71,7 +71,7 @@ async function sweep(allDue: Awaited<ReturnType<typeof listDueMonitorSchedules>>
         if (proj) await runReputationScan(s.userId, proj).catch((e) => console.error(`[brand-monitors/run] itibar ${s.brandDomain}:`, e instanceof Error ? e.message : e));
       }
       // Google AI Özeti kelimeleri de haftalık ölçülsün (kelime yoksa runAio boş döner).
-      if (dataForSeoReady()) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
+      if (await aioReady(s.userId)) await runAio(s.userId, s.brandDomain).catch((e) => console.error(`[brand-monitors/run] aio ${s.brandDomain}:`, e instanceof Error ? e.message : e));
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Çalıştırılamadı";
       console.error(`[brand-monitors/run] ${s.brandDomain}:`, msg);

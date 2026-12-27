@@ -6,7 +6,7 @@ import { Drawer, ErrorBlock } from "@/components/ui";
 
 const DEFAULTS = [
   { name: "Başlangıç", price: "", items: "Kritik teknik SEO hatalarının düzeltilmesi\nAI arama botlarına erişim ve robots.txt düzenlemesi\nAna sayfa ve hizmet sayfalarına schema\nAylık sağlık taraması ve rapor" },
-  { name: "Büyüme", price: "", items: "Başlangıç paketindeki her şey\nAyda 4 GEO uyumlu içerik\nChatGPT, Gemini, Perplexity görünürlük takibi\nRakip karşılaştırması ve fırsat raporu\nIndexNow ile anında indeksleme" },
+  { name: "Büyüme", price: "", items: "Başlangıç paketindeki her şey\nAyda 4 GEO uyumlu içerik\nChatGPT, Gemini, Claude görünürlük takibi\nRakip karşılaştırması ve fırsat raporu\nIndexNow ile anında indeksleme" },
   { name: "Kurumsal", price: "", items: "Büyüme paketindeki her şey\nAyda 8+ içerik ve mevcut içeriklerin yenilenmesi\nWikipedia/Wikidata ve bilgi grafı çalışması\nSıralama takibi ve haftalık rapor\nAylık strateji toplantısı" },
 ];
 

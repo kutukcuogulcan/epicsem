@@ -16,7 +16,7 @@ interface Row {
 const GROUPS: { title: string; ids: ProviderId[]; ownerOnly?: boolean; note?: string }[] = [
   {
     title: "Yapay zekâ motorları",
-    ids: ["anthropic", "openai", "google_ai", "perplexity"],
+    ids: ["anthropic", "openai", "google_ai"],
     ownerOnly: true,
     note: "Uygulamanın tamamında kullanılır (AI yazma, öneriler, GEO testleri). Anahtar sunucuda saklanır, kaydedince hemen devreye girer; Render'daki değerin önüne geçer.",
   },

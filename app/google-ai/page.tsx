@@ -69,7 +69,7 @@ export default function GoogleAiPage() {
       <div className="space-y-6">
         {header}
         <Card>
-          <EmptyBlock title="Google AI Özeti henüz açılmadı" description="Bu özellik için arama verisi servisi (DataForSEO) bağlanmalı. Yönetici bağladığında burada ölçüm başlar." />
+          <EmptyBlock title="Google AI Özeti için SerpApi bağlantısı gerekli" description="Google sonuçları ve AI özeti SerpApi ile okunur (kelime başına 1–2 arama). Anahtarı Bağlantılar'dan ekleyince ölçüm başlar." action={<Link href="/integrations" className={BTN2}>SerpApi'yi bağla</Link>} />
         </Card>
       </div>
     );

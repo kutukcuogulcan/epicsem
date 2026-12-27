@@ -38,7 +38,7 @@ export const PLANS: Record<Lang, { key: PlanKey; name: string; tagline: string; 
 };
 
 /** Karşılaştırma tablosu: [satır adı, Başlangıç, Pro, Ajans]; true = var, false = yok, metin = değer. */
-// shortcut: "yakında" etiketleri elle; DataForSEO bakiyesi ve GOOGLE_SERVICE_ACCOUNT_JSON gelince kaldır.
+// shortcut: "yakında" etiketleri elle; AI özeti SerpApi ile Türkçe aramada doğrulanınca (ya da DataForSEO) ve GOOGLE_SERVICE_ACCOUNT_JSON gelince kaldır.
 export const COMPARE: Record<Lang, [string, string | boolean, string | boolean, string | boolean][]> = {
   tr: [
     ["Google sıra takibi (günlük, kelime)", "100", "300", "1.000"],

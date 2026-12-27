@@ -38,7 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/harita-sira", label: "Harita Sıra Takibi", icon: "local", desc: "Google Haritalar'da bölge bölge sıran (ızgara tarama)." },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Claude ve Gemini'de anılıyor musun, kaçıncı sıradasın." },
       { href: "/itibar", label: "İtibar ve Yorumlar", icon: "reviews", desc: "Yorumlar ve AI'ın markanı nasıl anlattığı." },
-      { href: "/google-ai", label: "Google AI Özeti", icon: "assistant", badge: "YAKINDA", desc: "Google AI özetinde markan ve siten geçiyor mu." },
+      { href: "/google-ai", label: "Google AI Özeti", icon: "assistant", desc: "Google AI özetinde markan ve siten geçiyor mu." },
     ],
   },
   {

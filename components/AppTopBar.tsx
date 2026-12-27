@@ -18,7 +18,7 @@ interface Usage {
   rankDrops?: number;
 }
 
-const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", dataforseo: "Google AI Özeti" };
+const ENGINE_NAME: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", dataforseo: "Google AI Özeti", serpapi: "Google AI Özeti (SerpApi)" };
 
 /** Thin bar above every app page: current plan + this month's engine usage + upgrade. */
 export default function AppTopBar() {

@@ -321,7 +321,7 @@ class PerplexityProvider implements LlmProvider {
   // Sonar Chat Completions 27 Eylül 2026'da kapandı; Agent API'de aynı model "perplexity/sonar" + web_search aracı.
   defaultModel = "perplexity/sonar";
   isConfigured() {
-    return Boolean(process.env.PERPLEXITY_API_KEY);
+    return false; // Sahip kararı: Perplexity ölçümden çıkarıldı (ChatGPT, Claude, Gemini, AI Overviews yeterli). Geri almak için: Boolean(process.env.PERPLEXITY_API_KEY)
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
     const res = await fetch("https://api.perplexity.ai/v1/agent", {
