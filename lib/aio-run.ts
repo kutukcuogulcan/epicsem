@@ -43,7 +43,7 @@ export async function fetchSerp(keyword: string, c: Country, serpKey?: string | 
   const key = `${keyword.toLocaleLowerCase("tr").trim()}|${c.location}|${c.language}|desktop|${isoWeek()}`;
   const hit = await getAioCache<ParsedSerp>(key, 8 * 24);
   if (hit) return { parsed: hit, fresh: false };
-  if (!dataForSeoReady() && serpKey) {
+  if (serpKey) { // SerpApi önce: DataForSEO hesabı tanımlı ama doğrulanmamış olabilir
     const parsed = await fetchSerpApi(keyword, c, serpKey);
     await setAioCache(key, parsed);
     await setEngineError("serpapi", null).catch(() => undefined);
@@ -78,7 +78,7 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
   const results: AioResult[] = [];
   const errors: string[] = [];
   let stoppedForQuota = false;
-  const serpKey = dataForSeoReady() ? null : await serpKeyFor(userId);
+  const serpKey = await serpKeyFor(userId);
   // Aynı anda en fazla 4 sorgu.
   const queue = [...keywords];
   await Promise.all(
