@@ -1,4 +1,5 @@
 import type { EngineId } from "@/types";
+import { recordCitationSamples } from "@/lib/citation-record";
 import { computeShareOfVoice, computeSourceDistribution, computeUrlStats, lastEngineError, runPromptAcrossEngines, summarizeByTopic, summarizeVisibility } from "@/lib/geo-engine";
 import { isDemoMode, configuredEngines } from "@/lib/geo-providers";
 import { saveGeoRun, setEngineError } from "@/lib/db";
@@ -43,6 +44,7 @@ export async function executeGeoRun(userId: number, input: GeoRunInput) {
     throw e;
   }
   for (const [e, msg] of lastEngineError) await setEngineError(e, msg).catch(() => undefined);
+  if (!demoMode) recordCitationSamples(allRuns);
   if (!demoMode) await refundQuota(userId, "engineQueries", planned - allRuns.length); // sadece gerçekten cevap gelen sorgular sayılır
 
   const allBrands = [brand, ...competitors];

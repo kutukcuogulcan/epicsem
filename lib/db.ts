@@ -4152,3 +4152,58 @@ export async function listDueSiteCrawls(limit = 3): Promise<{ userId: number; ho
   );
   return rows.map((r) => ({ userId: Number(r.user_id), host: String(r.h), pages: Math.min(150, Math.max(50, Number(r.row_count) || 50)) }));
 }
+
+/** Atıf modeli eğitim örnekleri (lib/citation-samples.ts): motorun bulduğu sayfa, kaynak gösterildi mi, sayfa özellikleri. */
+let citationReady: Promise<void> | null = null;
+function ensureCitationSamples() {
+  return (citationReady ??= (async () => {
+    await ensureSchema();
+    await exec(`CREATE TABLE IF NOT EXISTS citation_samples (
+      id SERIAL PRIMARY KEY,
+      engine TEXT NOT NULL,
+      prompt TEXT NOT NULL,
+      url TEXT NOT NULL,
+      cited BOOLEAN NOT NULL,
+      features_json TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`, []);
+    await exec(`CREATE INDEX IF NOT EXISTS citation_samples_pending ON citation_samples (id) WHERE features_json IS NULL`, []);
+  })().catch((e) => {
+    citationReady = null;
+    throw e;
+  }));
+}
+
+export async function insertCitationSamples(engine: string, prompt: string, rows: { url: string; cited: boolean }[]): Promise<void> {
+  if (!rows.length) return;
+  await ensureCitationSamples();
+  const vals = rows.map((_, i) => `($1, $2, $${i * 2 + 3}, $${i * 2 + 4})`).join(", ");
+  await exec(`INSERT INTO citation_samples (engine, prompt, url, cited) VALUES ${vals}`, [engine, prompt.slice(0, 500), ...rows.flatMap((r) => [r.url, r.cited])]);
+}
+
+export async function pendingCitationSamples(limit: number): Promise<{ id: number; prompt: string; url: string }[]> {
+  await ensureCitationSamples();
+  return many<any>(`SELECT id, prompt, url FROM citation_samples WHERE features_json IS NULL ORDER BY id DESC LIMIT $1`, [limit]);
+}
+
+/** Okunamayan sayfa {"error":…} ile işaretlenir; tekrar denenmez, dışa aktarmada atlanır. */
+export async function setCitationFeatures(id: number, features: Record<string, number> | { error: string }): Promise<void> {
+  await ensureCitationSamples();
+  await exec(`UPDATE citation_samples SET features_json = $2 WHERE id = $1`, [id, JSON.stringify(features)]);
+}
+
+export async function citationSampleStats(): Promise<{ total: number; ready: number; cited: number; pending: number }> {
+  await ensureCitationSamples();
+  const r = await one<any>(`SELECT count(*)::int AS total,
+    count(*) FILTER (WHERE features_json IS NOT NULL AND features_json NOT LIKE '{"error"%')::int AS ready,
+    count(*) FILTER (WHERE cited AND features_json IS NOT NULL AND features_json NOT LIKE '{"error"%')::int AS cited,
+    count(*) FILTER (WHERE features_json IS NULL)::int AS pending FROM citation_samples`, []);
+  return { total: r?.total ?? 0, ready: r?.ready ?? 0, cited: r?.cited ?? 0, pending: r?.pending ?? 0 };
+}
+
+/** Özelliği çıkmış örnekler (dışa aktarma). shortcut: hepsi belleğe alınır; ~100 bin satırı geçince akışla (cursor) yaz. */
+export async function readyCitationSamples(): Promise<{ id: number; engine: string; prompt: string; url: string; cited: boolean; createdAt: string; features: Record<string, number> }[]> {
+  await ensureCitationSamples();
+  const rows = await many<any>(`SELECT id, engine, prompt, url, cited, created_at, features_json FROM citation_samples WHERE features_json IS NOT NULL AND features_json NOT LIKE '{"error"%' ORDER BY id`, []);
+  return rows.map((r) => ({ id: r.id, engine: r.engine, prompt: r.prompt, url: r.url, cited: r.cited, createdAt: new Date(r.created_at).toISOString(), features: JSON.parse(r.features_json) }));
+}

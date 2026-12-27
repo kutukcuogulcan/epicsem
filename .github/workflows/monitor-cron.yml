@@ -36,3 +36,9 @@ jobs:
           APP_URL: https://epicsem-web.onrender.com
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: node scripts/run-brand-monitors.mjs
+      - name: Fill citation sample features
+        if: always()
+        env:
+          APP_URL: https://epicsem-web.onrender.com
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: node scripts/fill-citation-features.mjs

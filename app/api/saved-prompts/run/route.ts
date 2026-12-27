@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { recordCitationSamples } from "@/lib/citation-record";
 import { z } from "zod";
 import type { EngineId } from "@/types";
 import { ALL_ENGINES, runPromptAcrossEngines } from "@/lib/geo-engine";
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
   }
   // Kota işten önce ayrıldı (paralel istekler limiti aşamasın); cevap gelmeyen sorgular iade edilir.
   if (!demoMode) await refundQuota(user.id, "engineQueries", planned - runs.length);
+  if (!demoMode) recordCitationSamples(runs);
 
   const mentionedCount = runs.filter((r) => r.mentioned).length;
   const visibility = Math.round((mentionedCount / runs.length) * 100);

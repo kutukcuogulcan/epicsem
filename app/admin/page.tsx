@@ -15,6 +15,7 @@ export default function AdminPage() {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ id: number; text: string } | null>(null);
   const [q, setQ] = useState("");
+  const [cit, setCit] = useState<{ total: number; ready: number; cited: number; pending: number } | null>(null);
 
   const load = () =>
     fetch("/api/admin/users")
@@ -23,6 +24,7 @@ export default function AdminPage() {
       .catch((e) => setErr(String(e)));
   useEffect(() => {
     load();
+    fetch("/api/admin/citation-samples").then((r) => (r.ok ? r.json() : null)).then(setCit).catch(() => {});
   }, []);
 
   async function setPlan(u: U, plan: string) {
@@ -51,6 +53,19 @@ export default function AdminPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Müşteriler (sahip)" description={`${users.length} kayıtlı hesap. Ödeme alınca paketi buradan ata; şifresini unutana tek kullanımlık sıfırlama bağlantısı gönder.`} />
+      {cit && (
+        <Card>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm">
+              <div className="font-medium text-ink">Atıf modeli eğitim verisi</div>
+              <p className="mt-1 text-sub">
+                {cit.ready.toLocaleString("tr-TR")} hazır örnek ({cit.cited.toLocaleString("tr-TR")} kaynak gösterildi) · {cit.pending.toLocaleString("tr-TR")} sayfa okunmayı bekliyor. Model için birkaç bin hazır örnek gerekir; CSV'yi Colab not defterine (notebooks/atif-modeli.ipynb) yükle.
+              </p>
+            </div>
+            {cit.ready > 0 && <a href="/api/admin/citation-samples?format=csv" className={`${BTN2} shrink-0`}>Eğitim verisini indir</a>}
+          </div>
+        </Card>
+      )}
       <Card>
         {(() => {
           const refs = [...new Set([...users.flatMap((u) => (u.ref ? [u.ref] : [])), ...refEvents.map((e) => e.ref)])];

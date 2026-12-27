@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { recordCitationSamples } from "@/lib/citation-record";
 import { z } from "zod";
 import type { EngineId } from "@/types";
 import {
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
     throw e;
   }
   if (!demoMode) await refundQuota(user.id, "engineQueries", plannedQueries - allRuns.length); // sadece gerçekten cevap gelen sorgular sayılır
+  if (!demoMode) recordCitationSamples(allRuns);
 
   // Hangi motorlar çalışmadı? Müşteriye altyapı ayrıntısı (anahtar/kredi) verilmez; sahibi üst çubukta görür.
   const ENGINE_NAMES: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot" };
