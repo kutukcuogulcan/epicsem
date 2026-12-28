@@ -2,7 +2,7 @@
 Çalıştır: python3 scripts/build-llm-notebook.py"""
 import json, pathlib
 
-MD = """# Epicsem dil modeli (ChatGPT / Gemini / Claude taklitçisi)
+MD = """# Epicsem dil modeli (ChatGPT / Gemini / Claude / Google AI Overviews taklitçisi)
 
 Küçük açık kaynak bir model (Qwen2.5-1.5B-Instruct), Epicsem'in gerçek ölçümlerindeki **soru → motor cevabı** çiftleriyle LoRA yöntemiyle eğitilir.
 Sonuç **tahmindir, ölçüm değildir**; panelde "tahmini" diye gösterilir.
@@ -31,7 +31,7 @@ random.seed(42); random.shuffle(prompts)
 test_p = set(prompts[: max(5, len(prompts) // 10)])
 train = [r for r in rows if r["prompt"] not in test_p]
 test = [r for r in rows if r["prompt"] in test_p]
-ENGINE = {"openai": "ChatGPT", "google": "Gemini", "anthropic": "Claude"}
+ENGINE = {"openai": "ChatGPT", "google": "Gemini", "anthropic": "Claude", "google_aio": "Google AI Overviews"}
 def msgs(r, with_answer=True):
     m = [{"role": "system", "content": f"Sen {ENGINE.get(r['engine'], r['engine'])} gibi Türkçe cevap veriyorsun; web'de aramış gibi somut marka ve site öner."},
          {"role": "user", "content": r["prompt"]}]

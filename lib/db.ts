@@ -4213,9 +4213,14 @@ export async function llmTrainingRows(): Promise<{ engine: string; prompt: strin
   await ensureSchema();
   // shortcut: tüm geçmiş belleğe alınır; binlerce ölçümü geçince sayfalı akışa çevir.
   const rows = await many<any>(`SELECT runs_json, created_at FROM geo_runs WHERE demo_mode = 0 AND runs_json IS NOT NULL ORDER BY id`, []);
-  return rows.flatMap((r) =>
+  await ensureAio();
+  // Google AI Özeti: kelime → özet metni (önbellek anahtarı "kelime|konum|dil|cihaz|hafta").
+  const aio = (await many<any>(`SELECT key, result_json, created_at FROM aio_serp_cache ORDER BY created_at`, []))
+    .map((r) => ({ engine: "google_aio", prompt: String(r.key).split("|")[0], answer: (JSON.parse(r.result_json)?.aioText as string) ?? "", createdAt: new Date(r.created_at).toISOString() }))
+    .filter((r) => r.answer.trim());
+  return aio.concat(...rows.map((r) =>
     (JSON.parse(r.runs_json || "[]") as { engine: string; promptText: string; responseText: string }[])
       .filter((x) => x.responseText?.trim())
       .map((x) => ({ engine: x.engine, prompt: x.promptText, answer: x.responseText, createdAt: new Date(r.created_at).toISOString() }))
-  );
+  ));
 }
