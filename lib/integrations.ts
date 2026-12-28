@@ -26,6 +26,11 @@ export async function sharedSerpKey(userId: number): Promise<string | null> {
   return plan === "guest" || plan === "expired" ? null : key;
 }
 
+/** GEO'da Google AI Overviews ortak SerpApi anahtarını harcar: misafir ve süresi dolan hesapta motor listeden çıkar. */
+export async function engineAllowed<T extends string>(userId: number, engines: T[]): Promise<T[]> {
+  return engines.includes("google_aio" as T) && !(await sharedSerpKey(userId)) ? engines.filter((e) => e !== "google_aio") : engines;
+}
+
 // ---------- SerpBear ----------
 export interface SerpBearKeyword {
   ID: number;

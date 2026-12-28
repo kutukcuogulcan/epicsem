@@ -282,7 +282,7 @@ function Since({ item }: { item: ActionItem & { since?: { tests: number; from: n
   );
 }
 
-const ENG: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot" };
+const ENG: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot", google_aio: "Google AI Overviews" };
 
 /** Maya'daki "skor neden değişti": iki testin aynı soru × motor çiftlerinden motor, konu, rakip ve kaynak değişimi (kodla). */
 function WhyChanged({ diff }: { diff: RunDiff }) {

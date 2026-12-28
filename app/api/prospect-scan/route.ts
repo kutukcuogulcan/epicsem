@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   const rl = rateLimit(`prospect:${user.id}`, 10, 60 * 60 * 1000);
   if (!rl.allowed) return NextResponse.json({ error: "Saatte en fazla 10 toplu tarama yapılabilir." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(rl.resetAt)) } });
 
-  const engines = configuredEngines(ALL_ENGINES.filter((e) => e !== "meta" && e !== "microsoft") as EngineId[]);
+  const engines = configuredEngines(ALL_ENGINES.filter((e) => e !== "meta" && e !== "microsoft" && e !== "google_aio") as EngineId[]);
   const planned = b.data.questions.length * engines.length;
   if (!planned) return NextResponse.json({ error: "Şu an ölçüm yapabilecek AI motoru yok." }, { status: 503 });
   const quota = await reserveQuota(user.id, "engineQueries", planned);

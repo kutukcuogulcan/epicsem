@@ -1,3 +1,4 @@
+import { engineAllowed } from "@/lib/integrations";
 import { NextRequest, NextResponse } from "next/server";
 import { recordCitationSamples } from "@/lib/citation-record";
 import { z } from "zod";
@@ -13,7 +14,7 @@ import { quotaExceededMessage, refundQuota, reserveQuota } from "@/lib/usage-gua
 
 const bodySchema = z.object({
   id: z.number(),
-  engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft"])).min(1).default(ALL_ENGINES),
+  engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft", "google_aio"])).min(1).default(ALL_ENGINES),
 });
 
 /** POST /api/saved-prompts/run — re-runs ONE saved prompt (the table's per-row "Çalıştır"
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
   const prompt = await getSavedPrompt(user.id, parsed.id);
   if (!prompt) return NextResponse.json({ error: "Prompt bulunamadı" }, { status: 404 });
 
-  const engines = parsed.engines as EngineId[];
+  const engines = await engineAllowed(user.id, parsed.engines as EngineId[]);
   const demoMode = isDemoMode();
   if (!demoMode) {
     const quota = await reserveQuota(user.id, "engineQueries", configuredEngines(engines).length);

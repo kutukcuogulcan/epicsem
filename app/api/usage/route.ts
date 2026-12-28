@@ -1,3 +1,4 @@
+import { engineAllowed } from "@/lib/integrations";
 import { NextResponse } from "next/server";
 import { isSharedAccount, requireUser } from "@/lib/auth";
 import { countFreshApprovals, countFreshAutoDrafts, countFreshMapDrops, countFreshRankDrops, countFreshShareOpens, getUsageCount, getUserCreatedAt, getUserPlan, listEngineErrors } from "@/lib/db";
@@ -30,7 +31,7 @@ export async function GET() {
     planLabel: planLabel(plan),
     demoMode: isDemoMode(),
     // Ölçülebilen motorlar: arayüz yalnız bunları sunar (anahtarsız motor müşteriye gösterilmez).
-    engines: configuredEngines(ALL_ENGINES),
+    engines: await engineAllowed(user.id, configuredEngines(ALL_ENGINES)),
     // Platform anahtarlarının hatası (kredi bitti vb.) yalnızca sahibe gösterilir; düzeltebilecek tek kişi o.
     engineErrors: plan === "owner" ? await listEngineErrors().catch(() => []) : [],
     // Son bakıştan sonra açılan satış/itibar raporu sayısı (ortak hesapta yok: ziyaretçiler arası sızmasın).

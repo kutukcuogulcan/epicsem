@@ -83,7 +83,8 @@ export type EngineId =
   | "deepseek"
   | "xai"
   | "meta"
-  | "microsoft";
+  | "microsoft"
+  | "google_aio";
 
 export interface GeoRunResult {
   engine: EngineId;

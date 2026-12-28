@@ -1,3 +1,4 @@
+import { engineAllowed } from "@/lib/integrations";
 import type { EngineId } from "@/types";
 import { recordCitationSamples } from "@/lib/citation-record";
 import { computeShareOfVoice, computeSourceDistribution, computeUrlStats, lastEngineError, runPromptAcrossEngines, summarizeByTopic, summarizeVisibility } from "@/lib/geo-engine";
@@ -21,7 +22,8 @@ export interface GeoRunInput {
  * Marka Monitörü çalıştırmaları aynı fonksiyonu kullanır.
  */
 export async function executeGeoRun(userId: number, input: GeoRunInput) {
-  const { brand, competitors, prompts, engines } = input;
+  const { brand, competitors, prompts } = input;
+  const engines = await engineAllowed(userId, input.engines);
   const country = input.country ?? (await projectCountry(userId, brand.domain));
   const demoMode = isDemoMode();
   const planned = prompts.length * configuredEngines(engines).length;

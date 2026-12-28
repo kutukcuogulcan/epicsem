@@ -48,6 +48,7 @@ export function simulateResponse(
     xai: "grok-2-latest (simulated)",
     meta: "meta-ai (simulated — no public API)",
     microsoft: "copilot (simulated — no public API)",
+    google_aio: "google-ai-overviews (simulated)",
   };
   const model = MODEL_LABEL[engine];
 

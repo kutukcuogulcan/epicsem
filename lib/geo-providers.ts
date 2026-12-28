@@ -1,4 +1,5 @@
 import type { Country } from "./country";
+import { fetchSerpApi } from "./aio";
 import type { EngineId } from "@/types";
 import { scrapeChatGpt, scraperAvailable } from "./chatgpt-scraper";
 import { geminiGenerate } from "@/lib/gemini";
@@ -431,6 +432,20 @@ class MicrosoftCopilotProvider implements LlmProvider {
   }
 }
 
+/** Google AI Overviews — soru Google'da aranır (SerpApi), çıkan AI özeti cevap sayılır. Özet yoksa cevap boş = marka görünmüyor. */
+class GoogleAioProvider implements LlmProvider {
+  engine: EngineId = "google_aio";
+  defaultModel = "google-ai-overviews";
+  isConfigured() {
+    return Boolean(process.env.SERPAPI_API_KEY); // shortcut: yalnız Render'daki ortak anahtar; kullanıcı başına SerpApi anahtarı GEO'da kullanılmaz.
+  }
+  async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
+    // shortcut: önbelleksiz (bu dosya tarayıcı paketine de giriyor, db çekilemez); haftalık tekrar ölçümler her seferinde 1–2 arama harcar.
+    const parsed = await fetchSerpApi(prompt, options?.country ?? { iso: "TR", language: "tr" }, process.env.SERPAPI_API_KEY!);
+    return { text: parsed.hasAio ? parsed.aioText : "", model: this.defaultModel, sources: parsed.refs.map((r) => r.url) };
+  }
+}
+
 export const PROVIDERS: Record<EngineId, LlmProvider> = {
   openai: new OpenAiProvider(),
   anthropic: new AnthropicProvider(),
@@ -440,6 +455,7 @@ export const PROVIDERS: Record<EngineId, LlmProvider> = {
   xai: new XaiProvider(),
   meta: new MetaAiProvider(),
   microsoft: new MicrosoftCopilotProvider(),
+  google_aio: new GoogleAioProvider(),
 };
 
 /** Picks the first configured provider that HAS a fast-tier model (openai/anthropic/google

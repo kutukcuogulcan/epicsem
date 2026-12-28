@@ -14,7 +14,7 @@ export async function runReputationScan(userId: number, p: Pick<ActiveProject, "
   if (isDemoMode()) throw fail("İtibar taraması yalnız gerçek ölçümle çalışır; şu an AI motoru bağlı değil.", 400);
   const brand = { name: p.name, domain: p.domain, aliases: p.aliases };
   const questions = reputationQuestions(p.name);
-  const engines = configuredEngines(ALL_ENGINES.filter((e) => e !== "meta" && e !== "microsoft") as EngineId[]);
+  const engines = configuredEngines(ALL_ENGINES.filter((e) => e !== "meta" && e !== "microsoft" && e !== "google_aio") as EngineId[]);
   const planned = questions.length * engines.length;
   if (!planned) throw fail("Şu an ölçüm yapabilecek AI motoru yok.", 503);
   const quota = await reserveQuota(userId, "engineQueries", planned);

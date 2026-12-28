@@ -29,7 +29,7 @@ export interface GeoSummary {
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 // AI'a motorların kullanıcının bildiği adı gider ("anthropic" değil "Claude").
-const ENG: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot" };
+const ENG: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot", google_aio: "Google AI Overviews" };
 const eng = (e: string) => ENG[e] ?? e;
 
 /** AI'a gidecek olgular — hepsi testten sayılmış; AI bunların dışına çıkamaz. */

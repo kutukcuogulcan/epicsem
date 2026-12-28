@@ -72,13 +72,14 @@ const ENGINE_LABEL: Record<EngineId, string> = {
   xai: "Grok (xAI)",
   meta: "Meta AI",
   microsoft: "Copilot",
+  google_aio: "Google AI Overviews",
 };
 
 // Pre-checked by default — the four engines with a real API integration. DeepSeek/Grok
 // have real integrations too but are opt-in by default to keep a first run fast; Meta AI
 // and Copilot have no public API at all (see lib/geo-providers.ts) so they always run
 // simulated — still useful to include since they're real, commonly-cited GEO surfaces.
-const DEFAULT_ENGINES: EngineId[] = ["openai", "anthropic", "google", "perplexity"];
+const DEFAULT_ENGINES: EngineId[] = ["openai", "anthropic", "google", "google_aio"];
 
 const EN_PROMPT_PRESET = "best tools for [your category]\nhow to choose a [your category] tool\n[brand] vs [competitor]";
 const TR_PROMPT_PRESET =

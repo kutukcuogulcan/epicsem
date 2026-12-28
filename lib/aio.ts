@@ -149,3 +149,19 @@ export function aioActionItem(r: AioResult): { title: string; why: string; impac
     };
   return null;
 }
+
+/** SerpApi ile Google sonucu + AI özeti (token geldiyse ikinci çağrı). Saf: veritabanına dokunmaz, GEO motoru da kullanır. */
+export async function fetchSerpApi(keyword: string, c: { iso: string; language: string }, key: string): Promise<ParsedSerp> {
+  const get = async (p: Record<string, string>) => {
+    const r = await fetch(`https://serpapi.com/search.json?${new URLSearchParams({ ...p, api_key: key })}`, { signal: AbortSignal.timeout(60_000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(`SerpApi: ${j.error ?? `HTTP ${r.status}`}`);
+    return j;
+  };
+  const gl = c.iso.toLowerCase();
+  const j = await get({ engine: "google", q: keyword, gl, hl: c.language, num: "20", google_domain: gl === "tr" ? "google.com.tr" : "google.com" });
+  const token = j.ai_overview?.page_token;
+  const overview = token && !j.ai_overview?.text_blocks ? await get({ engine: "google_ai_overview", page_token: token }).catch(() => undefined) : undefined;
+  return parseSerpApi(j, overview);
+}
+

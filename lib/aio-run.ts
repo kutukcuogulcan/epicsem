@@ -1,6 +1,6 @@
 import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, setEngineError, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, parseSerpApi, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, fetchSerpApi, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
 import { serpKeyFor } from "@/lib/integrations";
 import { countryOf, type Country } from "@/lib/country";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
@@ -12,20 +12,6 @@ export const dataForSeoReady = () => !!(process.env.DATAFORSEO_LOGIN && process.
 export const aioReady = async (userId: number) => dataForSeoReady() || !!(await serpKeyFor(userId));
 
 /** SerpApi: Google sonucu; AI özeti ayrı yükleniyorsa page_token ile hemen ikinci istek (token ~1 dk geçerli). */
-async function fetchSerpApi(keyword: string, c: Country, key: string): Promise<ParsedSerp> {
-  const get = async (p: Record<string, string>) => {
-    const r = await fetch(`https://serpapi.com/search.json?${new URLSearchParams({ ...p, api_key: key })}`, { signal: AbortSignal.timeout(60_000) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || j.error) throw new Error(`SerpApi: ${j.error ?? `HTTP ${r.status}`}`);
-    return j;
-  };
-  const gl = c.iso.toLowerCase();
-  const j = await get({ engine: "google", q: keyword, gl, hl: c.language, num: "20", google_domain: gl === "tr" ? "google.com.tr" : "google.com" });
-  const token = j.ai_overview?.page_token;
-  const overview = token && !j.ai_overview?.text_blocks ? await get({ engine: "google_ai_overview", page_token: token }).catch(() => undefined) : undefined;
-  return parseSerpApi(j, overview);
-}
-
 /** ISO hafta: aynı kelime aynı hafta içinde bir kez çekilir. */
 function isoWeek(d = new Date()): string {
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));

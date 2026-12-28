@@ -1,3 +1,4 @@
+import { engineAllowed } from "@/lib/integrations";
 import { NextRequest, NextResponse } from "next/server";
 import { recordCitationSamples } from "@/lib/citation-record";
 import { z } from "zod";
@@ -39,7 +40,7 @@ const bodySchema = z.object({
     .array(z.union([z.string().min(3).transform((text) => ({ text, topic: "Genel" })), promptSchema]))
     .min(1)
     .max(20),
-  engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft"])).default(ALL_ENGINES),
+  engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft", "google_aio"])).default(ALL_ENGINES),
   /** Ölçüm ülkesi (ISO); verilmezse projenin "Pazar" ayarı. */
   country: z.enum(COUNTRIES.map((c) => c.iso) as [string, ...string[]]).optional(),
 });
@@ -65,7 +66,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
   }
 
-  const { brand, competitors, prompts, engines } = parsed;
+  const { brand, competitors, prompts } = parsed;
+  const engines = await engineAllowed(user.id, parsed.engines);
   const country = parsed.country ? countryOf(parsed.country) : await projectCountry(user.id, brand.domain);
   const demoMode = isDemoMode();
 
@@ -94,7 +96,7 @@ export async function POST(req: NextRequest) {
   if (!demoMode) recordCitationSamples(allRuns);
 
   // Hangi motorlar çalışmadı? Müşteriye altyapı ayrıntısı (anahtar/kredi) verilmez; sahibi üst çubukta görür.
-  const ENGINE_NAMES: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot" };
+  const ENGINE_NAMES: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", meta: "Meta AI", microsoft: "Copilot", google_aio: "Google AI Overviews" };
   const answered = new Set(allRuns.map((r) => r.engine));
   const live = configuredEngines(engines as EngineId[]);
   const engineNotes = demoMode

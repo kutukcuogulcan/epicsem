@@ -27,7 +27,7 @@ export interface BrandInput {
   aliases?: string[];
 }
 
-const ALL_ENGINES: EngineId[] = ["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft"];
+const ALL_ENGINES: EngineId[] = ["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft", "google_aio"];
 
 /** Below this many chats (prompt × engine × run), a metric is statistically too noisy to trust —
  * Kart: Overview/Domain/URL metrics spec §10 ("Sohbet sayısı < 10 ise değer gri + yetersiz veri"). */

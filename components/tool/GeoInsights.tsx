@@ -6,7 +6,7 @@ import type { GeoRunResult } from "@/types";
 import { buildBattlecards, findOpportunities, opportunityTopics, OPPORTUNITY_HINT, OPPORTUNITY_LABEL, type BrandRef, type OpportunityKind } from "@/lib/geo-insights";
 
 const pct = (x: number) => `%${Math.round(x * 100)}`;
-const ENGINE_SHORT: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok" };
+const ENGINE_SHORT: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", deepseek: "DeepSeek", xai: "Grok", google_aio: "AI Overviews" };
 
 /* ============================== Rakip kartları ============================== */
 

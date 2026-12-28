@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { OwnCitationRow } from "@/lib/own-citations";
 
-const ENGINE: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity" };
+const ENGINE: Record<string, string> = { openai: "ChatGPT", anthropic: "Claude", google: "Gemini", perplexity: "Perplexity", google_aio: "Google AI Overviews" };
 
 /** Sitenin hangi sayfaları AI cevaplarında kaynak gösteriliyor; son 30 gün / önceki 30 gün (GEO testlerinden). */
 export default function OwnCitationsCard({ site }: { site: string }) {

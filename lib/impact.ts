@@ -1,3 +1,4 @@
+import { engineAllowed } from "@/lib/integrations";
 import type { EngineId } from "@/types";
 import { projectCountry } from "@/lib/project-context";
 import { runPromptAcrossEngines } from "@/lib/geo-engine";
@@ -87,7 +88,7 @@ export async function measureImpact(
   userId: number,
   t: { prompts: { text: string }[]; engines: string[]; brand: { name: string; domain: string }; competitors: { name: string; domain: string }[] }
 ): Promise<ImpactCheck> {
-  const engines = t.engines as EngineId[];
+  const engines = await engineAllowed(userId, t.engines as EngineId[]);
   const demo = isDemoMode();
   if (demo) {
     const e = new Error("Etki ölçümü gerçek AI cevabı gerektirir; demo modda çalışmaz. Entegrasyonlar'dan en az bir AI anahtarı ekle.") as Error & { status?: number };
