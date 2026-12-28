@@ -4207,3 +4207,15 @@ export async function readyCitationSamples(): Promise<{ id: number; engine: stri
   const rows = await many<any>(`SELECT id, engine, prompt, url, cited, created_at, features_json FROM citation_samples WHERE features_json IS NOT NULL AND features_json NOT LIKE '{"error"%' ORDER BY id`, []);
   return rows.map((r) => ({ id: r.id, engine: r.engine, prompt: r.prompt, url: r.url, cited: r.cited, createdAt: new Date(r.created_at).toISOString(), features: JSON.parse(r.features_json) }));
 }
+
+/** Kendi dil modelimizi eğitmek için gerçek (demo olmayan) motor cevapları: soru → cevap. */
+export async function llmTrainingRows(): Promise<{ engine: string; prompt: string; answer: string; createdAt: string }[]> {
+  await ensureSchema();
+  // shortcut: tüm geçmiş belleğe alınır; binlerce ölçümü geçince sayfalı akışa çevir.
+  const rows = await many<any>(`SELECT runs_json, created_at FROM geo_runs WHERE demo_mode = 0 AND runs_json IS NOT NULL ORDER BY id`, []);
+  return rows.flatMap((r) =>
+    (JSON.parse(r.runs_json || "[]") as { engine: string; promptText: string; responseText: string }[])
+      .filter((x) => x.responseText?.trim())
+      .map((x) => ({ engine: x.engine, prompt: x.promptText, answer: x.responseText, createdAt: new Date(r.created_at).toISOString() }))
+  );
+}

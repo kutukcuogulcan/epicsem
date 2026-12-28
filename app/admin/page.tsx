@@ -62,7 +62,10 @@ export default function AdminPage() {
                 {cit.ready.toLocaleString("tr-TR")} hazır örnek ({cit.cited.toLocaleString("tr-TR")} kaynak gösterildi) · {cit.pending.toLocaleString("tr-TR")} sayfa okunmayı bekliyor. Model için birkaç bin hazır örnek gerekir; CSV'yi Colab not defterine (notebooks/atif-modeli.ipynb) yükle.
               </p>
             </div>
-            {cit.ready > 0 && <a href="/api/admin/citation-samples?format=csv" className={`${BTN2} shrink-0`}>Eğitim verisini indir</a>}
+            <div className="flex shrink-0 flex-col gap-2">
+              {cit.ready > 0 && <a href="/api/admin/citation-samples?format=csv" className={BTN2}>Eğitim verisini indir</a>}
+              <a href="/api/admin/citation-samples?format=llm" className={BTN2}>Dil modeli verisini indir</a>
+            </div>
           </div>
         </Card>
       )}
