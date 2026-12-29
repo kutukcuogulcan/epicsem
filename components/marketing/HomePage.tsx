@@ -66,7 +66,7 @@ const STEPS_TR = [
   {
     n: "3",
     title: "Sıradaki işini kanıtıyla al",
-    body: "Yazılacak yazılar, sayfalarındaki eksikler (kod asistanına hazır düzeltme metniyle), güncellenmemiş sayfalar ve rakibin olup senin olmadığın liste siteleri: etkisine göre sıralı, tarihli bir plan.",
+    body: "Yazılacak yazılar, sayfalarındaki eksikler (nasıl düzeltileceğiyle), güncellenmemiş sayfalar ve rakibin olup senin olmadığın liste siteleri: etkisine göre sıralı, tarihli bir plan.",
   },
 ];
 
@@ -128,7 +128,7 @@ const GROUPS_EN: typeof GROUPS_TR = [
 const STEPS_EN: typeof STEPS_TR = [
   { n: "1", title: "Enter your site, get your questions", body: "We crawl your site and turn your products and the customer groups you serve into the buying questions people ask ChatGPT. Your competitors are found too. Add or remove whatever you like." },
   { n: "2", title: "Measure the same questions every week", body: "The questions are measured in ChatGPT, Gemini, Claude and Google AI Overviews. See who gets recommended, in what position, which page is cited and how AI describes your brand. Get an alert when a competitor overtakes you." },
-  { n: "3", title: "Get your next move, with evidence", body: "Articles to write, gaps on your pages (with a ready fix prompt for your coding assistant), stale pages, and list sites where competitors appear but you don't: a dated plan, ranked by impact." },
+  { n: "3", title: "Get your next move, with evidence", body: "Articles to write, gaps on your pages (with how to fix them), stale pages, and list sites where competitors appear but you don't: a dated plan, ranked by impact." },
 ];
 
 const FAQ_EN: typeof FAQ_TR = [

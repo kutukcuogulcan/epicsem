@@ -1,10 +1,8 @@
 "use client";
 
 import SiteUrlsCard from "@/components/tool/SiteUrlsCard";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BulkImportResult } from "@/types";
-import PromptBlock from "@/components/PromptBlock";
-import { buildBulkImportFixPrompt } from "@/lib/claude-code-prompt";
 import ToolPageHeader from "@/components/ToolPageHeader";
 import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
 import OwnCitationsCard from "@/components/tool/OwnCitationsCard";
@@ -15,11 +13,15 @@ import { ErrorBlock } from "@/components/ui";
 
 const ROWS_SHOWN = 300;
 
-const PAGE_LIMITS = [50, 150, 300];
+// Seçenekler paketteki sınıra göre süzülür (lib/plans.ts crawlPageLimit).
+const PAGE_LIMITS = [25, 50, 100, 250, 500, 1000, 2000];
 
 export default function ImportPage() {
   const [url, setUrl] = useState("");
-  const [maxPages, setMaxPages] = useState(150);
+  const [maxPages, setMaxPages] = useState(25);
+  const [pageCap, setPageCap] = useState(25);
+  const [progress, setProgress] = useState<{ done: number; max: number } | null>(null);
+  const alive = useRef(true);
   const [loading, setLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -77,11 +79,53 @@ export default function ImportPage() {
     return () => clearInterval(t);
   }, [loading]);
 
+  // Paketteki sayfa sınırı; sayfadan ayrılıp dönülünce süren tarama kaldığı yerden izlenir.
+  useEffect(() => {
+    alive.current = true;
+    fetch("/api/import/crawl")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d || !alive.current) return;
+        setPageCap(d.limit);
+        setMaxPages(d.limit);
+        if (d.job?.status === "running") follow(d.job.startedAt);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Tarama sunucuda arka planda sürer; bitene kadar 2 sn'de bir durumuna bakılır. */
+  async function follow(startedAt: number) {
+    setLoading(true);
+    setError(null);
+    try {
+      while (alive.current) {
+        await new Promise((r) => setTimeout(r, 2000));
+        const job = (await fetch("/api/import/crawl").then((r) => r.json())).job;
+        if (!job || job.startedAt !== startedAt) throw new Error("Tarama yarıda kesildi (sunucu yeniden başladı) — tekrar dene.");
+        setProgress({ done: job.done, max: job.maxPages });
+        if (job.status === "running") continue;
+        if (job.status === "error") throw new Error(job.error ?? "Tarama başarısız oldu");
+        await loadRuns();
+        if (job.runId) await loadRun(job.runId);
+        else if (job.result) (setResult(job.result), setCurrentId(null));
+        return;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bir şeyler ters gitti");
+    } finally {
+      setLoading(false);
+      setProgress(null);
+    }
+  }
+
   async function crawl(e: React.FormEvent) {
     e.preventDefault();
     const v = url.trim();
     if (!v) return;
-    setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/import/crawl", {
@@ -95,13 +139,9 @@ export default function ImportPage() {
       }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Tarama başarısız oldu");
-      await loadRuns();
-      setResult(data);
-      setCurrentId(data.id ?? null);
+      await follow(data.job.startedAt);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bir şeyler ters gitti");
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -136,7 +176,7 @@ export default function ImportPage() {
             className="rounded-xl border border-border bg-panel px-3 py-2.5 text-sm font-medium text-ink/70 outline-none"
             title="En fazla taranacak sayfa"
           >
-            {PAGE_LIMITS.map((n) => (
+            {PAGE_LIMITS.filter((n) => n <= pageCap).map((n) => (
               <option key={n} value={n}>{n} sayfa</option>
             ))}
           </select>
@@ -154,12 +194,13 @@ export default function ImportPage() {
         <div className="rounded-2xl border border-border bg-panel shadow-[0_1px_2px_rgba(13,18,28,0.05)] p-5">
           <div className="flex items-center gap-3 text-sm text-ink/70">
             <span className="h-4 w-4 rounded-full border-2 border-accent border-t-transparent animate-spin" />
-            Sitemap okunuyor, sayfalar ve linkler taranıyor… <span className="tabular-nums text-ink/60">{elapsed} sn</span>
+            {progress?.done ? `${progress.done} / ${progress.max} sayfa tarandı` : "Sitemap okunuyor, sayfalar ve linkler taranıyor…"}{" "}
+            <span className="tabular-nums text-ink/60">{elapsed} sn</span>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-accent transition-all duration-1000" style={{ width: `${Math.min(95, (elapsed / 90) * 100)}%` }} />
+            <div className="h-full rounded-full bg-accent transition-all duration-1000" style={{ width: `${progress ? Math.max(3, (progress.done / progress.max) * 100) : 3}%` }} />
           </div>
-          <p className="mt-2 text-xs text-ink/60">Sayfa sayısına göre 20 sn – 2 dk sürer.</p>
+          <p className="mt-2 text-xs text-ink/60">Tarama arka planda sürer: sayfadan ayrılabilirsin, döndüğünde burada kaldığı yerden görünür. Site robots.txt&apos;de bekleme süresi istiyorsa (Crawl-delay) sayfalar tek tek ve daha yavaş taranır.</p>
         </div>
       )}
 
@@ -184,16 +225,7 @@ export default function ImportPage() {
         />
       )}
 
-      {result && (
-        <>
-          <SiteAuditReport result={result} runs={runs ?? []} currentId={currentId} onSelectRun={loadRun} />
-          <PromptBlock variant="hero"
-            title="Fix with Claude Code"
-            description="Bu taramanın bulduğu her sorunu kategoriye göre gruplayıp örnek URL'lerle özetleyen bir prompt — sitenizin repo/CMS'inde çalışan Claude Code'a yapıştırın."
-            prompt={buildBulkImportFixPrompt(result)}
-          />
-        </>
-      )}
+      {result && <SiteAuditReport result={result} runs={runs ?? []} currentId={currentId} onSelectRun={loadRun} />}
 
 
     </div>

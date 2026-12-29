@@ -26,11 +26,6 @@ export default function PromptsPage() {
               reponuzda gerçekten var olana dayanacak şekilde tasarlandı — uydurma istatistik yok, ince otomatik
               üretilmiş sayfa yok.
             </p>
-            <p className="text-ink/60 text-xs max-w-3xl mt-2">
-              Bunlar kendinizin dolduracağı statik şablonlardır. Kendi gerçek bulgularınızla önceden doldurulmuş bir
-              prompt için önce bir <a href="/audit" className="text-accent hover:underline">audit</a> çalıştırın — o
-              spesifik sonuçtan bir tane üreten bir &quot;Fix with Claude Code&quot; butonu var.
-            </p>
           </>
         }
       />

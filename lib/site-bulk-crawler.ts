@@ -1,6 +1,6 @@
 import * as cheerio from "cheerio";
 import { analyzePassages, citInputFromHtml, passagesFromHtml, scoreCitability } from "./citability";
-import { parseRobotsTxt, isBotAllowed } from "./robots";
+import { parseRobotsTxt, isBotAllowed, crawlDelaySec } from "./robots";
 import { AI_BOTS } from "./ai-bots";
 import type { BulkCrawlAssets, BulkImportResult, BulkPageMetrics } from "@/types";
 import { buildBulkResult, type RawBulkRow } from "@/lib/bulk-analysis";
@@ -25,7 +25,8 @@ import { isBrokenStatus } from "@/lib/link-status";
 
 const UA = "Mozilla/5.0 (compatible; EpicsemBot/1.0; +https://epicsem.com/bot)";
 const PAGE_TIMEOUT_MS = 10000;
-const CONCURRENCY = 8;
+// Karşı siteyi yormamak için aynı anda en fazla 4 istek; robots.txt Crawl-delay verirse tek tek ve o kadar bekleyerek.
+const CONCURRENCY = 4;
 const TOTAL_BUDGET_MS = 110_000;
 const SKIP_EXT = /\.(jpe?g|png|gif|webp|svg|ico|pdf|zip|rar|mp4|mp3|webm|avi|mov|css|js|json|xml|txt|woff2?|ttf|eot|docx?|xlsx?|pptx?)(\?|$)/i;
 
@@ -59,12 +60,15 @@ function sameSite(u: string, host: string): boolean {
   }
 }
 
-async function sitemapUrls(origin: string, host: string, limit: number): Promise<string[]> {
+async function sitemapUrls(origin: string, host: string, limit: number): Promise<{ urls: string[]; delayMs: number }> {
   const sources = new Set<string>([`${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`]);
+  let delayMs = 0;
   try {
     const r = await get(`${origin}/robots.txt`, 6000, "follow");
     if (r.ok) {
-      for (const line of (await r.text()).split(/\r?\n/)) {
+      const txt = await r.text();
+      delayMs = crawlDelaySec(txt, "EpicsemBot") * 1000;
+      for (const line of txt.split(/\r?\n/)) {
         const m = line.trim().match(/^sitemap:\s*(\S+)/i);
         if (m) sources.add(m[1]);
       }
@@ -91,7 +95,7 @@ async function sitemapUrls(origin: string, host: string, limit: number): Promise
       });
     } catch {}
   }
-  return [...out];
+  return { urls: [...out], delayMs };
 }
 
 interface PageOutcome {
@@ -463,7 +467,12 @@ async function crawlOne(url: string, host: string): Promise<PageOutcome> {
   };
 }
 
-export async function crawlSiteBulk(input: string, maxPages = 150): Promise<BulkImportResult> {
+export async function crawlSiteBulk(
+  input: string,
+  maxPages = 150,
+  opts: { budgetMs?: number; onProgress?: (done: number) => void } = {}
+): Promise<BulkImportResult> {
+  const budgetMs = opts.budgetMs ?? TOTAL_BUDGET_MS;
   const startUrl = /^https?:\/\//i.test(input.trim()) ? input.trim() : `https://${input.trim()}`;
   // Ana sayfanın son adresini (http→https, www) takip ederek gerçek origin'i bul.
   let origin: string;
@@ -477,7 +486,7 @@ export async function crawlSiteBulk(input: string, maxPages = 150): Promise<Bulk
   const started = Date.now();
 
   const home = canon(`${origin}/`);
-  const fromSitemap = await sitemapUrls(origin, host, maxPages);
+  const { urls: fromSitemap, delayMs } = await sitemapUrls(origin, host, maxPages);
   const sitemapSet = new Set(fromSitemap);
   // Önce ana sayfa, sonra sitemap — link takibiyle bulunanlar arkaya eklenir.
   const queue: string[] = [home, ...fromSitemap.filter((u) => u !== home)];
@@ -492,7 +501,7 @@ export async function crawlSiteBulk(input: string, maxPages = 150): Promise<Bulk
   const worker = async () => {
     for (;;) {
       if (rows.length + inFlight >= maxPages) return;
-      if (Date.now() - started > TOTAL_BUDGET_MS) {
+      if (Date.now() - started > budgetMs) {
         partial = true;
         return;
       }
@@ -508,6 +517,7 @@ export async function crawlSiteBulk(input: string, maxPages = 150): Promise<Bulk
         const { row, links, sig } = await crawlOne(url, host);
         if (rows.length < maxPages) {
           rows.push(row);
+          opts.onProgress?.(rows.length);
           outlinks.set(url, links);
           if (sig) sigs.set(url, sig);
         }
@@ -521,9 +531,10 @@ export async function crawlSiteBulk(input: string, maxPages = 150): Promise<Bulk
       } finally {
         inFlight--;
       }
+      if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
     }
   };
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  await Promise.all(Array.from({ length: delayMs ? 1 : CONCURRENCY }, worker));
   if (rows.length === 0) throw new Error("Hiç sayfa taranamadı — site botları engelliyor olabilir.");
 
   // --- Sayfalar arası analiz: inlink, tık derinliği, kırık iç linkler, yönlendirme zinciri, yetim sayfa ---
@@ -750,6 +761,6 @@ async function collectAssets(rows: RawBulkRow[], sigs: Map<string, number[]>, or
 /** "Düzelttim" doğrulaması: verilen sayfaları site grafiği olmadan yeniden tarar (sırayla değil, 6 paralel; en çok 50 sn). */
 export async function recrawlPages(urls: string[], host: string): Promise<RawBulkRow[]> {
   const out: RawBulkRow[] = [];
-  await pool(urls, 6, async (u) => void out.push((await crawlOne(u, host)).row), Date.now() + 50_000);
+  await pool(urls, CONCURRENCY, async (u) => void out.push((await crawlOne(u, host)).row), Date.now() + 50_000);
   return out;
 }

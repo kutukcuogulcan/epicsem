@@ -3,13 +3,11 @@
 /**
  * Site Denetimi sonuç panosu — GEO panosuyla aynı düzen:
  *  5 metrik → sorunlar tablosu (filtreli, tıklayınca çekmece) + AI tarayıcı erişimi + sayfa özeti →
- *  hazır düzeltmeler → geliştirici için Claude Code komutu.
+ *  hazır düzeltmeler.
  */
 import { useMemo, useState } from "react";
 import type { IssueCategory, IssueSeverity, SeoAuditResult, SeoIssueResult } from "@/types";
 import { Drawer } from "@/components/ui";
-import PromptBlock from "@/components/PromptBlock";
-import { buildAuditFixPrompt } from "@/lib/claude-code-prompt";
 import type { PageSpeedResult } from "@/lib/pagespeed";
 import type { AiFixResult } from "@/app/api/audit/ai-fix/route";
 import { insightFor, overallGainFor, overallLosses, pillarScores, quickWins, type IssueInsight, type Pillar } from "@/lib/audit-insights";
@@ -625,17 +623,6 @@ export default function AuditDashboard({ result, history }: { result: SeoAuditRe
           </div>
         </>
       )}
-
-      {/* Geliştirici */}
-      <details className="group rounded-2xl border border-border bg-panel px-5 py-4 shadow-[0_1px_2px_rgba(13,18,28,0.05)]">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
-          Geliştiriciye gönder: Claude Code ile otomatik düzelt
-          <span className="text-sub transition group-open:rotate-180">▾</span>
-        </summary>
-        <div className="mt-3">
-          <PromptBlock title="Claude Code komutu" description="Sitenin kod deposunda çalışan Claude Code'a yapıştırın; güvenle düzeltilebilecek sorunları düzeltsin." prompt={buildAuditFixPrompt(result)} />
-        </div>
-      </details>
 
       {open && (
         <Drawer isOpen onClose={() => setOpen(null)} eyebrow={CATEGORY_LABEL[open.category] ?? open.category} title={oi!.title} size="lg">

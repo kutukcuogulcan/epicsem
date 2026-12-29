@@ -56,3 +56,25 @@ export function isBotAllowed(blocks: RobotsRule[], botUserAgent: string, path = 
   }
   return true;
 }
+
+/** robots.txt'deki Crawl-delay (saniye): önce verilen bot adının grubu, yoksa "*". En fazla 10 sn; yoksa 0. */
+export function crawlDelaySec(txt: string, botName: string): number {
+  const found: Record<string, number> = {};
+  let agents: string[] = [];
+  let inRules = false;
+  for (const raw of txt.split(/\r?\n/)) {
+    const m = raw.split("#")[0].match(/^\s*([a-z-]+)\s*:\s*(.*?)\s*$/i);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    if (key === "user-agent") {
+      if (inRules) (agents = []), (inRules = false); // yeni grup
+      agents.push(m[2].toLowerCase());
+    } else if (key !== "sitemap") {
+      inRules = true;
+      if (key === "crawl-delay") for (const a of agents) found[a] = parseFloat(m[2]);
+    }
+  }
+  const d = found[botName.toLowerCase()] ?? found["*"];
+  // shortcut: 10 sn üstü kırpılır (daha uzunu büyük sitede taramayı saatlere yayar); şikâyet gelirse tam uy.
+  return Number.isFinite(d) && d > 0 ? Math.min(d, 10) : 0;
+}

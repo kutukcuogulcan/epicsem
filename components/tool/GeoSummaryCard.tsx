@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GeoSummary } from "@/lib/geo-summary";
-import { actionKey, agentPrompt, type ActionItem, type ActionStatus } from "@/lib/action-items";
+import { actionKey, type ActionItem, type ActionStatus } from "@/lib/action-items";
 import { rivalOvertakes, type RunDiff } from "@/lib/geo-diff";
 import { Card } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
@@ -160,7 +160,6 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
                               Sayfayı aç ↗
                             </a>
                           )}
-                          {agentPrompt(x) && <CopyAgentPrompt text={agentPrompt(x)!} />}
                         </div>
                       </li>
                     ))}
@@ -221,21 +220,6 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
         )
       )}
     </Card>
-  );
-}
-
-/** Kod asistanına (Claude Code, Cursor, Copilot) yapıştırılacak düzeltme metnini kopyalar. */
-function CopyAgentPrompt({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <button
-      type="button"
-      title="Bu düzeltmeyi Claude Code, Cursor ya da Copilot'a yapıştırılacak metin olarak kopyalar"
-      onClick={() => navigator.clipboard?.writeText(text).then(() => (setDone(true), setTimeout(() => setDone(false), 2000))).catch(() => undefined)}
-      className="text-accent hover:underline"
-    >
-      {done ? "Kopyalandı ✓" : "Kod asistanı için kopyala"}
-    </button>
   );
 }
 

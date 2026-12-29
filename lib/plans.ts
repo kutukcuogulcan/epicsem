@@ -94,6 +94,11 @@ export function withinCap<T extends { userId: number; id: number }>(rows: T[], c
   });
 }
 
+/** Tüm site taramasında en fazla sayfa (fiyat sayfasıyla aynı). Deneme ve ücretsiz: 25. */
+export function crawlPageLimit(plan: string): number {
+  return ({ starter: 100, pro: 500, agency: 2000, owner: 2000 } as Record<string, number>)[plan] ?? 25;
+}
+
 /** Paketteki proje (marka/site) sayısı — fiyat sayfasıyla aynı. Deneme ve ücretsiz: 1. */
 export function projectLimit(plan: string): number {
   return ({ pro: 3, agency: 10, owner: 1e9 } as Record<string, number>)[plan] ?? 1;

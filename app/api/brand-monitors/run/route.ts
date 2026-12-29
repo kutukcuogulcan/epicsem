@@ -11,7 +11,7 @@ import { configuredEngines } from "@/lib/geo-providers";
 import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
 import { aioReady, runAio } from "@/lib/aio-run";
-import { aioKeywordLimit } from "@/lib/plans";
+import { aioKeywordLimit, crawlPageLimit } from "@/lib/plans";
 import { parsePromptLine } from "@/lib/prompt-line";
 import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
 import type { EngineId } from "@/types";
@@ -104,7 +104,7 @@ async function sweep(allDue: Awaited<ReturnType<typeof listDueMonitorSchedules>>
   const due3 = (await active(await listDueSiteCrawls(20).catch(() => []))).filter((c) => (crawlFailedAt.get(c.host) ?? 0) < Date.now() - 864e5).slice(0, 3);
   for (const c of due3) {
     try {
-      await saveImportRun(c.userId, await crawlSiteBulk(c.host, c.pages));
+      await saveImportRun(c.userId, await crawlSiteBulk(c.host, Math.min(c.pages, crawlPageLimit(await getUserPlan(c.userId)))));
       crawls++;
     } catch (e) {
       crawlFailedAt.set(c.host, Date.now()); // shortcut: bellekte; sunucu yeniden başlarsa erişilemeyen site bir kez daha denenir

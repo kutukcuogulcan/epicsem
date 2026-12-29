@@ -48,8 +48,8 @@ const SCENARIO_STEPS = [
     body: "12 sayfada eksik meta açıklaması, 3 sayfada kırık link, 5 sayfada thin content tespit edilir — hepsi grafikli tek bir panoda.",
   },
   {
-    title: "Fix prompt'u kategoriye göre gruplanır",
-    body: "\"Fix with Claude Code\" ile her sorun kategorisi için örnek URL'li bir prompt üretilir.",
+    title: "Sorunlar konuya göre gruplanır",
+    body: "Taranabilirlik, linkleme, içerik ve performans başlıklarında; her sorun için neden önemli olduğu ve nasıl düzeltileceği, örnek URL'lerle.",
   },
   {
     title: "Düzelt, tekrar tara, farkı gör",
@@ -64,7 +64,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Kaç sayfa taranıyor?",
-    a: "Tarama başına 50, 150 ya da 300 sayfa seçebilirsin. Büyük sitelerde sitemap'teki sayfalar önceliklidir; süre sınırına takılan taramalar \"kısmi\" olarak işaretlenir.",
+    a: "Paketine göre: denemede 25, Başlangıç'ta 100, Pro'da 500, Ajans'ta 2.000 sayfa. Büyük sitelerde sitemap'teki sayfalar önceliklidir. Tarama arka planda sürer; süre sınırına takılırsa \"kısmi\" olarak işaretlenir.",
   },
   {
     q: "Bunun Audit'ten farkı ne?",
@@ -72,7 +72,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Bulunan sorunları nasıl düzeltirim?",
-    a: "\"Fix with Claude Code\" ile her sorun kategorisine göre gruplanmış, örnek URL'li bir prompt üretilir — bunu kendi site kodun/deposu üzerinde çalışan Claude Code'a yapıştırıp toplu düzeltebilirsin.",
+    a: "Her sorunun ayrıntısında neden önemli olduğu, nasıl düzeltileceği ve etkilenen sayfalar listelenir. Düzelttikten sonra siteyi yeniden tara; pano sorun sayısındaki düşüşü gösterir.",
   },
 ];
 

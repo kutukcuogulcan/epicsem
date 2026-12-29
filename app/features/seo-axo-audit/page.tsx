@@ -44,12 +44,12 @@ const SCENARIO_STEPS = [
     body: "Teknik SEO skoru 82/100 — title, meta, schema düzgün. Ama AXO skoru 35/100: robots.txt dosyası GPTBot'u ve ClaudeBot'u engelliyor.",
   },
   {
-    title: "Fix prompt'u üretilir",
-    body: "\"Fix with Claude Code\" ile robots.txt'teki engeli kaldıracak somut bir prompt oluşturulur — hiçbir şey uydurulmaz, sadece taranan sayfanın kendi verisine dayanır.",
+    title: "Ne yapılacağı yazılır",
+    body: "Her sorunun yanında neden önemli olduğu ve nasıl düzeltileceği yazar; meta açıklama ve şema gibi düzeltmeler hazır kod olarak gelir. Hiçbir şey uydurulmaz, sadece taranan sayfanın kendi verisine dayanır.",
   },
   {
     title: "Geliştirici düzeltmeyi uygular",
-    body: "Prompt, sitenin kendi reposunda çalışan Claude Code'a yapıştırılır, robots.txt güncellenir ve yayına alınır.",
+    body: "robots.txt'teki engel kaldırılır ve yayına alınır.",
   },
   {
     title: "Sonraki koşuda ilerleme görülür",
@@ -80,7 +80,7 @@ const FEATURES = [
   { title: "Teknik SEO + AXO, tek taramada", body: "Title, meta, başlık yapısı, schema, robots.txt/sitemap — hepsi tek bir URL taramasında." },
   { title: "AI crawler erişim tablosu", body: "GPTBot, ClaudeBot, PerplexityBot ve Google-Extended'in sayfaya erişip erişemediğini ayrı ayrı gör." },
   { title: "Sayfanın kendi verisinden fix", body: "Önerilen düzeltmeler sadece taranan sayfanın içeriğinden üretilir, hiçbir istatistik uydurulmaz." },
-  { title: "Claude Code prompt'u", body: "Bulunan sorunları özetleyen, kendi reponuzda çalıştırabileceğiniz bir prompt tek tıkla oluşturulur." },
+  { title: "Her sorun için nasıl düzeltilir", body: "Her sorunun yanında neden önemli olduğu ve adım adım nasıl düzeltileceği yazar." },
   { title: "Trend karşılaştırması", body: "Aynı URL'yi tekrar taradığınızda SEO/AXO skorundaki ve engellenen bot sayısındaki değişimi görürsünüz." },
   { title: "Kendi markanızla PDF rapor", body: "\"Ajans adınız\" kutusuna kendi adınızı yazın, indirilebilir PDF'te Epicsem yerine sizin adınız görünsün." },
 ];
