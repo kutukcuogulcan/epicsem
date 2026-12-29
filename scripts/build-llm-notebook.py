@@ -24,8 +24,10 @@ up = files.upload()
 rows = [json.loads(l) for l in io.BytesIO(next(iter(up.values()))).read().decode("utf-8").splitlines() if l.strip()]
 prompts = sorted({r["prompt"] for r in rows})
 print(f"{len(rows)} cevap, {len(prompts)} farklı soru, motorlar: {sorted({r['engine'] for r in rows})}")
+if len(rows) < 60 or len(prompts) < 10:
+    raise SystemExit("Veri az: deneme için en az 60 cevap ve 10 farklı soru gerekli. Önce birkaç GEO testi daha çalıştır.")
 if len(rows) < 200 or len(prompts) < 30:
-    raise SystemExit("Veri az: en az 200 cevap ve 30 farklı soru gerekli. Önce veri toplanmalı.")
+    print("DENEME EĞİTİMİ: veri az (güvenilir sonuç için 200 cevap ve 30 farklı soru gerekir); isabet düşük ve oynak çıkabilir.")
 # Aynı soru ya eğitimde ya testte: model soruyu ezberleyip kendini kandırmasın.
 random.seed(42); random.shuffle(prompts)
 test_p = set(prompts[: max(5, len(prompts) // 10)])
