@@ -103,10 +103,16 @@ export default function SidebarClient({ email, mode }: { email: string | null; m
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4 space-y-3">
-        <Link href="/dashboard" onClick={() => setOpen(false)} className={linkClass(pathname === "/dashboard")}>
-          <span className="text-ink/60">{TOOL_ICONS.overview}</span>
-          Genel Bakış
-        </Link>
+        <div className="space-y-px">
+          <Link href="/dashboard" onClick={() => setOpen(false)} className={linkClass(pathname === "/dashboard")}>
+            <span className="text-ink/60">{TOOL_ICONS.overview}</span>
+            Genel Bakış
+          </Link>
+          <Link href="/yapilacaklar" onClick={() => setOpen(false)} className={linkClass(pathname === "/yapilacaklar")}>
+            <span className="text-ink/60">{TOOL_ICONS.check}</span>
+            Yapılacaklar
+          </Link>
+        </div>
 
         {NAV_GROUPS.map((group) => (
           <div key={group.title}>

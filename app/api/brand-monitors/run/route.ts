@@ -12,6 +12,7 @@ import { loadReportData } from "@/lib/geo-report-data";
 import { writeSummary } from "@/lib/geo-summary-write";
 import { aioReady, runAio } from "@/lib/aio-run";
 import { aioKeywordLimit, crawlPageLimit } from "@/lib/plans";
+import { syncSiteActions } from "@/lib/seo-actions-sync";
 import { parsePromptLine } from "@/lib/prompt-line";
 import { crawlSiteBulk } from "@/lib/site-bulk-crawler";
 import type { EngineId } from "@/types";
@@ -104,7 +105,9 @@ async function sweep(allDue: Awaited<ReturnType<typeof listDueMonitorSchedules>>
   const due3 = (await active(await listDueSiteCrawls(20).catch(() => []))).filter((c) => (crawlFailedAt.get(c.host) ?? 0) < Date.now() - 864e5).slice(0, 3);
   for (const c of due3) {
     try {
-      await saveImportRun(c.userId, await crawlSiteBulk(c.host, Math.min(c.pages, crawlPageLimit(await getUserPlan(c.userId)))));
+      const crawled = await crawlSiteBulk(c.host, Math.min(c.pages, crawlPageLimit(await getUserPlan(c.userId))));
+      await saveImportRun(c.userId, crawled);
+      await syncSiteActions(c.userId, crawled).catch((e) => console.error("[brand-monitors/run] site işleri", e instanceof Error ? e.message : e));
       crawls++;
     } catch (e) {
       crawlFailedAt.set(c.host, Date.now()); // shortcut: bellekte; sunucu yeniden başlarsa erişilemeyen site bir kez daha denenir

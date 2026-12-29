@@ -8,7 +8,7 @@ import { rivalOvertakes, type RunDiff } from "@/lib/geo-diff";
 import { Card } from "@/components/ui";
 import { EngineDot } from "@/components/tool/MonitorBits";
 
-const TAG: Record<string, string> = { yüksek: "bg-danger/10 text-danger-ink", orta: "bg-warn/10 text-warn-ink", düşük: "bg-muted text-sub" };
+export const TAG: Record<string, string> = { yüksek: "bg-danger/10 text-danger-ink", orta: "bg-warn/10 text-warn-ink", düşük: "bg-muted text-sub" };
 /** İşin ilgili olduğu sayfa: "sayfa /yol id" → kendi sitende, "kaynak alan/yol" → dış sayfa. */
 const pageUrl = (x: { key: string; domain: string }) => {
   const m = /^sayfa (\/\S*) /.exec(x.key) ?? null;
@@ -223,7 +223,7 @@ export default function GeoSummaryCard({ testAt }: { testAt?: string | null }) {
   );
 }
 
-function StatusButtons({ item, onSet }: { item: ActionItem; onSet: (id: number, s: ActionStatus) => void }) {
+export function StatusButtons({ item, onSet }: { item: ActionItem; onSet: (id: number, s: ActionStatus) => void }) {
   const btn = (st: ActionStatus, label: string, on: string) => (
     <button
       type="button"

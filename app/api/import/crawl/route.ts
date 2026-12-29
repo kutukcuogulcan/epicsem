@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { crawlPageLimit } from "@/lib/plans";
 import type { BulkImportResult } from "@/types";
+import { syncSiteActions } from "@/lib/seo-actions-sync";
 
 interface CrawlJob {
   startedAt: number;
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
         console.error("site crawl save failed:", e);
         job.result = result;
       }
+      await syncSiteActions(user.id, result).catch((e) => console.error("site crawl actions failed:", e));
       job.status = "done";
     })
     .catch((err) => {
