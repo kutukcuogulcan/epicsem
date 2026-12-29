@@ -329,7 +329,7 @@ export default function OnboardingPage() {
               "Adresi yaz; siteni tarayıp marka profilini, rakiplerini ve takip edilecek AI sorularını biz çıkaralım.",
               "Sitenden çıkardıklarımız. Düzelt ya da ekle; yazılar ve öneriler bu bilgilere dayanır.",
               "Web aramasıyla bulunan rakipler. AI cevaplarında seninle karşılaştırılacaklar; en fazla 6.",
-              "İnsanların ChatGPT, Claude ve Gemini'ye sorduğu sorular. Görünürlüğün bunlarla ölçülür.",
+              "İnsanların ChatGPT, Gemini, Claude ve Google'a sorduğu sorular. Görünürlüğün bunlarla ölçülür.",
               finished ? "Projen hazır. Sonuçları panelde görebilirsin." : "Projeyi kuruyoruz. İstersen ilk denetimi ve ilk GEO testini de hemen çalıştıralım.",
             ][step]
           }

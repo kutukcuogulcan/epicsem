@@ -21,7 +21,7 @@ export default async function Footer() {
             Epicsem <span className="font-medium text-ink/60">· SEO + AI görünürlük</span>
           </div>
           <p className="mt-1 max-w-sm text-xs text-ink/60">
-            {en ? "Measures your brand's visibility in ChatGPT, Claude and Gemini answers and tells you what to do next." : "ChatGPT, Claude ve Gemini cevaplarında markanın görünürlüğünü ölçer, sıradaki işini söyler."}
+            {en ? "Measures your brand's visibility in ChatGPT, Gemini, Claude and Google AI Overviews answers and tells you what to do next." : "ChatGPT, Gemini, Claude ve Google AI Overviews cevaplarında markanın görünürlüğünü ölçer, sıradaki işini söyler."}
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
