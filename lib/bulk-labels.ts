@@ -82,6 +82,7 @@ export const ISSUE_LABEL: Record<string, string> = {
   "title-equals-h1": "Title ile H1 birebir aynı",
   "near-duplicate": "Neredeyse aynı içerik",
   "noindex-in-sitemap": "Sitemap'te noindex sayfa",
+  "noncanonical-in-sitemap": "Sitemap'te canonical olmayan adres",
   "hreflang-invalid": "Geçersiz hreflang dil kodu",
   "hreflang-no-self": "hreflang kendini göstermiyor",
   "hreflang-no-return": "hreflang karşı link eksik",
@@ -179,6 +180,7 @@ export const ISSUE_SEVERITY: Record<string, Severity> = {
   "title-equals-h1": "notice",
   "near-duplicate": "warning",
   "noindex-in-sitemap": "warning",
+  "noncanonical-in-sitemap": "warning",
   "hreflang-invalid": "warning",
   "hreflang-no-self": "notice",
   "hreflang-no-return": "warning",
@@ -823,6 +825,13 @@ Object.assign(ISSUE_INFO, {
     impact: "orta",
     effort: "orta",
   },
+  "noncanonical-in-sitemap": {
+    what: "Site haritasındaki adres, sayfanın canonical etiketinde gösterdiği adresle aynı değil (ör. sonda fazladan / ya da parametre).",
+    why: "Google'a çelişkili sinyal verir: site haritası bu adresi önerir, sayfa ise başka bir adresi asıl sayar. Tarama boşa gider, site haritasına güven azalır.",
+    steps: ["Site haritasını üreten eklentide ya da şablonda adresleri canonical adresle birebir aynı biçimde (aynı / ve parametrelerle) üretin.", "Haritayı yeniden oluşturup Search Console'a tekrar gönderin."],
+    impact: "orta",
+    effort: "kolay",
+  },
   "noindex-in-sitemap": {
     what: "Noindex olan sayfa sitemap'te listeleniyor.",
     why: "Google'a çelişkili sinyal verir: 'bu sayfayı tara' ama 'indeksleme'.",
@@ -948,7 +957,7 @@ export function priorityScore(code: string, affected: number): number {
 
 /** Semrush'ın "tematik raporları" gibi: her tema, ilgili sorunlardan arınmış sayfa yüzdesiyle puanlanır. */
 export const THEMES: { key: string; label: string; codes: string[] }[] = [
-  { key: "crawl", label: "Taranabilirlik", codes: ["broken", "redirect-chain", "redirect-loop", "non-indexable", "noindex-tag", "not-in-sitemap", "deep-page", "canonical-to-non200", "noindex-in-sitemap"] },
+  { key: "crawl", label: "Taranabilirlik", codes: ["broken", "redirect-chain", "redirect-loop", "non-indexable", "noindex-tag", "not-in-sitemap", "deep-page", "canonical-to-non200", "noindex-in-sitemap", "noncanonical-in-sitemap"] },
   { key: "links", label: "Linkleme", codes: ["broken-outlinks", "broken-external-links", "orphan-page", "redirect", "empty-anchor", "nofollow-internal"] },
   { key: "content", label: "İçerik & meta", codes: ["missing-title", "duplicate-title", "title-too-long", "title-too-short", "missing-meta-description", "duplicate-meta-description", "meta-description-too-long", "meta-description-too-short", "missing-h1", "multiple-h1", "thin-content", "missing-h2"] },
   { key: "perf", label: "Performans", codes: ["slow-response", "large-page", "large-images", "images-no-dimensions"] },

@@ -38,6 +38,10 @@ async function technicalActions(userId: number, domain: string, brand: string) {
   const cached = (await getBacklinkCache<DomainReadiness[]>(userId, `ready1:${host}`, 24 * 7))?.data.find((r) => r.own);
   const own = cached ?? (await checkDomain(host, brand, true));
   await upsertActionItems(userId, domain, readinessActions(own.checks, host));
+  // Kontrol artık geçiyorsa açık iş kendiliğinden kapanır (eski kontrolden kalan yanlış iş listede durmasın).
+  const passed = new Set(own.checks.filter((c) => c.outcome === "pass").map((c) => `teknik ${c.id}`));
+  for (const it of await listActionItems(userId, domain))
+    if ((it.status === "open" || it.status === "doing") && passed.has(it.key)) await setActionStatus(userId, it.id, "done", null);
 }
 
 /** AI'ın son testte baktığı kendi sayfaları (en çok 5) açılır, sayfa bazında eksikler iş olur. AI yok. */

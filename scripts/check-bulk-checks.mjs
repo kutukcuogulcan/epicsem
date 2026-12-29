@@ -44,3 +44,15 @@ assert.deepEqual(stillHas("duplicate-meta-tags", [fixed]), []);
 for (const c of p) if (!PAGE_LOCAL_ISSUES.has(c)) assert.fail("yerel olmayan kod tek sayfada çıktı: " + c);
 assert.ok(!PAGE_LOCAL_ISSUES.has("orphan-page") && !PAGE_LOCAL_ISSUES.has("duplicate-title") && !PAGE_LOCAL_ISSUES.has("broken-images"));
 console.log("ok: bulk-checks");
+
+// Site haritasında canonical olmayan adres: yalnız harita bulunduysa ve adres canonical'dan farklıysa.
+{
+  const assets = (sitemapFound) => ({ externalLinks: {}, images: {}, duplicateGroups: [], site: { https: true, hsts: true, httpRedirectsToHttps: true, sitemapFound } });
+  const dbl = { ...row("https://a.com/x//", metrics({})), canonical: "https://a.com/x/" };
+  const ok = row("https://a.com/y/", metrics({}));
+  const [d, o] = buildBulkResult([dbl, ok], "x", [], assets(true)).rows.map((x) => x.issues);
+  assert.ok(d.includes("noncanonical-in-sitemap") && !o.includes("noncanonical-in-sitemap"));
+  assert.ok(!buildBulkResult([dbl], "x", [], assets(false)).rows[0].issues.includes("noncanonical-in-sitemap"), "harita yoksa işaretlenmez");
+  assert.ok(ISSUE_LABEL["noncanonical-in-sitemap"] && ISSUE_INFO["noncanonical-in-sitemap"]);
+  console.log("ok: bulk-checks noncanonical-in-sitemap");
+}

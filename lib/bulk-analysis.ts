@@ -159,6 +159,7 @@ export function buildBulkResult(raw: RawBulkRow[], filename: string, columns: st
       if ((m.totalLinks ?? 0) > 150) issues.push("too-many-links");
       // Canonical hedefi sağlıklı mı?
       if (r.canonical && r.canonical !== url) {
+        if (assets.site.sitemapFound && m.inSitemap && is2xx) issues.push("noncanonical-in-sitemap");
         const t = byUrl.get(r.canonical);
         if (t && t.statusCode !== null && (t.statusCode >= 300 || t.statusCode === 0)) issues.push("canonical-to-non200");
       }

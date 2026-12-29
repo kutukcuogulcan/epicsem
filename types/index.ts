@@ -316,6 +316,8 @@ export interface BulkCrawlAssets {
     /** robots.txt'de engellenen AI eğitim botları (bilinçli tercih olabilir). */
     aiBlockedTraining?: string[];
     sitemapInRobots?: boolean | null;
+    /** Taramada site haritası bulundu mu (inSitemap ancak o zaman anlamlı). */
+    sitemapFound?: boolean;
     /** Ana sayfada eksik güvenlik başlıkları. */
     securityMissing?: string[];
     /** Ana sayfa sıkıştırılmış (gzip/br) geliyor mu (null = belirlenemedi). */

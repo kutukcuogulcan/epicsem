@@ -536,6 +536,8 @@ export async function crawlSiteBulk(
   };
   await Promise.all(Array.from({ length: delayMs ? 1 : CONCURRENCY }, worker));
   if (rows.length === 0) throw new Error("Hiç sayfa taranamadı — site botları engelliyor olabilir.");
+  // Yetim sayfa ancak site baştan sona tarandıysa bilinir; sınırda/sürede kesilen taramada taranmayan sayfaların linkleri görünmez.
+  const complete = !partial && idx >= queue.length && seen.size < maxPages * 4;
 
   // --- Sayfalar arası analiz: inlink, tık derinliği, kırık iç linkler, yönlendirme zinciri, yetim sayfa ---
   const byUrl = new Map(rows.map((r) => [r.url, r]));
@@ -560,7 +562,7 @@ export async function crawlSiteBulk(
     m.inlinks = inlinks.get(r.url) ?? 0;
     m.depth = depth.get(r.url) ?? null;
     m.inSitemap = hasSitemap ? sitemapSet.has(r.url) : true;
-    m.orphan = hasSitemap && sitemapSet.has(r.url) && r.url !== home && m.inlinks === 0;
+    m.orphan = complete && hasSitemap && sitemapSet.has(r.url) && r.url !== home && m.inlinks === 0;
     m.brokenOutlinks = (outlinks.get(r.url) ?? []).filter((to) => {
       const t = byUrl.get(to);
       // Zaman aşımı (0) ve bot engeli kırık değil, doğrulanamadı: yoksa tarama sırasında zaman aşımına uğrayan tek bir
@@ -575,6 +577,7 @@ export async function crawlSiteBulk(
 
   // --- Ek kontroller (Ahrefs/Semrush'taki gibi): yönlendirme adımları, dış linkler, görseller, kopya içerik, site güvenliği ---
   const assets = await collectAssets(rows, sigs, origin);
+  assets.site.sitemapFound = hasSitemap;
   return buildBulkResult(rows, `${host}${partial ? " (kısmi)" : ""}`, ["url", "status", "title", "meta", "h1", "words", "canonical", "robots", "metrics"], assets);
 }
 
@@ -602,8 +605,8 @@ async function headStatus(u: string): Promise<{ status: number; kb: number | nul
   };
   try {
     const h = await once("HEAD");
-    // Bazı sunucular HEAD'i desteklemez (405/403/501) — GET ile doğrula.
-    if ([403, 405, 501].includes(h.status)) return await once("GET");
+    // HEAD'e hata verip GET'te açılan sunucular var (ör. bsky.app 404, 405/501 desteklemeyenler): kırık demeden GET ile doğrula.
+    if (h.status >= 400) return await once("GET");
     return h;
   } catch {
     try {

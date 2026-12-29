@@ -45,7 +45,7 @@ export function sinceDone(item: Pick<ActionItem, "doneAt" | "doneVisibility">, t
  * Sitenin teknik AI hazırlık kontrolünde (AI'sız, gerçek istekler) geçemeyen maddeler → somut iş.
  * Yalnızca 1-3. seviye (erişim, bulunabilirlik, okunabilirlik); 4-5 (MCP, ajan ticareti) çoğu site için erken.
  * Anahtar kontrol kimliği: aynı sorun her testte tek iş kalır.
- * shortcut: kontrol sonradan geçerse iş kendiliğinden kapanmaz; kullanıcı "yapıldı" işaretler.
+ * Kontrol sonradan geçerse açık iş kendiliğinden kapanır (lib/geo-summary-write.ts technicalActions).
  */
 export function readinessActions(checks: ReadinessCheck[], domain: string) {
   return checks
