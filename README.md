@@ -338,8 +338,6 @@ lib/
   geo-providers.ts               → 8 motor provider'ı (OpenAI/Anthropic/Google/Perplexity/DeepSeek/xAI gerçek API; Meta AI/Copilot her zaman demo — genel API'leri yok)
   geo-demo.ts                    → API key yokken (veya Meta AI/Copilot için her zaman) kullanılan gerçekçi demo üretici
   geo-analyze.ts                 → yanıt metninden mention/position/sentiment/citation çıkarımı
-  prompt-library.ts              → /prompts sayfasındaki statik Claude Code prompt kütüphanesi (kategorilere ayrılmış)
-  claude-code-prompt.ts          → gerçek audit/gap/bulk-import sonucundan kişisel "Fix with Claude Code" prompt'u üretir
   screaming-frog-import.ts       → bağımsızlık gerektirmeyen CSV parser + sütun eşleme + toplu SEO issue tespiti
   content-generator.ts           → ContentBrief'ten gerçek LLM (veya demo) ile makale üretimi — [NEEDS: ...] placeholder kuralıyla uydurma veri engelleniyor
   wordpress.ts                   → WordPress REST API: bağlantı testi + her zaman "draft" statüsünde yayınlama + bağımsız markdown→HTML dönüştürücü
@@ -348,7 +346,7 @@ lib/
 middleware.ts                    → oturum çerezi yoksa korumalı sayfalardan /login'e yönlendirir (Edge, cheap check)
 components/FixCard.tsx           → kopyala-butonlu fix kartı
 components/LogoutButton.tsx      → Nav'daki çıkış butonu (client component)
-components/PromptBlock.tsx       → aç/kapa + kopyala butonlu prompt kartı (/prompts, /audit, /gap'te kullanılıyor)
+components/PromptBlock.tsx       → aç/kapa + kopyala butonlu kod kartı (yazı aracındaki JSON-LD)
 components/UsageMeter.tsx         → salt-okunur "bu ay X/Y kullanıldı" göstergesi (/geo, /gap, /content'te)
 scripts/check-monitors.mjs       → /api/monitor/check'i CRON_SECRET ile tetikleyen bağımsız cron script'i
 types/index.ts                   → paylaşılan TypeScript tipleri
@@ -381,7 +379,8 @@ types/index.ts                   → paylaşılan TypeScript tipleri
 - [x] **Claude Code SEO prompt kütüphanesi** (`/prompts` + `/audit` ve `/gap`'te
   "Fix with Claude Code") (2026-08-31) — yapıldı; arvow.com'u referans alıp hem
   güçlü yönlerinden ilham aldık hem de kullanıcı şikayetlerindeki (ince içerik,
-  zayıf izleme) boşlukları bilinçli olarak farklı çözdük.
+  zayıf izleme) boşlukları bilinçli olarak farklı çözdük. (2026-12-30: kaldırıldı;
+  eski adresler /features/seo-axo-audit'e yönlendirilir.)
 - [x] **Screaming Frog CSV import** (`/import`) (2026-09-01) — yapıldı; toplu teknik
   SEO taraması (title/meta/H1/thin content/broken links/noindex), geçmiş taramalar
   `import_runs`'ta saklanıyor, özetten "Fix with Claude Code" prompt'u üretiyor.

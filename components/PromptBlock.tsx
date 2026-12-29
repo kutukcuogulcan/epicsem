@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 /**
- * A copy-to-clipboard prompt block — used by /prompts (static library) and the article writer's JSON-LD.
+ * A copy-to-clipboard code block — used by the article writer's JSON-LD.
  * Collapsed by default so a page full of prompts doesn't turn into a wall of text.
  */
 export default function PromptBlock({

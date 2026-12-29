@@ -8,7 +8,6 @@ import { metadata as monitor } from "@/app/features/axo-monitoring/page";
 import { metadata as crawl } from "@/app/features/bulk-import/page";
 import { metadata as studio } from "@/app/features/content-studio/page";
 import { metadata as clients } from "@/app/features/clients/page";
-import { metadata as prompts } from "@/app/features/claude-code-prompts/page";
 
 // Kendi AI testimizin aradığı dosya (llmstxt.org biçimi); yalnızca sitedeki gerçek sayfa ve metinler.
 export const dynamic = "force-static";
@@ -16,7 +15,7 @@ export const dynamic = "force-static";
 const link = (path: string, title: string, note?: string) => `- [${title.replace(/ \| Epicsem$/, "")}](${SITE_URL}${path})${note ? `: ${note}` : ""}`;
 
 export function GET() {
-  const features = { "seo-axo-audit": audit, "geo-visibility": geo, "axo-monitoring": monitor, "bulk-import": crawl, "content-studio": studio, clients, "claude-code-prompts": prompts };
+  const features = { "seo-axo-audit": audit, "geo-visibility": geo, "axo-monitoring": monitor, "bulk-import": crawl, "content-studio": studio, clients };
   const body = [
     "# Epicsem",
     "",

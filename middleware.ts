@@ -42,7 +42,6 @@ const APP_SHELL_PREFIXES = [
   "/import",
   "/content",
   "/clients",
-  "/prompts",
   "/billing",
   "/brand-monitors",
   "/knowledge",

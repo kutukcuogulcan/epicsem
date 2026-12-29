@@ -684,7 +684,7 @@ export default function CalendarPage() {
                 <Link href="/rankings" className={BTN2}>
                   Sıralama Takibi
                 </Link>
-                <Link href="/prompts" className={BTN2}>
+                <Link href="/geo" className={BTN2}>
                   GEO soruları
                 </Link>
               </div>

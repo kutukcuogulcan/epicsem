@@ -18,7 +18,6 @@ const FEATURE_PAGES = [
   "/features/bulk-import",
   "/features/content-studio",
   "/features/clients",
-  "/features/claude-code-prompts",
   ...TRACKER_ENGINES.map((e) => `/ai-tracker/${e.slug}`),
   ...publishedArticles().map((a) => `/rehber/${a.slug}`),
 ];

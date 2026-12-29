@@ -19,6 +19,10 @@ const nextConfig = {
       ],
     }];
   },
+  // Kaldırılan Claude Code prompt kütüphanesi: dizindeki eski adresler 404 yerine en yakın sayfaya.
+  async redirects() {
+    return ["/prompts", "/features/claude-code-prompts"].map((source) => ({ source, destination: "/features/seo-axo-audit", permanent: true }));
+  },
   // Tarayıcılar link etiketine bakmadan /favicon.ico ister; app/icon.svg'ye yönlendir.
   async rewrites() {
     return [{ source: "/favicon.ico", destination: "/icon.svg" }];
