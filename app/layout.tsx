@@ -64,7 +64,7 @@ const eudoxusSans = localFont({
 });
 
 // Menüde olmayan, kendi başlığı da olmayan sayfalar.
-const EXTRA_TITLES: Record<string, string> = { "/login": "Giriş yap", "/reset": "Şifre sıfırla", "/onboarding": "Kurulum", "/billing": "Kullanım", "/admin": "Yönetim", "/assistant": "Asistan", "/geo/rapor": "GEO raporu", "/geo/karsilastir": "Rakip sayfası ile karşılaştır" };
+const EXTRA_TITLES: Record<string, string> = { "/login": "Giriş yap", "/reset": "Şifre sıfırla", "/onboarding": "Kurulum", "/billing": "Kullanım", "/admin": "Yönetim", "/assistant": "Asistan", "/geo/rapor": "GEO raporu", "/geo/karsilastir": "Rakip sayfası ile karşılaştır", "/ai-traffic": "AI Trafiği", "/harita-sira": "Harita Sıra Takibi", "/itibar": "İtibar ve Yorumlar", "/google-ai": "Google AI Özeti", "/clients": "Müşteriler", "/satis-taramasi": "Satış Taraması" }; // menüden kaldırılan ama adresi açık sayfalar
 const NAV_TITLES = new Map(NAV_GROUPS.flatMap((g) => g.items).map((i) => [i.href, i.label]));
 
 /** Kendi metadata'sı olmayan (istemci) sayfalarda sekme başlığı menüdeki adından; kendi başlığı olan sayfa bunu ezer. */

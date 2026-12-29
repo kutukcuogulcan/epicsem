@@ -25,20 +25,16 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords", desc: "Hacim, zorluk ve fikir: hangi kelimeyi hedefleyeceğini seç." },
       { href: "/search-console", label: "Google Trafiği", icon: "feeds", desc: "Search Console tıklama ve gösterimleri, hızlı kazanımlar, yamyamlık." },
-      { href: "/ai-traffic", label: "AI Trafiği", icon: "brandmon", badge: "YAKINDA", desc: "ChatGPT, Gemini, Perplexity'den gelen ziyaretçiler (GA4)." },
     ],
   },
   {
     title: "Sıralama ve AI",
-    desc: "Google'da, haritada ve AI cevaplarında neredesin.",
+    desc: "Google'da ve AI cevaplarında neredesin.",
     items: [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings", desc: "Kelimelerin günlük Google sırası, düşenler ve nedeni." },
       { href: "/serp", label: "SERP Analizi", icon: "check", desc: "Bir kelimede ilk 10, AI özeti, PAA ve içerik boşlukları." },
       { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", desc: "Aynı kelimelerde rakiplerle sıra, ilk 3 ve tahmini tıklama payı." },
-      { href: "/harita-sira", label: "Harita Sıra Takibi", icon: "local", desc: "Google Haritalar'da bölge bölge sıran (ızgara tarama)." },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Claude ve Gemini'de anılıyor musun, kaçıncı sıradasın." },
-      { href: "/itibar", label: "İtibar ve Yorumlar", icon: "reviews", desc: "Yorumlar ve AI'ın markanı nasıl anlattığı." },
-      { href: "/google-ai", label: "Google AI Özeti", icon: "assistant", desc: "Google AI özetinde markan ve siten geçiyor mu." },
     ],
   },
   {
@@ -63,11 +59,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Yönetim",
-    desc: "Proje, müşteri ve bağlantılar.",
+    desc: "Proje ve bağlantılar.",
     items: [
       { href: "/project", label: "Proje Ayarları", icon: "settings", desc: "Marka, rakipler ve takip edilen sorular." },
-      { href: "/clients", label: "Müşteriler", icon: "clients", desc: "Ajans: müşteri projeleri tek yerde." },
-      { href: "/satis-taramasi", label: "Satış Taraması", icon: "campaigns", desc: "Potansiyel müşteriye hızlı tarama ve satış raporu." },
       { href: "/integrations", label: "Bağlantılar", icon: "integrations", desc: "GA4, Search Console, SerpApi, WordPress bağlantıları." },
     ],
   },
