@@ -49,7 +49,7 @@ import ImpactTab from "@/components/tool/ImpactTab";
 import FactsTab from "@/components/tool/FactsTab";
 import AnalystTab from "@/components/tool/AnalystTab";
 import EntityPresence from "@/components/tool/EntityPresence";
-import { parsePromptLine } from "@/lib/prompt-line";
+import { GEO_TEST_MAX_PROMPTS, parsePromptLine } from "@/lib/prompt-line";
 import PromptResults, { RunProgress, groupRuns } from "@/components/tool/PromptResults";
 
 interface GeoHistoryRun {
@@ -258,7 +258,7 @@ export default function GeoPage() {
           seen.add(r.promptText);
           lines.push(r.topic && r.topic !== "Genel" ? `${r.topic}: ${r.promptText}` : r.promptText);
         }
-        setPromptsText(lines.join("\n"));
+        setPromptsText(lines.slice(0, GEO_TEST_MAX_PROMPTS).join("\n"));
         setRestoredAt(run.createdAt);
         setSummaries(run.summaries);
       })
@@ -382,7 +382,7 @@ export default function GeoPage() {
         body: JSON.stringify({
           brand,
           competitors: competitors.filter((c) => c.name && c.domain),
-          prompts,
+          prompts: prompts.slice(0, GEO_TEST_MAX_PROMPTS),
           engines: liveEngines,
           ...(country ? { country } : {}),
         }),
@@ -681,14 +681,13 @@ export default function GeoPage() {
         </div>
 
         <div className="flex items-center justify-between gap-4 bg-muted/50 px-6 py-4">
-          <span className={`text-xs ${prompts.length > 20 ? "font-medium text-danger-ink" : "text-ink/60"}`}>
-            {prompts.length > 20
-              ? `${prompts.length} prompt var; bir testte en fazla 20 çalışır. Fazlasını sil ya da ikinci teste bırak.`
-              : <>{prompts.length} prompt × {liveEngines.length} motor = <b className="text-ink/70">{prompts.length * liveEngines.length}</b> sorgu</>}
+          <span className={`text-xs ${prompts.length > GEO_TEST_MAX_PROMPTS ? "font-medium text-danger-ink" : "text-ink/60"}`}>
+            {prompts.length > GEO_TEST_MAX_PROMPTS && `${prompts.length} soru var; bir testte ilk ${GEO_TEST_MAX_PROMPTS} soru sorulur. `}
+            {Math.min(prompts.length, GEO_TEST_MAX_PROMPTS)} soru × {liveEngines.length} motor = <b className="text-ink/70">{Math.min(prompts.length, GEO_TEST_MAX_PROMPTS) * liveEngines.length}</b> sorgu
           </span>
           <button
             type="submit"
-            disabled={loading || prompts.length > 20}
+            disabled={loading}
             className="rounded-xl bg-accent text-white px-6 py-2.5 text-sm font-medium shadow-md shadow-accent/25 hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {loading ? "Çalışıyor…" : "Testi çalıştır →"}
@@ -720,7 +719,7 @@ export default function GeoPage() {
         </div>
       )}
 
-      {loading && <RunProgress prompts={prompts.map((p) => p.text)} engines={liveEngines} />}
+      {loading && <RunProgress prompts={prompts.slice(0, GEO_TEST_MAX_PROMPTS).map((p) => p.text)} engines={liveEngines} />}
 
       {(() => {
         // 12 sekme 5 gruba indirildi (impeccable critique): grup sekmesi + gerekirse alt seçim.

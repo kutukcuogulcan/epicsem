@@ -22,7 +22,7 @@ Current topics: ${topics.join(", ")}.
 Web searches the AI engines actually made while answering the tracked questions (real demand signals):
 ${searches.length ? searches.map((q) => `- ${q}`).join("\n") : "- (none recorded)"}
 
-Suggest 6–10 NEW questions a real customer would type into an AI assistant in this category, that are NOT covered by the tracked list. Prefer the subtopics visible in the AI searches above (price, comparison, specific needs, location, alternatives). Questions must be natural, specific, and must NOT contain the brand name ${brand}${aliases.length ? ` or its sub-brands (${aliases.join(", ")})` : ""} (unbranded discovery questions). Write "why" in ${language === "tr" ? "Turkish" : "the same language as the questions"}. Group each under an existing topic or a short new topic name.
+Suggest 5 NEW questions a real customer would type into an AI assistant in this category, that are NOT covered by the tracked list. Prefer the subtopics visible in the AI searches above (price, comparison, specific needs, location, alternatives). Questions must be natural, specific, and must NOT contain the brand name ${brand}${aliases.length ? ` or its sub-brands (${aliases.join(", ")})` : ""} (unbranded discovery questions). Write "why" in ${language === "tr" ? "Turkish" : "the same language as the questions"}. Group each under an existing topic or a short new topic name.
 Return ONLY JSON: {"suggestions":[{"text":"question","topic":"topic","why":"one short reason, e.g. which AI search or gap it comes from"}]}`;
 }
 
@@ -40,5 +40,5 @@ export function parseSuggestions(raw: Record<string, unknown>, brand: string, tr
     seen.add(n);
     out.push({ text, topic: String((x as any)?.topic ?? "Genel").trim().slice(0, 60) || "Genel", why: String((x as any)?.why ?? "").trim().slice(0, 200) });
   }
-  return out.slice(0, 10);
+  return out.slice(0, 5);
 }

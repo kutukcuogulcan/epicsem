@@ -1,4 +1,5 @@
 import { engineAllowed } from "@/lib/integrations";
+import { GEO_TEST_MAX_PROMPTS } from "@/lib/prompt-line";
 import { NextRequest, NextResponse } from "next/server";
 import { recordCitationSamples } from "@/lib/citation-record";
 import { z } from "zod";
@@ -39,7 +40,7 @@ const bodySchema = z.object({
   prompts: z
     .array(z.union([z.string().min(3).transform((text) => ({ text, topic: "Genel" })), promptSchema]))
     .min(1)
-    .max(20),
+    .max(GEO_TEST_MAX_PROMPTS),
   engines: z.array(z.enum(["openai", "anthropic", "google", "perplexity", "deepseek", "xai", "meta", "microsoft", "google_aio"])).default(ALL_ENGINES),
   /** Ölçüm ülkesi (ISO); verilmezse projenin "Pazar" ayarı. */
   country: z.enum(COUNTRIES.map((c) => c.iso) as [string, ...string[]]).optional(),

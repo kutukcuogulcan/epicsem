@@ -1,5 +1,6 @@
 "use client";
 
+import { GEO_TEST_MAX_PROMPTS } from "@/lib/prompt-line";
 import { useEffect, useRef, useState } from "react";
 import { useProject } from "@/components/ProjectProvider";
 
@@ -17,8 +18,8 @@ interface BrandRow {
   domain: string;
 }
 
-const PROMPTS_PER_TOPIC = 2;
-const MAX_PROMPTS = 20; // GEO testi en fazla 20 soru (app/api/geo/route.ts)
+const PROMPTS_PER_TOPIC = 1;
+const MAX_PROMPTS = GEO_TEST_MAX_PROMPTS;
 
 const STEPS = [
   { key: "crawl", label: "Site taranıyor" },
@@ -124,7 +125,7 @@ export default function QuickGeoAnalyze({
             .map((c: any) => ({ name: c.name, domain: c.domain }));
           const selected: string[] = s.topicsResult?.autoSelected ?? [];
           const all: { topic: string; text: string }[] = s.promptsResult?.prompts ?? [];
-          // Önce seçili konular, sonra kalan konular: her konudan 2 soru, toplam en fazla 20 (daha çok konuya yayılır).
+          // Önce seçili konular, sonra kalan konular: her konudan 1 soru, toplam en fazla 5 (daha çok konuya yayılır).
           const order = [...selected, ...[...new Set(all.map((p) => p.topic))].filter((t) => !selected.includes(t))];
           const picked: string[] = [];
           for (const t of order) {

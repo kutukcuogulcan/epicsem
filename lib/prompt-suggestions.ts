@@ -44,15 +44,15 @@ function buildSuggestionPrompt(brand: BrandRef, competitors: BrandRef[]): string
   }
   lines.push("");
   lines.push(
-    "Generate 8 realistic questions a potential customer might ask an AI assistant (ChatGPT, Claude, Gemini, Perplexity) while researching this category — the kind of prompts a real GEO-tracking tool (like Peec AI) would suggest from a brand profile."
+    "Generate 5 realistic questions a potential customer might ask an AI assistant (ChatGPT, Claude, Gemini, Perplexity) while researching this category — the kind of prompts a real GEO-tracking tool (like Peec AI) would suggest from a brand profile."
   );
   lines.push(
-    "Mix branded prompts (naming the brand directly, e.g. comparisons or trust questions) with non-branded discovery prompts (someone who has never heard of the brand, just researching the category/problem) — aim for roughly 2-3 branded and 5-6 non-branded."
+    "Mix branded prompts (naming the brand directly, e.g. comparisons or trust questions) with non-branded discovery prompts (someone who has never heard of the brand, just researching the category/problem) — aim for roughly 1-2 branded and 3-4 non-branded."
   );
   lines.push("Write every prompt in Turkish, natural phrasing a real person would type.");
   lines.push("");
   lines.push(
-    `Respond with ONLY a JSON array, no markdown fences, no commentary, of exactly 8 objects matching this shape:
+    `Respond with ONLY a JSON array, no markdown fences, no commentary, of exactly 5 objects matching this shape:
 [{"topic": "short Turkish category label (e.g. Fiyat, Karşılaştırma, Güvenilirlik, Nasıl kullanılır, Alternatifler, Genel)", "text": "the prompt itself", "branded": true or false}]`
   );
   return lines.join("\n");
@@ -75,7 +75,7 @@ function demoSuggestions(brand: BrandRef, competitors: BrandRef[]): PromptSugges
     { topic: "Keşif", text: "Bu konuda araştırma yaparken nelere dikkat etmeliyim?", branded: false },
     { topic: "Yorumlar", text: `${brand.name} hakkında kullanıcı yorumları nasıl?`, branded: true },
   ];
-  return suggestions;
+  return suggestions.slice(0, 5);
 }
 
 /**
@@ -392,5 +392,5 @@ export async function generatePromptSuggestions(
     throw new Error("Model didn't return any usable prompt suggestions — try again.");
   }
 
-  return { suggestions, demoMode: false, model };
+  return { suggestions: suggestions.slice(0, 5), demoMode: false, model };
 }

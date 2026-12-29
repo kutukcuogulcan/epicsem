@@ -1,6 +1,7 @@
 "use client";
 
 import { COUNTRIES, countryOf } from "@/lib/country";
+import { GEO_TEST_MAX_PROMPTS } from "@/lib/prompt-line";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProject } from "@/components/ProjectProvider";
@@ -282,11 +283,11 @@ export default function OnboardingPage() {
       if (doGeo && ids.length) {
         // Tek tam test (/api/geo): sonuç GEO panosu, Genel Bakış, monitörler ve rapora kaydedilir.
         // shortcut: soru listesindeki satır bazlı görünürlük bu testten doldurulmaz; satırdan "Çalıştır" ile güncellenir.
-        mark("geo", "running", `${Math.min(chosen.length, MAX_PROMPTS)} soru bağlı AI motorlarına soruluyor; birkaç dakika sürebilir…`);
+        mark("geo", "running", `${Math.min(chosen.length, GEO_TEST_MAX_PROMPTS)} soru bağlı AI motorlarına soruluyor; birkaç dakika sürebilir…`);
         const gr = await fetch("/api/geo", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ brand, competitors, prompts: chosen.slice(0, MAX_PROMPTS).map((p) => ({ text: p.text, topic: p.topic.slice(0, 60) || "Genel" })), engines: ENGINES }),
+          body: JSON.stringify({ brand, competitors, prompts: chosen.slice(0, GEO_TEST_MAX_PROMPTS).map((p) => ({ text: p.text, topic: p.topic.slice(0, 60) || "Genel" })), engines: ENGINES }),
         });
         const gd = await gr.json().catch(() => ({}));
         const n = Array.isArray(gd.runs) ? gd.runs.length : 0;
