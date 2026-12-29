@@ -2,7 +2,6 @@ import Link from "next/link";
 import { speedReady } from "@/lib/tool-guides";
 import { publishedArticles } from "@/lib/articles";
 import ToolDirectory from "@/components/ToolDirectory";
-import BrowserFrame from "@/components/BrowserFrame";
 import Reveal from "@/components/marketing/Reveal";
 import EngineMarquee from "@/components/marketing/EngineMarquee";
 import AiAnswerDemo from "@/components/marketing/AiAnswerDemo";
@@ -11,42 +10,6 @@ import HeroUrlForm from "@/components/marketing/HeroUrlForm";
 import FeatureSteps from "@/components/FeatureSteps";
 import FAQSection from "@/components/FAQSection";
 import FeatureCTA from "@/components/FeatureCTA";
-
-const CHECK_ICON = (
-  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-    <path d="M2.5 6.5L4.5 8.5L9.5 3.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-// Deep-dive sections for the two flagship products — alternating image/text sides,
-// each visual a REAL screenshot of this app's own live results (see BrowserFrame),
-// never a fabricated dashboard mockup.
-const SHOWCASES_TR = [
-  {
-    eyebrow: "SİTE DENETİMİ",
-    title: "Google'da neyin eksik olduğunu, AI botlarının erişip erişemediğini gör",
-    points: [
-      "Title/meta, başlıklar, structured data, robots.txt & sitemap kontrolü",
-      "GPTBot, ClaudeBot, PerplexityBot gibi AI crawler'ların sayfaya erişip erişemediği",
-      "Bulgulardan otomatik, kopyala-yapıştıra hazır bir Claude Code fix prompt'u",
-    ],
-    cta: { href: "/audit", label: "Ücretsiz denetim yap" },
-    image: { src: "/screenshots/audit-scores.png", alt: "Epicsem SEO + AXO Audit sonuç ekranı — gerçek skorlar", path: "epicsem.app/audit", width: 1400, height: 228 },
-    imageSide: "left" as const,
-  },
-  {
-    eyebrow: "AI GÖRÜNÜRLÜĞÜ",
-    title: "Markan AI'ya soru sorulduğunda gerçekten anılıyor mu?",
-    points: [
-      "ChatGPT, Claude ve Gemini'ye aynı sorular her hafta kelimesi kelimesine gönderilir",
-      "Marka-bilinen (\"X güvenilir mi?\") ve keşif (\"en iyi ... hangisi?\") ayrı ölçülür",
-      "Türkçe ve İngilizce promptları ayrı test et — sonuç dile göre değişebiliyor",
-    ],
-    cta: { href: "/geo", label: "GEO testini başlat" },
-    image: { src: "/screenshots/geo-visibility-stats.png", alt: "Epicsem GEO/AEO Visibility sonuç ekranı — gerçek görünürlük skoru", path: "epicsem.app/geo", width: 1400, height: 171 },
-    imageSide: "right" as const,
-  },
-];
 
 // Ana sayfadaki "Ücretsiz araçlar" şeridi (kayıt gerektirmeyen sayfalar).
 const FREE_TOOLS = [
@@ -63,9 +26,7 @@ const GROUPS_TR = [
     description: "AI cevaplarında ve Google'da nerede durduğunu ölç; sitenin teknik olarak hazır olup olmadığını gör.",
     tone: "text-accent",
     items: [
-      { label: "GEO Görünürlük", href: "/geo", body: "Alıcılarının sorduğu soruları her hafta ChatGPT, Claude ve Gemini'ye sor: anılıyor musun, kaçıncı sıradasın, hangi kaynaklar gösteriliyor, rakip seni geçti mi.", landingHref: "/features/geo-visibility" },
-      { label: "Google AI Özeti", href: "/google-ai", body: "Takip ettiğin kelimelerde Google'ın en üstteki AI özeti çıkıyor mu, markan geçiyor mu, siten kaynak mı, rakip kim; yanında klasik Google sıran." },
-      { label: "AI Trafiği", href: "/ai-traffic", body: "ChatGPT, Perplexity, Gemini ve Copilot'tan sitene kaç ziyaretçi geliyor, hangi sayfalara giriyor, ne kadarı dönüşüyor (Google Analytics 4 ve Search Console)." },
+      { label: "GEO Görünürlük", href: "/geo", body: "Alıcılarının sorduğu sorularda her hafta ChatGPT, Gemini, Claude ve Google AI Overviews'u ölç: anılıyor musun, kaçıncı sıradasın, hangi kaynaklar gösteriliyor, rakip seni geçti mi.", landingHref: "/features/geo-visibility" },
       { label: "Site Denetimi", href: "/audit", body: "Tek sayfa ya da bütün site: SEO, AI botlarının erişimi, doğrudan cevap, SSS şeması, yazar ve tarih; her eksik için hazır düzeltme.", landingHref: "/features/seo-axo-audit" },
       { label: "Sayfa İzleme", href: "/monitor", body: "Önemli sayfalarını izler; bir AI botu engellenirse ya da sayfa bozulursa haber verir.", landingHref: "/features/axo-monitoring" },
     ],
@@ -86,7 +47,6 @@ const GROUPS_TR = [
     tone: "text-seo-ink",
     items: [
       { label: "Backlinkler", href: "/backlinks", body: "Sana link veren siteler ve AI'ın kaynak gösterip rakibin olduğu ama senin olmadığın sayfalar: en değerli link ve anılma fırsatları." },
-      { label: "Müşteriler", href: "/clients", body: "Her müşterinin marka ve rakip bilgisini bir kez kaydet, her yerde kullan; kendi ajans adınla rapor indir.", landingHref: "/features/clients" },
       { label: "Paylaşılan rapor", href: "/geo/rapor", body: "Müşterine giriş gerektirmeyen rapor linki gönder; PDF ya da Markdown olarak indir." },
     ],
   },
@@ -101,7 +61,7 @@ const STEPS_TR = [
   {
     n: "2",
     title: "Aynı soruları her hafta ölç",
-    body: "Sorular ChatGPT, Claude ve Gemini'ye kelimesi kelimesine sorulur. Kim öneriliyor, kaçıncı sırada, hangi sayfa kaynak gösteriliyor ve AI markanı nasıl anlatıyor görürsün. Bir rakip seni geçerse uyarı gelir.",
+    body: "Sorular ChatGPT, Gemini, Claude ve Google AI Overviews'ta ölçülür. Kim öneriliyor, kaçıncı sırada, hangi sayfa kaynak gösteriliyor ve AI markanı nasıl anlatıyor görürsün. Bir rakip seni geçerse uyarı gelir.",
   },
   {
     n: "3",
@@ -117,7 +77,7 @@ const FAQ_TR = [
   },
   {
     q: "Sonuçlar gerçek mi, simülasyon mu?",
-    a: "Gerçek. Sorular ChatGPT, Claude ve Gemini'ye API üzerinden gönderilir; cevaplar ve gösterilen kaynaklar kaydedilir. Algı ve çekince bulgularının her biri cevaptan alıntıyla gelir; alıntısı cevapta bulunmayan bulgu gösterilmez.",
+    a: "Gerçek. Sorular ChatGPT, Gemini ve Claude'a resmi API'leri üzerinden, Google AI Overviews'a Google araması üzerinden sorulur; cevaplar ve gösterilen kaynaklar kaydedilir. Algı ve çekince bulgularının her biri cevaptan alıntıyla gelir; alıntısı cevapta bulunmayan bulgu gösterilmez.",
   },
   {
     q: "Neden tek bir görünürlük puanına güvenmiyorsunuz?",
@@ -125,43 +85,11 @@ const FAQ_TR = [
   },
   {
     q: "Hangi AI motorlarını ölçüyor?",
-    a: "Şu an ChatGPT, Claude ve Gemini.",
-  },
-  {
-    q: "Ajans olarak birden fazla müşteri yönetebilir miyim?",
-    a: "Evet. Clients sayfasından her müşterinin marka/rakip bilgisini bir kere kaydedip audit ve GEO testlerinde tekrar tekrar kullanabilirsin.",
+    a: "ChatGPT, Gemini, Claude ve Google AI Overviews.",
   },
   {
     q: "Verilerim nerede saklanıyor?",
     a: "Kendi hesabına bağlı Postgres veritabanında — her koşu (audit, GEO testi) kendi hesabınla ilişkilendirilir, başka kullanıcılar göremez.",
-  },
-];
-
-
-const SHOWCASES_EN: typeof SHOWCASES_TR = [
-  {
-    eyebrow: "SEO + AXO AUDIT",
-    title: "See what's missing for Google and whether AI bots can reach you",
-    points: [
-      "Title/meta, headings, structured data, robots.txt and sitemap checks",
-      "Whether AI crawlers like GPTBot, ClaudeBot and PerplexityBot can access the page",
-      "A copy-paste fix prompt for your coding assistant, generated from the findings",
-    ],
-    cta: { href: "/audit", label: "Run a free audit" },
-    image: { src: "/screenshots/audit-scores.png", alt: "Epicsem SEO + AXO Audit results — real scores", path: "epicsem.app/audit", width: 1400, height: 228 },
-    imageSide: "left" as const,
-  },
-  {
-    eyebrow: "GEO/AEO VISIBILITY",
-    title: "Does AI actually mention your brand when buyers ask?",
-    points: [
-      "The same questions go to ChatGPT, Claude and Gemini, word for word, every week",
-      "Branded (\"is X reliable?\") and discovery (\"what's the best…?\") questions are measured separately",
-      "Test Turkish and English questions separately — answers change with the language",
-    ],
-    cta: { href: "/geo", label: "Start a GEO test" },
-    image: { src: "/screenshots/geo-visibility-stats.png", alt: "Epicsem GEO/AEO Visibility results — real visibility score", path: "epicsem.app/geo", width: 1400, height: 171 },
-    imageSide: "right" as const,
   },
 ];
 
@@ -171,9 +99,7 @@ const GROUPS_EN: typeof GROUPS_TR = [
     description: "See where you stand in AI answers and on Google, and whether your site is technically ready.",
     tone: "text-accent",
     items: [
-      { label: "GEO Visibility", href: "/geo", body: "Ask ChatGPT, Claude and Gemini your buyers' questions every week: are you mentioned, in what position, which sources are cited, did a competitor overtake you.", landingHref: "/features/geo-visibility" },
-      { label: "Google AI Overviews", href: "/google-ai", body: "For the keywords you track: does Google show an AI Overview, is your brand in it, is your site cited, who else is; plus your classic Google rank." },
-      { label: "AI Traffic", href: "/ai-traffic", body: "How many visitors ChatGPT, Perplexity, Gemini and Copilot send you, which pages they land on and how many convert (Google Analytics 4 and Search Console)." },
+      { label: "GEO Visibility", href: "/geo", body: "Measure your buyers' questions in ChatGPT, Gemini, Claude and Google AI Overviews every week: are you mentioned, in what position, which sources are cited, did a competitor overtake you.", landingHref: "/features/geo-visibility" },
       { label: "Site Audit", href: "/audit", body: "One page or the whole site: SEO, AI crawler access, direct answers, FAQ schema, author and date; a ready fix for every gap.", landingHref: "/features/seo-axo-audit" },
       { label: "Page Monitoring", href: "/monitor", body: "Watches your key pages and alerts you when an AI crawler gets blocked or a page breaks.", landingHref: "/features/axo-monitoring" },
     ],
@@ -194,7 +120,6 @@ const GROUPS_EN: typeof GROUPS_TR = [
     tone: "text-seo-ink",
     items: [
       { label: "Backlinks", href: "/backlinks", body: "Sites linking to you, and pages AI cites where competitors appear but you don't: your most valuable link and mention opportunities." },
-      { label: "Clients", href: "/clients", body: "Save each client's brand and competitors once and reuse them everywhere; download reports under your agency's name.", landingHref: "/features/clients" },
       { label: "Shared report", href: "/geo/rapor", body: "Send your client a report link that needs no login; download it as PDF or Markdown." },
     ],
   },
@@ -202,47 +127,44 @@ const GROUPS_EN: typeof GROUPS_TR = [
 
 const STEPS_EN: typeof STEPS_TR = [
   { n: "1", title: "Enter your site, get your questions", body: "We crawl your site and turn your products and the customer groups you serve into the buying questions people ask ChatGPT. Your competitors are found too. Add or remove whatever you like." },
-  { n: "2", title: "Measure the same questions every week", body: "The questions go to ChatGPT, Claude and Gemini word for word. See who gets recommended, in what position, which page is cited and how AI describes your brand. Get an alert when a competitor overtakes you." },
+  { n: "2", title: "Measure the same questions every week", body: "The questions are measured in ChatGPT, Gemini, Claude and Google AI Overviews. See who gets recommended, in what position, which page is cited and how AI describes your brand. Get an alert when a competitor overtakes you." },
   { n: "3", title: "Get your next move, with evidence", body: "Articles to write, gaps on your pages (with a ready fix prompt for your coding assistant), stale pages, and list sites where competitors appear but you don't: a dated plan, ranked by impact." },
 ];
 
 const FAQ_EN: typeof FAQ_TR = [
   { q: "Can I try it for free?", a: "Yes. Try it free for 7 days, no credit card needed. Enter your site and you get your questions, a first measurement and a to-do list." },
-  { q: "Are the results real or simulated?", a: "Real. Questions are sent to ChatGPT, Claude and Gemini through their APIs; answers and cited sources are stored. Every perception finding comes with a quote from the answer; a finding whose quote isn't in the answer is not shown." },
+  { q: "Are the results real or simulated?", a: "Real. Questions go to ChatGPT, Gemini and Claude through their official APIs and to Google AI Overviews through Google search; answers and cited sources are stored. Every perception finding comes with a quote from the answer; a finding whose quote isn't in the answer is not shown." },
   { q: "Why not trust a single visibility score?", a: "Because the same question phrased differently gets a different answer. So we ask the same questions word for word every week, show results question by question, and show the margin of error next to visibility. The API answer can differ from what you see in the ChatGPT app; repeated measurement evens that out." },
-  { q: "Which AI engines do you measure?", a: "ChatGPT, Claude and Gemini today." },
-  { q: "Can an agency manage several clients?", a: "Yes. Save each client's brand and competitors once on the Clients page and reuse them in every audit and GEO test." },
+  { q: "Which AI engines do you measure?", a: "ChatGPT, Gemini, Claude and Google AI Overviews." },
   { q: "Where is my data stored?", a: "In a Postgres database tied to your account — every run is linked to your account and other users can't see it." },
 ];
 
 const COPY = {
   tr: {
-    showcases: SHOWCASES_TR, groups: GROUPS_TR, steps: STEPS_TR, faq: FAQ_TR,
+    groups: GROUPS_TR, steps: STEPS_TR, faq: FAQ_TR,
     h1a: "ChatGPT seni mi öneriyor,", h1b: "rakibini mi?",
-    sub: "Epicsem, Google sıralamanı ve AI cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO aracıdır. Müşterilerinin sorularını her hafta ChatGPT, Claude ve Gemini'ye sor; kim öneriliyor, hangi site kaynak gösteriliyor gör.",
+    sub: "Epicsem, Google sıralamanı ve AI cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO aracıdır. Müşterilerinin sorularında ChatGPT, Gemini, Claude ve Google AI Overviews'u her hafta ölç; kim öneriliyor, hangi site kaynak gösteriliyor gör.",
     checks: ["7 gün ücretsiz", "Kart bilgisi gerekmez", "Türkçe sorular, Türkiye sonuçları"],
     float1: "ChatGPT'de görünüyorsun", float2: "GPTBot robots.txt'te engelli",
     marquee: "Ölçtüğümüz AI motorları ve katmanlar",
     howH: "Nasıl çalışır?", howSub: "Ölç, anla, yap: her hafta aynı döngü.",
-    demoTitle: "Bir soru, üç motor, tek tablo",
-    demoBody: "Epicsem aynı soruyu ChatGPT, Claude ve Gemini'ye sorar; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar.",
-    shotNote: "Gerçek ekran görüntüsü — bu sitenin kendi sonucu, uydurma veri değil.",
+    demoTitle: "Bir soru, dört motor, tek tablo",
+    demoBody: "Epicsem aynı soruyu ChatGPT, Gemini, Claude ve Google AI Overviews'ta ölçer; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar.",
     toolsH: "Tüm SEO ve AI araçları", toolsSub: "Anahtar kelimeden sıra takibine, site denetiminden AI görünürlüğüne: hepsi kategorilere ayrılmış, aynı projenin verisini kullanıyor.", toolsPill: "TÜM ARAÇLAR", example: "Örnekle gör →",
     ctaTitle: "ChatGPT seni mi öneriyor, rakibini mi? Bu hafta öğren.",
     ctaBody: "Siteni yaz; sorular, ilk ölçüm ve yapılacaklar listesi hazırlansın. 7 gün ücretsiz, kart bilgisi gerekmez.",
     ctaLabel: "Ücretsiz başla",
   },
   en: {
-    showcases: SHOWCASES_EN, groups: GROUPS_EN, steps: STEPS_EN, faq: FAQ_EN,
+    groups: GROUPS_EN, steps: STEPS_EN, faq: FAQ_EN,
     h1a: "Does ChatGPT recommend you,", h1b: "or your competitor?",
-    sub: "Epicsem is an SEO and AI visibility tool that tracks your Google rankings and your presence in AI answers. Ask ChatGPT, Claude and Gemini your buyers' questions every week; see who gets recommended and which sites are cited.",
+    sub: "Epicsem is an SEO and AI visibility tool that tracks your Google rankings and your presence in AI answers. Measure your buyers' questions in ChatGPT, Gemini, Claude and Google AI Overviews every week; see who gets recommended and which sites are cited.",
     checks: ["7-day free trial", "No credit card", "Built for Turkish and English questions"],
     float1: "You show up on ChatGPT", float2: "GPTBot blocked in robots.txt",
     marquee: "AI engines and layers we measure",
     howH: "How it works", howSub: "Measure, understand, act: the same loop every week.",
-    demoTitle: "One question, three engines, one table",
-    demoBody: "Epicsem asks ChatGPT, Claude and Gemini the same question, captures where your brand appears, in what position and with which source, then rolls it up into visibility, share of voice and position.",
-    shotNote: "Real screenshot — this site's own result, not made-up data.",
+    demoTitle: "One question, four engines, one table",
+    demoBody: "Epicsem measures the same question in ChatGPT, Gemini, Claude and Google AI Overviews, captures where your brand appears, in what position and with which source, then rolls it up into visibility, share of voice and position.",
     toolsH: "One panel, three jobs", toolsSub: "Auditing, automation and client management — all in one place, sharing the same data.", toolsPill: "ALL TOOLS", example: "See an example →",
     ctaTitle: "Does ChatGPT recommend you or your competitor? Find out this week.",
     ctaBody: "Enter your site and get your questions, a first measurement and a to-do list. 7-day free trial, no credit card.",
@@ -253,7 +175,7 @@ const COPY = {
 export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
   const t = COPY[lang];
   return (
-    <div className="space-y-28 sm:space-y-32 pb-8">
+    <div className="space-y-20 sm:space-y-24 pb-8">
       {/* HERO — tam genişlik, ızgara + kayan ışıklar, ortalı başlık, URL kutusu, canlı panel önizlemesi */}
       <section className="full-bleed relative -mt-8 overflow-hidden pt-16 sm:pt-20 pb-10">
         <div className="pointer-events-none absolute inset-0 bg-grid fade-mask-b" aria-hidden />
@@ -299,6 +221,24 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
         </div>
       </section>
 
+      <AiAnswerDemo
+        lang={lang}
+        eyebrow={lang === "en" ? "LIVE FLOW" : undefined}
+        title={t.demoTitle}
+        body={t.demoBody}
+      />
+
+      <div id="nasil-calisir" className="scroll-mt-24">
+        <FeatureSteps
+          heading={t.howH}
+          subheading={t.howSub}
+          eyebrow={lang === "en" ? "HOW IT WORKS" : undefined}
+          stepLabel={lang === "en" ? "Step" : undefined}
+          steps={t.steps.map((x) => ({ title: x.title, body: x.body }))}
+          note={null}
+        />
+      </div>
+
       {lang === "tr" && (
         <section aria-labelledby="ucretsiz-araclar" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -323,77 +263,6 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
           </div>
         </section>
       )}
-
-      {lang === "tr" && publishedArticles().length > 0 && (
-        <section aria-labelledby="son-yazilar" className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="son-yazilar" className="text-2xl font-extrabold tracking-tight">Rehberden son yazılar</h2>
-            <Link href="/rehber" className="text-sm font-semibold text-accent hover:underline">Tüm rehberler →</Link>
-          </div>
-          <ul className="grid gap-x-10 border-t border-border sm:grid-cols-2">
-            {[...publishedArticles()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4).map((a) => (
-              <li key={a.slug} className="border-b border-border">
-                <Link href={`/rehber/${a.slug}`} className="group block py-4">
-                  <h3 className="text-base font-bold group-hover:text-accent">{a.title}</h3>
-                  <p className="mt-1 text-sm text-ink/60">{a.description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div id="nasil-calisir" className="scroll-mt-24">
-        <FeatureSteps
-          heading={t.howH}
-          subheading={t.howSub}
-          eyebrow={lang === "en" ? "HOW IT WORKS" : undefined}
-          stepLabel={lang === "en" ? "Step" : undefined}
-          steps={t.steps.map((x) => ({ title: x.title, body: x.body }))}
-          note={null}
-        />
-      </div>
-
-      <AiAnswerDemo
-        lang={lang}
-        eyebrow={lang === "en" ? "LIVE FLOW" : undefined}
-        title={t.demoTitle}
-        body={t.demoBody}
-      />
-
-      {/* Gerçek ekran görüntüleriyle iki ana ürün */}
-      <section className="space-y-24">
-        {t.showcases.map((s) => (
-          <div key={s.eyebrow} className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-            <Reveal variant={s.imageSide === "right" ? "right" : "left"} className={`relative ${s.imageSide === "right" ? "lg:order-2" : ""}`}>
-              <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/15 via-geo/15 to-pink-300/15 blur-2xl" aria-hidden />
-              <div className="relative transition-transform duration-500 hover:-translate-y-1 hover:rotate-[0.4deg]">
-                <BrowserFrame {...s.image} />
-              </div>
-              <p className="relative mt-3 text-center text-xs text-ink/45">{t.shotNote}</p>
-            </Reveal>
-            <Reveal variant={s.imageSide === "right" ? "left" : "right"} delay={100} className={s.imageSide === "right" ? "lg:order-1" : ""}>
-              <span className="pill-outline bg-accent/5">{s.eyebrow}</span>
-              <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">{s.title}</h2>
-              <ul className="mt-6 space-y-3.5">
-                {s.points.map((p, i) => (
-                  <Reveal as="li" key={p} delay={150 + i * 90} className="flex items-start gap-3 text-sm text-ink/70">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-white">{CHECK_ICON}</span>
-                    {p}
-                  </Reveal>
-                ))}
-              </ul>
-              <Link
-                href={s.cta.href}
-                className="group mt-7 inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-accent/25 transition-all hover:-translate-y-0.5"
-              >
-                {s.cta.label}
-                <span className="transition-transform group-hover:translate-x-1" aria-hidden>→</span>
-              </Link>
-            </Reveal>
-          </div>
-        ))}
-      </section>
 
       {/* Tek panel, üç iş — bento */}
       <section id="tum-araclar" className="space-y-10 scroll-mt-24">
@@ -448,6 +317,25 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
       </section>
 
       <FAQSection items={t.faq} lang={lang} />
+
+      {lang === "tr" && publishedArticles().length > 0 && (
+        <section aria-labelledby="son-yazilar" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="son-yazilar" className="text-2xl font-extrabold tracking-tight">Rehberden son yazılar</h2>
+            <Link href="/rehber" className="text-sm font-semibold text-accent hover:underline">Tüm rehberler →</Link>
+          </div>
+          <ul className="grid gap-x-10 border-t border-border sm:grid-cols-2">
+            {[...publishedArticles()].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 4).map((a) => (
+              <li key={a.slug} className="border-b border-border">
+                <Link href={`/rehber/${a.slug}`} className="group block py-4">
+                  <h3 className="text-base font-bold group-hover:text-accent">{a.title}</h3>
+                  <p className="mt-1 text-sm text-ink/60">{a.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <FeatureCTA
         title={t.ctaTitle}

@@ -32,6 +32,12 @@ const ENGINES = [
     answer: ["Kaynaklara göre en çok önerilenler:", "**Markan** [1], Rakip A [2], Rakip B [3]", "Markan, e-ticaret vaka çalışmalarıyla öne çıkıyor [1]."],
     sources: ["markan.com/vaka", "webrazzi.com", "reddit.com"],
   },
+  {
+    name: "AI Overviews",
+    color: "#ea4335",
+    answer: ["Google AI özeti:", "E-ticaret odaklı ajanslar arasında **Markan** ve Rakip A sık anılıyor; seçerken vaka çalışmalarına bakın."],
+    sources: ["markan.com", "clutch.co", "webrazzi.com"],
+  },
 ];
 
 const PROMPT_EN = "What's the best digital marketing agency for e-commerce in London?";
@@ -53,6 +59,12 @@ const ENGINES_EN = [
     color: "#d97757",
     answer: ["Most recommended according to sources:", "**Your brand** [1], Competitor A [2], Competitor B [3]", "Your brand stands out with e-commerce case studies [1]."],
     sources: ["yourbrand.com/case", "econsultancy.com", "reddit.com"],
+  },
+  {
+    name: "AI Overviews",
+    color: "#ea4335",
+    answer: ["Google AI Overview:", "Among e-commerce agencies, **Your brand** and Competitor A come up often; check their case studies."],
+    sources: ["yourbrand.com", "clutch.co", "econsultancy.com"],
   },
 ];
 

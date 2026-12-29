@@ -18,7 +18,7 @@ export default async function Footer() {
             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-accent text-white text-xs font-extrabold">
               E
             </span>
-            Epicsem <span className="font-medium text-ink/60">· SEO + GEO/AEO</span>
+            Epicsem <span className="font-medium text-ink/60">· SEO + AI görünürlük</span>
           </div>
           <p className="mt-1 max-w-sm text-xs text-ink/60">
             {en ? "Measures your brand's visibility in ChatGPT, Claude and Gemini answers and tells you what to do next." : "ChatGPT, Claude ve Gemini cevaplarında markanın görünürlüğünü ölçer, sıradaki işini söyler."}
@@ -32,8 +32,8 @@ export default async function Footer() {
           {!en && speedReady() && <Link href="/ucretsiz-site-hizi" className="hover:text-accent transition-colors">Site hızı testi</Link>}
           {!en && <Link href="/rehber" className="hover:text-accent transition-colors">Rehberler</Link>}
           {!en && <Link href="/karsilastirma" className="hover:text-accent transition-colors">Karşılaştırma</Link>}
-          <Link href="/audit" className="hover:text-accent transition-colors">Audit</Link>
-          <Link href="/geo" className="hover:text-accent transition-colors">GEO/AEO</Link>
+          <Link href="/audit" className="hover:text-accent transition-colors">{en ? "Site audit" : "Site denetimi"}</Link>
+          <Link href="/geo" className="hover:text-accent transition-colors">{en ? "AI visibility" : "AI görünürlüğü"}</Link>
           <Link href="/ai-tracker/chatgpt" className="hover:text-accent transition-colors">{en ? "ChatGPT tracking" : "ChatGPT takibi"}</Link>
           <Link href="/ai-tracker/gemini" className="hover:text-accent transition-colors">{en ? "Gemini tracking" : "Gemini takibi"}</Link>
           <Link href="/privacy" className="hover:text-accent transition-colors">{en ? "Privacy" : "Gizlilik"}</Link>
