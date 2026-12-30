@@ -6,7 +6,7 @@ import { createImpactTrack, deleteImpactTrack, getImpactTrack, listImpactTracks,
 import { getActiveProject, projectContextBlock } from "@/lib/project-context";
 import { rootHost } from "@/lib/backlinks";
 import { generateRelatedPrompts, measureImpact, summarizeImpact } from "@/lib/impact";
-import { PROVIDERS } from "@/lib/geo-providers";
+import { configuredEngines } from "@/lib/geo-providers";
 import { QuotaError } from "@/lib/ai-small";
 import { readableZodError } from "@/lib/zod-error";
 import type { EngineId } from "@/types";
@@ -14,7 +14,7 @@ import type { EngineId } from "@/types";
 export const maxDuration = 300;
 
 /** Ölçümde kullanılacak motorlar: anahtarı tanımlı gerçek motorlar (Meta/Copilot hariç; onların API'si yok). */
-const liveEngines = (): EngineId[] => (["openai", "anthropic", "google", "perplexity", "deepseek", "xai"] as EngineId[]).filter((e) => PROVIDERS[e].isConfigured());
+const liveEngines = (): EngineId[] => configuredEngines(["openai", "google", "perplexity", "deepseek", "xai"]);
 
 async function ctx(userId: number) {
   const project = await getActiveProject(userId).catch(() => null);

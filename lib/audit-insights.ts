@@ -379,7 +379,7 @@ export function pillarScores(r: SeoAuditResult): PillarSummary {
       description: "AI motorlarının bu sayfaya güvenip kaynak göstermesi için gereken sinyaller: yazar, tarih, kaynaklar, kurum şeması.",
       score: pillarScore(geo),
       checks: geo,
-      note: "Bu bir hazırlık puanıdır, ölçülmüş AI görünürlüğü değildir. Markanın ChatGPT, Gemini, Claude ve Perplexity cevaplarında gerçekten geçip geçmediğini GEO testi ölçer.",
+      note: "Bu bir hazırlık puanıdır, ölçülmüş AI görünürlüğü değildir. Markanın ChatGPT, Gemini ve Google AI Overviews cevaplarında gerçekten geçip geçmediğini GEO testi ölçer.",
     },
   ];
   const overall = Math.round(pillars.reduce((s, p) => s + p.score * PILLAR_WEIGHT[p.key], 0));

@@ -120,7 +120,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     { done: !!audit, title: "Site denetimini çalıştır", body: "Teknik SEO ve AI hazırlık sorunlarını öncelik sırasıyla gör.", href: "/audit", cta: "Denetle" },
     { done: rankKws.some((k) => norm(k.domain) === domain), title: "Google sıra takibine kelime ekle", body: "Müşterinin arayacağı kelimelerde sıranı her gün ölç.", href: "/rankings", cta: "Kelime ekle" },
     { done: settingsFilled, title: "Markanı tanıt", body: "Ton, hedef kitle ve ürünler — AI bunlarla yazar.", href: "/project", cta: "Ayarları doldur" },
-    { done: !!monitor, title: "İlk GEO testini çalıştır", body: "ChatGPT, Gemini, Claude ve Google AI Overviews'ta görünüyor musun?", href: "/geo", cta: "Testi başlat", next: { href: "/geo/rapor", cta: "Raporu aç" } },
+    { done: !!monitor, title: "İlk GEO testini çalıştır", body: "ChatGPT, Gemini ve Google AI Overviews'ta görünüyor musun?", href: "/geo", cta: "Testi başlat", next: { href: "/geo/rapor", cta: "Raporu aç" } },
     { done: !!schedule?.active, title: "Monitörü otomatiğe al", body: "Görünürlüğü her hafta kendiliğinden ölç. Her test soru × motor kadar AI sorgusu harcar.", href: "/geo", cta: "İzlemeyi aç" },
     { done: projDrafts.length > 0, title: "İlk yazını yaz", body: "Anahtar kelimeden konuya, plandan yazıya.", href: "/editor", cta: "Yazı yaz" },
     { done: projCampaigns.length > 0, title: "Autoblog kur", body: "Yazılar düzenli olarak kendiliğinden üretilsin.", href: "/campaigns", cta: "Autoblog kur" },

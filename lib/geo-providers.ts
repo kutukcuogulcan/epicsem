@@ -515,8 +515,9 @@ export function isDemoMode(): boolean {
 }
 
 /** Gerçek modda sadece anahtarı tanımlı motorlar çalışır; kota da yalnız onlar için hesaplanır. */
+/** Ölçüme giren motorlar. Claude ölçülmez (sahibin kararı: ölçüme Anthropic API harcaması yok); anahtarı özet/yazı işleri için kalır. */
 export function configuredEngines(engines: EngineId[]): EngineId[] {
-  return isDemoMode() ? engines : engines.filter((e) => PROVIDERS[e].isConfigured());
+  return engines.filter((e) => e !== "anthropic" && (isDemoMode() || PROVIDERS[e].isConfigured()));
 }
 
 /** Sağlayıcı hatalarını kullanıcının anlayacağı, ne yapacağını söyleyen Türkçe mesaja çevirir. */

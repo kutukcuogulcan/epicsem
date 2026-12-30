@@ -23,7 +23,7 @@ const ROWS: [string, string, string, string, string][] = [
   ["En düşük ücretli paket", `${money(PRICES.starter.tr, "tr")} / ay, KDV dahil`, "1.299 ₺ / ay (yıllıkta 1.039 ₺), KDV dahil. 1 Ocak 2027'den itibaren 1.899 ₺", "650 TL / ay", "$139 / ay (yıllıkta $117,33 / ay)"],
   ["Para birimi", "TL", "TL", "TL", "USD (Türkçe sayfada da dolar)"],
   ["Deneme", "7 gün ücretsiz, kart gerekmez", "7 gün 50 ₺, kartla başlar", "Ücretsiz plan, 14 gün, kart gerekmez", "7 gün ücretsiz deneme; ayrıca kart istemeyen ücretsiz plan (1 demo proje)"],
-  ["ChatGPT, Claude, Gemini'de marka görünürlüğü", "Var: 3 motor, haftalık ölçüm, rakip ve kaynak analizi", "Var: aylık 100 AI görünürlük sorgusu (Bireysel)", "Fiyat sayfasında görmedik", "Var: pakette özel prompt takibi; ayrı AI Visibility paketi $99 / ay (yıllık)"],
+  ["ChatGPT, Gemini, AI Overviews'ta marka görünürlüğü", "Var: 3 motor, haftalık ölçüm, rakip ve kaynak analizi", "Var: aylık 100 AI görünürlük sorgusu (Bireysel)", "Fiyat sayfasında görmedik", "Var: pakette özel prompt takibi; ayrı AI Visibility paketi $99 / ay (yıllık)"],
   ["Google AI Özeti takibi", "Var", "Var (300 kelime, Bireysel)", "Var", "AI Search özellikleri pakete dahil"],
   ["Google sıra takibi", "Var: günlük, düşüş uyarısı ve nedeni", "Var (300 kelime, Bireysel)", "Var (250 kelime, Başlangıç)", "Var (500 kelime, SEO paketi)"],
   ["Harita (yerel) sıra takibi", "Var: ızgara tarama, haftalık", "Var", "Var", "Fiyat sayfasında görmedik"],
@@ -34,7 +34,7 @@ const ROWS: [string, string, string, string, string][] = [
 ];
 
 const FIT: { name: string; body: string }[] = [
-  { name: "Epicsem", body: "Markanın ChatGPT, Claude ve Gemini cevaplarında nerede durduğunu Google sıralarıyla birlikte tek panelde görmek isteyen işletme ve ajanslar için. Kart bilgisi istemeden denenir." },
+  { name: "Epicsem", body: "Markanın ChatGPT, Gemini ve Google AI Overviews cevaplarında nerede durduğunu Google sıralarıyla birlikte tek panelde görmek isteyen işletme ve ajanslar için. Kart bilgisi istemeden denenir." },
   { name: "Seoyen", body: "Çok sayıda klasik SEO aracını (50+) ve yüksek kelime kotasını TL ile tek pakette isteyenler için. Deneme kartla başlar." },
   { name: "Semust", body: "Düşük giriş fiyatı, ücretsiz plan ve Google Ads araçlarını da aynı yerde isteyenler için." },
   { name: "Semrush", body: "Küresel veri tabanı ve geniş backlink, rakip trafik verisi gerekenler için. Fiyatı dolar bazlı." },

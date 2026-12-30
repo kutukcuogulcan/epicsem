@@ -20,7 +20,7 @@ const COMPARISON = {
   withItems: {
     title: "Epicsem GEO/AEO Visibility ile",
     items: [
-      "ChatGPT, Gemini, Claude ve Google AI Overviews'ta gerçek promptlar ölçülür",
+      "ChatGPT, Gemini ve Google AI Overviews'ta gerçek promptlar ölçülür",
       "Marka-bilinen ve keşif görünürlüğü ayrı ölçülür",
       "Hangi kaynakların referans gösterildiği görülür",
       "Türkçe promptlar İngilizce eşdeğerinden ayrı test edilir",
@@ -30,9 +30,9 @@ const COMPARISON = {
 
 export const metadata = {
   alternates: { canonical: "/features/geo-visibility" },
-  title: "AI'da Marka Görünürlüğü: ChatGPT, Claude, Gemini | Epicsem",
+  title: "AI'da Marka Görünürlüğü: ChatGPT, Gemini, AI Overviews | Epicsem",
   description:
-    "Markanız ChatGPT, Gemini, Claude ve Google AI Overviews cevaplarında rakiplerinize karşı ne kadar görünüyor? Gerçek sorularla ücretsiz test edin.",
+    "Markanız ChatGPT, Gemini ve Google AI Overviews cevaplarında rakiplerinize karşı ne kadar görünüyor? Gerçek sorularla ücretsiz test edin.",
 };
 
 const SCENARIO_STEPS = [
@@ -46,7 +46,7 @@ const SCENARIO_STEPS = [
   },
   {
     title: "Test dört motora gönderilir",
-    body: "ChatGPT, Gemini, Claude ve Google AI Overviews'ta aynı promptlar ölçülür.",
+    body: "ChatGPT, Gemini ve Google AI Overviews'ta aynı promptlar ölçülür.",
   },
   {
     title: "Sonuç: marka-bilinende görünür, keşifte görünmez",
@@ -61,7 +61,7 @@ const SCENARIO_STEPS = [
 const FAQ_ITEMS = [
   {
     q: "Hangi AI motorlarını gerçekten test ediyor?",
-    a: "ChatGPT (OpenAI), Claude (Anthropic) ve Gemini (Google), resmi API'leri üzerinden gerçek promptlarla test edilir. Simülasyon yok; bir motor o an cevap vermezse sonuç ekranında \"ölçülemedi\" diye yazar.",
+    a: "ChatGPT, Gemini ve Google AI Overviews gerçek promptlarla test edilir. Simülasyon yok; bir motor o an cevap vermezse sonuç ekranında \"ölçülemedi\" diye yazar.",
   },
   {
     q: "Sonuçlar gerçek mi, simülasyon mu?",
@@ -82,7 +82,7 @@ const FAQ_ITEMS = [
 ];
 
 const FEATURES = [
-  { title: "Gerçek API testi", body: "Simülasyon değil — ChatGPT, Gemini, Claude ve Google AI Overviews'ta gerçek promptlar ölçülür." },
+  { title: "Gerçek API testi", body: "Simülasyon değil — ChatGPT, Gemini ve Google AI Overviews'ta gerçek promptlar ölçülür." },
   { title: "Marka-bilinen / keşif ayrımı", body: "Seni zaten bilenlerin sorduğu sorularla, kategoriyi araştıranların sorduğu sorular ayrı ölçülür." },
   { title: "Konu bazında kırılım", body: "\"Fiyat: ...\" gibi etiketlerle hangi konuda görünür, hangi konuda görünmez olduğunu gör." },
   { title: "Kaynak dağılımı", body: "AI motorlarının cevaplarında hangi domainleri kaynak gösterdiğini — seni, rakiplerini veya üçüncü taraf siteleri — gör." },
@@ -98,7 +98,7 @@ export default function GeoVisibilityLandingPage() {
         breadcrumbLabel="GEO/AEO Görünürlük"
         eyebrow="AI GÖRÜNÜRLÜĞÜ"
         title={<>Markanız yapay zekâya soru sorulduğunda <span className="text-accent">gerçekten görünüyor mu?</span></>}
-        body="Kullanıcılar artık sadece Google'a değil, ChatGPT'ye, Claude'a ve Gemini'ye de soruyor. Epicsem'in GEO/AEO Visibility testi, markanızın bu motorlarda gerçekten anılıp anılmadığını, rakiplerinize karşı nerede durduğunuzu ve hangi kaynakların referans gösterildiğini gerçek promptlarla ölçer — geleneksel SEO araçlarının hiçbiri bunu göstermez."
+        body="Kullanıcılar artık sadece Google'a değil, ChatGPT'ye ve Gemini'ye de soruyor. Epicsem'in GEO/AEO Visibility testi, markanızın bu motorlarda gerçekten anılıp anılmadığını, rakiplerinize karşı nerede durduğunuzu ve hangi kaynakların referans gösterildiğini gerçek promptlarla ölçer — geleneksel SEO araçlarının hiçbiri bunu göstermez."
         primaryCta={{ href: "/geo", label: "Ücretsiz test et" }}
         secondaryCta={{ href: "/features/seo-axo-audit", label: "SEO + AXO Audit'i incele" }}
         image={{ src: "/screenshots/geo-visibility-stats.png", alt: "Epicsem GEO/AEO Visibility sonuç ekranı — gerçek görünürlük skoru", path: "epicsem.app/geo", width: 1400, height: 171 }}

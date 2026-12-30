@@ -9,7 +9,7 @@ import type {
   UrlStat,
   UrlType,
 } from "@/types";
-import { PROVIDERS, isDemoMode } from "./geo-providers";
+import { PROVIDERS, configuredEngines, isDemoMode } from "./geo-providers";
 
 /** Motorun son canlı çağrı sonucu (null = başarılı); geo-run kalıcı yazar. Bu dosya istemciye de girdiği için db import edilmez. */
 export const lastEngineError = new Map<EngineId, string | null>();
@@ -52,7 +52,7 @@ export async function runPromptAcrossEngines(
   const branded = isBrandedPrompt(promptText, brand.name);
   // Gerçek modda anahtarı olmayan motorlar SİMÜLE EDİLMEZ, atlanır — aksi halde sahte
   // cevaplar gerçek sonuçlarla karışıp panodaki görünürlüğü bozar.
-  const activeEngines = demo ? engines : engines.filter((e) => PROVIDERS[e].isConfigured());
+  const activeEngines = configuredEngines(engines);
 
   const results = await Promise.all(
     activeEngines.map(async (engineId): Promise<GeoRunResult | null> => {

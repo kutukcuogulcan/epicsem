@@ -79,7 +79,7 @@ const ENGINE_LABEL: Record<EngineId, string> = {
 // have real integrations too but are opt-in by default to keep a first run fast; Meta AI
 // and Copilot have no public API at all (see lib/geo-providers.ts) so they always run
 // simulated — still useful to include since they're real, commonly-cited GEO surfaces.
-const DEFAULT_ENGINES: EngineId[] = ["openai", "anthropic", "google", "google_aio"];
+const DEFAULT_ENGINES: EngineId[] = ["openai", "google", "google_aio"];
 
 const EN_PROMPT_PRESET = "best tools for [your category]\nhow to choose a [your category] tool\n[brand] vs [competitor]";
 const TR_PROMPT_PRESET =
@@ -508,10 +508,10 @@ export default function GeoPage() {
           runs?.length
             ? `${new Set(runs.map((r) => r.promptText)).size} prompt · ${new Set(runs.map((r) => r.engine)).size} motor · ${runs.length} AI cevabı${(() => {
                 // Fiyat sayfası 3 motor söylüyor: biri bu testte cevap vermediyse (kredi, kesinti) açıkça yazılsın.
-                const missing = (["openai", "anthropic", "google"] as const).filter((e) => !runs.some((r) => r.engine === e)).map((e) => ({ openai: "ChatGPT", anthropic: "Claude", google: "Gemini" })[e]);
+                const missing = (["openai", "google"] as const).filter((e) => !runs.some((r) => r.engine === e)).map((e) => ({ openai: "ChatGPT", google: "Gemini" })[e]);
                 return missing.length ? ` · bu testte ${missing.join(", ")} ölçülemedi` : "";
               })()}${restoredAt ? ` · son test ${new Date(restoredAt).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : ""}`
-            : "Markanın ChatGPT, Gemini, Claude ve Google AI Overviews cevaplarında ne sıklıkla, kaçıncı sırada ve hangi kaynaklarla geçtiği."
+            : "Markanın ChatGPT, Gemini ve Google AI Overviews cevaplarında ne sıklıkla, kaçıncı sırada ve hangi kaynaklarla geçtiği."
         }
         actions={
           <div className="flex items-center gap-2">

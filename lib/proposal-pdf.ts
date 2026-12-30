@@ -163,7 +163,7 @@ export async function buildProposalPdf(input: ProposalInput): Promise<Buffer> {
   const plan: [string, string[]][] = [
     ["1. ay — Temel", ["Kritik hataların ve kırık sayfaların düzeltilmesi", "AI botlarına erişim, site haritası ve robots.txt düzenlemesi", "Başlık, açıklama ve schema eksiklerinin tamamlanması"]],
     ["2. ay — İçerik ve GEO", ["Müşterilerinizin AI'a sorduğu soruların belirlenmesi", "Bu sorulara cevap veren, alıntılanabilir içeriklerin yazılması", "Marka bilgilerinin Wikidata ve güvenilir kaynaklarda tutarlı hâle getirilmesi"]],
-    ["3. ay — Ölçüm ve büyüme", ["ChatGPT, Gemini, Claude görünürlüğünün ölçülmesi", "Rakiplerle karşılaştırma ve yeni fırsatlar", "Aylık rapor ve sonraki çeyreğin planı"]],
+    ["3. ay — Ölçüm ve büyüme", ["ChatGPT, Gemini ve Google AI Overviews görünürlüğünün ölçülmesi", "Rakiplerle karşılaştırma ve yeni fırsatlar", "Aylık rapor ve sonraki çeyreğin planı"]],
   ];
   for (const [t, items] of plan) {
     if (doc.y > 700) doc.addPage();

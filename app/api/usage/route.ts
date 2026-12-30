@@ -33,7 +33,7 @@ export async function GET() {
     // Ölçülebilen motorlar: arayüz yalnız bunları sunar (anahtarsız motor müşteriye gösterilmez).
     engines: await engineAllowed(user.id, configuredEngines(ALL_ENGINES)),
     // Platform anahtarlarının hatası (kredi bitti vb.) yalnızca sahibe gösterilir; düzeltebilecek tek kişi o.
-    engineErrors: plan === "owner" ? await listEngineErrors().catch(() => []) : [],
+    engineErrors: plan === "owner" ? (await listEngineErrors().catch(() => [])).filter((e) => e.engine !== "anthropic") : [],
     // Son bakıştan sonra açılan satış/itibar raporu sayısı (ortak hesapta yok: ziyaretçiler arası sızmasın).
     freshOpens: isSharedAccount(user.email) ? 0 : await countFreshShareOpens(user.id).catch(() => 0),
     freshApprovals: isSharedAccount(user.email) ? 0 : await countFreshApprovals(user.id).catch(() => 0),

@@ -34,7 +34,7 @@ export function searchLayers(input: { pillars: Pillar[] | null; geoVisibility: n
     {
       key: "geo",
       label: "GEO",
-      question: "ChatGPT, Gemini, Claude seni anıyor mu?",
+      question: "ChatGPT, Gemini, AI Overviews seni anıyor mu?",
       score: vis,
       fix: vis == null ? null : vis < 50 ? "AI cevaplarının yarısından azında anılıyorsun: GEO'da kaybettiğin sorulara bak" : null,
       href: "/geo",

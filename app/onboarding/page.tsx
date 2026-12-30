@@ -51,7 +51,7 @@ const BTN1 = "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px]
 const BTN2 = "inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel px-4 text-sm font-medium text-ink shadow-[inset_0_0_0_1px_#D5D7DA,0_1px_2px_rgba(13,18,28,0.05)] hover:bg-muted disabled:opacity-50";
 const INPUT = "h-10 w-full rounded-[10px] border border-border bg-panel px-3 text-sm outline-none focus:border-[#BDB4FF]";
 const LABEL = "mb-1.5 block text-xs font-medium text-sub";
-const ENGINES = ["anthropic", "openai", "google", "perplexity"];
+const ENGINES = ["openai", "google"];
 const MAX_PROMPTS = 20;
 const host = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "");
 
@@ -330,7 +330,7 @@ export default function OnboardingPage() {
               "Adresi yaz; siteni tarayıp marka profilini, rakiplerini ve takip edilecek AI sorularını biz çıkaralım.",
               "Sitenden çıkardıklarımız. Düzelt ya da ekle; yazılar ve öneriler bu bilgilere dayanır.",
               "Web aramasıyla bulunan rakipler. AI cevaplarında seninle karşılaştırılacaklar; en fazla 6.",
-              "İnsanların ChatGPT, Gemini, Claude ve Google'a sorduğu sorular. Görünürlüğün bunlarla ölçülür.",
+              "İnsanların ChatGPT, Gemini ve Google'a sorduğu sorular. Görünürlüğün bunlarla ölçülür.",
               finished ? "Projen hazır. Sonuçları panelde görebilirsin." : "Projeyi kuruyoruz. İstersen ilk denetimi ve ilk GEO testini de hemen çalıştıralım.",
             ][step]
           }
@@ -597,7 +597,7 @@ export default function OnboardingPage() {
                     <div>
                       <div className="font-medium">İlk GEO testini çalıştır</div>
                       <div className="text-xs text-sub">
-                        {chosen.length} soru, bağlı her AI motoruna sorulur: soru × motor kadar AI sorgusu kullanır (örneğin yalnızca Claude bağlıysa {chosen.length}). Birkaç dakika sürebilir.
+                        İlk {Math.min(chosen.length, GEO_TEST_MAX_PROMPTS)} soru ChatGPT ve Gemini&apos;ye sorulur: soru × motor kadar AI sorgusu kullanır. Birkaç dakika sürebilir.
                       </div>
                     </div>
                   </label>

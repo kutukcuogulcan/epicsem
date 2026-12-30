@@ -76,7 +76,7 @@ export default async function EngineTrackerPage({ params }: { params: Promise<{ 
           { title: `${e.name} görünürlük skoru`, body: "Markanızın geçtiği cevapların oranı, zaman içindeki trendiyle." },
           { title: "Rakip karşılaştırması", body: `${e.name}${e.ek.in} hangi markaları sizden önce önerdiğini görün.` },
           { title: "Kaynak / atıf analizi", body: `${e.name}${e.ek.in} dayandığı siteler ve sayfalar — hangi içeriğin sizi öne çıkaracağını gösterir.` },
-          { title: "Diğer motorlarla yan yana", body: "Aynı promptlar ChatGPT, Claude ve Gemini'de birlikte ölçülür." },
+          { title: "Diğer motorlarla yan yana", body: "Aynı promptlar ChatGPT, Gemini ve Google AI Overviews'ta birlikte ölçülür." },
           { title: "Türkçe ve İngilizce", body: "Türkiye pazarındaki sorular ayrı, global sorular ayrı ölçülür." },
           { title: "Ajans raporu", body: "Sonuçları kendi ajans adınızla PDF olarak müşterinize gönderin." },
         ]}

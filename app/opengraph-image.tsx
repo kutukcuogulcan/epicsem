@@ -15,7 +15,7 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.1 }}>Google ve AI cevaplarında görünürlüğünü ölç</div>
-          <div style={{ fontSize: 32, color: "#535862" }}>Sıra takibi, site denetimi, ChatGPT · Gemini · Claude takibi</div>
+          <div style={{ fontSize: 32, color: "#535862" }}>Sıra takibi, site denetimi, ChatGPT · Gemini · AI Overviews takibi</div>
         </div>
         <div style={{ display: "flex", height: 10, width: 220, borderRadius: 5, background: "#5b3df5" }} />
       </div>

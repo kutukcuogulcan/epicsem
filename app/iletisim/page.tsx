@@ -21,7 +21,7 @@ export default function Page() {
       <div className="space-y-2">
         <Breadcrumb items={[{ label: "Ana Sayfa", href: "/" }, { label: "İletişim" }]} />
         <h1 className="text-3xl font-extrabold tracking-tight">İletişim</h1>
-        <p className="text-ink/60">Epicsem, Google sıralamanı ve ChatGPT, Gemini, Claude cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO ve AI görünürlük aracıdır. Soru, destek ve fatura talepleri için bize e-postayla yazabilirsin.</p>
+        <p className="text-ink/60">Epicsem, Google sıralamanı ve ChatGPT, Gemini ve Google AI Overviews cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO ve AI görünürlük aracıdır. Soru, destek ve fatura talepleri için bize e-postayla yazabilirsin.</p>
       </div>
       <dl className="card divide-y divide-border text-sm">
         {rows.map(([k, v]) => (
