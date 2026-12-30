@@ -41,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Teknik SEO",
     desc: "Sitenin sağlığı, indeks ve linkler.",
     items: [
-      { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi, hazır düzeltmeler." },
+      { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import", "/uretici"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi; eksik meta, şema ve alt metni üret." },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article", desc: "Tek sayfanın SEO ve AI uyumunu puanla, eksikleri gör." },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor", desc: "Önemli sayfalar bozulur ya da bot engellenirse haber ver." },
       { href: "/indexing", label: "İndeksleme", icon: "indexing", desc: "Sayfaları Google ve Bing'e hızlıca bildir." },
@@ -53,7 +53,6 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Üret, yayınla, müşteriye raporla.",
     items: [
       { href: "/editor", label: "Yazılar ve Takvim", icon: "editor", also: ["/calendar", "/campaigns", "/feeds"], desc: "Yazı üret, takvime koy, WordPress'e taslak gönder." },
-      { href: "/uretici", label: "Meta, Şema, Alt Metin", icon: "content", desc: "Sayfa için başlık, meta açıklama, şema ve alt metin üret." },
       { href: "/geo/aylik", label: "Raporlar", icon: "listing", also: ["/geo/rapor", "/geo/karsilastir"], desc: "Müşteriye aylık rapor: PDF, paylaşım linki, düzenlenebilir bloklar." },
     ],
   },

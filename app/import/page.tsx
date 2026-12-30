@@ -6,6 +6,7 @@ import type { BulkImportResult } from "@/types";
 import ToolPageHeader from "@/components/ToolPageHeader";
 import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
 import OwnCitationsCard from "@/components/tool/OwnCitationsCard";
+import MetaSchemaAltCard from "@/components/tool/MetaSchemaAltCard";
 import SiteAuditReport, { type RunSummary } from "@/components/tool/SiteAuditReport";
 import GhostChart from "@/components/tool/GhostChart";
 import { useProject } from "@/components/ProjectProvider";
@@ -226,6 +227,8 @@ export default function ImportPage() {
       )}
 
       {result && <SiteAuditReport result={result} runs={runs ?? []} currentId={currentId} onSelectRun={loadRun} />}
+
+      {project?.domain && <MetaSchemaAltCard />}
 
 
     </div>

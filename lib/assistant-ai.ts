@@ -20,7 +20,7 @@ const PAGES: Record<string, string> = {
   "/serp": "SERP analizi",
   "/rakip-kiyaslama": "Rakip kıyaslama",
   "/harita-sira": "Harita sıra takibi",
-  "/uretici": "Meta, şema ve alt metin üretici",
+  "/import#meta-sema-alt": "Site Denetimi > Bütün site: meta, şema ve alt metin üretici",
   "/search-console": "Google trafiği (Search Console)",
 };
 
