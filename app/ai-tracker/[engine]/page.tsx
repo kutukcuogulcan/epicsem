@@ -8,6 +8,9 @@ import FeatureComparison from "@/components/FeatureComparison";
 import FeatureSteps from "@/components/FeatureSteps";
 import { TRACKER_ENGINES, engineBySlug } from "@/lib/ai-tracker-engines";
 
+// Listede olmayan motor (ör. kaldırılan /claude) gerçek 404 dönsün.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return TRACKER_ENGINES.map((e) => ({ engine: e.slug }));
 }
