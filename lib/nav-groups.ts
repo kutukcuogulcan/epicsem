@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings", desc: "Kelimelerin günlük Google sırası, düşenler ve nedeni." },
       { href: "/serp", label: "SERP Analizi", icon: "check", desc: "Bir kelimede ilk 10, AI özeti, PAA ve içerik boşlukları." },
       { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", desc: "Aynı kelimelerde rakiplerle sıra, ilk 3 ve tahmini tıklama payı." },
-      { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Gemini, Claude ve Google AI Overviews'ta anılıyor musun, kaçıncı sıradasın." },
+      { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Gemini ve Google AI Overviews'ta anılıyor musun, kaçıncı sıradasın." },
     ],
   },
   {
