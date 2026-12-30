@@ -2,6 +2,7 @@ import type { Country } from "./country";
 import { fetchSerpApi } from "./aio";
 import type { EngineId } from "@/types";
 import { scrapeChatGpt, scraperAvailable } from "./chatgpt-scraper";
+import { cloroAvailable, cloroCall, cloroSerp, parseCloroAnswer } from "./cloro";
 import { geminiGenerate } from "@/lib/gemini";
 import { extractSearchQueries } from "@/lib/search-queries";
 import { resolveRedirect } from "@/lib/community-search";
@@ -102,7 +103,13 @@ class OpenAiProvider implements LlmProvider {
     return Boolean(process.env.OPENAI_API_KEY);
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
-    // GEO ölçümü: önce ChatGPT'nin gerçek arayüz cevabı (ürün kartlarıyla); DataForSEO yoksa ya da hata verirse OpenAI API.
+    // GEO ölçümü: cloro varsa ChatGPT'nin gerçek arayüz cevabı; hata verirse API'ye düşülmez (sahip üst çubukta görür, API cevabı arayüzle aynı değil).
+    // shortcut: ürün kartları kapalı (cloro'da ürün başına +0,5 kredi); GEO'da ürün analizi istenirse include.shopping aç.
+    if (options?.search && cloroAvailable()) {
+      const r = parseCloroAnswer(await cloroCall("chatgpt", { prompt, country: (options.country?.iso ?? "TR").toUpperCase(), include: { markdown: true, searchQueries: true } }));
+      return { text: r.text, model: `ChatGPT arayüzü (${r.model || "web"})`, sources: r.sources, retrieved: r.retrieved, queries: r.queries, products: [] };
+    }
+    // cloro yoksa: DataForSEO arayüz cevabı; o da yoksa ya da hata verirse OpenAI API.
     if (options?.search && scraperAvailable()) {
       try {
         return await scrapeChatGpt(prompt, options.country);
@@ -268,6 +275,11 @@ class GoogleProvider implements LlmProvider {
     return Boolean(process.env.GOOGLE_AI_API_KEY);
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
+    // GEO ölçümü: cloro varsa gemini.google.com'un gerçek cevabı (API'nin arama kotası da harcanmaz).
+    if (options?.search && cloroAvailable()) {
+      const r = parseCloroAnswer(await cloroCall("gemini", { prompt, country: (options.country?.iso ?? "TR").toUpperCase(), include: { markdown: true } }));
+      return { text: r.text, model: "Gemini arayüzü", sources: r.sources, retrieved: r.retrieved, queries: r.queries };
+    }
     // Model Google tarafında kapatıldıysa (404) güncel modele geçer (lib/gemini.ts).
     const call = (search: boolean) =>
       geminiGenerate(
@@ -437,11 +449,12 @@ class GoogleAioProvider implements LlmProvider {
   engine: EngineId = "google_aio";
   defaultModel = "google-ai-overviews";
   isConfigured() {
-    return Boolean(process.env.SERPAPI_API_KEY); // shortcut: yalnız Render'daki ortak anahtar; kullanıcı başına SerpApi anahtarı GEO'da kullanılmaz.
+    return Boolean(process.env.CLORO_API_KEY || process.env.SERPAPI_API_KEY); // shortcut: yalnız Render'daki ortak anahtar; kullanıcı başına SerpApi anahtarı GEO'da kullanılmaz.
   }
   async run(prompt: string, options?: RunOptions): Promise<ProviderResponse> {
-    // shortcut: önbelleksiz (bu dosya tarayıcı paketine de giriyor, db çekilemez); haftalık tekrar ölçümler her seferinde 1–2 arama harcar.
-    const parsed = await fetchSerpApi(prompt, options?.country ?? { iso: "TR", language: "tr" }, process.env.SERPAPI_API_KEY!);
+    // shortcut: önbelleksiz (bu dosya tarayıcı paketine de giriyor, db çekilemez); haftalık tekrar ölçümler her seferinde 5 kredi (cloro) ya da 1–2 arama harcar.
+    const c = options?.country ?? { iso: "TR", language: "tr" };
+    const parsed = cloroAvailable() ? await cloroSerp(prompt, c) : await fetchSerpApi(prompt, c, process.env.SERPAPI_API_KEY!);
     return { text: parsed.hasAio ? parsed.aioText : "", model: this.defaultModel, sources: parsed.refs.map((r) => r.url) };
   }
 }

@@ -26,9 +26,17 @@ export async function sharedSerpKey(userId: number): Promise<string | null> {
   return plan === "guest" || plan === "expired" ? null : key;
 }
 
-/** GEO'da Google AI Overviews ortak SerpApi anahtarını harcar: misafir ve süresi dolan hesapta motor listeden çıkar. */
+/** cloro ortak anahtarı da misafire ve süresi dolana verilmez (aynı gerekçe). */
+export async function sharedCloro(userId: number): Promise<boolean> {
+  if (!process.env.CLORO_API_KEY) return false;
+  const plan = await getUserPlan(userId).catch(() => "guest");
+  return plan !== "guest" && plan !== "expired";
+}
+
+/** GEO'da Google AI Overviews ortak anahtarı (cloro ya da SerpApi) harcar: misafir ve süresi dolan hesapta motor listeden çıkar. */
 export async function engineAllowed<T extends string>(userId: number, engines: T[]): Promise<T[]> {
-  return engines.includes("google_aio" as T) && !(await sharedSerpKey(userId)) ? engines.filter((e) => e !== "google_aio") : engines;
+  if (!engines.includes("google_aio" as T) || (await sharedCloro(userId)) || (await sharedSerpKey(userId))) return engines;
+  return engines.filter((e) => e !== "google_aio");
 }
 
 // ---------- SerpBear ----------
