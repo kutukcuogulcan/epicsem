@@ -2992,6 +2992,17 @@ export async function rankSerpHistory(userId: number, domain: string, days = 30)
   return rows.map((r) => ({ keywordId: r.id, keyword: r.keyword, at: toIso(r.checked_at), serp: JSON.parse(r.serp_json) }));
 }
 
+/** Her takip edilen kelimenin en son kaydedilen ilk 10'u (KD için; yeni arama yapılmaz). */
+export async function latestSerpByKeywordId(userId: number): Promise<Map<number, SerpSnap>> {
+  await ensureSchema();
+  const rows = await many<any>(
+    `SELECT DISTINCT ON (h.keyword_id) h.keyword_id, h.serp_json FROM rank_history h JOIN rank_keywords k ON k.id = h.keyword_id
+      WHERE k.user_id = $1 AND h.serp_json IS NOT NULL ORDER BY h.keyword_id, h.checked_at DESC`,
+    [userId]
+  );
+  return new Map(rows.map((r) => [r.keyword_id as number, JSON.parse(r.serp_json) as SerpSnap]));
+}
+
 export interface MapPlace { name: string; placeId: string | null; lat: number; lng: number; address: string | null }
 export interface MapScan { id: number; place: MapPlace; keyword: string; size: number; radiusKm: number; cells: GridCell[]; createdAt: string; weekly: boolean; dropPoints?: number; projectDomain?: string | null }
 

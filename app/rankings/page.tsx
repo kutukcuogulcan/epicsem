@@ -6,6 +6,7 @@ import type { RankExplanation, SerpSnap } from "@/lib/rank-explain";
 import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts";
 import { Drawer, TableSkeleton, PageHeader, BTN1, BTN2, CARD } from "@/components/ui";
 import { useProject } from "@/components/ProjectProvider";
+import { kdBand } from "@/lib/keyword-difficulty";
 
 interface Kw {
   id: number;
@@ -28,6 +29,8 @@ interface WhyData {
   prevAt?: string | null;
 }
 
+const KD_TONE = { Kolay: "bg-seo/10 text-seo-ink", Orta: "bg-warn/10 text-warn-ink", Zor: "bg-danger/10 text-danger-ink" };
+
 function posTone(p: number | null) {
   if (p === null) return "bg-muted text-ink/60";
   if (p <= 3) return "bg-seo/10 text-seo-ink";
@@ -44,6 +47,7 @@ export default function RankingsPage() {
 
   const [kws, setKws] = useState<Kw[] | null>(null);
   const [hist, setHist] = useState<Hist>({});
+  const [kd, setKd] = useState<Record<number, { score: number; src: "serp" | "keyword" }>>({});
   const [serpAvailable, setSerpAvailable] = useState(true);
   const [serpbear, setSerpbear] = useState(false);
   const [limit, setLimit] = useState<number | null>(null);
@@ -68,6 +72,8 @@ export default function RankingsPage() {
     setLimit(typeof d.limit === "number" ? d.limit : null);
     setOverCap(new Set(Array.isArray(d.overCap) ? d.overCap : []));
     setSugg({ list: Array.isArray(d.suggestions) ? d.suggestions : [], domain: d.suggestFor ?? null });
+    // KD ayrı yüklenir (Ahrefs DR çağrısı tabloyu bekletmesin); hata olursa sütun "—" kalır.
+    fetch("/api/rankings/kd").then((x) => (x.ok ? x.json() : null)).then((x) => x?.kd && setKd(x.kd)).catch(() => {});
     window.dispatchEvent(new Event("epicsem:usage-changed")); // "sıran düştü" uyarısı görüldü sayılır
   }
 
@@ -398,6 +404,7 @@ export default function RankingsPage() {
                       <th className="py-2 pl-5 font-medium">Kelime</th>
                       <th className="py-2 pr-3 font-medium">Sıra</th>
                       <th className="py-2 pr-3 font-medium">Değişim</th>
+                      <th className="hidden py-2 pr-3 font-medium sm:table-cell" title="İlk 10'daki sitelerin gücünden (Ahrefs DR) hesaplanır. 0–29 kolay · 30–59 orta · 60+ zor.">KD</th>
                       <th className="hidden py-2 pr-3 font-medium md:table-cell">Son 60 gün</th>
                       <th className="hidden py-2 pr-5 font-medium lg:table-cell">Sıralanan sayfa</th>
                     </tr>
@@ -423,6 +430,19 @@ export default function RankingsPage() {
                           </td>
                           <td className="py-2.5 pr-3 text-xs font-medium tabular-nums">
                             {delta === null || delta === 0 ? <span className="text-sub">—</span> : delta > 0 ? <span className="text-seo-ink">▲ {delta}</span> : <span className="text-danger-ink">▼ {-delta}</span>}
+                          </td>
+                          <td className="hidden whitespace-nowrap py-2.5 pr-3 sm:table-cell">
+                            {kd[k.id] ? (
+                              <span
+                                className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${KD_TONE[kdBand(kd[k.id].score)]}`}
+                                title={kd[k.id].src === "serp" ? "İlk 10'daki sitelerin Domain Rating'inden" : "Kelime uzunluğu ve niyetinden (ilk 10 verisi ya da Ahrefs anahtarı yok)"}
+                              >
+                                {kd[k.id].src === "serp" ? `${kd[k.id].score} · ` : ""}
+                                {kdBand(kd[k.id].score)}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-sub">—</span>
+                            )}
                           </td>
                           <td className="hidden py-2.5 pr-3 md:table-cell">
                             {h.length >= 2 ? (

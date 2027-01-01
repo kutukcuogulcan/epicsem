@@ -9,6 +9,7 @@ import { useProject } from "@/components/ProjectProvider";
 import type { AiCluster, AiPrompt } from "@/app/api/keywords/ai/route";
 import KeywordAgentPanel from "@/components/tool/KeywordAgentPanel";
 import SerpReport, { serpEditorLink, type SerpAnalysis } from "@/components/tool/SerpReport";
+import { kdBand, keywordDifficulty } from "@/lib/keyword-difficulty";
 
 const INTENT_LABEL: Record<KeywordIntent, string> = {
   question: "Soru",
@@ -42,6 +43,7 @@ interface Research {
 }
 
 const COMP_LABEL: Record<string, string> = { LOW: "Düşük", MEDIUM: "Orta", HIGH: "Yüksek" };
+const KD_TONE = { Kolay: "bg-seo/10 text-seo-ink", Orta: "bg-warn/10 text-warn-ink", Zor: "bg-danger/10 text-danger-ink" };
 
 export default function KeywordsPage() {
   const { project } = useProject();
@@ -521,6 +523,7 @@ export default function KeywordsPage() {
                     </th>
                     <th className="py-2 pr-3 font-medium">Anahtar kelime</th>
                     <th className="hidden py-2 pr-3 font-medium md:table-cell">Niyet</th>
+                    <th className="hidden py-2 pr-3 font-medium sm:table-cell" title="Kelime uzunluğu, niyet ve reklam rekabetinden hesaplanır; Google sonuçlarına bakılmaz.">Zorluk</th>
                     {hasVolume && <th className="py-2 pr-3 text-right font-medium" title="Google Keyword Planner, aylık ortalama arama">Aylık arama</th>}
                     {hasVolume && <th className="hidden py-2 pr-3 font-medium lg:table-cell">Rekabet</th>}
                     {!hasVolume && <th className="hidden py-2 pr-3 font-medium sm:table-cell" title="Kaç farklı sorguda önerildi; popülerlik için kaba sinyal (arama hacmi değil)">Popülerlik</th>}
@@ -541,6 +544,12 @@ export default function KeywordsPage() {
                       </td>
                       <td className="hidden py-2.5 pr-3 md:table-cell">
                         <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${INTENT_TONE[i.intent]}`}>{INTENT_LABEL[i.intent]}</span>
+                      </td>
+                      <td className="hidden py-2.5 pr-3 sm:table-cell">
+                        {(() => {
+                          const b = kdBand(keywordDifficulty(i.keyword, i.intent, i.competition));
+                          return <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${KD_TONE[b]}`}>{b}</span>;
+                        })()}
                       </td>
                       {hasVolume && <td className="py-2.5 pr-3 text-right font-medium tabular-nums">{i.volume != null ? i.volume.toLocaleString("tr-TR") : <span className="text-sub">—</span>}</td>}
                       {hasVolume && (
