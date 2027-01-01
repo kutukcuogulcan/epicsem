@@ -99,6 +99,11 @@ export default function ImportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // #ic-linkleme / #meta-sema-alt ile gelindiyse rapor yüklenince kaydır (rapor üstte geç yüklenip bölümü aşağı itiyor).
+  useEffect(() => {
+    if (result && location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+  }, [result]);
+
   /** Tarama sunucuda arka planda sürer; bitene kadar 2 sn'de bir durumuna bakılır. */
   async function follow(startedAt: number) {
     setLoading(true);
