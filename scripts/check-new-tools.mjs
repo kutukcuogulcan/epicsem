@@ -45,7 +45,7 @@ assert.equal(r.keywords.length, 1); // tek kontrolü olan kelime karşılaştır
 assert.deepEqual(serpSensor([]).days, []);
 
 // --- İç Linkleme ---
-const page = (url, title, inlinks, outTo = [], extra = {}) => ({ url, statusCode: 200, indexable: true, title, h1: null, wordCount: 500, issues: [], metrics: { inlinks, orphan: false, outLinks: outTo.map((to) => ({ to, anchor: "", nofollow: false, external: false })) }, ...extra });
+const page = (url, title, inlinks, outTo = [], extra = {}) => ({ url, statusCode: 200, indexable: true, title: `${title} | Nova`, h1: null, wordCount: 500, issues: [], metrics: { inlinks, orphan: false, outLinks: outTo.map((to) => ({ to, anchor: "", nofollow: false, external: false })) }, ...extra });
 const plan = internalLinkPlan([
   page("https://x.com/", "Nova Arsa | Ana sayfa", 0),
   page("https://x.com/imarli-arsa", "İmarlı arsa nedir", 0),
@@ -58,5 +58,5 @@ assert.equal(plan.pages, 5);
 assert.equal(plan.targets[0].url, "https://x.com/imarli-arsa"); // ana sayfa hedef olmaz
 assert.equal(plan.targets[0].sources[0].url, "https://x.com/imar-durumu"); // en çok ortak kelime
 assert.ok(!plan.targets[0].sources.some((x) => x.url === "https://x.com/arsa-fiyatlari")); // zaten link veriyor
-assert.ok(!plan.targets[0].sources.some((x) => x.url === "https://x.com/iletisim")); // ortak kelime yok
+assert.ok(!plan.targets[0].sources.some((x) => x.url === "https://x.com/iletisim")); // yalnızca her başlıktaki "Nova" ortak, sayılmaz
 console.log("ok");

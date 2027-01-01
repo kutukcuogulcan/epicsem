@@ -30,6 +30,11 @@ export function internalLinkPlan(rows: BulkImportRow[], maxTargets = 30) {
   // shortcut: tarayıcı sayfa başına en fazla 150 link saklıyor; çok linkli sayfada mevcut link görülmeyip yeniden önerilebilir.
   const linksTo = new Map(pages.map((r) => [r.url, new Set((r.metrics!.outLinks ?? []).filter((l) => !l.external).map((l) => norm(l.to)))]));
   const vocab = new Map(pages.map((r) => [r.url, words(`${r.title ?? ""} ${r.h1 ?? ""}`)]));
+  // Sayfaların çoğunda geçen kelime (marka adı, "| Site" eki) konu benzerliği göstermez.
+  const df = new Map<string, number>();
+  for (const ws of vocab.values()) for (const w of ws) df.set(w, (df.get(w) ?? 0) + 1);
+  const common = Math.max(2, pages.length * 0.4);
+  for (const ws of vocab.values()) for (const w of ws) if (df.get(w)! > common) ws.delete(w);
   const weak = pages
     .filter((r) => r !== home && (r.metrics!.orphan || r.metrics!.inlinks <= 1))
     .sort((a, b) => Number(b.metrics!.orphan) - Number(a.metrics!.orphan) || a.metrics!.inlinks - b.metrics!.inlinks || (b.wordCount ?? 0) - (a.wordCount ?? 0));
