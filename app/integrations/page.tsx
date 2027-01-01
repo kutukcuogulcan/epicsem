@@ -79,10 +79,9 @@ export default function IntegrationsPage() {
       {/* Site bağlantıları: kendi ekranı olan bağlantılar menüde ayrı durmasın, tek yerden açılsın. */}
       <section className="space-y-3">
         <h2 className="text-sm font-semibold">Siten</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             { href: "/content", t: "Yayın hedefleri", b: "WordPress ya da Shopify'ı bağla; yazılar tek tıkla yayınlansın." },
-            { href: "/indexing", t: "URL indeksleme", b: "Yeni ve güncellenen sayfaları arama motorlarına bildir." },
             { href: "/bing", t: "Bing Webmaster", b: "Bing verisi ve sayfa bazlı backlinkler." },
           ].map((x) => (
             <Link key={x.href} href={x.href} className="rounded-2xl border border-border bg-panel p-4 transition hover:border-accent/40">

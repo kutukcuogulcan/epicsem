@@ -74,7 +74,7 @@ export default function AiLogTab() {
       tag: "Ziyaret yok",
       title: `${missing.join(", ")} bu dönemde hiç gelmedi`,
       body: "robots.txt'de engel olmadığını kontrol et, sitemap'i Bing'e gönder (ChatGPT araması Bing dizinini kullanır) ve yeni sayfaları IndexNow ile bildir.",
-      href: "/indexing",
+      href: "/import",
     },
   ].filter(Boolean) as { tag: string; title: string; body: string; href?: string }[];
 
@@ -106,7 +106,7 @@ export default function AiLogTab() {
                 {t.href && (
                   <div className="mt-3 flex justify-end">
                     <Link href={t.href} className={BTN2}>
-                      URL İndeksleme
+                      Site Taraması
                     </Link>
                   </div>
                 )}

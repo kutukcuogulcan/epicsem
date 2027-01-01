@@ -47,7 +47,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/ic-linkleme", label: "İç Linkleme", icon: "backlinks", desc: "Az link alan sayfalar ve onlara link verecek sayfalar." },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article", desc: "Tek sayfanın SEO ve AI uyumunu puanla, eksikleri gör." },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor", desc: "Önemli sayfalar bozulur ya da bot engellenirse haber ver." },
-      { href: "/indexing", label: "İndeksleme", icon: "indexing", desc: "Sayfaları Google ve Bing'e hızlıca bildir." },
       { href: "/backlinks", label: "Backlinkler", icon: "backlinks", also: ["/bing"], desc: "Sana link veren siteler ve kaybedilen linkler." },
     ],
   },
