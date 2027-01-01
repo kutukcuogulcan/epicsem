@@ -21,7 +21,7 @@ const PAGES: Record<string, string> = {
   "/rakip-kiyaslama": "Rakip kıyaslama",
   "/kelime-trendleri": "Kelime trendleri (aylık arama hacmi, mevsimsellik)",
   "/serp-sensoru": "SERP sensörü (Google ilk 10 dalgalanması)",
-  "/ic-linkleme": "İç linkleme önerileri",
+  "/import#ic-linkleme": "Site Denetimi > Bütün site: iç link fırsatları (az link alan sayfalar ve link verecek sayfalar)",
   "/harita-sira": "Harita sıra takibi",
   "/import#meta-sema-alt": "Site Denetimi > Bütün site: meta, şema ve alt metin üretici",
   "/search-console": "Google trafiği (Search Console)",
