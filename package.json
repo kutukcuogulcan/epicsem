@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "exec next start",
     "lint": "next lint",
     "monitor:check": "node scripts/check-monitors.mjs",
     "smoke": "node scripts/smoke-data.mjs"

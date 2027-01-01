@@ -23,7 +23,7 @@ const INTERRUPTED = "Sunucu yeniden başladı, tarama yarıda kesildi. Tekrar ba
 
 // Deploy/yeniden başlatmada sunucu SIGTERM alır: taramaları durdur, taranan sayfalar "kısmi" kaydedilsin.
 // Next.js kapanırken after() işlerini bekler; Render kapanış için ~30 sn tanır.
-// npm start SIGTERM'i Next'e iletmez (denendi): Render Start Command `./node_modules/.bin/next start` olmalı.
+// package.json'da `exec next start`: araya giren sh sinyali yutuyordu; exec ile npm SIGTERM'i doğrudan Next'e iletir (denendi).
 // Küme globalThis'te: modül yeniden yüklense de dinleyici tek kez eklenir ve aynı kümeyi görür.
 const g = globalThis as { __crawlStops?: Set<AbortController> };
 const stops = g.__crawlStops ?? new Set<AbortController>();
