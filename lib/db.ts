@@ -343,6 +343,17 @@ async function initSchema(): Promise<void> {
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
     CREATE INDEX IF NOT EXISTS idx_import_runs_user ON import_runs(user_id);
+    CREATE TABLE IF NOT EXISTS crawl_jobs (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      started_at BIGINT NOT NULL,
+      url TEXT NOT NULL,
+      max_pages INTEGER NOT NULL,
+      done INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL,
+      run_id INTEGER,
+      error TEXT,
+      heartbeat_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
 
     CREATE TABLE IF NOT EXISTS cms_connections (
       id SERIAL PRIMARY KEY,
@@ -1559,6 +1570,34 @@ export async function saveImportRun(userId: number, result: BulkImportResult): P
     [userId, result.filename, result.summary.totalRows, JSON.stringify(result.summary), JSON.stringify(result)]
   );
   return Number(row.id);
+}
+
+/** Site taramasının durumu: sunucu yeniden başlasa ya da başka sunucu cevap verse de ilerleme ve sonuç görünür. */
+export interface CrawlJobState {
+  startedAt: number;
+  url: string;
+  maxPages: number;
+  done: number;
+  status: "running" | "done" | "error";
+  runId?: number | null;
+  error?: string | null;
+}
+
+export async function saveCrawlJob(userId: number, j: CrawlJobState): Promise<void> {
+  await ensureSchema();
+  await exec(
+    `INSERT INTO crawl_jobs (user_id, started_at, url, max_pages, done, status, run_id, error, heartbeat_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())
+      ON CONFLICT (user_id) DO UPDATE SET started_at = $2, url = $3, max_pages = $4, done = $5, status = $6, run_id = $7, error = $8, heartbeat_at = now()`,
+    [userId, j.startedAt, j.url, j.maxPages, j.done, j.status, j.runId ?? null, j.error ?? null]
+  );
+}
+
+/** Son tarama ve son canlılık sinyalinden bu yana geçen süre (ms). */
+export async function getCrawlJob(userId: number): Promise<(CrawlJobState & { heartbeatAgeMs: number }) | null> {
+  await ensureSchema();
+  const r = await one<any>(`SELECT *, extract(epoch FROM now() - heartbeat_at) * 1000 AS age FROM crawl_jobs WHERE user_id = $1`, [userId]);
+  if (!r) return null;
+  return { startedAt: Number(r.started_at), url: r.url, maxPages: r.max_pages, done: r.done, status: r.status, runId: r.run_id, error: r.error, heartbeatAgeMs: Number(r.age) };
 }
 
 export async function listImportRuns(userId: number, limit = 20): Promise<ImportRunSummary[]> {

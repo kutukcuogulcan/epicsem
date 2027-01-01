@@ -470,7 +470,7 @@ async function crawlOne(url: string, host: string): Promise<PageOutcome> {
 export async function crawlSiteBulk(
   input: string,
   maxPages = 150,
-  opts: { budgetMs?: number; onProgress?: (done: number) => void } = {}
+  opts: { budgetMs?: number; onProgress?: (done: number) => void; signal?: AbortSignal } = {}
 ): Promise<BulkImportResult> {
   const budgetMs = opts.budgetMs ?? TOTAL_BUDGET_MS;
   const startUrl = /^https?:\/\//i.test(input.trim()) ? input.trim() : `https://${input.trim()}`;
@@ -501,7 +501,7 @@ export async function crawlSiteBulk(
   const worker = async () => {
     for (;;) {
       if (rows.length + inFlight >= maxPages) return;
-      if (Date.now() - started > budgetMs) {
+      if (opts.signal?.aborted || Date.now() - started > budgetMs) {
         partial = true;
         return;
       }
@@ -576,8 +576,9 @@ export async function crawlSiteBulk(
   }
 
   // --- Ek kontroller (Ahrefs/Semrush'taki gibi): yönlendirme adımları, dış linkler, görseller, kopya içerik, site güvenliği ---
-  const assets = await collectAssets(rows, sigs, origin);
-  assets.site.sitemapFound = hasSitemap;
+  // Durdurulduysa (sunucu kapanıyor) ek kontrolleri atla: taranan sayfalar kapanış süresi dolmadan kaydedilsin.
+  const assets = opts.signal?.aborted ? undefined : await collectAssets(rows, sigs, origin);
+  if (assets) assets.site.sitemapFound = hasSitemap;
   return buildBulkResult(rows, `${host}${partial ? " (kısmi)" : ""}`, ["url", "status", "title", "meta", "h1", "words", "canonical", "robots", "metrics"], assets);
 }
 
