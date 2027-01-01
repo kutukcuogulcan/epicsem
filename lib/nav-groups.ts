@@ -24,6 +24,7 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Ne aranıyor, sitene kim geliyor.",
     items: [
       { href: "/keywords", label: "Anahtar Kelime Planlayıcı", icon: "keywords", desc: "Hacim, zorluk ve fikir: hangi kelimeyi hedefleyeceğini seç." },
+      { href: "/kelime-trendleri", label: "Kelime Trendleri", icon: "calendar", desc: "Son 12 ay aylık arama: zirve ve dip ay, mevsimsellik." },
       { href: "/search-console", label: "Google Trafiği", icon: "feeds", desc: "Search Console tıklama ve gösterimleri, hızlı kazanımlar, yamyamlık." },
     ],
   },
@@ -33,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/rankings", label: "Sıra Takibi", icon: "rankings", desc: "Kelimelerin günlük Google sırası, düşenler ve nedeni." },
       { href: "/serp", label: "SERP Analizi", icon: "check", desc: "Bir kelimede ilk 10, AI özeti, PAA ve içerik boşlukları." },
+      { href: "/serp-sensoru", label: "SERP Sensörü", icon: "campaigns", desc: "Kelimelerinde Google ilk 10'u ne kadar oynuyor; güncelleme mi, sen mi." },
       { href: "/rakip-kiyaslama", label: "Rakip Kıyaslama", icon: "gap", desc: "Aynı kelimelerde rakiplerle sıra, ilk 3 ve tahmini tıklama payı." },
       { href: "/geo", label: "GEO Görünürlük", icon: "geo", desc: "ChatGPT, Gemini ve Google AI Overviews'ta anılıyor musun, kaçıncı sıradasın." },
     ],
@@ -42,6 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
     desc: "Sitenin sağlığı, indeks ve linkler.",
     items: [
       { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import", "/uretici"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi; eksik meta, şema ve alt metni üret." },
+      { href: "/ic-linkleme", label: "İç Linkleme", icon: "backlinks", desc: "Az link alan sayfalar ve onlara link verecek sayfalar." },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article", desc: "Tek sayfanın SEO ve AI uyumunu puanla, eksikleri gör." },
       { href: "/monitor", label: "Sayfa İzleme", icon: "monitor", desc: "Önemli sayfalar bozulur ya da bot engellenirse haber ver." },
       { href: "/indexing", label: "İndeksleme", icon: "indexing", desc: "Sayfaları Google ve Bing'e hızlıca bildir." },

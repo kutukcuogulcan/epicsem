@@ -4,6 +4,7 @@ import type { ProviderId } from "./integration-providers";
 import { bingSites } from "./bing";
 import { verifyKeyFile } from "./indexnow";
 import { ahrefsFreeDR } from "./backlinks";
+import { parseHistoricalMetrics, type KeywordTrend } from "./keyword-trends";
 
 /**
  * Dış servis istemcileri (sunucu tarafı). Anahtarlar kullanıcının /integrations sayfasında
@@ -141,11 +142,14 @@ export async function adsAvailable(userId: number): Promise<boolean> {
   return !!(i?.secrets.developerToken && i.secrets.refreshToken && i.config.customerId);
 }
 
-/**
- * Keyword Planner: tohum kelimelerden fikir + hacim (generateKeywordIdeas).
- * `keywords` en fazla 20 tohum; dönen her fikir aylık ortalama arama hacmi taşır.
- */
-export async function adsKeywordIdeas(userId: number, keywords: string[], lang = "tr", country = "TR"): Promise<KeywordVolume[]> {
+const adsTarget = (lang: string, country: string) => ({
+  language: `languageConstants/${LANG[lang.toLowerCase()] ?? LANG.en}`,
+  geoTargetConstants: [`geoTargetConstants/${GEO[country.toUpperCase()] ?? GEO.TR}`],
+  keywordPlanNetwork: "GOOGLE_SEARCH",
+});
+
+/** Keyword Planner (KeywordPlanIdeaService) çağrısı: kimlik doğrulama + hata metni. */
+async function adsPost(userId: number, method: string, body: Record<string, unknown>): Promise<any> {
   const i = await getIntegration(userId, "google_ads");
   if (!i) throw new Error("Google Keyword Planner bağlı değil.");
   const { developerToken, clientSecret, refreshToken } = i.secrets;
@@ -155,21 +159,32 @@ export async function adsKeywordIdeas(userId: number, keywords: string[], lang =
   const cid = customerId.replace(/\D/g, "");
   const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "developer-token": developerToken, "Content-Type": "application/json" };
   if (loginCustomerId) headers["login-customer-id"] = loginCustomerId.replace(/\D/g, "");
-  const body = {
-    language: `languageConstants/${LANG[lang.toLowerCase()] ?? LANG.en}`,
-    geoTargetConstants: [`geoTargetConstants/${GEO[country.toUpperCase()] ?? GEO.TR}`],
-    keywordPlanNetwork: "GOOGLE_SEARCH",
-    includeAdultKeywords: false,
-    keywordSeed: { keywords: keywords.slice(0, 20) },
-    pageSize: 1000,
-  };
-  const r = await fetch(`https://googleads.googleapis.com/${ADS_API_VERSION}/customers/${cid}:generateKeywordIdeas`, { method: "POST", headers, body: JSON.stringify(body), signal: T(40_000) });
+  const r = await fetch(`https://googleads.googleapis.com/${ADS_API_VERSION}/customers/${cid}:${method}`, { method: "POST", headers, body: JSON.stringify(body), signal: T(40_000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const err = Array.isArray(j) ? j[0]?.error : j.error;
     const detail = err?.details?.[0]?.errors?.[0]?.message || err?.message || `HTTP ${r.status}`;
     throw new Error(`Google Ads: ${detail}`);
   }
+  return j;
+}
+
+/** Keyword Planner: verilen kelimelerin (en fazla 10) son 12 ay aylık arama hacmi. Ücretsiz. */
+export async function adsMonthlyVolumes(userId: number, keywords: string[], lang = "tr", country = "TR"): Promise<KeywordTrend[]> {
+  return parseHistoricalMetrics(await adsPost(userId, "generateKeywordHistoricalMetrics", { keywords: keywords.slice(0, 10), ...adsTarget(lang, country) }));
+}
+
+/**
+ * Keyword Planner: tohum kelimelerden fikir + hacim (generateKeywordIdeas).
+ * `keywords` en fazla 20 tohum; dönen her fikir aylık ortalama arama hacmi taşır.
+ */
+export async function adsKeywordIdeas(userId: number, keywords: string[], lang = "tr", country = "TR"): Promise<KeywordVolume[]> {
+  const j = await adsPost(userId, "generateKeywordIdeas", {
+    ...adsTarget(lang, country),
+    includeAdultKeywords: false,
+    keywordSeed: { keywords: keywords.slice(0, 20) },
+    pageSize: 1000,
+  });
   const micros = (v: unknown) => (v == null ? null : Math.round(Number(v) / 10_000) / 100);
   return (j.results ?? []).map((x: any) => ({
     keyword: String(x.text ?? "").toLocaleLowerCase(lang === "tr" ? "tr" : "en"),
