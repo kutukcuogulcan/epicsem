@@ -11,6 +11,7 @@ assert.ok(order.every((x, i) => x >= 0 && (i === 0 || x >= order[i - 1])), "kole
 for (const g of HELP_GUIDES) {
   const route = g.href.split(/[?#]/)[0];
   assert.ok(existsSync(`app${route}/page.tsx`), `${g.slug}: ${route} sayfası yok`);
+  assert.ok(existsSync(`public/yardim/${g.slug}.jpg`), `${g.slug}: ekran görüntüsü yok`);
   assert.ok(g.blurb.length <= 160, `${g.slug}: blurb uzun`);
   assert.ok(g.overview.length && g.sections.length && g.faq.length, `${g.slug}: eksik bölüm`);
   const text = JSON.stringify(g);

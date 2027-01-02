@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FAQSection from "@/components/FAQSection";
@@ -49,6 +50,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <p key={t} className="mt-4 text-[16px] leading-7 text-ink/80"><HelpText text={t} /></p>
         ))}
         <Link href={g.href} className="mt-6 inline-flex h-10 items-center rounded-[12px] bg-accent px-4 text-sm font-medium text-white hover:opacity-90">{g.label} aracını aç →</Link>
+
+        {/* Gerçek ekran: geçici deneme hesabında Epicsem'in kendi sitesiyle çekildi (scripts/check-help-guides her rehberde dosyayı arar). */}
+        <Image src={`/yardim/${g.slug}.jpg`} alt={`${g.label} ekranı`} width={2080} height={1336} sizes="(min-width: 1024px) 760px, 100vw" className="mt-8 w-full rounded-xl border border-border shadow-sm" priority />
 
         {g.warn && (
           <p role="note" className="mt-8 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-[14px] leading-6 text-ink"><strong className="font-semibold">Önce şunu bil: </strong><HelpText text={g.warn} /></p>
