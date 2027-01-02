@@ -5,7 +5,6 @@
  */
 const ITEMS: { label: string; color: string }[] = [
   { label: "ChatGPT", color: "#10a37f" },
-  { label: "Claude", color: "#d97757" },
   { label: "Gemini", color: "#4285f4" },
   { label: "Google AI Overviews", color: "#ea4335" },
   { label: "SEO", color: "#16a34a" },

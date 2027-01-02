@@ -19,7 +19,7 @@ export function GET() {
   const body = [
     "# Epicsem",
     "",
-    "> Google sıralamanı ve ChatGPT, Gemini, Claude gibi AI cevaplarındaki görünürlüğünü tek panelde ölç. Türkçe SEO ve GEO/AEO aracı: sıra takibi, site denetimi, AI görünürlük takibi.",
+    "> Google sıralamanı ve ChatGPT, Gemini ve Google AI Overviews cevaplarındaki görünürlüğünü tek panelde ölç. Türkçe SEO ve GEO/AEO aracı: sıra takibi, site denetimi, AI görünürlük takibi.",
     "",
     "## Ücretsiz araçlar (kayıt gerekmez)",
     ...liveGuides().map((g) => link(g.href, g.label, g.blurb)),

@@ -105,7 +105,7 @@ export default function RankFinder() {
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#BDB4FF] bg-accent/[0.04] p-6 text-center md:flex-row md:text-left">
             <div className="flex-1">
               <h3 className="text-base font-semibold">Bu kelimeyi her gün otomatik takip et</h3>
-              <p className="mt-1 text-[13px] text-sub">Ücretsiz hesapla: sıra düşünce uyarı, neden düştüğü, rakip kıyaslama, harita sırası ve ChatGPT, Gemini, Claude&apos;da markanın görünürlüğü. 7 gün ücretsiz, kart gerekmez.</p>
+              <p className="mt-1 text-[13px] text-sub">Ücretsiz hesapla: sıra düşünce uyarı, neden düştüğü, rakip kıyaslama, harita sırası ve ChatGPT, Gemini ve Google AI Overviews&apos;ta markanın görünürlüğü. 7 gün ücretsiz, kart gerekmez.</p>
             </div>
             <Link href={signup} className={BTN1}>Ücretsiz başla →</Link>
           </div>

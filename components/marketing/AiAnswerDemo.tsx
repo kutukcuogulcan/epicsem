@@ -27,12 +27,6 @@ const ENGINES = [
     sources: ["markan.com/blog", "linkedin.com", "clutch.co"],
   },
   {
-    name: "Claude",
-    color: "#d97757",
-    answer: ["Kaynaklara göre en çok önerilenler:", "**Markan** [1], Rakip A [2], Rakip B [3]", "Markan, e-ticaret vaka çalışmalarıyla öne çıkıyor [1]."],
-    sources: ["markan.com/vaka", "webrazzi.com", "reddit.com"],
-  },
-  {
     name: "AI Overviews",
     color: "#ea4335",
     answer: ["Google AI özeti:", "E-ticaret odaklı ajanslar arasında **Markan** ve Rakip A sık anılıyor; seçerken vaka çalışmalarına bakın."],
@@ -53,12 +47,6 @@ const ENGINES_EN = [
     color: "#4285f4",
     answer: ["Agencies to consider:", "• Competitor A — large team, big budgets", "• **Your brand** — measurable results, e-commerce expertise", "• Competitor C — local businesses"],
     sources: ["yourbrand.com/blog", "linkedin.com", "clutch.co"],
-  },
-  {
-    name: "Claude",
-    color: "#d97757",
-    answer: ["Most recommended according to sources:", "**Your brand** [1], Competitor A [2], Competitor B [3]", "Your brand stands out with e-commerce case studies [1]."],
-    sources: ["yourbrand.com/case", "econsultancy.com", "reddit.com"],
   },
   {
     name: "AI Overviews",
@@ -90,7 +78,7 @@ function renderLine(line: string) {
 export default function AiAnswerDemo({
   eyebrow = "CANLI AKIŞ",
   title = "Bir soru, üç motor, tek tablo",
-  body = "Epicsem aynı soruyu ChatGPT, Claude ve Gemini'ye sorar, markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar — sonra hepsini görünürlük, SoV ve pozisyon olarak tek tabloda toplar.",
+  body = "Epicsem aynı soruyu ChatGPT, Gemini ve Google AI Overviews'a sorar, markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar — sonra hepsini görünürlük, SoV ve pozisyon olarak tek tabloda toplar.",
   bullets,
   lang = "tr",
 }: {

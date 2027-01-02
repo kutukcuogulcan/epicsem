@@ -651,7 +651,7 @@ export default function GeoDashboard({
           <div className="mt-2">
             {sources.length === 0 ? (
               <p className="px-5 pb-5 pt-2 text-sm text-sub">
-                Bu testte cevaplar kaynak göstermedi. Kaynak verisi için web araması yapan motorlar (ChatGPT, Claude) gerekiyor; Entegrasyonlar&apos;dan anahtar ekleyebilirsin.
+                Bu testte cevaplar kaynak göstermedi. Kaynak verisi için web araması yapan motorlar (ChatGPT, Google AI Overviews) gerekiyor; Entegrasyonlar&apos;dan anahtar ekleyebilirsin.
               </p>
             ) : (
               sources.slice(0, 6).map((s) => {
@@ -696,7 +696,7 @@ export default function GeoDashboard({
           )}
           {engineStats.length === 1 && (
             <div className="border-t border-border px-5 py-3 text-xs text-sub">
-              Şu an tek motor çalışıyor. Motorları karşılaştırmak için Entegrasyonlar&apos;dan ChatGPT, Claude ya da Gemini anahtarı ekle.
+              Şu an tek motor çalışıyor. Motorları karşılaştırmak için Entegrasyonlar&apos;dan ChatGPT ya da Gemini anahtarı ekle.
             </div>
           )}
         </Card>

@@ -38,7 +38,7 @@ export default function AiSourceOutreach({ site, onPitch }: { site: string; onPi
     <div className="rounded-2xl border border-border bg-panel p-5 shadow-[0_1px_2px_rgba(13,18,28,0.05)]">
       <h2 className="text-sm font-semibold">AI&apos;ın kaynak gösterdiği siteler: en değerli link fırsatları</h2>
       <p className="mt-1 text-xs text-sub">
-        Son GEO testinde ChatGPT, Gemini ve Claude cevaplarında bu sayfaları gösterdi. Burada anılmak hem link hem de AI cevabına girme demek. Sayfalar açılıp kimin anıldığı kodla sayıldı; ücretsiz.
+        Son GEO testinde ChatGPT, Gemini ve Google AI Overviews cevaplarında bu sayfaları gösterdi. Burada anılmak hem link hem de AI cevabına girme demek. Sayfalar açılıp kimin anıldığı kodla sayıldı; ücretsiz.
       </p>
       {err ? (
         <p className="mt-3 text-sm text-danger-ink">{err}</p>

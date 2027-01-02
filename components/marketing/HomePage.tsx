@@ -26,7 +26,7 @@ const GROUPS_TR = [
     description: "AI cevaplarında ve Google'da nerede durduğunu ölç; sitenin teknik olarak hazır olup olmadığını gör.",
     tone: "text-accent",
     items: [
-      { label: "GEO Görünürlük", href: "/geo", body: "Alıcılarının sorduğu sorularda her hafta ChatGPT, Gemini, Claude ve Google AI Overviews'u ölç: anılıyor musun, kaçıncı sıradasın, hangi kaynaklar gösteriliyor, rakip seni geçti mi.", landingHref: "/features/geo-visibility" },
+      { label: "GEO Görünürlük", href: "/geo", body: "Alıcılarının sorduğu sorularda her hafta ChatGPT, Gemini ve Google AI Overviews'u ölç: anılıyor musun, kaçıncı sıradasın, hangi kaynaklar gösteriliyor, rakip seni geçti mi.", landingHref: "/features/geo-visibility" },
       { label: "Site Denetimi", href: "/audit", body: "Tek sayfa ya da bütün site: SEO, AI botlarının erişimi, doğrudan cevap, SSS şeması, yazar ve tarih; her eksik için hazır düzeltme.", landingHref: "/features/seo-axo-audit" },
       { label: "Sayfa İzleme", href: "/monitor", body: "Önemli sayfalarını izler; bir AI botu engellenirse ya da sayfa bozulursa haber verir.", landingHref: "/features/axo-monitoring" },
     ],
@@ -61,7 +61,7 @@ const STEPS_TR = [
   {
     n: "2",
     title: "Aynı soruları her hafta ölç",
-    body: "Sorular ChatGPT, Gemini, Claude ve Google AI Overviews'ta ölçülür. Kim öneriliyor, kaçıncı sırada, hangi sayfa kaynak gösteriliyor ve AI markanı nasıl anlatıyor görürsün. Bir rakip seni geçerse uyarı gelir.",
+    body: "Sorular ChatGPT, Gemini ve Google AI Overviews'ta ölçülür. Kim öneriliyor, kaçıncı sırada, hangi sayfa kaynak gösteriliyor ve AI markanı nasıl anlatıyor görürsün. Bir rakip seni geçerse uyarı gelir.",
   },
   {
     n: "3",
@@ -77,7 +77,7 @@ const FAQ_TR = [
   },
   {
     q: "Sonuçlar gerçek mi, simülasyon mu?",
-    a: "Gerçek. Sorular ChatGPT, Gemini ve Claude'a resmi API'leri üzerinden, Google AI Overviews'a Google araması üzerinden sorulur; cevaplar ve gösterilen kaynaklar kaydedilir. Algı ve çekince bulgularının her biri cevaptan alıntıyla gelir; alıntısı cevapta bulunmayan bulgu gösterilmez.",
+    a: "Gerçek. Sorular ChatGPT ve Gemini'ye, Google AI Overviews'a ise Google araması üzerinden sorulur; cevaplar ve gösterilen kaynaklar kaydedilir. Algı ve çekince bulgularının her biri cevaptan alıntıyla gelir; alıntısı cevapta bulunmayan bulgu gösterilmez.",
   },
   {
     q: "Neden tek bir görünürlük puanına güvenmiyorsunuz?",
@@ -85,7 +85,7 @@ const FAQ_TR = [
   },
   {
     q: "Hangi AI motorlarını ölçüyor?",
-    a: "ChatGPT, Gemini, Claude ve Google AI Overviews.",
+    a: "ChatGPT, Gemini ve Google AI Overviews.",
   },
   {
     q: "Verilerim nerede saklanıyor?",
@@ -99,7 +99,7 @@ const GROUPS_EN: typeof GROUPS_TR = [
     description: "See where you stand in AI answers and on Google, and whether your site is technically ready.",
     tone: "text-accent",
     items: [
-      { label: "GEO Visibility", href: "/geo", body: "Measure your buyers' questions in ChatGPT, Gemini, Claude and Google AI Overviews every week: are you mentioned, in what position, which sources are cited, did a competitor overtake you.", landingHref: "/features/geo-visibility" },
+      { label: "GEO Visibility", href: "/geo", body: "Measure your buyers' questions in ChatGPT, Gemini and Google AI Overviews every week: are you mentioned, in what position, which sources are cited, did a competitor overtake you.", landingHref: "/features/geo-visibility" },
       { label: "Site Audit", href: "/audit", body: "One page or the whole site: SEO, AI crawler access, direct answers, FAQ schema, author and date; a ready fix for every gap.", landingHref: "/features/seo-axo-audit" },
       { label: "Page Monitoring", href: "/monitor", body: "Watches your key pages and alerts you when an AI crawler gets blocked or a page breaks.", landingHref: "/features/axo-monitoring" },
     ],
@@ -127,15 +127,15 @@ const GROUPS_EN: typeof GROUPS_TR = [
 
 const STEPS_EN: typeof STEPS_TR = [
   { n: "1", title: "Enter your site, get your questions", body: "We crawl your site and turn your products and the customer groups you serve into the buying questions people ask ChatGPT. Your competitors are found too. Add or remove whatever you like." },
-  { n: "2", title: "Measure the same questions every week", body: "The questions are measured in ChatGPT, Gemini, Claude and Google AI Overviews. See who gets recommended, in what position, which page is cited and how AI describes your brand. Get an alert when a competitor overtakes you." },
+  { n: "2", title: "Measure the same questions every week", body: "The questions are measured in ChatGPT, Gemini and Google AI Overviews. See who gets recommended, in what position, which page is cited and how AI describes your brand. Get an alert when a competitor overtakes you." },
   { n: "3", title: "Get your next move, with evidence", body: "Articles to write, gaps on your pages (with how to fix them), stale pages, and list sites where competitors appear but you don't: a dated plan, ranked by impact." },
 ];
 
 const FAQ_EN: typeof FAQ_TR = [
   { q: "Can I try it for free?", a: "Yes. Try it free for 7 days, no credit card needed. Enter your site and you get your questions, a first measurement and a to-do list." },
-  { q: "Are the results real or simulated?", a: "Real. Questions go to ChatGPT, Gemini and Claude through their official APIs and to Google AI Overviews through Google search; answers and cited sources are stored. Every perception finding comes with a quote from the answer; a finding whose quote isn't in the answer is not shown." },
+  { q: "Are the results real or simulated?", a: "Real. Questions go to ChatGPT and Gemini, and to Google AI Overviews through Google search; answers and cited sources are stored. Every perception finding comes with a quote from the answer; a finding whose quote isn't in the answer is not shown." },
   { q: "Why not trust a single visibility score?", a: "Because the same question phrased differently gets a different answer. So we ask the same questions word for word every week, show results question by question, and show the margin of error next to visibility. The API answer can differ from what you see in the ChatGPT app; repeated measurement evens that out." },
-  { q: "Which AI engines do you measure?", a: "ChatGPT, Gemini, Claude and Google AI Overviews." },
+  { q: "Which AI engines do you measure?", a: "ChatGPT, Gemini and Google AI Overviews." },
   { q: "Where is my data stored?", a: "In a Postgres database tied to your account — every run is linked to your account and other users can't see it." },
 ];
 
@@ -143,13 +143,13 @@ const COPY = {
   tr: {
     groups: GROUPS_TR, steps: STEPS_TR, faq: FAQ_TR,
     h1a: "ChatGPT seni mi öneriyor,", h1b: "rakibini mi?",
-    sub: "Epicsem, Google sıralamanı ve AI cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO aracıdır. Müşterilerinin sorularında ChatGPT, Gemini, Claude ve Google AI Overviews'u her hafta ölç; kim öneriliyor, hangi site kaynak gösteriliyor gör.",
+    sub: "Epicsem, Google sıralamanı ve AI cevaplarındaki görünürlüğünü ölçen Türkçe bir SEO aracıdır. Müşterilerinin sorularında ChatGPT, Gemini ve Google AI Overviews'u her hafta ölç; kim öneriliyor, hangi site kaynak gösteriliyor gör.",
     checks: ["7 gün ücretsiz", "Kart bilgisi gerekmez", "Türkçe sorular, Türkiye sonuçları"],
     float1: "ChatGPT'de görünüyorsun", float2: "GPTBot robots.txt'te engelli",
     marquee: "Ölçtüğümüz AI motorları ve katmanlar",
     howH: "Nasıl çalışır?", howSub: "Ölç, anla, yap: her hafta aynı döngü.",
     demoTitle: "Bir soru, dört motor, tek tablo",
-    demoBody: "Epicsem aynı soruyu ChatGPT, Gemini, Claude ve Google AI Overviews'ta ölçer; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar.",
+    demoBody: "Epicsem aynı soruyu ChatGPT, Gemini ve Google AI Overviews'ta ölçer; markanın hangi cevapta, kaçıncı sırada ve hangi kaynakla geçtiğini yakalar, sonra görünürlük, ses payı ve sıra olarak tek tabloda toplar.",
     toolsH: "Tüm SEO ve AI araçları", toolsSub: "Anahtar kelimeden sıra takibine, site denetiminden AI görünürlüğüne: hepsi kategorilere ayrılmış, aynı projenin verisini kullanıyor.", toolsPill: "TÜM ARAÇLAR", example: "Örnekle gör →",
     ctaTitle: "ChatGPT seni mi öneriyor, rakibini mi? Bu hafta öğren.",
     ctaBody: "Siteni yaz; sorular, ilk ölçüm ve yapılacaklar listesi hazırlansın. 7 gün ücretsiz, kart bilgisi gerekmez.",
@@ -158,13 +158,13 @@ const COPY = {
   en: {
     groups: GROUPS_EN, steps: STEPS_EN, faq: FAQ_EN,
     h1a: "Does ChatGPT recommend you,", h1b: "or your competitor?",
-    sub: "Epicsem is an SEO and AI visibility tool that tracks your Google rankings and your presence in AI answers. Measure your buyers' questions in ChatGPT, Gemini, Claude and Google AI Overviews every week; see who gets recommended and which sites are cited.",
+    sub: "Epicsem is an SEO and AI visibility tool that tracks your Google rankings and your presence in AI answers. Measure your buyers' questions in ChatGPT, Gemini and Google AI Overviews every week; see who gets recommended and which sites are cited.",
     checks: ["7-day free trial", "No credit card", "Built for Turkish and English questions"],
     float1: "You show up on ChatGPT", float2: "GPTBot blocked in robots.txt",
     marquee: "AI engines and layers we measure",
     howH: "How it works", howSub: "Measure, understand, act: the same loop every week.",
     demoTitle: "One question, four engines, one table",
-    demoBody: "Epicsem measures the same question in ChatGPT, Gemini, Claude and Google AI Overviews, captures where your brand appears, in what position and with which source, then rolls it up into visibility, share of voice and position.",
+    demoBody: "Epicsem measures the same question in ChatGPT, Gemini and Google AI Overviews, captures where your brand appears, in what position and with which source, then rolls it up into visibility, share of voice and position.",
     toolsH: "One panel, three jobs", toolsSub: "Auditing, automation and client management — all in one place, sharing the same data.", toolsPill: "ALL TOOLS", example: "See an example →",
     ctaTitle: "Does ChatGPT recommend you or your competitor? Find out this week.",
     ctaBody: "Enter your site and get your questions, a first measurement and a to-do list. 7-day free trial, no credit card.",
