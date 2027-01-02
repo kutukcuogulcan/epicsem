@@ -72,7 +72,9 @@ export async function refundQuota(userId: number, metric: UsageMetric, amount: n
 
 const METRIC_LABEL: Record<UsageMetric, string> = {
   engineQueries: "AI motor sorgusu",
-  contentGenerations: "içerik üretimi",
+  contentGenerations: "yazı",
+  pageAnalyses: "sayfa analizi",
+  metaGenerations: "meta/şema/alt metin üretimi",
   promptSuggestions: "prompt önerisi",
   onboardingSetup: "otomatik kurulum adımı",
   serpQueries: "Google sorgusu",

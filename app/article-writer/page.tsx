@@ -72,7 +72,7 @@ export default function ArticleWriterPage() {
       <PageHeader
         title="Bu sayfa nasıl daha iyi olur?"
         description="Tek bir sayfayı yapay zekâyla derinlemesine inceler: title, meta, görsel alt metni, iç link fırsatları, şema; ve boşluklara göre somut yazı önerileri çıkarır. Her analiz 1 içerik kotası kullanır."
-        actions={<UsageMeter metric="contentGenerations" />}
+        actions={<UsageMeter metric="pageAnalyses" />}
       />
 
       <form onSubmit={runAnalysis} className="flex gap-3">

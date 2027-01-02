@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Fiyatlar — SEO ve AI Görünürlüğü Paketleri | Epicsem",
-  description: "Başlangıç 990 TL, Pro 2.490 TL, Ajans 5.990 TL / ay (KDV dahil). Google SEO araçları ve AI görünürlüğü bir arada. 7 gün ücretsiz dene, kart bilgisi gerekmez.",
+  description: "Başlangıç 2.990 TL, Pro 5.190 TL, Ajans 9.290 TL / ay (KDV dahil). Google SEO araçları ve AI görünürlüğü bir arada. 7 gün ücretsiz dene, kart bilgisi gerekmez.",
   alternates: { canonical: "/pricing", languages: { tr: "/pricing", en: "/en/pricing" } },
 };
 

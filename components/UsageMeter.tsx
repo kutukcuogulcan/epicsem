@@ -8,12 +8,14 @@ interface UsageData {
   demoMode: boolean;
   engineQueries: { used: number; limit: number };
   contentGenerations: { used: number; limit: number };
+  pageAnalyses: { used: number; limit: number };
   promptSuggestions: { used: number; limit: number };
 }
 
 const METRIC_LABEL = {
   engineQueries: "AI motor sorgusu",
-  contentGenerations: "içerik üretimi",
+  contentGenerations: "yazı",
+  pageAnalyses: "sayfa analizi",
   promptSuggestions: "prompt önerisi",
 } as const;
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { saveClientSettings, updateClient } from "@/lib/db";
+import { getUserPlan, saveClientSettings, updateClient } from "@/lib/db";
+import { competitorLimit } from "@/lib/plans";
 import { getActiveProject } from "@/lib/project-context";
 import { readableZodError } from "@/lib/zod-error";
 
@@ -21,7 +22,7 @@ const str = (n: number) => z.string().max(n).optional();
 const schema = z.object({
   name: z.string().trim().min(1).max(80).optional(),
   domain: z.string().trim().min(3).max(120).optional(),
-  competitors: z.array(z.object({ name: z.string().trim().min(1).max(80), domain: z.string().trim().min(3).max(120) })).max(8).optional(),
+  competitors: z.array(z.object({ name: z.string().trim().min(1).max(80), domain: z.string().trim().min(3).max(120) })).max(10).optional(),
   aliases: z.array(z.string().trim().min(2).max(60)).max(12).optional(),
   settings: z.object({
     description: str(1500),
@@ -54,6 +55,9 @@ export async function PUT(req: NextRequest) {
   } catch (e) {
     return NextResponse.json({ error: readableZodError(e) }, { status: 400 });
   }
+  const cap = competitorLimit(await getUserPlan(user.id));
+  // Eski kayıtta sınırdan fazla rakip varsa diğer ayarlar kaydedilebilsin; yalnız sayı artamaz.
+  if (b.competitors && b.competitors.length > Math.max(cap, p.competitors.length)) return NextResponse.json({ error: `Paketinde proje başına en fazla ${cap} rakip takip edilebilir.` }, { status: 400 });
   try {
     if (b.name || b.domain || b.competitors || b.aliases) await updateClient(user.id, p.id, { name: b.name, domain: b.domain, competitors: b.competitors, aliases: b.aliases ? [...new Set(b.aliases)] : undefined });
     // Birleştir: gönderilmeyen alanlar (sektör, kaynak tipleri, soru etiketleri; onboarding tekrarında ses tonu, bilgi bankası…) silinmesin.

@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
   // so it draws from the same contentGenerations quota as /api/content/generate.
   const demoMode = isDemoMode();
   if (!demoMode) {
-    const quota = await checkQuota(user.id, "contentGenerations", 1);
+    const quota = await checkQuota(user.id, "pageAnalyses", 1);
     if (!quota.allowed) {
-      return NextResponse.json({ error: quotaExceededMessage("contentGenerations", quota, 1) }, { status: 402 });
+      return NextResponse.json({ error: quotaExceededMessage("pageAnalyses", quota, 1) }, { status: 402 });
     }
   }
 
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     // Only charge the quota when a real model call actually ran — runArticleAudit can
     // itself fall back to a labeled demo result (e.g. the provider errored, expired
     // credits), and a user shouldn't be billed for a run that produced no real output.
-    if (!demoMode && !result.demoMode) await consumeQuota(user.id, "contentGenerations", 1);
+    if (!demoMode && !result.demoMode) await consumeQuota(user.id, "pageAnalyses", 1);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

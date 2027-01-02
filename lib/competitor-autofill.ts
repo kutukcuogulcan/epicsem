@@ -1,4 +1,5 @@
-import { getClient, updateClient } from "@/lib/db";
+import { getClient, getUserPlan, updateClient } from "@/lib/db";
+import { competitorLimit } from "@/lib/plans";
 import { fetchPageSummary } from "@/lib/content-fetch";
 import { buildHomeSummary, discoverCompetitors } from "@/lib/competitor-discovery";
 import { verifyOwnBrands } from "@/lib/alias-verify";
@@ -25,7 +26,8 @@ export async function saveVerifiedAliases(userId: number, clientId: number, doma
   }
 }
 
-export async function autofillCompetitors(userId: number, clientId: number, domain: string, max = 6): Promise<number> {
+export async function autofillCompetitors(userId: number, clientId: number, domain: string, maxCount?: number): Promise<number> {
+  const max = maxCount ?? Math.min(6, competitorLimit(await getUserPlan(userId)));
   try {
     const page = await fetchPageSummary(`https://${domain}`);
     const r = await discoverCompetitors({ domain, homeSummary: buildHomeSummary(page), country: "Türkiye", language: "tr" });

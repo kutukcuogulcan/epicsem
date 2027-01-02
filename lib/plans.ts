@@ -11,8 +11,12 @@ export type PaidPlanId = Exclude<PlanId, "free">;
 export interface PlanLimits {
   /** Total (prompt × engine) LLM calls per calendar month, combined across /api/geo and /api/gap. */
   engineQueries: number;
-  /** /api/content/generate and /api/article-writer calls per calendar month (both are real LLM calls). */
+  /** Yazı üretimi (editör, içerik, kampanya) — ayda. */
   contentGenerations: number;
+  /** Sayfa Analizi (/api/article-writer) — ayda. */
+  pageAnalyses: number;
+  /** Meta, şema, alt metin üretici (/api/generators) — sayfa/ay. */
+  metaGenerations: number;
   /** /api/geo/suggest-prompts calls per calendar month — one LLM call each. */
   promptSuggestions: number;
   /** URL-first onboarding wizard's 3-call chain, counted together. */
@@ -22,11 +26,12 @@ export interface PlanLimits {
 }
 
 // Fiyat sayfasındaki paketler (lib/pricing.ts): haftalık ölçüm × 3 motor ≈ soru × 13 sorgu/ay + özet, algı, kurulum payı.
+// Maliyet hesabı (müşteri başı en kötü durumda ≥1.600 TL kâr): 2.1.2027 fiyatlandırma kararı.
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  free: { engineQueries: 300, contentGenerations: 20, promptSuggestions: 30, onboardingSetup: 30, serpQueries: 100 },
-  starter: { engineQueries: 1000, contentGenerations: 5, promptSuggestions: 20, onboardingSetup: 10, serpQueries: 300 },
-  pro: { engineQueries: 3000, contentGenerations: 30, promptSuggestions: 60, onboardingSetup: 30, serpQueries: 900 },
-  agency: { engineQueries: 6000, contentGenerations: 100, promptSuggestions: 200, onboardingSetup: 100, serpQueries: 1800 },
+  free: { engineQueries: 300, contentGenerations: 20, pageAnalyses: 10, metaGenerations: 20, promptSuggestions: 30, onboardingSetup: 30, serpQueries: 100 },
+  starter: { engineQueries: 1000, contentGenerations: 5, pageAnalyses: 10, metaGenerations: 20, promptSuggestions: 20, onboardingSetup: 10, serpQueries: 300 },
+  pro: { engineQueries: 3000, contentGenerations: 30, pageAnalyses: 50, metaGenerations: 100, promptSuggestions: 60, onboardingSetup: 30, serpQueries: 900 },
+  agency: { engineQueries: 6000, contentGenerations: 100, pageAnalyses: 150, metaGenerations: 300, promptSuggestions: 200, onboardingSetup: 100, serpQueries: 1800 },
 };
 
 export const PAID_PLANS: PaidPlanId[] = ["starter", "pro", "agency"];
@@ -38,11 +43,11 @@ export function isPlanId(v: string): v is PlanId {
   return v === "free" || v === "starter" || v === "pro" || v === "agency";
 }
 
-const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9, serpQueries: 1e9 };
+const UNLIMITED: PlanLimits = { engineQueries: 1e9, contentGenerations: 1e9, pageAnalyses: 1e9, metaGenerations: 1e9, promptSuggestions: 1e9, onboardingSetup: 1e9, serpQueries: 1e9 };
 /** 7 günlük deneme (ücretli paketi olmayan her hesap: misafir ve kayıtlı): kurulum + 2-3 tam test sığar. */
 export const TRIAL_DAYS = 7;
-export const TRIAL_LIMITS: PlanLimits = { engineQueries: 200, contentGenerations: 5, promptSuggestions: 10, onboardingSetup: 6, serpQueries: 60 };
-const NONE: PlanLimits = { engineQueries: 0, contentGenerations: 0, promptSuggestions: 0, onboardingSetup: 0, serpQueries: 0 };
+export const TRIAL_LIMITS: PlanLimits = { engineQueries: 200, contentGenerations: 1, pageAnalyses: 3, metaGenerations: 5, promptSuggestions: 10, onboardingSetup: 6, serpQueries: 60 };
+const NONE: PlanLimits = { engineQueries: 0, contentGenerations: 0, pageAnalyses: 0, metaGenerations: 0, promptSuggestions: 0, onboardingSetup: 0, serpQueries: 0 };
 export const GUEST_LIMITS: PlanLimits = TRIAL_LIMITS;
 /** Deneme saati bu tarihten önce başlamaz: özellik açılmadan önce açılmış hesaplar hemen kilitlenmesin. */
 export const TRIAL_EPOCH = Date.parse("2026-12-06T00:00:00Z");
@@ -57,11 +62,11 @@ export function trialPlan(storedPlan: string, createdAt: Date | string | null, n
 /** Bütün misafir alanlarının ayda TOPLAM harcayabileceği (çerez silip yeni alan açmak sınırsız harcama sağlamasın); GUEST_POOL_QUERIES ile değişir. */
 export function guestPoolLimits(): PlanLimits {
   const q = Number(process.env.GUEST_POOL_QUERIES) || 3000;
-  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4), serpQueries: Math.ceil(q / 5) };
+  return { engineQueries: q, contentGenerations: Math.ceil(q / 7), pageAnalyses: Math.ceil(q / 7), metaGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4), serpQueries: Math.ceil(q / 5) };
 }
 
 /** Kelime agent'ı (Claude Opus + web araması, çalıştırma başına ~0,3–0,6 $) için aylık gizli tavan: kullanım göstergesinde ve fiyat sayfasında yok. */
-const AGENT_RUNS: Record<string, number> = { guest: 2, trial: 2, starter: 10, pro: 30, agency: 100, owner: 1e9 };
+const AGENT_RUNS: Record<string, number> = { guest: 2, trial: 2, starter: 3, pro: 10, agency: 30, owner: 1e9 };
 export const agentRunsPerMonth = (plan: string) => AGENT_RUNS[plan] ?? 0;
 
 export function limitsForPlan(plan: string): PlanLimits {
@@ -83,9 +88,19 @@ export function aioKeywordLimit(plan: string): number {
   return ({ starter: 50, pro: 150, agency: 300, owner: 1000 } as Record<string, number>)[plan] ?? 20;
 }
 
-/** Google sıra takibinde en fazla kelime (fiyat sayfasıyla aynı). Deneme: 50; süresi dolan yeni kelime ekleyemez. */
+/** Google sıra takibinde en fazla kelime (fiyat sayfasıyla aynı). Deneme: 20; süresi dolan yeni kelime ekleyemez. */
 export function rankKeywordLimit(plan: string): number {
-  return ({ starter: 100, pro: 300, agency: 1000, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 50;
+  return ({ starter: 100, pro: 300, agency: 600, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 20;
+}
+
+/** Sayfa İzleme'de en fazla sayfa (fiyat sayfasıyla aynı). */
+export function monitorPageLimit(plan: string): number {
+  return ({ starter: 5, pro: 20, agency: 100, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 3;
+}
+
+/** Proje başına en fazla rakip (fiyat sayfasıyla aynı). */
+export function competitorLimit(plan: string): number {
+  return ({ pro: 5, agency: 10, owner: 10 } as Record<string, number>)[plan] ?? 3;
 }
 
 /** Her kullanıcının en eski (küçük id) `capOf(userId)` kaydını bırakır; paket düşünce fazlası taranmasın. */
@@ -98,9 +113,9 @@ export function withinCap<T extends { userId: number; id: number }>(rows: T[], c
   });
 }
 
-/** Tüm site taramasında en fazla sayfa (fiyat sayfasıyla aynı). Deneme ve ücretsiz: 25. */
+/** Tüm site taramasında en fazla sayfa (fiyat sayfasıyla aynı). Deneme: 100; diğerleri 25. */
 export function crawlPageLimit(plan: string): number {
-  return ({ starter: 100, pro: 500, agency: 2000, owner: 2000 } as Record<string, number>)[plan] ?? 25;
+  return ({ guest: 100, trial: 100, starter: 100, pro: 500, agency: 2000, owner: 2000 } as Record<string, number>)[plan] ?? 25;
 }
 
 /** Paketteki proje (marka/site) sayısı — fiyat sayfasıyla aynı. Deneme ve ücretsiz: 1. */

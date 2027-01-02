@@ -1,6 +1,6 @@
 // 7 günlük deneme. Çalıştır: node --experimental-strip-types scripts/check-trial.mjs
 import assert from "node:assert/strict";
-import { trialPlan, limitsForPlan, agentRunsPerMonth, TRIAL_EPOCH } from "../lib/plans.ts";
+import { trialPlan, limitsForPlan, agentRunsPerMonth, rankKeywordLimit, monitorPageLimit, competitorLimit, TRIAL_EPOCH } from "../lib/plans.ts";
 
 const day = 864e5;
 const now = TRIAL_EPOCH + 30 * day;
@@ -12,7 +12,13 @@ assert.equal(trialPlan("free", new Date(TRIAL_EPOCH - 100 * day), TRIAL_EPOCH + 
 assert.equal(limitsForPlan("expired").engineQueries, 0);
 assert.equal(limitsForPlan("guest").engineQueries, limitsForPlan("trial").engineQueries);
 assert.ok(limitsForPlan("owner").engineQueries > 1e6);
-// Kelime agent'ı aylık tavanı: deneme 2, paketler 10/30/100, süresi dolan 0, sahip sınırsız.
-assert.deepEqual(["guest", "trial", "starter", "pro", "agency", "expired", "free"].map(agentRunsPerMonth), [2, 2, 10, 30, 100, 0, 0]);
+// Fiyatlandırma (2.1.2027): deneme / Başlangıç / Pro / Ajans.
+const tiers = ["trial", "starter", "pro", "agency"];
+assert.deepEqual(tiers.map(agentRunsPerMonth), [2, 3, 10, 30], "kelime agent'ı (gizli)");
+assert.deepEqual([agentRunsPerMonth("expired"), agentRunsPerMonth("free")], [0, 0]);
+assert.deepEqual(tiers.map(rankKeywordLimit), [20, 100, 300, 600]);
+assert.deepEqual(tiers.map(monitorPageLimit), [3, 5, 20, 100]);
+assert.deepEqual(tiers.map(competitorLimit), [3, 3, 5, 10]);
+assert.deepEqual(tiers.map((t) => [limitsForPlan(t).contentGenerations, limitsForPlan(t).pageAnalyses, limitsForPlan(t).metaGenerations]), [[1, 3, 5], [5, 10, 20], [30, 50, 100], [100, 150, 300]]);
 assert.ok(agentRunsPerMonth("owner") > 1e6);
 console.log("check-trial: ok");

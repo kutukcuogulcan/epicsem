@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { readableZodError } from "@/lib/zod-error";
 import { getActiveProject } from "@/lib/project-context";
 import { inProject } from "@/lib/on-site";
+import { monitorPageLimit } from "@/lib/plans";
 
 export async function GET() {
   const user = await requireUser();
@@ -38,8 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: readableZodError(err) }, { status: 400 });
   }
   // Sınırsız sayfa eklenip zamanlanmış tarama şişmesin (sunucu herkesin adına binlerce siteye istek atmasın).
-  const plan = await getUserPlan(user.id);
-  const cap = plan === "owner" ? Infinity : plan === "agency" ? 300 : plan === "pro" ? 100 : plan === "starter" ? 30 : 10;
+  const cap = monitorPageLimit(await getUserPlan(user.id));
   if ((await listMonitoredPages(user.id)).length >= cap) return NextResponse.json({ error: `Paketinde en fazla ${cap} sayfa izlenebilir; önce bir sayfayı kaldır.` }, { status: 400 });
   // Eklenen sayfa aktif projenin listesine girer (başka sitenin sayfası olsa da).
   const page = await addMonitoredPage(user.id, parsed.url, parsed.label, parsed.slackWebhook || undefined, (await getActiveProject(user.id))?.domain ?? null);

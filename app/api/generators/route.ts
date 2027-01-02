@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
   }
   const providers = isDemoMode() ? [] : configuredProviders();
   if (!providers.length) return NextResponse.json({ error: "Yapay zekâ bağlantısı yok: üretim için bir AI anahtarı tanımlı olmalı." }, { status: 503 });
-  const quota = await checkQuota(user.id, "contentGenerations", 1);
-  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("contentGenerations", quota, 1) }, { status: 402 });
+  const quota = await checkQuota(user.id, "metaGenerations", 1);
+  if (!quota.allowed) return NextResponse.json({ error: quotaExceededMessage("metaGenerations", quota, 1) }, { status: 402 });
 
   try {
     const page = await extractPage(url);
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     if (!parsed) throw lastErr instanceof Error ? lastErr : new Error("Yapay zekâ yanıt vermedi, tekrar dene.");
     const result = normalizeGen(parsed, page);
     if (!result.title.suggested && !result.metaDescription.suggested && !result.schema) throw new Error("Model kullanılabilir bir sonuç vermedi, tekrar dene.");
-    await consumeQuota(user.id, "contentGenerations", 1);
+    await consumeQuota(user.id, "metaGenerations", 1);
     return NextResponse.json(result);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Üretim başarısız" }, { status: 502 });

@@ -14,11 +14,12 @@ export async function GET() {
 
   const plan = await getUserPlan(user.id);
   const limits = limitsForPlan(plan);
-  const [engineUsed, contentUsed, suggestUsed, onboardingUsed] = await Promise.all([
+  const [engineUsed, contentUsed, suggestUsed, onboardingUsed, analysesUsed] = await Promise.all([
     getUsageCount(user.id, "engineQueries"),
     getUsageCount(user.id, "contentGenerations"),
     getUsageCount(user.id, "promptSuggestions"),
     getUsageCount(user.id, "onboardingSetup"),
+    getUsageCount(user.id, "pageAnalyses"),
   ]);
 
   // Deneme bitişi (misafir / kayıtlı deneme / süresi dolmuş): açılış (en erken TRIAL_EPOCH) + TRIAL_DAYS.
@@ -42,6 +43,7 @@ export async function GET() {
     rankDrops: isSharedAccount(user.email) ? 0 : await countFreshRankDrops(user.id).catch(() => 0),
     engineQueries: { used: engineUsed, limit: limits.engineQueries },
     contentGenerations: { used: contentUsed, limit: limits.contentGenerations },
+    pageAnalyses: { used: analysesUsed, limit: limits.pageAnalyses },
     promptSuggestions: { used: suggestUsed, limit: limits.promptSuggestions },
     onboardingSetup: { used: onboardingUsed, limit: limits.onboardingSetup },
     // Misafir alanları ayrıca bütün deneme alanlarının ortak aylık havuzundan düşer.
