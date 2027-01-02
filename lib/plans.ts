@@ -66,7 +66,8 @@ export function guestPoolLimits(): PlanLimits {
 }
 
 /** Kelime agent'ı (Claude Opus + web araması, çalıştırma başına ~0,3–0,6 $) için aylık gizli tavan: kullanım göstergesinde ve fiyat sayfasında yok. */
-const AGENT_RUNS: Record<string, number> = { guest: 2, trial: 2, starter: 3, pro: 10, agency: 30, owner: 1e9 };
+// Misafir yok: her yeni tarayıcı yeni misafir demek, tavan sınırsız çoğalırdı.
+const AGENT_RUNS: Record<string, number> = { guest: 0, trial: 2, starter: 3, pro: 10, agency: 30, owner: 1e9 };
 export const agentRunsPerMonth = (plan: string) => AGENT_RUNS[plan] ?? 0;
 
 export function limitsForPlan(plan: string): PlanLimits {

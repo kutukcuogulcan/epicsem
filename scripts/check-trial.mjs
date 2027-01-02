@@ -15,7 +15,7 @@ assert.ok(limitsForPlan("owner").engineQueries > 1e6);
 // Fiyatlandırma (2.1.2027): deneme / Başlangıç / Pro / Ajans.
 const tiers = ["trial", "starter", "pro", "agency"];
 assert.deepEqual(tiers.map(agentRunsPerMonth), [2, 3, 10, 30], "kelime agent'ı (gizli)");
-assert.deepEqual([agentRunsPerMonth("expired"), agentRunsPerMonth("free")], [0, 0]);
+assert.deepEqual([agentRunsPerMonth("expired"), agentRunsPerMonth("free"), agentRunsPerMonth("guest")], [0, 0, 0]);
 assert.deepEqual(tiers.map(rankKeywordLimit), [20, 100, 300, 600]);
 assert.deepEqual(tiers.map(monitorPageLimit), [3, 5, 20, 100]);
 assert.deepEqual(tiers.map(competitorLimit), [3, 3, 5, 10]);

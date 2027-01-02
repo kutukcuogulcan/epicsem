@@ -32,10 +32,12 @@ export async function POST(req: NextRequest) {
   if (!p) return NextResponse.json({ error: "Önce bir proje seç." }, { status: 400 });
   const lim = rateLimit(`kw-agent:${user.id}`, 5, 60 * 60 * 1000);
   if (!lim.allowed) return NextResponse.json({ error: "Kısa sürede çok analiz başlattın; biraz sonra tekrar dene." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
+  const plan = await getUserPlan(user.id);
+  if (plan === "guest") return NextResponse.json({ error: "Kelime agent'ı için ücretsiz hesap aç: 7 gün ücretsiz, kart gerekmez.", needsAccount: true }, { status: 402 });
   const q = await reserveQuota(user.id, "engineQueries", AGENT_QUERIES);
   if (!q.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", q, AGENT_QUERIES) }, { status: 402 });
   // Aylık gizli tavan (lib/plans.ts): sayı müşteriye söylenmez.
-  if ((await tryIncrementUsage(user.id, "kwAgent", 1, agentRunsPerMonth(await getUserPlan(user.id)))) == null) {
+  if ((await tryIncrementUsage(user.id, "kwAgent", 1, agentRunsPerMonth(plan))) == null) {
     await refundQuota(user.id, "engineQueries", AGENT_QUERIES).catch(() => {});
     return NextResponse.json({ error: "Bu ayki kelime agent'ı analizlerini kullandın. Ayın başında yenilenir; daha fazlası için paketini yükseltebilirsin." }, { status: 402 });
   }
