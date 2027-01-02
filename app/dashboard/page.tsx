@@ -392,7 +392,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <div className="text-sm">
                   <div className="font-medium">{monitor.brandName}</div>
                   <div className="text-xs text-sub">
-                    Son test {fmtDate(monitor.lastRunAt)} · {schedule?.active ? `${schedule.intervalDays} günde bir otomatik` : "elle çalışıyor"}
+                    Son test {fmtDate(monitor.lastRunAt)} · {schedule?.active ? "haftalık otomatik" : "elle çalışıyor"}
                   </div>
                   {monitor.sentiment != null && <div className="text-xs text-sub">Duygu puanı {Math.round(monitor.sentiment)}/100</div>}
                 </div>

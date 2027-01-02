@@ -3433,7 +3433,7 @@ const rowToSchedule = (r: any): MonitorSchedule => ({
   userId: r.user_id,
   brandDomain: r.brand_domain,
   active: !!r.active,
-  intervalDays: Number(r.interval_days),
+  intervalDays: 7, // GEO otomatik ölçümü yalnız haftalık; eski kayıtlardaki sıklık yok sayılır.
   lastAutoAt: r.last_auto_at ? toIso(r.last_auto_at) : null,
   lastError: r.last_error ?? null,
   prompts: r.prompts_json ? JSON.parse(r.prompts_json) : null,
@@ -3461,14 +3461,14 @@ export async function markMonitorRun(userId: number, brandDomain: string, error:
   await exec(`UPDATE brand_monitor_schedules SET last_auto_at = now(), last_error = $3 WHERE user_id = $1 AND brand_domain = $2`, [userId, brandDomain, error]);
 }
 
-/** Sırası gelen aktif monitörler: son GEO testi (elle ya da otomatik) aralıktan eski olanlar. */
+/** Sırası gelen aktif monitörler: son GEO testi (elle ya da otomatik) 7 günden eski olanlar. */
 export async function listDueMonitorSchedules(): Promise<MonitorSchedule[]> {
   await ensureMonitorSchedules();
   const rows = await many<any>(
     `SELECT s.* FROM brand_monitor_schedules s
       WHERE s.active
         AND COALESCE((SELECT MAX(g.created_at) FROM geo_runs g WHERE g.user_id = s.user_id AND g.brand_domain = s.brand_domain), 'epoch')
-            < now() - (s.interval_days || ' days')::interval
+            < now() - interval '7 days'
         AND COALESCE(s.last_auto_at, 'epoch') < now() - interval '12 hours'
       ORDER BY s.last_auto_at NULLS FIRST
       LIMIT 25`,

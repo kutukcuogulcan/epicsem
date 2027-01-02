@@ -27,7 +27,7 @@ export function MonitorScheduleBar({ domain, promptTotal, engineCount, lastRunAt
       .catch(() => setSch(null));
   }, [domain]);
 
-  async function save(p: { active?: boolean; intervalDays?: number; promptCount?: number }) {
+  async function save(p: { active?: boolean; promptCount?: number }) {
     setBusy(true);
     setErr(null);
     try {
@@ -44,10 +44,9 @@ export function MonitorScheduleBar({ domain, promptTotal, engineCount, lastRunAt
 
   if (sch === undefined) return null;
   const active = !!sch?.active;
-  const every = sch?.intervalDays ?? 7;
   const tracked = sch?.prompts?.length ?? Math.min(5, promptTotal);
   const queries = tracked * Math.max(1, engineCount);
-  const nextAt = lastRunAt ? new Date(new Date(lastRunAt).getTime() + every * 864e5) : null;
+  const nextAt = lastRunAt ? new Date(new Date(lastRunAt).getTime() + 7 * 864e5) : null;
   const select = "h-8 rounded-[10px] border border-border bg-panel px-2 text-sm outline-none";
 
   return (
@@ -58,8 +57,8 @@ export function MonitorScheduleBar({ domain, promptTotal, engineCount, lastRunAt
           <div className={`text-sm font-medium ${active ? "" : "text-warn-ink"}`}>{active ? "Otomatik izleme açık" : "Otomatik izleme kapalı"}</div>
           <div className="text-xs text-sub">
             {active
-              ? `Her ${every === 1 ? "gün" : `${every} günde bir`} aynı ${tracked} soru sorulur · sonraki ${nextAt && nextAt.getTime() > Date.now() ? fmt(nextAt.toISOString()) : "sıradaki kontrolde"} · çalışma başına ${queries} AI sorgusu`
-              : `Açınca en önemli ${tracked} soru (kaybedilen ve rakibin önde olduğu) düzenli sorulur; trend ve kazanım/kayıplar böyle oluşur (çalışma başına ${queries} AI sorgusu).`}
+              ? `Her hafta aynı ${tracked} soru sorulur · sonraki ${nextAt && nextAt.getTime() > Date.now() ? fmt(nextAt.toISOString()) : "sıradaki kontrolde"} · çalışma başına ${queries} AI sorgusu`
+              : `Açınca en önemli ${tracked} soru (kaybedilen ve rakibin önde olduğu) her hafta sorulur; trend ve kazanım/kayıplar böyle oluşur (çalışma başına ${queries} AI sorgusu).`}
             {sch?.lastError && <span className="text-danger-ink"> · son otomatik çalışma hatası: {sch.lastError}</span>}
             {err && <span className="text-danger-ink"> · {err}</span>}
           </div>
@@ -79,13 +78,6 @@ export function MonitorScheduleBar({ domain, promptTotal, engineCount, lastRunAt
                 {n} soru
               </option>
             ))}
-          </select>
-          <select value={every} disabled={busy} aria-label="Sıklık" onChange={(e) => save({ intervalDays: Number(e.target.value) })} className={select}>
-            <option value={1}>Günlük</option>
-            <option value={3}>3 günde bir</option>
-            <option value={7}>Haftalık</option>
-            <option value={14}>2 haftada bir</option>
-            <option value={30}>Aylık</option>
           </select>
           <button type="button" disabled={busy} onClick={() => save({ active: false })} className={BTN2}>
             Duraklat

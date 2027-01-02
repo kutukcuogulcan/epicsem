@@ -737,9 +737,8 @@ export const HELP_GUIDES: HelpGuide[] = [
         steps: [
           "İlk test bitince sayfanın üstündeki **Otomatik izleme kapalı** şeridini bul.",
           "**İzlemeyi başlat**'a tıkla. Kaybettiğin ve rakibin önde olduğu en önemli sorular seçilir; her çalışmada aynı sorular sorulur.",
-          "Sıklığı seç: varsayılan **Haftalık**; **Günlük**, **3 günde bir**, **2 haftada bir** ve **Aylık** da seçilebilir.",
           "Gerekirse izlenen soru sayısını değiştir; son testte sorulandan fazlası seçilemez.",
-          "Ara vermek istersen **Duraklat**'a bas. Son testi ve izleme sıklığını **Genel Bakış**'taki **Marka monitörü** kartında da görürsün.",
+          "Ara vermek istersen **Duraklat**'a bas. Son testi ve izleme durumunu **Genel Bakış**'taki **Marka monitörü** kartında da görürsün.",
         ],
       },
     ],
@@ -756,7 +755,7 @@ export const HELP_GUIDES: HelpGuide[] = [
       },
       {
         q: "Sorular ne sıklıkla ölçülüyor?",
-        a: "Otomatik izleme açıksa varsayılan olarak haftada bir. Sıklığı izleme şeridinden değiştirebilir, istediğin an Yeni test ile elle de ölçebilirsin.",
+        a: "Otomatik izleme açıksa haftada bir. Arada istediğin an Yeni test ile elle de ölçebilirsin; elle testler AI sorgu hakkından düşer.",
       },
     ],
   },

@@ -18,15 +18,13 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ schedule });
 }
 
-/** PUT { domain, active?, intervalDays? } — monitörün otomatik çalışmasını aç/kapat, sıklığını ayarla. */
+/** PUT { domain, active?, promptCount? } — monitörün haftalık otomatik çalışmasını aç/kapat. */
 export async function PUT(req: NextRequest) {
   const user = await requireUser();
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const domain = String(b.domain ?? "").toLowerCase().trim();
   if (!domain) return NextResponse.json({ error: "Marka alan adı gerekli." }, { status: 400 });
-  const intervalDays = b.intervalDays == null ? undefined : Number(b.intervalDays);
-  if (intervalDays != null && ![1, 3, 7, 14, 30].includes(intervalDays)) return NextResponse.json({ error: "Geçersiz sıklık." }, { status: 400 });
   try {
     // İzleme açılırken sabit soru seti seçilir (bir kez): her otomatik testte aynı 5 soru sorulur, trend gerçek değişimi gösterir.
     // promptCount verilirse soru seti o sayıyla yeniden seçilir (soru sayısını artır/azalt).
@@ -50,7 +48,7 @@ export async function PUT(req: NextRequest) {
       else if (cur.length >= (max = aioKeywordLimit(await getUserPlan(user.id)))) return NextResponse.json({ error: `Paketinde izleme setine en fazla ${max} soru eklenebilir.` }, { status: 400 });
       else prompts = [...cur, add];
     }
-    const s = await setMonitorSchedule(user.id, domain, { active: typeof b.active === "boolean" ? b.active : undefined, intervalDays, prompts });
+    const s = await setMonitorSchedule(user.id, domain, { active: typeof b.active === "boolean" ? b.active : undefined, prompts });
     return NextResponse.json({ schedule: s });
   } catch (e) {
     console.error("[brand-monitors/schedule] failed:", e);
