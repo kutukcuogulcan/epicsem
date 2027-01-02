@@ -9,7 +9,7 @@ import { COMPARE, money, PLANS, PRICES, yearly, type Lang } from "@/lib/pricing"
 const T = {
   tr: {
     h1: "Fiyatlar",
-    sub: "7 gün ücretsiz dene, kart bilgisi gerekmez. Her pakette Google SEO araçları ve ChatGPT, Claude, Gemini görünürlük ölçümü bir arada. Fiyatlara KDV dahildir.",
+    sub: "7 gün ücretsiz dene, kart bilgisi gerekmez. Her pakette Google SEO araçları ve ChatGPT, Gemini, Google AI Overviews görünürlük ölçümü bir arada. Fiyatlara KDV dahildir.",
     monthly: "Aylık",
     annual: "Yıllık",
     save: "2 ay bedava",
@@ -22,8 +22,8 @@ const T = {
     feature: "Özellik",
     faq: [
       { q: "Deneme nasıl işliyor?", a: "Siteni yazıp başlıyorsun; 7 gün boyunca kurulum, ölçüm ve yapılacaklar listesi açık. Kart bilgisi istemiyoruz. Süre dolunca projelerin ve sonuçların silinmez; devam etmek için bir paket seçersin." },
-      { q: "AI ölçümü neden haftalık?", a: "ChatGPT, Claude ve Gemini'ye aynı soruları her hafta kelimesi kelimesine sorarak değişimi güvenilir izlersin; haftalık ölçüm maliyeti düşük tutar. Google sıraları ise her gün kontrol edilir." },
-      { q: "Hangi AI motorları dahil?", a: "Tüm paketlerde ChatGPT, Claude ve Gemini." },
+      { q: "AI ölçümü neden haftalık?", a: "ChatGPT, Gemini ve Google AI Overviews'a aynı soruları her hafta kelimesi kelimesine sorarak değişimi güvenilir izlersin; haftalık ölçüm maliyeti düşük tutar. Google sıraları ise her gün kontrol edilir." },
+      { q: "Hangi AI motorları dahil?", a: "Tüm paketlerde ChatGPT, Gemini ve Google AI Overviews." },
       { q: "Klasik SEO araçları da var mı?", a: "Evet. Google sıra takibi, SERP analizi, rakip kıyaslama, harita sıra takibi, site denetimi, sayfa izleme, Search Console verisi ve meta/şema/alt metin üretici tüm paketlerde var. Rakiplerle yan yana görmek için karşılaştırma sayfasına bakabilirsin." },
       { q: "Fiyatlara KDV dahil mi?", a: "Evet, gösterilen tüm TL fiyatlara KDV dahildir." },
       { q: "Paketimi değiştirebilir miyim?", a: "Evet, istediğin zaman üst ya da alt pakete geçebilirsin." },
@@ -49,7 +49,7 @@ const T = {
     faq: [
       { q: "How does the trial work?", a: "Enter your site and start; setup, measurement and the to-do list are open for 7 days. No credit card. When the trial ends your projects and results stay; pick a plan to continue." },
       { q: "Why weekly measurement?", a: "Asking the same questions word for word every week lets you track change reliably. Weekly measurement keeps costs low, which is why we're priced below daily-tracking tools." },
-      { q: "Which AI engines are included?", a: "ChatGPT, Claude and Gemini on every plan." },
+      { q: "Which AI engines are included?", a: "ChatGPT, Gemini and Google AI Overviews on every plan." },
       { q: "Can I change plans?", a: "Yes, upgrade or downgrade any time." },
       { q: "What do I save with annual billing?", a: "Pay for 10 months instead of 12: two months free." },
     ],

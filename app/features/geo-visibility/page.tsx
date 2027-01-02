@@ -12,7 +12,7 @@ const COMPARISON = {
     title: "Klasik SEO/rank takip araçlarıyla",
     items: [
       "Sadece Google sıralamasını ölçer",
-      "ChatGPT, Claude, Gemini'de marka anılıyor mu bilmezsiniz",
+      "ChatGPT, Gemini ve Google AI Overviews'ta marka anılıyor mu bilmezsiniz",
       "Marka-bilinen ve keşif sorguları arasındaki farkı göstermez",
       "Türkçe ve İngilizce promptlar arasında ayrım yapmaz",
     ],
