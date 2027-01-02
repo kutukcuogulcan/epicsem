@@ -63,7 +63,8 @@ export function middleware(req: NextRequest) {
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-pathname", pathname);
   // Giriş yapmış kullanıcı ana sayfada satış sayfası değil, kendi paneliyle karşılaşır.
-  if (pathname === "/" && req.cookies.has(SESSION_COOKIE)) return NextResponse.redirect(new URL("/dashboard", req.url));
+  // ?vitrin: giriş yapmışken de satış sayfasını görmek için.
+  if (pathname === "/" && req.cookies.has(SESSION_COOKIE) && !req.nextUrl.searchParams.has("vitrin")) return NextResponse.redirect(new URL("/dashboard", req.url));
   const isAppShell = APP_SHELL_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   // Paylaşılan rapor kendi sade çerçevesiyle gelir (beyaz etiket: site menüsü/altbilgisi yok).
   requestHeaders.set("x-shell", isAppShell ? "app" : pathname.startsWith("/paylas/") ? "bare" : "marketing");
