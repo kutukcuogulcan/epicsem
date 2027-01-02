@@ -60,7 +60,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Yönetim",
     desc: "Proje ve bağlantılar.",
     items: [
-      { href: "/project", label: "Proje Ayarları", icon: "settings", desc: "Marka, rakipler ve takip edilen sorular." },
+      { href: "/project", label: "Proje Ayarları", icon: "settings", desc: "Marka bilgileri, rakipler ve yazı tonu." },
       { href: "/integrations", label: "Bağlantılar", icon: "integrations", desc: "GA4, Search Console, SerpApi, WordPress bağlantıları." },
     ],
   },

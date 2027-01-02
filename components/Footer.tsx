@@ -31,6 +31,7 @@ export default async function Footer() {
           {!en && <Link href="/ucretsiz-robots-kontrol" className="hover:text-accent transition-colors">AI botu kontrolü</Link>}
           {!en && speedReady() && <Link href="/ucretsiz-site-hizi" className="hover:text-accent transition-colors">Site hızı testi</Link>}
           {!en && <Link href="/rehber" className="hover:text-accent transition-colors">Rehberler</Link>}
+          {!en && <Link href="/yardim" className="hover:text-accent transition-colors">Nasıl kullanılır?</Link>}
           {!en && <Link href="/karsilastirma" className="hover:text-accent transition-colors">Karşılaştırma</Link>}
           <Link href="/audit" className="hover:text-accent transition-colors">{en ? "Site audit" : "Site denetimi"}</Link>
           <Link href="/geo" className="hover:text-accent transition-colors">{en ? "AI visibility" : "AI görünürlüğü"}</Link>

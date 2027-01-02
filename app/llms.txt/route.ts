@@ -30,6 +30,7 @@ export function GET() {
     "",
     "## Rehberler",
     link("/rehber", "Tüm rehberler"),
+    link("/yardim", "Kullanım kılavuzu: her araç adım adım"),
     ...publishedArticles().map((a) => link(`/rehber/${a.slug}`, a.title, a.description)),
     "",
     "## Şirket",

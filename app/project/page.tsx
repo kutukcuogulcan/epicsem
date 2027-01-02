@@ -338,7 +338,7 @@ export default function ProjectSettingsPage() {
               title="Rakipler"
               subtitle="GEO testi, raporlar ve marka monitörleri bu listeyi kullanır."
               action={
-                comps.length < 8 && (
+                comps.length < 10 && (
                   <button type="button" onClick={() => setComps((c) => [...c, { name: "", domain: "" }])} className="inline-flex h-8 items-center rounded-[10px] px-3 text-sm font-medium text-accent hover:bg-accent/5">
                     + Rakip ekle
                   </button>

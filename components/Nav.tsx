@@ -69,15 +69,22 @@ export default async function Nav() {
                     </div>
                   ))}
                 </div>
-                <Link
-                  href={en ? "/en#tum-araclar" : "/#tum-araclar"}
-                  className="flex items-center justify-between border-t border-border px-5 py-3 text-sm font-semibold hover:bg-muted transition-colors"
-                >
-                  {L.all}
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M2.5 6h7M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
+                <div className="flex border-t border-border">
+                  <Link
+                    href={en ? "/en#tum-araclar" : "/#tum-araclar"}
+                    className="flex flex-1 items-center justify-between px-5 py-3 text-sm font-semibold hover:bg-muted transition-colors"
+                  >
+                    {L.all}
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <path d="M2.5 6h7M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                  {!en && (
+                    <Link href="/yardim" className="flex items-center gap-2 border-l border-border px-5 py-3 text-sm font-semibold text-accent hover:bg-muted transition-colors">
+                      Nasıl kullanılır?
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -117,7 +124,7 @@ export default async function Nav() {
             links={[
               { href: en ? "/en#tum-araclar" : "/#tum-araclar", label: L.all },
               { href: "/ai-gorunurluk-testi", label: L.free },
-              ...(en ? [] : [{ href: "/ucretsiz-sira-bulucu", label: "Ücretsiz sıra bulucu" }, { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" }, { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü" }, ...(speedReady() ? [{ href: "/ucretsiz-site-hizi", label: "Site hızı testi" }] : []), { href: "/rehber", label: "Rehberler" }, { href: "/karsilastirma", label: "Karşılaştırma" }]),
+              ...(en ? [] : [{ href: "/ucretsiz-sira-bulucu", label: "Ücretsiz sıra bulucu" }, { href: "/ucretsiz-meta-kontrol", label: "Meta etiket kontrolü" }, { href: "/ucretsiz-robots-kontrol", label: "AI botu kontrolü" }, ...(speedReady() ? [{ href: "/ucretsiz-site-hizi", label: "Site hızı testi" }] : []), { href: "/rehber", label: "Rehberler" }, { href: "/yardim", label: "Nasıl kullanılır?" }, { href: "/karsilastirma", label: "Karşılaştırma" }]),
               { href: en ? "/en/pricing" : "/pricing", label: L.pricing },
               ...(user && !isDemoFallback ? [] : [{ href: "/login", label: L.login }]),
             ]}
