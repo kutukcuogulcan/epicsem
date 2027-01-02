@@ -119,6 +119,8 @@ export default function RankingsPage() {
   const avg = ranked.length ? Math.round((ranked.reduce((a, k) => a + (k.lastPosition ?? 0), 0) / ranked.length) * 10) / 10 : null;
   const upList = list.filter((k) => (deltaOf(k) ?? 0) > 0).sort((a, b) => (deltaOf(b) ?? 0) - (deltaOf(a) ?? 0));
   const downList = list.filter((k) => (deltaOf(k) ?? 0) < 0).sort((a, b) => (deltaOf(a) ?? 0) - (deltaOf(b) ?? 0));
+  // Google tek aramada ilk 10'u veriyor (Eylül 2025'ten beri); 11+ sıra sadece SerpBear'dan gelebilir.
+  const deep = ranked.some((k) => (k.lastPosition ?? 0) > 10);
   const striking = ranked.filter((k) => (k.lastPosition ?? 0) >= 11 && (k.lastPosition ?? 0) <= 20).sort((a, b) => (a.lastPosition ?? 0) - (b.lastPosition ?? 0));
   const unranked = checked.filter((k) => k.lastPosition === null);
   // Son 14 günde belirgin düşen kelimeler (üst bardaki "sıran düştü" uyarısının listesi).
@@ -146,10 +148,14 @@ export default function RankingsPage() {
   const buckets = [
     { l: "1–3", n: top3, c: "#16a34a" },
     { l: "4–10", n: top10 - top3, c: "#4f00ff" },
-    { l: "11–20", n: striking.length, c: "#8b5cf6" },
-    { l: "21–50", n: ranked.filter((k) => (k.lastPosition ?? 0) > 20 && (k.lastPosition ?? 0) <= 50).length, c: "#f59e0b" },
-    { l: "51–100", n: ranked.filter((k) => (k.lastPosition ?? 0) > 50).length, c: "#fb923c" },
-    { l: "100+", n: unranked.length, c: "#ef4444" },
+    ...(deep
+      ? [
+          { l: "11–20", n: striking.length, c: "#8b5cf6" },
+          { l: "21–50", n: ranked.filter((k) => (k.lastPosition ?? 0) > 20 && (k.lastPosition ?? 0) <= 50).length, c: "#f59e0b" },
+          { l: "51–100", n: ranked.filter((k) => (k.lastPosition ?? 0) > 50).length, c: "#fb923c" },
+        ]
+      : []),
+    { l: deep ? "Yok" : "10+", n: unranked.length, c: "#ef4444" },
   ];
 
   async function add(e: React.FormEvent) {
@@ -236,8 +242,8 @@ export default function RankingsPage() {
     actions.push({
       kind: "İçerik yok",
       color: "text-warn-ink",
-      title: `${unranked.length} kelimede ilk 100'de yoksun`,
-      body: `"${unranked[0].keyword}" için sitende uygun sayfa yok ya da Google bulmuyor. Bu kelimeye özel bir yazı en doğru adım.`,
+      title: `${unranked.length} kelimede ilk 10'da yoksun`,
+      body: `"${unranked[0].keyword}" için Google'ın ilk sayfasında değilsin. Bu kelimeye özel sayfan yoksa yazı yaz; varsa içeriğini güçlendir.`,
       cta: <Link href={`/editor?new=${encodeURIComponent(unranked[0].keyword)}`} className={BTN2}>Yazı yaz</Link>,
     });
   if (list.length && !checked.length && (serpAvailable || serpbear))
@@ -286,7 +292,7 @@ export default function RankingsPage() {
         <section className={CARD} aria-labelledby="dusenler">
           <div className="px-5 pt-4">
             <h2 id="dusenler" className="text-sm font-semibold text-danger-ink">Düşenler · son 14 gün</h2>
-            <p className="mt-0.5 text-xs text-sub">İlk 10'dan çıkan ya da ilk 20'de 3+ sıra kaybeden kelimeler. Nedenini görmek için tıkla.</p>
+            <p className="mt-0.5 text-xs text-sub">İlk 10'dan çıkan ya da 3+ sıra kaybeden kelimeler. Nedenini görmek için tıkla.</p>
           </div>
           <ul className="divide-y divide-border px-5 pb-2 pt-2">
             {dropped.map((k) => (
@@ -294,7 +300,7 @@ export default function RankingsPage() {
                 <button type="button" onClick={() => setSel(k.id)} className="flex w-full items-center gap-3 py-2 text-left text-[13px] hover:text-accent">
                   <span className="min-w-0 flex-1 truncate">{k.keyword}</span>
                   {/* Önceki sıra yalnız düşüş son kontroldeyse anlamlı; sonra yeni kontrol olduysa güncel sıra gösterilir. */}
-                  <span className="text-xs tabular-nums text-danger-ink">{(() => { const p = prevOf(k.id); return p !== null && (k.lastPosition === null || k.lastPosition > p) ? `${p} → ${k.lastPosition ?? "100+"}` : `şu an ${k.lastPosition ?? "100+"}`; })()}</span>
+                  <span className="text-xs tabular-nums text-danger-ink">{(() => { const p = prevOf(k.id); return p !== null && (k.lastPosition === null || k.lastPosition > p) ? `${p} → ${k.lastPosition ?? "10+"}` : `şu an ${k.lastPosition ?? "10+"}`; })()}</span>
                   <span className="hidden w-20 text-right text-xs text-sub sm:inline">{new Date(k.droppedAt!).toLocaleDateString("tr-TR")}</span>
                   <span className="text-xs font-medium text-accent">Neden?</span>
                 </button>
@@ -387,8 +393,8 @@ export default function RankingsPage() {
                   ["striking", "11–20", striking.length],
                   ["up", "Yükselen", upList.length],
                   ["down", "Düşen", downList.length],
-                  ["none", "Sıralanmıyor", unranked.length],
-                ] as const).map(([k, l, n]) => (
+                  ["none", deep ? "Sıralanmıyor" : "İlk 10'da değil", unranked.length],
+                ] as const).filter(([k]) => k !== "striking" || deep).map(([k, l, n]) => (
                   <button key={k} type="button" onClick={() => setF(k)} className={chip(f === k)}>
                     {l} <span className="text-sub">{n}</span>
                   </button>
@@ -412,7 +418,7 @@ export default function RankingsPage() {
                   <tbody className="divide-y divide-border">
                     {shown.map((k) => {
                       const delta = deltaOf(k);
-                      const h = (hist[k.id] ?? []).map((x) => ({ p: x.position ?? 101 }));
+                      const h = (hist[k.id] ?? []).map((x) => ({ p: x.position ?? 11 }));
                       return (
                         <tr key={k.id} onClick={() => setSel(k.id)} className="cursor-pointer hover:bg-[#fafafa]">
                           <td className="py-2.5 pl-5">
@@ -426,7 +432,7 @@ export default function RankingsPage() {
                             {overCap.has(k.id) && <div className="text-xs font-medium text-danger-ink" title="Paketindeki kelime sınırını aştığı için günlük taramaya alınmıyor; en son eklenen kelimeler dışarıda kalır.">Paket sınırı dışında · taranmıyor</div>}
                           </td>
                           <td className="py-2.5 pr-3">
-                            <span className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${posTone(k.lastPosition)}`}>{k.lastCheckedAt ? (k.lastPosition ?? "100+") : "—"}</span>
+                            <span className={`rounded-md px-2 py-0.5 text-xs font-medium tabular-nums ${posTone(k.lastPosition)}`}>{k.lastCheckedAt ? (k.lastPosition ?? "10+") : "—"}</span>
                           </td>
                           <td className="py-2.5 pr-3 text-xs font-medium tabular-nums">
                             {delta === null || delta === 0 ? <span className="text-sub">—</span> : delta > 0 ? <span className="text-seo-ink">▲ {delta}</span> : <span className="text-danger-ink">▼ {-delta}</span>}
@@ -501,7 +507,7 @@ export default function RankingsPage() {
                           <button type="button" onClick={() => setSel(k.id)} className="flex w-full items-center gap-2 py-2 text-left text-[13px] hover:text-accent">
                             <span className="min-w-0 flex-1 truncate">{k.keyword}</span>
                             <span className={`text-xs font-medium tabular-nums ${d > 0 ? "text-seo-ink" : "text-danger-ink"}`}>{d > 0 ? `▲ ${d}` : `▼ ${-d}`}</span>
-                            <span className="w-8 text-right text-xs tabular-nums text-sub">{k.lastPosition ?? "100+"}</span>
+                            <span className="w-8 text-right text-xs tabular-nums text-sub">{k.lastPosition ?? "10+"}</span>
                           </button>
                         </li>
                       );
@@ -520,7 +526,7 @@ export default function RankingsPage() {
           <div className="space-y-5 text-[13px]">
             <div className="grid grid-cols-3 gap-2">
               {([
-                ["Şu anki sıra", selKw.lastCheckedAt ? String(selKw.lastPosition ?? "100+") : "—"],
+                ["Şu anki sıra", selKw.lastCheckedAt ? String(selKw.lastPosition ?? "10+") : "—"],
                 ["Değişim", deltaOf(selKw) ? `${(deltaOf(selKw) ?? 0) > 0 ? "▲" : "▼"} ${Math.abs(deltaOf(selKw) ?? 0)}` : "—"],
                 ["En iyi sıra", (() => { const ps = (hist[selKw.id] ?? []).map((x) => x.position).filter((x): x is number => x !== null); return ps.length ? String(Math.min(...ps)) : "—"; })()],
               ] as const).map(([l, v]) => (
@@ -535,7 +541,7 @@ export default function RankingsPage() {
                 <div className="mb-1.5 text-xs font-medium text-sub">Son 60 gün</div>
                 <div className="h-40 rounded-xl border border-border p-2">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={(hist[selKw.id] ?? []).map((x) => ({ p: x.position ?? 101, d: new Date(x.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) }))}>
+                    <LineChart data={(hist[selKw.id] ?? []).map((x) => ({ p: x.position ?? 11, d: new Date(x.at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) }))}>
                       <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} width={28} fontSize={11} stroke="#94a3b8" tickLine={false} axisLine={false} />
                       <Line type="monotone" dataKey="p" stroke="#4f00ff" strokeWidth={2} dot={false} isAnimationActive={false} />
                     </LineChart>
@@ -609,7 +615,7 @@ export default function RankingsPage() {
                   {selKw.lastUrl}
                 </a>
               ) : (
-                <span className="text-sub">İlk 100&apos;de sitenden bir sayfa yok.</span>
+                <span className="text-sub">İlk 10&apos;da sitenden bir sayfa yok.</span>
               )}
             </div>
             <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -639,7 +645,7 @@ export default function RankingsPage() {
         onClose={() => setOpen(false)}
         eyebrow="Sıralama Takibi"
         title="Takibe kelime ekle"
-        subtitle="Her kelime günde bir kez, Google'da ilk 100 içinde kontrol edilir (1 SerpApi araması)."
+        subtitle="Her kelime günde bir kez, Google'ın ilk 10 sonucunda kontrol edilir (1 SerpApi araması; Google bir aramada en fazla 10 sonuç veriyor)."
         size="md"
         as="form"
         onSubmit={add}

@@ -718,7 +718,7 @@ export default function KeywordsPage() {
                               <span className="text-sub">—</span>
                             )}
                           </td>
-                          <td className="hidden py-3 pr-3 text-right tabular-nums lg:table-cell">{r.ranking ? (r.ranking.position ? `${r.ranking.position}.` : "100+") : <span className="text-sub">—</span>}</td>
+                          <td className="hidden py-3 pr-3 text-right tabular-nums lg:table-cell">{r.ranking ? (r.ranking.position ? `${r.ranking.position}.` : "10+") : <span className="text-sub">—</span>}</td>
                           <td className="py-3 pr-5 text-right">
                             {r.status === "missing" && (
                               <Link href={editorLink(r.cluster)} className="text-xs font-medium text-accent hover:underline">

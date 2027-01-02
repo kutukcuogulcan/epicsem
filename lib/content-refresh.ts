@@ -125,7 +125,7 @@ export async function findRefreshCandidates(userId: number, domain: string): Pro
     }));
     it.keywords.push({ keyword: k.keyword, position: cur, best });
     if (cur == null && best != null) {
-      it.signals.push({ kind: "lost", label: "Sıralamadan çıktı", detail: `“${k.keyword}” son 60 günde ${best}. sıradaydı, şimdi ilk 100'de yok.`, weight: 35 });
+      it.signals.push({ kind: "lost", label: "Sıralamadan çıktı", detail: `“${k.keyword}” son 60 günde ${best}. sıradaydı, şimdi ilk 10'da yok.`, weight: 35 });
     } else if (cur != null && best != null && cur - best >= 3) {
       it.signals.push({ kind: "drop", label: "Düşüşte", detail: `“${k.keyword}”: ${best}. sıradan ${cur}. sıraya indi.`, weight: Math.min(35, 15 + (cur - best) * 2) });
     } else if (cur != null && cur >= 4 && cur <= 20) {

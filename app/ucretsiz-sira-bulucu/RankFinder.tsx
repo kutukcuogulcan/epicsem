@@ -11,7 +11,7 @@ const INPUT = "min-w-0 flex-1 rounded-[10px] bg-transparent px-3 py-2 text-[15px
 
 const FAQ: [string, string][] = [
   ["Sonuç hangi Google'dan?", "Google Türkiye, masaüstü, Türkçe sonuçlar. Kişiselleştirme ve konum etkisi olmadan ölçülür; kendi tarayıcında gördüğün sıra biraz farklı olabilir."],
-  ["Neden ilk 20 ile sınırlı?", "Ücretsiz sorguda ilk iki sayfaya bakıyoruz. Aynı kelime aynı hafta içinde tekrar sorulursa sonuç önbellekten gelir. Hesabınla takip ettiğin kelimeler her gün yeniden ölçülür."],
+  ["Neden ilk 10 ile sınırlı?", "Google bir aramada en fazla 10 sonuç veriyor; ücretsiz sorguda bu ilk sayfaya bakıyoruz. Hesabınla takip ettiğin kelimeler her gün yeniden ölçülür."],
   ["Ücretli mi?", "Hayır. Kayıt gerekmez, saatte 5 sorgu yapılabilir."],
 ];
 
@@ -70,13 +70,13 @@ export default function RankFinder() {
         <div className="mt-10 space-y-4" aria-live="polite">
           <div className={`${CARD} grid items-center gap-6 p-6 md:grid-cols-[160px_1fr]`}>
             <div className="text-center">
-              <div className={`text-[56px] font-semibold leading-none tabular-nums ${!r.hit ? "text-danger-ink" : r.hit.rank <= 3 ? "text-seo-ink" : r.hit.rank <= 10 ? "text-accent" : "text-warn-ink"}`}>{r.hit ? r.hit.rank : "20+"}</div>
+              <div className={`text-[56px] font-semibold leading-none tabular-nums ${!r.hit ? "text-danger-ink" : r.hit.rank <= 3 ? "text-seo-ink" : r.hit.rank <= 10 ? "text-accent" : "text-warn-ink"}`}>{r.hit ? r.hit.rank : "10+"}</div>
               <div className="mt-1 text-xs text-sub">Google sırası</div>
             </div>
             <div className="min-w-0">
               <div className="text-xs font-medium uppercase tracking-wide text-sub">{r.domain} · “{r.keyword}”</div>
               <h2 className="mt-1 text-xl font-semibold">
-                {!r.hit ? "İlk 20 sonuçta yoksun" : r.hit.rank <= 3 ? "İlk 3'tesin" : r.hit.rank <= 10 ? "İlk sayfadasın" : "İkinci sayfadasın — ilk sayfaya çok yakın"}
+                {!r.hit ? "İlk 10 sonuçta yoksun" : r.hit.rank <= 3 ? "İlk 3'tesin" : "İlk sayfadasın"}
               </h2>
               {r.hit && <p className="mt-1 truncate text-[13px] text-sub">Sıralanan sayfa: <a href={r.hit.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{r.hit.url}</a></p>}
               <p className="mt-1 text-[13px] text-sub">Bu aramada Google AI özeti {r.aiOverview ? "çıkıyor" : "çıkmıyor"}.</p>

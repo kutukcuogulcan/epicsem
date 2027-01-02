@@ -14,14 +14,14 @@ assert.ok(e.lines.some((l) => l === "Seni geçen: c.com (4. → 3.)."));
 assert.ok(e.lines.some((l) => /AI Overview gösteriyor/.test(l)));
 
 const out = explainMove("ben.com", 8, null, prev, cur);
-assert.ok(out.lines.some((l) => /İlk 100'ün dışına/.test(l)) && out.lines.some((l) => /İlk sayfadan/.test(l)));
+assert.ok(out.lines.some((l) => /İlk 10'un dışına düştün \(8\. → 10\+\)/.test(l)) && out.lines.some((l) => /İlk sayfadan/.test(l)));
 assert.equal(out.above.length, 4, "sıralanmıyorsan ilk 10 (kendi siten hariç) üstünde");
 
 const first = explainMove("ben.com", null, 5, null, cur);
 assert.match(first.lines[0], /bir sonraki kontrol/);
 assert.ok(first.above.every((x) => x.was === null));
 assert.equal(isRankDrop(8, 12), true, "ilk 10'dan çıktı");
-assert.equal(isRankDrop(9, null), true, "ilk 100'den de çıktı");
+assert.equal(isRankDrop(9, null), true, "ilk 10'dan çıktı, bulunamadı");
 assert.equal(isRankDrop(12, 15), true, "3 sıra geriledi");
 assert.equal(isRankDrop(3, 4), false, "küçük oynama");
 assert.equal(isRankDrop(null, 50), false, "ilk ölçüm");

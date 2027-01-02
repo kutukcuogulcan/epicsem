@@ -25,7 +25,7 @@ const schema = z.object({ domain: z.string().max(200), keyword: z.string().trim(
 
 /**
  * POST /api/free-rank — giriş gerektirmeyen ücretsiz Google sıra bulucu (Türkiye, masaüstü).
- * Kaynak: DataForSEO (haftalık ortak önbellekli, ilk 20) ya da SERPAPI_API_KEY. IP başına saatte 5, toplamda günde 300 sorgu.
+ * Kaynak: DataForSEO (haftalık ortak önbellekli) ya da SERPAPI_API_KEY; ilk 10 (Google tek aramada 10 sonuç veriyor). IP başına saatte 5, toplamda günde 300 sorgu.
  */
 export async function POST(req: NextRequest) {
   const b = schema.safeParse(await req.json().catch(() => null));
@@ -51,12 +51,12 @@ export async function POST(req: NextRequest) {
       rows = parsed.organic;
       aiOverview = parsed.hasAio;
     } else {
-      const s = await googleSerp(keyword, { gl: "tr", hl: "tr", num: 20 });
+      const s = await googleSerp(keyword, { gl: "tr", hl: "tr", num: 10 });
       rows = s.results.map((r) => ({ rank: r.position, domain: r.domain, url: r.link }));
       aiOverview = s.aiOverview;
     }
-    rows = rows.filter((r) => r.rank <= 20).sort((x, y) => x.rank - y.rank);
-    const result: FreeRankResult = { domain, keyword, depth: 20, hit: findRank(rows, domain), top: rows.slice(0, 10), aiOverview, checkedAt: new Date().toISOString() };
+    rows = rows.filter((r) => r.rank <= 10).sort((x, y) => x.rank - y.rank);
+    const result: FreeRankResult = { domain, keyword, depth: 10, hit: findRank(rows, domain), top: rows.slice(0, 10), aiOverview, checkedAt: new Date().toISOString() };
     return trackFreeTool(req, NextResponse.json({ result }), "sira");
   } catch (e) {
     console.error("[free-rank]", e instanceof Error ? e.message : e);

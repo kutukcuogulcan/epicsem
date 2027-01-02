@@ -29,10 +29,11 @@ export function explainMove(own: string, prevPos: number | null, curPos: number 
   if (!prev) {
     lines.push("Karşılaştırma için bir sonraki kontrol bekleniyor; aşağıda Google'ın bugünkü ilk 10'u var.");
   } else {
-    const a = prevPos ?? 101;
-    const b = curPos ?? 101;
-    const fmt = (x: number | null) => (x ? `${x}.` : "100+");
-    if (b > a) lines.push(`${b - a > 90 ? "İlk 100'ün dışına düştün" : `${b - a} sıra düştün`} (${fmt(prevPos)} → ${fmt(curPos)}).`);
+    // Google tek aramada ilk 10'u veriyor: null = ilk 10'da yok.
+    const a = prevPos ?? 11;
+    const b = curPos ?? 11;
+    const fmt = (x: number | null) => (x ? `${x}.` : "10+");
+    if (b > a) lines.push(`${curPos == null ? "İlk 10'un dışına düştün" : `${b - a} sıra düştün`} (${fmt(prevPos)} → ${fmt(curPos)}).`);
     else if (b < a) lines.push(`${a - b} sıra yükseldin (${fmt(prevPos)} → ${fmt(curPos)}).`);
     else lines.push(`Sıran değişmedi (${fmt(curPos)}).`);
     if (prevPos && prevPos <= 10 && (!curPos || curPos > 10)) lines.push("İlk sayfadan (ilk 10) çıktın: tıklamaların büyük kısmı burada.");
