@@ -1,4 +1,5 @@
-import { getIntegration, getUserPlan, latestMapScanFor, mapSearchesLastDay, saveMapScan, setMapScanWeekly, type MapPlace, type MapScan } from "@/lib/db";
+import { getIntegration, getUsageCount, getUserPlan, incrementUsage, latestMapScanFor, mapSearchesLastDay, saveMapScan, setMapScanWeekly, tryIncrementUsage, type MapPlace, type MapScan } from "@/lib/db";
+import { mapSearchesPerMonth } from "@/lib/plans";
 import { mapsSearch } from "@/lib/serp";
 import { sharedSerpKey } from "@/lib/integrations";
 import { findRank, gridPoints, mapDrop, type GridCell } from "@/lib/map-grid";
@@ -13,6 +14,20 @@ export async function mapKeyInfo(userId: number) {
   if ((await getUserPlan(userId).catch(() => "")) === "owner") return { key, own: !!own, limits: { maxSize: 7, perDay: 1e9 } };
   return { key, own: !!own, limits: own ? LIMITS.own : LIMITS.shared };
 }
+
+/** Ortak anahtarda aylık harita araması hakkı (kendi anahtarını bağlayan günlük sınıra tabi). */
+export async function mapMonth(userId: number): Promise<{ used: number; limit: number }> {
+  return { used: await getUsageCount(userId, "mapSearches"), limit: mapSearchesPerMonth(await getUserPlan(userId)) };
+}
+
+/** n aramayı aylık haktan ayırır; doluysa kullanıcıya gösterilecek mesaj döner. Kendi anahtarında ayırma yok. */
+export async function reserveMapSearches(userId: number, own: boolean, n: number): Promise<string | null> {
+  if (own) return null;
+  const limit = mapSearchesPerMonth(await getUserPlan(userId));
+  if ((await tryIncrementUsage(userId, "mapSearches", n, limit)) != null) return null;
+  return `Bu ayki harita arama hakkın yetmiyor (${limit} arama; bu işlem ${n} arama). Ayın başında yenilenir; daha fazlası için paketini yükselt ya da kendi SerpApi anahtarını bağla.`;
+}
+export const refundMapSearches = (userId: number, own: boolean, n: number) => (own || n <= 0 ? Promise.resolve() : incrementUsage(userId, "mapSearches", -n));
 
 class MapRunError extends Error {
   constructor(message: string, public status: number) {
@@ -30,6 +45,8 @@ export async function runMapScan(userId: number, input: MapScanInput): Promise<M
   const used = await mapSearchesLastDay(userId);
   if (used + input.size * input.size > k.limits.perDay) throw new MapRunError(`Günlük harita arama sınırı: ${k.limits.perDay} (kullanılan ${used}). Yarın tekrar dene ya da kendi SerpApi anahtarını bağla.`, 429);
 
+  const monthErr = await reserveMapSearches(userId, k.own, input.size * input.size);
+  if (monthErr) throw new MapRunError(monthErr, 429);
   const zoom = input.radiusKm >= 8 ? 12 : input.radiusKm >= 3 ? 13 : 14;
   const points = gridPoints(input.place.lat, input.place.lng, input.radiusKm, input.size);
   const cells: GridCell[] = [];
@@ -47,6 +64,7 @@ export async function runMapScan(userId: number, input: MapScanInput): Promise<M
       }),
     );
   }
+  await refundMapSearches(userId, k.own, failed).catch(() => undefined); // başarısız nokta haktan düşmez
   // Ölçülemeyen nokta uydurulmaz: yarıdan fazlası başarısızsa kaydetmeden hata ver.
   if (failed > points.length / 2) throw new MapRunError("Google Haritalar sonuçları alınamadı, biraz sonra tekrar dene.", 502);
   cells.sort((a, b) => a.row - b.row || a.col - b.col);

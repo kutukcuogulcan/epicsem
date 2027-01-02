@@ -1,6 +1,6 @@
 // 7 günlük deneme. Çalıştır: node --experimental-strip-types scripts/check-trial.mjs
 import assert from "node:assert/strict";
-import { trialPlan, limitsForPlan, agentRunsPerMonth, rankKeywordLimit, monitorPageLimit, competitorLimit, TRIAL_EPOCH } from "../lib/plans.ts";
+import { trialPlan, limitsForPlan, agentRunsPerMonth, rankKeywordLimit, monitorPageLimit, competitorLimit, mapSearchesPerMonth, TRIAL_EPOCH } from "../lib/plans.ts";
 
 const day = 864e5;
 const now = TRIAL_EPOCH + 30 * day;
@@ -19,6 +19,8 @@ assert.deepEqual([agentRunsPerMonth("expired"), agentRunsPerMonth("free")], [0, 
 assert.deepEqual(tiers.map(rankKeywordLimit), [20, 100, 300, 600]);
 assert.deepEqual(tiers.map(monitorPageLimit), [3, 5, 20, 100]);
 assert.deepEqual(tiers.map(competitorLimit), [3, 3, 5, 10]);
+assert.deepEqual(tiers.map(mapSearchesPerMonth), [9, 40, 120, 300], "harita araması / ay");
+assert.equal(mapSearchesPerMonth("expired"), 0);
 assert.deepEqual(tiers.map((t) => [limitsForPlan(t).contentGenerations, limitsForPlan(t).pageAnalyses, limitsForPlan(t).metaGenerations]), [[1, 3, 5], [5, 10, 20], [30, 50, 100], [100, 150, 300]]);
 assert.ok(agentRunsPerMonth("owner") > 1e6);
 console.log("check-trial: ok");

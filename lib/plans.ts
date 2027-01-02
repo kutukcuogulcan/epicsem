@@ -98,6 +98,11 @@ export function monitorPageLimit(plan: string): number {
   return ({ starter: 5, pro: 20, agency: 100, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 3;
 }
 
+/** Ortak SerpApi anahtarıyla aylık harita araması: ızgara taraması boyut² (3×3 = 9), işletme bulma 1. Deneme: tek tarama. */
+export function mapSearchesPerMonth(plan: string): number {
+  return ({ starter: 40, pro: 120, agency: 300, owner: 1e9, expired: 0 } as Record<string, number>)[plan] ?? 9;
+}
+
 /** Proje başına en fazla rakip (fiyat sayfasıyla aynı). */
 export function competitorLimit(plan: string): number {
   return ({ pro: 5, agency: 10, owner: 10 } as Record<string, number>)[plan] ?? 3;

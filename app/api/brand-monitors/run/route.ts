@@ -126,12 +126,16 @@ async function sweep(allDue: Awaited<ReturnType<typeof listDueMonitorSchedules>>
       })
       .catch((e) => console.error(`[brand-monitors/run] takvim yazısı ${draft.id}:`, e instanceof Error ? e.message : e));
   }
-  // Harita sıra takibi: haftalık işaretli taramalar 7 günde bir aynı ayarla tekrarlanır (SerpApi, kullanıcının günlük sınırı içinde).
+  // Harita sıra takibi: haftalık işaretli taramalar 7 günde bir aynı ayarla tekrarlanır (SerpApi, kullanıcının aylık/günlük hakkı içinde).
   let maps = 0;
-  for (const m of (await active(await listDueMapScans(20).catch(() => []))).slice(0, 3)) {
+  let tries = 0;
+  for (const m of await active(await listDueMapScans(20).catch(() => []))) {
+    if (tries >= 3) break;
     await runMapScan(m.userId, { place: m.place, keyword: m.keyword, size: m.size, radiusKm: m.radiusKm, weekly: true, projectDomain: m.projectDomain })
-      .then(() => maps++)
+      .then(() => { maps++; tries++; })
       .catch(async (e) => {
+        // Hak doldu (429): arama harcanmadı; sıradaki kullanıcının taramasına yer kalsın.
+        if ((e as { status?: number }).status !== 429) tries++;
         // Kalıcı hata (anahtar yok, ızgara artık izinli değil): haftalık takip kapanır, sırayı tıkamaz. Geçici hatada sonraki cron'da tekrar dener.
         if ((e as { status?: number }).status === 400) await setMapScanWeekly(m.userId, m.id, false).catch(() => {});
         console.error(`[brand-monitors/run] harita taraması ${m.id}:`, e instanceof Error ? e.message : e);

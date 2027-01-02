@@ -7,7 +7,7 @@ import { summarizeGrid, topRivals, type GridCell, type LocalResult } from "@/lib
 import type { MapPlace, MapScan } from "@/lib/db";
 import { useProject } from "@/components/ProjectProvider";
 
-interface Info { available: boolean; ownKey: boolean; maxSize: number; perDay: number; usedToday: number; scans: MapScan[] }
+interface Info { available: boolean; ownKey: boolean; maxSize: number; perDay: number; usedToday: number; month: { used: number; limit: number } | null; scans: MapScan[] }
 
 const tone = (r: number | null) => (r == null ? "bg-danger/15 text-danger-ink" : r <= 3 ? "bg-seo/20 text-seo-ink" : r <= 10 ? "bg-warn/20 text-warn-ink" : "bg-danger/10 text-danger-ink");
 
@@ -194,7 +194,11 @@ export default function MapRankPage() {
               {busy === "scan" ? `${cost} nokta taranıyor (1–2 dk)…` : `Tara (${cost} arama)`}
             </button>
             <p className="text-xs text-sub">{project ? `Tarama "${project.name}" projesine bağlanır ve o projenin aylık raporunda görünür.` : "Proje seçili değil: tarama hiçbir müşterinin aylık raporuna girmez."}</p>
-            {info && info.perDay < 1e8 && <p className="text-xs text-sub">Bugün kullanılan: {info.usedToday}/{info.perDay} arama.{!info.ownKey && " Daha büyük ızgara ve sınır için kendi SerpApi anahtarını bağlayabilirsin."}</p>}
+            {info?.month && info.month.limit < 1e8 ? (
+              <p className="text-xs text-sub">Bu ay kullanılan: {info.month.used}/{info.month.limit} arama (3×3 tarama 9 arama). Daha büyük ızgara ve sınır için kendi SerpApi anahtarını bağlayabilirsin.</p>
+            ) : (
+              info && info.perDay < 1e8 && <p className="text-xs text-sub">Bugün kullanılan: {info.usedToday}/{info.perDay} arama.</p>
+            )}
           </div>
         </Card>
       )}

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { deleteMapScan, listMapScans, mapSearchesLastDay, markMapSeen, setMapScanWeekly } from "@/lib/db";
 import { mapsSearch } from "@/lib/serp";
-import { mapKeyInfo as keyInfo, runMapScan } from "@/lib/map-run";
+import { mapKeyInfo as keyInfo, mapMonth, refundMapSearches, reserveMapSearches, runMapScan } from "@/lib/map-run";
 import { getActiveProject } from "@/lib/project-context";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { readableZodError } from "@/lib/zod-error";
@@ -14,7 +14,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Giriş yapmalısınız" }, { status: 401 });
   const k = await keyInfo(user.id);
   await markMapSeen(user.id).catch(() => {}); // sayfa açıldı: üst bardaki "harita sıran düştü" uyarısı kapanır
-  return NextResponse.json({ available: !!k.key, ownKey: k.own, ...k.limits, usedToday: await mapSearchesLastDay(user.id), scans: await listMapScans(user.id) });
+  return NextResponse.json({ available: !!k.key, ownKey: k.own, ...k.limits, usedToday: await mapSearchesLastDay(user.id), month: k.own ? null : await mapMonth(user.id), scans: await listMapScans(user.id) });
 }
 
 const findSchema = z.object({ action: z.literal("find"), query: z.string().trim().min(2).max(150) });
@@ -53,10 +53,13 @@ export async function POST(req: NextRequest) {
   if (body.action === "find") {
     const rl = rateLimit(`map-find:${user.id}`, 20, 3600_000);
     if (!rl.allowed) return NextResponse.json({ error: "Saatlik işletme arama sınırına ulaştın." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(rl.resetAt)) } });
+    const monthErr = await reserveMapSearches(user.id, k.own, 1);
+    if (monthErr) return NextResponse.json({ error: monthErr }, { status: 429 });
     try {
       const results = (await mapsSearch(body.query, { apiKey: k.key })).filter((r) => r.lat != null && r.lng != null).slice(0, 8);
       return NextResponse.json({ results });
     } catch (e) {
+      await refundMapSearches(user.id, k.own, 1).catch(() => undefined);
       return NextResponse.json({ error: e instanceof Error ? e.message : "Arama başarısız" }, { status: 502 });
     }
   }
