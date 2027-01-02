@@ -27,12 +27,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <nav aria-label="Kılavuzlar" className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-56 shrink-0 self-start overflow-y-auto lg:block">
         <Link href="/yardim" className="text-sm font-semibold text-ink hover:text-accent">Yardım merkezi</Link>
         {HELP_COLLECTIONS.map((c) => (
-          <div key={c} className="mt-5">
+          <div key={c} className="mt-4">
             <div className="text-xs font-medium text-sub">{c}</div>
-            <ul className="mt-1.5 space-y-0.5">
+            <ul className="mt-1 space-y-px">
               {HELP_GUIDES.filter((x) => x.collection === c).map((x) => (
                 <li key={x.slug}>
-                  <Link href={`/yardim/${x.slug}`} aria-current={x === g ? "page" : undefined} className={`block rounded-md px-2 py-1.5 text-[13px] ${x === g ? "bg-accent/10 font-medium text-accent" : "text-ink/75 hover:bg-muted hover:text-ink"}`}>{x.label}</Link>
+                  <Link href={`/yardim/${x.slug}`} aria-current={x === g ? "page" : undefined} className={`block rounded-md px-2 py-1 text-[13px] ${x === g ? "bg-accent/10 font-medium text-accent" : "text-ink/75 hover:bg-muted hover:text-ink"}`}>{x.label}</Link>
                 </li>
               ))}
             </ul>
