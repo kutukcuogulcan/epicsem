@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { getUserPlan, incrementUsage, tryIncrementUsage } from "@/lib/db";
+import { agentRunsPerMonth } from "@/lib/plans";
 import { rateLimit, retryAfterSeconds } from "@/lib/rate-limit";
 import { getActiveProject } from "@/lib/project-context";
 import { runKeywordAgent } from "@/lib/keyword-agent";
@@ -29,14 +31,20 @@ export async function POST(req: NextRequest) {
   const p = await getActiveProject(user.id);
   if (!p) return NextResponse.json({ error: "Önce bir proje seç." }, { status: 400 });
   const lim = rateLimit(`kw-agent:${user.id}`, 5, 60 * 60 * 1000);
-  if (!lim.allowed) return NextResponse.json({ error: "Saatte en fazla 5 agent analizi." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
+  if (!lim.allowed) return NextResponse.json({ error: "Kısa sürede çok analiz başlattın; biraz sonra tekrar dene." }, { status: 429, headers: { "Retry-After": String(retryAfterSeconds(lim.resetAt)) } });
   const q = await reserveQuota(user.id, "engineQueries", AGENT_QUERIES);
   if (!q.allowed) return NextResponse.json({ error: quotaExceededMessage("engineQueries", q, AGENT_QUERIES) }, { status: 402 });
+  // Aylık gizli tavan (lib/plans.ts): sayı müşteriye söylenmez.
+  if ((await tryIncrementUsage(user.id, "kwAgent", 1, agentRunsPerMonth(await getUserPlan(user.id)))) == null) {
+    await refundQuota(user.id, "engineQueries", AGENT_QUERIES).catch(() => {});
+    return NextResponse.json({ error: "Bu ayki kelime agent'ı analizlerini kullandın. Ayın başında yenilenir; daha fazlası için paketini yükseltebilirsin." }, { status: 402 });
+  }
   try {
     const report = await runKeywordAgent(user.id, b.seed, b.keywords, { name: p.name, domain: p.domain }, (p.competitors ?? []).filter((c) => c.name).slice(0, 5));
     return NextResponse.json({ report });
   } catch (e) {
     await refundQuota(user.id, "engineQueries", AGENT_QUERIES).catch(() => {});
+    await incrementUsage(user.id, "kwAgent", -1).catch(() => {});
     return NextResponse.json({ error: e instanceof Error ? e.message : "Analiz yapılamadı" }, { status: 500 });
   }
 }

@@ -60,6 +60,10 @@ export function guestPoolLimits(): PlanLimits {
   return { engineQueries: q, contentGenerations: Math.ceil(q / 7), promptSuggestions: Math.ceil(q / 4), onboardingSetup: Math.ceil(q / 4), serpQueries: Math.ceil(q / 5) };
 }
 
+/** Kelime agent'ı (Claude Opus + web araması, çalıştırma başına ~0,3–0,6 $) için aylık gizli tavan: kullanım göstergesinde ve fiyat sayfasında yok. */
+const AGENT_RUNS: Record<string, number> = { guest: 2, trial: 2, starter: 10, pro: 30, agency: 100, owner: 1e9 };
+export const agentRunsPerMonth = (plan: string) => AGENT_RUNS[plan] ?? 0;
+
 export function limitsForPlan(plan: string): PlanLimits {
   if (plan === "guest" || plan === "trial") return TRIAL_LIMITS;
   if (plan === "expired") return NONE;
