@@ -1,7 +1,6 @@
 import type { Country } from "./country";
 import { fetchSerpApi } from "./aio";
 import type { EngineId } from "@/types";
-import { scrapeChatGpt, scraperAvailable } from "./chatgpt-scraper";
 import { cloroAvailable, cloroCall, cloroSerp, parseCloroAnswer } from "./cloro";
 import { geminiGenerate } from "@/lib/gemini";
 import { extractSearchQueries } from "@/lib/search-queries";
@@ -18,7 +17,7 @@ export interface ProviderResponse {
   queries?: string[];
   /** Aramada AI'ın baktığı (okuduğu) bütün sayfalar; kaynak gösterilmeyenler dahil (Peec "retrieved"). */
   retrieved?: string[];
-  /** ChatGPT arayüzünün alışveriş kartları (DataForSEO kaynağında). */
+  /** ChatGPT arayüzünün alışveriş kartları (şu an boş: cloro'da include.shopping kapalı). */
   products?: import("@/types").ShoppingProduct[];
 }
 
@@ -109,15 +108,7 @@ class OpenAiProvider implements LlmProvider {
       const r = parseCloroAnswer(await cloroCall("chatgpt", { prompt, country: (options.country?.iso ?? "TR").toUpperCase(), include: { markdown: true, searchQueries: true } }));
       return { text: r.text, model: `ChatGPT arayüzü (${r.model || "web"})`, sources: r.sources, retrieved: r.retrieved, queries: r.queries, products: [] };
     }
-    // cloro yoksa: DataForSEO arayüz cevabı; o da yoksa ya da hata verirse OpenAI API.
-    if (options?.search && scraperAvailable()) {
-      try {
-        return await scrapeChatGpt(prompt, options.country);
-      } catch (e) {
-        console.warn("[chatgpt] arayüz cevabı alınamadı, OpenAI API deneniyor:", e instanceof Error ? e.message : e);
-        if (!process.env.OPENAI_API_KEY) throw e;
-      }
-    }
+    // cloro yoksa OpenAI API.
     const model = !options?.model || options.model === this.defaultModel ? await resolveOpenAiModel() : options.model;
     if (options?.search) {
       // ChatGPT arayüzü gibi: Responses API + web_search aracı (eski *-search-preview modelleri kapatıldı).

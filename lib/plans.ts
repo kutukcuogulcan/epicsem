@@ -17,7 +17,7 @@ export interface PlanLimits {
   promptSuggestions: number;
   /** URL-first onboarding wizard's 3-call chain, counted together. */
   onboardingSetup: number;
-  /** Google AI Özeti / sıralama sorgusu (DataForSEO SERP) — ayda; haftalık ölçüm ≈ kelime × 4.3. */
+  /** Google AI Özeti / sıralama sorgusu (cloro ya da SerpApi) — ayda; haftalık ölçüm ≈ kelime × 4.3. */
   serpQueries: number;
 }
 

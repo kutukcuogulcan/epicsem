@@ -43,9 +43,8 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Teknik SEO",
     desc: "Sitenin sağlığı, indeks ve linkler.",
     items: [
-      { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import", "/uretici"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi, iç link fırsatları; eksik meta, şema ve alt metni üret." },
+      { href: "/audit", label: "Site Denetimi", icon: "audit", also: ["/import", "/uretici"], desc: "Tüm siteyi tara: SEO hataları, AI erişimi, iç link fırsatları; eksik meta, şema ve alt metni üret; önemli sayfaları her gün izle." },
       { href: "/article-writer", label: "Sayfa Analizi", icon: "article", desc: "Tek sayfanın SEO ve AI uyumunu puanla, eksikleri gör." },
-      { href: "/monitor", label: "Sayfa İzleme", icon: "monitor", desc: "Önemli sayfalar bozulur ya da bot engellenirse haber ver." },
       { href: "/backlinks", label: "Backlinkler", icon: "backlinks", also: ["/bing"], desc: "Sana link veren siteler ve kaybedilen linkler." },
     ],
   },

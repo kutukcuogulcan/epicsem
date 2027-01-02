@@ -42,7 +42,7 @@ const SECTIONS = [
       <>
         <p>
           Ölçüm ve yazı araçları çalıştığında girdiğiniz sorular, marka/rakip adları ve taranan sayfa içeriği, o an etkin olan yapay zekâ ve veri
-          sağlayıcılarına (OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, DataForSEO; hangisi etkinse) yalnızca o isteğe cevap üretmek için
+          sağlayıcılarına (OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, SerpApi, cloro; hangisi etkinse) yalnızca o isteğe cevap üretmek için
           gönderilir. Bu sağlayıcıların bir kısmı yurt dışındadır; ayrıntı için <a href="/kvkk" className="text-accent hover:underline">KVKK Aydınlatma Metni</a>.
         </p>
         <p>

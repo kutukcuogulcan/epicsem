@@ -1,14 +1,7 @@
 /**
- * Google AI Overviews takibi (DataForSEO SERP API): bir kelimede Google'ın AI özeti çıkıyor mu, markan özette geçiyor mu,
- * siten kaynak mı (kaçıncı), rakip kaynaklar ve klasik Google sıran. Saf kısım: istek gövdesi, yanıt ayrıştırma, analiz.
- * Belge: https://docs.dataforseo.com/v3/serp/google/organic/live/advanced/
+ * Google AI Overviews takibi (cloro ya da SerpApi): bir kelimede Google'ın AI özeti çıkıyor mu, markan özette geçiyor mu,
+ * siten kaynak mı (kaçıncı), rakip kaynaklar ve klasik Google sıran. Saf kısım: yanıt ayrıştırma, analiz.
  */
-
-export const TR_LOCATION = 2792; // Türkiye
-
-export function serpRequest(keyword: string, opts: { location?: number; language?: string; device?: "desktop" | "mobile" } = {}) {
-  return [{ keyword, location_code: opts.location ?? TR_LOCATION, language_code: opts.language ?? "tr", device: opts.device ?? "desktop", load_async_ai_overview: true, depth: 20 }];
-}
 
 export interface AioRef {
   domain: string;
@@ -23,37 +16,6 @@ export interface ParsedSerp {
 }
 
 const host = (d: string) => d.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
-
-/** DataForSEO "advanced" sonucundan AI özeti ve organik sonuçlar (yanıt: tasks[0].result[0]). */
-export function parseSerp(result: { items?: any[] } | null | undefined): ParsedSerp {
-  const items = Array.isArray(result?.items) ? result!.items : [];
-  const aio = items.find((i) => i?.type === "ai_overview");
-  const refs: AioRef[] = [];
-  const seen = new Set<string>();
-  const addRefs = (list: unknown) => {
-    for (const r of Array.isArray(list) ? list : []) {
-      const url = String((r as any)?.url ?? "");
-      const domain = host(String((r as any)?.domain ?? "") || url);
-      if (!domain || seen.has(url || domain)) continue;
-      seen.add(url || domain);
-      refs.push({ domain, url, title: String((r as any)?.title ?? (r as any)?.source ?? "") });
-    }
-  };
-  let aioText = "";
-  if (aio) {
-    addRefs(aio.references);
-    for (const el of Array.isArray(aio.items) ? aio.items : []) {
-      aioText += `${el?.title ? `${el.title}\n` : ""}${el?.text ?? el?.markdown ?? ""}\n`;
-      addRefs(el?.references);
-    }
-    if (!aioText.trim()) aioText = String(aio.markdown ?? aio.text ?? "");
-  }
-  const organic = items
-    .filter((i) => i?.type === "organic")
-    .map((i) => ({ rank: Number(i.rank_group) || 0, domain: host(String(i.domain ?? i.url ?? "")), url: String(i.url ?? "") }))
-    .filter((o) => o.rank > 0);
-  return { hasAio: !!aio, aioText: aioText.trim(), refs, organic };
-}
 
 /** SerpApi Google cevabı (+ ayrı çekildiyse google_ai_overview cevabı) → aynı ParsedSerp. Belge: serpapi.com/ai-overview */
 export function parseSerpApi(j: any, overview?: any): ParsedSerp {

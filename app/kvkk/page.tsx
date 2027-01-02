@@ -50,7 +50,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Kişisel verileriniz yalnızca hizmetin sunulması için şu tedarikçilere aktarılır: barındırma ve veritabanı (Render, Frankfurt/Almanya), ağ güvenliği (Cloudflare),
-          ölçüm ve yazı için yapay zekâ ve veri sağlayıcıları (OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, DataForSEO; hangisi etkinse) ve ödeme kuruluşu.
+          ölçüm ve yazı için yapay zekâ ve veri sağlayıcıları (OpenAI, Anthropic, Google, Perplexity, DeepSeek, xAI, SerpApi, cloro; hangisi etkinse) ve ödeme kuruluşu.
           Bu sağlayıcıların bir kısmı yurt dışında bulunduğundan veriler yurt dışına aktarılabilir.
         </p>
         <p>Yurt dışına aktarım KVKK m.9&apos;daki usullere uygun olarak yapılır. [NEEDS: aktarım dayanağı; ör. Kurul&apos;a bildirilmiş standart sözleşmeler; hukukçu belirlemeli]</p>

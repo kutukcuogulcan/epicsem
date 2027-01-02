@@ -8,6 +8,7 @@ import AuditScopeTabs from "@/components/tool/AuditScopeTabs";
 import OwnCitationsCard from "@/components/tool/OwnCitationsCard";
 import MetaSchemaAltCard from "@/components/tool/MetaSchemaAltCard";
 import InternalLinksCard from "@/components/tool/InternalLinksCard";
+import MonitorSection from "@/components/tool/MonitorSection";
 import SiteAuditReport, { type RunSummary } from "@/components/tool/SiteAuditReport";
 import GhostChart from "@/components/tool/GhostChart";
 import { useProject } from "@/components/ProjectProvider";
@@ -237,6 +238,8 @@ export default function ImportPage() {
       {project?.domain && <InternalLinksCard refreshKey={runs?.[0]?.id} />}
 
       {project?.domain && <MetaSchemaAltCard />}
+
+      <MonitorSection />
 
 
     </div>

@@ -1,16 +1,13 @@
 import { getAioCache, getLatestGeoRunFull, listAioResults, listActionItems, saveAioResult, setActionStatus, setAioCache, setEngineError, upsertActionItems } from "@/lib/db";
 import { getActiveProject } from "@/lib/project-context";
-import { aioActionItem, analyzeSerp, summarizeAio, parseSerp, fetchSerpApi, serpRequest, type AioResult, type ParsedSerp } from "@/lib/aio";
+import { aioActionItem, analyzeSerp, summarizeAio, fetchSerpApi, type AioResult, type ParsedSerp } from "@/lib/aio";
 import { serpKeyFor, sharedCloro } from "@/lib/integrations";
 import { cloroSerp } from "@/lib/cloro";
 import { countryOf, type Country } from "@/lib/country";
 import { refundQuota, reserveQuota } from "@/lib/usage-guard";
 
-/** DataForSEO hesabı tanımlı mı (Render: DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD). */
-export const dataForSeoReady = () => !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
-
-/** Google AI Özeti ölçülebilir mi: cloro, DataForSEO ya da kullanıcının SerpApi anahtarı. */
-export const aioReady = async (userId: number) => (await sharedCloro(userId)) || dataForSeoReady() || !!(await serpKeyFor(userId));
+/** Google AI Özeti ölçülebilir mi: cloro ya da kullanıcının SerpApi anahtarı. */
+export const aioReady = async (userId: number) => (await sharedCloro(userId)) || !!(await serpKeyFor(userId));
 
 /** SerpApi: Google sonucu; AI özeti ayrı yükleniyorsa page_token ile hemen ikinci istek (token ~1 dk geçerli). */
 /** ISO hafta: aynı kelime aynı hafta içinde bir kez çekilir. */
@@ -23,8 +20,7 @@ function isoWeek(d = new Date()): string {
 }
 
 /**
- * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + ülke); yoksa DataForSEO.
- * shortcut: canlı mod ($0,002 + AI özeti $0,002 / sorgu); hacim büyüyünce sıralı kuyruk (task_post/task_get, $0,0006) ile ucuzlat.
+ * Bir kelimenin Google sonucu (AI özeti dahil). Önce ortak önbellek (aynı hafta, aynı kelime + ülke); yoksa cloro, o da yoksa SerpApi.
  */
 export async function fetchSerp(keyword: string, c: Country, serpKey?: string | null, cloro = false): Promise<{ parsed: ParsedSerp; fresh: boolean }> {
   const key = `${keyword.toLocaleLowerCase("tr").trim()}|${c.location}|${c.language}|desktop|${isoWeek()}`;
@@ -37,28 +33,13 @@ export async function fetchSerp(keyword: string, c: Country, serpKey?: string | 
     for (const e of ["cloro", "dataforseo"]) await setEngineError(e, null).catch(() => undefined);
     return { parsed, fresh: true };
   }
-  if (serpKey) { // SerpApi önce: DataForSEO hesabı tanımlı ama doğrulanmamış olabilir
+  if (serpKey) {
     const parsed = await fetchSerpApi(keyword, c, serpKey);
     await setAioCache(key, parsed);
     await setEngineError("serpapi", null).catch(() => undefined);
     return { parsed, fresh: true };
   }
-  const auth = Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64");
-  const r = await fetch("https://api.dataforseo.com/v3/serp/google/organic/live/advanced", {
-    method: "POST",
-    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-    body: JSON.stringify(serpRequest(keyword, { location: c.location, language: c.language })),
-    signal: AbortSignal.timeout(90_000),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401 || j.status_code === 40100) throw new Error("DataForSEO giriş bilgileri hatalı (DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD).");
-  if (j.status_code === 40200 || j.tasks?.[0]?.status_code === 40200) throw new Error("DataForSEO bakiyesi yetersiz.");
-  const task = j.tasks?.[0];
-  if (!r.ok || j.status_code !== 20000 || task?.status_code !== 20000) throw new Error(`DataForSEO: ${task?.status_message ?? j.status_message ?? `HTTP ${r.status}`}`);
-  const parsed = parseSerp(task.result?.[0]);
-  await setAioCache(key, parsed);
-  await setEngineError("dataforseo", null).catch(() => undefined);
-  return { parsed, fresh: true };
+  throw new Error("Google sonuç kaynağı yok: cloro ya da SerpApi gerekli.");
 }
 
 /** Projenin takip edilen kelimelerini ölçer; kota yalnızca gerçekten çekilen (önbellekte olmayan) sorgudan düşer. */
@@ -99,8 +80,8 @@ export async function runAio(userId: number, domain?: string): Promise<{ results
           if (reserved) await refundQuota(userId, "serpQueries", 1).catch(() => undefined);
           const msg = e instanceof Error ? e.message : "hata";
           // Sağlayıcı hatası (bakiye, hesap, giriş) müşteriye gösterilmez; sahibin üst çubuğuna düşer, ölçüm durur.
-          if (msg.startsWith("DataForSEO") || msg.startsWith("SerpApi") || msg.startsWith("cloro")) {
-            await setEngineError(msg.startsWith("SerpApi") ? "serpapi" : msg.startsWith("cloro") ? "cloro" : "dataforseo", msg).catch(() => undefined);
+          if (msg.startsWith("SerpApi") || msg.startsWith("cloro")) {
+            await setEngineError(msg.startsWith("SerpApi") ? "serpapi" : "cloro", msg).catch(() => undefined);
             errors.push(`${kw}: Google AI özeti şu an ölçülemiyor, ekibimiz haberdar.`);
             queue.length = 0;
             break;

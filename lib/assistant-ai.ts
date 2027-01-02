@@ -14,7 +14,7 @@ const PAGES: Record<string, string> = {
   "/keywords": "Anahtar kelime planlayıcı",
   "/editor": "Yazı editörü",
   "/campaigns": "Autoblog",
-  "/monitor": "Sayfa izleme",
+  "/import#sayfa-izleme": "Site Denetimi > Bütün site: sayfa izleme (seçili sayfalar her gün denetlenir, bot engeli ya da bozulmada uyarı)",
   "/backlinks": "Backlinkler",
   "/rankings": "Sıralama takibi",
   "/serp": "SERP analizi",
