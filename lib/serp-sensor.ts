@@ -45,11 +45,12 @@ export function serpSensor(rows: SensorRow[]) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, xs]) => ({ date, score: Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10, keywords: xs.length }));
   const latestPerKw = [...byKw.values()].map((l) => l[l.length - 1]);
+  const aiKnown = latestPerKw.filter((r) => typeof r.serp.ai === "boolean");
   return {
     days,
     today: days.length ? days[days.length - 1].score : null,
     avg: days.length ? Math.round((days.reduce((s, d) => s + d.score, 0) / days.length) * 10) / 10 : null,
-    aiShare: latestPerKw.length ? Math.round((latestPerKw.filter((r) => r.serp.ai).length / latestPerKw.length) * 100) : null,
+    aiShare: aiKnown.length ? Math.round((aiKnown.filter((r) => r.serp.ai).length / aiKnown.length) * 100) : null,
     keywords: keywords.sort((a, b) => b.score - a.score),
     tracked: byKw.size,
   };

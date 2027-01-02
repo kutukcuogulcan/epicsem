@@ -6,8 +6,8 @@
 export interface SerpSnap {
   /** İlk 10 organik sonuç: sıra, alan adı, adres, başlık. */
   top: { p: number; d: string; u: string; t: string }[];
-  /** Google bu aramada AI Overview gösterdi mi. */
-  ai: boolean;
+  /** Google bu aramada AI Overview gösterdi mi; null/yok = bilinmiyor (cloro'da AI Özeti ayrıca ücretli, sıra takibinde istenmez). */
+  ai?: boolean | null;
   /** "İnsanlar şunu da soruyor" soruları. */
   paa: string[];
 }
@@ -41,8 +41,8 @@ export function explainMove(own: string, prevPos: number | null, curPos: number 
     const passed = above.filter((x) => x.was != null && prevPos != null && x.was > prevPos);
     if (newcomers.length) lines.push(`Üstüne yeni giren: ${newcomers.map((x) => `${x.d} (${x.p}.)`).join(", ")}.`);
     if (passed.length) lines.push(`Seni geçen: ${passed.map((x) => `${x.d} (${x.was}. → ${x.p}.)`).join(", ")}.`);
-    if (cur.ai && !prev.ai) lines.push("Google bu aramada artık AI Overview gösteriyor: sıran aynı kalsa da tıklama azalabilir.");
-    if (!cur.ai && prev.ai) lines.push("Google bu aramada AI Overview göstermeyi bıraktı.");
+    if (cur.ai === true && prev.ai === false) lines.push("Google bu aramada artık AI Overview gösteriyor: sıran aynı kalsa da tıklama azalabilir.");
+    if (cur.ai === false && prev.ai === true) lines.push("Google bu aramada AI Overview göstermeyi bıraktı.");
   }
   return { lines, above };
 }

@@ -1,4 +1,5 @@
 import type { AioRef, ParsedSerp } from "./aio";
+import type { SerpResponse } from "./serp";
 
 /**
  * cloro: ChatGPT, Gemini ve Google (AI Özeti dahil) cevaplarını gerçek arayüzden getirir (giriş yapmamış kullanıcı, seçilen ülke).
@@ -73,6 +74,23 @@ export function parseCloroSerp(r: any): ParsedSerp {
     .map((o) => ({ rank: Number(o?.position) || 0, domain: host(String(o?.link ?? "")), url: String(o?.link ?? "") }))
     .filter((o) => o.rank > 0);
   return { hasAio: !!aioText || refs.length > 0, aioText, refs, organic };
+}
+
+/** Google organik sonuçları → SerpApi ile aynı biçim. AI Özeti istenmediyse varlığı bilinmez (null): ayrıca +2 kredi. */
+export function parseCloroGoogle(r: any, aio: boolean): SerpResponse {
+  return {
+    results: arr(r?.organicResults)
+      .map((o) => ({ position: Number(o?.position) || 0, title: String(o?.title ?? ""), link: String(o?.link ?? ""), domain: host(String(o?.link ?? "")), snippet: String(o?.snippet ?? "") }))
+      .filter((o) => o.position > 0),
+    aiOverview: aio ? Boolean(r?.aioverview) : null,
+    peopleAlsoAsk: arr(r?.peopleAlsoAsk).map((x) => String(x?.question ?? "")).filter(Boolean).slice(0, 8),
+    relatedSearches: arr(r?.relatedSearches).map((x) => String(x?.query ?? "")).filter(Boolean).slice(0, 10),
+  };
+}
+
+/** Google araması, ilk sayfa (~10 sonuç): 3 kredi; AI Özeti de istenirse 5. */
+export async function cloroGoogle(q: string, gl: string, hl: string, aio: boolean): Promise<SerpResponse> {
+  return parseCloroGoogle(await cloroCall("google", { query: q, country: gl.toUpperCase(), hl, device: "desktop", ...(aio ? { include: { aioverview: true } } : {}) }), aio);
 }
 
 /** Google araması + AI Özeti (5 kredi). */

@@ -1,10 +1,11 @@
 import * as cheerio from "cheerio";
 import { citInputFromHtml, scoreCitability } from "./citability";
 import { safeFetch } from "@/lib/safe-fetch";
+import { cloroAvailable, cloroGoogle } from "@/lib/cloro";
 
 /**
- * Google arama sonuçları (SERP) — SerpApi üzerinden. SERPAPI_API_KEY ortam değişkeni
- * tanımlı değilse bu özellikler kapalıdır (arayüz "anahtar gerekli" der). Kullanım:
+ * Google arama sonuçları (SERP): ortak hesapta cloro (3 kredi, SerpApi'den ~6 kat ucuz), kullanıcının kendi
+ * SerpApi anahtarı varsa SerpApi. İkisi de yoksa bu özellikler kapalıdır (arayüz "anahtar gerekli" der). Kullanım:
  *  - SERP rakip analizi (ContentSwift mantığı): ilk 10 sonucun başlıkları, uzunluğu, ortak başlıkları.
  *  - Sıralama takibi (SerpBear mantığı): bir domainin bir kelimedeki Google pozisyonu.
  * Her arama SerpApi kotasından 1 arama harcar.
@@ -24,7 +25,8 @@ export interface SerpResult {
 
 export interface SerpResponse {
   results: SerpResult[];
-  aiOverview: boolean;
+  /** null: bilinmiyor (cloro'da AI Özeti istenmedi). */
+  aiOverview: boolean | null;
   peopleAlsoAsk: string[];
   relatedSearches: string[];
 }
@@ -37,8 +39,11 @@ const host = (u: string) => {
   }
 };
 
-export async function googleSerp(q: string, opts: { gl?: string; hl?: string; num?: number; apiKey?: string | null } = {}): Promise<SerpResponse> {
-  const key = opts.apiKey || process.env.SERPAPI_API_KEY;
+export async function googleSerp(q: string, opts: { gl?: string; hl?: string; num?: number; apiKey?: string | null; aio?: boolean } = {}): Promise<SerpResponse> {
+  // Ortak anahtar yerine cloro; kendi SerpApi anahtarını bağlayan kendi anahtarıyla devam eder.
+  const ownKey = opts.apiKey && opts.apiKey !== process.env.SERPAPI_API_KEY ? opts.apiKey : null;
+  if (!ownKey && cloroAvailable()) return cloroGoogle(q, (opts.gl || "tr").toLowerCase(), (opts.hl || "tr").toLowerCase(), !!opts.aio);
+  const key = ownKey || process.env.SERPAPI_API_KEY;
   if (!key) throw new Error("SerpApi anahtarı tanımlı değil — Entegrasyonlar sayfasından ekle.");
   const params = new URLSearchParams({
     engine: "google",
@@ -119,7 +124,7 @@ async function analyzePage(r: SerpResult): Promise<CompetitorPage> {
 }
 
 export async function analyzeSerp(keyword: string, opts: { gl?: string; hl?: string; apiKey?: string | null } = {}): Promise<SerpAnalysis> {
-  const serp = await googleSerp(keyword, { ...opts, num: 10 });
+  const serp = await googleSerp(keyword, { ...opts, num: 10, aio: true });
   const top = serp.results.slice(0, 8);
   const pages = await Promise.all(top.map(analyzePage));
   const withWords = pages.filter((p) => p.words);
@@ -157,14 +162,14 @@ export async function analyzeSerp(keyword: string, opts: { gl?: string; hl?: str
     commonTopics,
     peopleAlsoAsk: serp.peopleAlsoAsk,
     relatedSearches: serp.relatedSearches,
-    aiOverview: serp.aiOverview,
+    aiOverview: serp.aiOverview === true,
     faqShare: pages.filter((p) => p.hasFaq).length / n,
     tableShare: pages.filter((p) => p.hasTable).length / n,
   };
 }
 
 /** Bir domainin bir kelimedeki pozisyonu (ilk 10 içinde; yoksa null). Google Eylül 2025'ten beri tek aramada 10 sonuç veriyor. */
-export async function rankOf(keyword: string, domain: string, opts: { gl?: string; hl?: string; apiKey?: string | null } = {}): Promise<{ position: number | null; url: string | null; top: SerpResult[]; aiOverview: boolean; peopleAlsoAsk: string[] }> {
+export async function rankOf(keyword: string, domain: string, opts: { gl?: string; hl?: string; apiKey?: string | null } = {}): Promise<{ position: number | null; url: string | null; top: SerpResult[]; aiOverview: boolean | null; peopleAlsoAsk: string[] }> {
   const serp = await googleSerp(keyword, { ...opts, num: 10 });
   const d = domain.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "").toLowerCase();
   const hit = serp.results.find((r) => r.domain === d || r.domain.endsWith(`.${d}`));
