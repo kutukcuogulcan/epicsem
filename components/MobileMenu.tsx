@@ -7,7 +7,7 @@ import { NAV_GROUPS } from "@/lib/nav-groups";
 import { TOOL_ICONS } from "./ToolIcons";
 
 /** Pazarlama sitesinin mobil menüsü: kategorili araç listesi + ana bağlantılar. Sayfa değişince kapanır. */
-export default function MobileMenu({ links, label }: { links: { href: string; label: string }[]; label: string }) {
+export default function MobileMenu({ links, label, guides = {} }: { links: { href: string; label: string }[]; label: string; guides?: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   useEffect(() => setOpen(false), [pathname]);
@@ -44,7 +44,7 @@ export default function MobileMenu({ links, label }: { links: { href: string; la
               <ul className="space-y-0.5">
                 {g.items.map((t) => (
                   <li key={t.href}>
-                    <Link href={t.href} onClick={() => setOpen(false)} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted">
+                    <Link href={guides[t.href] ?? t.href} onClick={() => setOpen(false)} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-ink/70">{TOOL_ICONS[t.icon]}</span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 text-sm font-medium text-ink">

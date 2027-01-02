@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { speedReady } from "@/lib/tool-guides";
+import { guideHref } from "@/lib/help-guides";
 import { headers } from "next/headers";
 
 /**
@@ -33,8 +34,8 @@ export default async function Footer() {
           {!en && <Link href="/rehber" className="hover:text-accent transition-colors">Rehberler</Link>}
           {!en && <Link href="/yardim" className="hover:text-accent transition-colors">Nasıl kullanılır?</Link>}
           {!en && <Link href="/karsilastirma" className="hover:text-accent transition-colors">Karşılaştırma</Link>}
-          <Link href="/audit" className="hover:text-accent transition-colors">{en ? "Site audit" : "Site denetimi"}</Link>
-          <Link href="/geo" className="hover:text-accent transition-colors">{en ? "AI visibility" : "AI görünürlüğü"}</Link>
+          <Link href={en ? "/audit" : guideHref("/audit")} className="hover:text-accent transition-colors">{en ? "Site audit" : "Site denetimi"}</Link>
+          <Link href={en ? "/geo" : guideHref("/geo")} className="hover:text-accent transition-colors">{en ? "AI visibility" : "AI görünürlüğü"}</Link>
           <Link href="/ai-tracker/chatgpt" className="hover:text-accent transition-colors">{en ? "ChatGPT tracking" : "ChatGPT takibi"}</Link>
           <Link href="/ai-tracker/gemini" className="hover:text-accent transition-colors">{en ? "Gemini tracking" : "Gemini takibi"}</Link>
           <Link href="/privacy" className="hover:text-accent transition-colors">{en ? "Privacy" : "Gizlilik"}</Link>

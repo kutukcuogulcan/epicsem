@@ -1102,6 +1102,10 @@ export const HELP_GUIDES: HelpGuide[] = [
   },
 ];
 
+/** Vitrindeki ürün bağlantıları uygulama yerine kılavuza gider: uygulama adresi → /yardim/slug. */
+export const GUIDE_LINKS: Record<string, string> = Object.fromEntries(HELP_GUIDES.map((g) => [g.href, `/yardim/${g.slug}`]));
+export const guideHref = (href: string) => GUIDE_LINKS[href] ?? href;
+
 const EXTRA_ICONS: Record<string, string> = { "/onboarding": "overview", "/yapilacaklar": "check", "/harita-sira": "local" };
 /** Kartta menüdeki ikonun aynısı. */
 export const helpIcon = (g: HelpGuide) => EXTRA_ICONS[g.href] ?? NAV_GROUPS.flatMap((x) => x.items).find((i) => i.href === g.href)?.icon ?? "knowledge";

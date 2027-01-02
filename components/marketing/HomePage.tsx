@@ -273,7 +273,7 @@ export default function HomePage({ lang = "tr" }: { lang?: "tr" | "en" }) {
         </Reveal>
         {lang === "tr" ? (
           <Reveal>
-            <ToolDirectory />
+            <ToolDirectory guides />
           </Reveal>
         ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

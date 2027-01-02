@@ -3,6 +3,7 @@ import { speedReady } from "@/lib/tool-guides";
 import { headers } from "next/headers";
 import { DEMO_EMAIL, getCurrentUser, isOpenAccessEnabled, isGuestAccount } from "@/lib/auth";
 import { NAV_GROUPS } from "@/lib/nav-groups";
+import { GUIDE_LINKS, guideHref } from "@/lib/help-guides";
 import LogoutButton from "./LogoutButton";
 import { TOOL_ICONS } from "./ToolIcons";
 import MobileMenu from "./MobileMenu";
@@ -54,7 +55,7 @@ export default async function Nav() {
                         {group.items.map((item) => (
                           <Link
                             key={item.href}
-                            href={item.href}
+                            href={en ? item.href : guideHref(item.href)}
                             className="flex items-center gap-2.5 rounded-lg py-2 px-1.5 -mx-1.5 hover:bg-muted transition-colors group/item"
                           >
                             <span className="h-9 w-9 shrink-0 rounded-lg bg-muted text-ink/70 flex items-center justify-center group-hover/item:bg-accent/10 group-hover/item:text-accent transition-colors">
@@ -121,6 +122,7 @@ export default async function Nav() {
           </Link>
           <MobileMenu
             label={en ? "Menu" : "Menü"}
+            guides={en ? {} : GUIDE_LINKS}
             links={[
               { href: en ? "/en#tum-araclar" : "/#tum-araclar", label: L.all },
               { href: "/ai-gorunurluk-testi", label: L.free },
